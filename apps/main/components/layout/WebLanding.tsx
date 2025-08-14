@@ -6,7 +6,7 @@ import {
   Dimensions,
   Platform,
 } from "react-native";
-import { Video } from "expo-av";
+import { ResizeMode, Video } from "expo-av";
 import SearchBar from "../ui/SearchBar";
 import { useTheme, Text } from "../../design-system";
 
@@ -25,13 +25,13 @@ export default function WebLanding({}: WebLandingProps) {
       {/* Video Background */}
       <Video
         source={{
-          uri: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+          uri: "https://videos.pexels.com/video-files/3125907/3125907-uhd_2560_1440_25fps.mp4",
         }}
         style={styles.videoBackground}
         isLooping
         isMuted
         shouldPlay
-        resizeMode="cover"
+        resizeMode={ResizeMode.CONTAIN}
         onError={(error) => console.log("Video error:", error)}
         onLoad={() => console.log("Video loaded successfully")}
       />

@@ -2,16 +2,19 @@ import React from "react";
 import {
   View,
   StyleSheet,
-  ScrollView,
   SafeAreaView,
   Dimensions,
   TouchableOpacity,
+  Image,
+  Animated,
+  Easing,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { Video, ResizeMode } from "expo-av";
 import Button from "../ui/Button";
 import { useTheme, Text } from "../../design-system";
+import { LinearGradient } from "expo-linear-gradient";
 
 const { width, height } = Dimensions.get("window");
 
@@ -23,6 +26,8 @@ interface MobileLandingProps {
 
 const DEFAULT_BG_VIDEO =
   "https://videos.pexels.com/video-files/3125907/3125907-uhd_2560_1440_25fps.mp4";
+const LOGO_SIZE = 150;
+const TOP_OFFSET = 20;
 
 export default function MobileLanding({
   onEmpezar,
@@ -30,6 +35,47 @@ export default function MobileLanding({
   videoUri,
 }: MobileLandingProps) {
   const theme = useTheme();
+  const [splashVisible, setSplashVisible] = React.useState(true);
+  const gradientOpacity = React.useRef(new Animated.Value(1)).current;
+  const logoScale = React.useRef(new Animated.Value(0.8)).current;
+  const logoOpacity = React.useRef(new Animated.Value(0)).current;
+  const startOffset = React.useMemo(
+    () => Dimensions.get("window").height / 2 - LOGO_SIZE / 2 - TOP_OFFSET,
+    []
+  );
+  const logoTranslateY = React.useRef(new Animated.Value(startOffset)).current;
+
+  React.useEffect(() => {
+    Animated.parallel([
+      Animated.timing(logoOpacity, {
+        toValue: 1,
+        duration: 500,
+        easing: Easing.out(Easing.ease),
+        useNativeDriver: true,
+      }),
+      Animated.spring(logoScale, {
+        toValue: 1,
+        friction: 6,
+        tension: 60,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      Animated.parallel([
+        Animated.timing(gradientOpacity, {
+          toValue: 0,
+          duration: 700,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(logoTranslateY, {
+          toValue: 0,
+          duration: 700,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ]).start(() => setSplashVisible(false));
+    });
+  }, [gradientOpacity, logoOpacity, logoScale, logoTranslateY]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -45,21 +91,45 @@ export default function MobileLanding({
         onError={(error) => console.log("Video error:", error)}
       />
       <View style={styles.overlay} />
-      <View
-        style={styles.scrollContainer}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
+
+      {/* Animated logo that moves to the top and stays visible */}
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.logoFloat, { opacity: logoOpacity }]}
       >
+        <Animated.Image
+          source={require("../../assets/logo.png")}
+          style={{
+            width: LOGO_SIZE,
+            height: LOGO_SIZE,
+            resizeMode: "contain",
+            transform: [{ translateY: logoTranslateY }, { scale: logoScale }],
+          }}
+        />
+      </Animated.View>
+      {/* Splash gradient overlay (fades out) */}
+      <Animated.View
+        pointerEvents={splashVisible ? "auto" : "none"}
+        style={[styles.splashContainer, { opacity: gradientOpacity }]}
+      >
+        <LinearGradient
+          colors={[theme.colors.primary[500], theme.colors.neutral[900]]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.splashGradient}
+        />
+      </Animated.View>
+      <View style={styles.scrollContainer}>
         {/* Hero Section */}
         <View style={[styles.heroSection]}>
           <View style={styles.heroContent}>
-            <Text
+            {/* <Text
               variant="h2"
               color="inverse"
               style={[styles.heroTitle, { marginBottom: theme.spacing[2] }]}
             >
               Bienvenido a Pulse
-            </Text>
+            </Text> */}
             <Text
               variant="body-large"
               color="inverse"
@@ -123,6 +193,46 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: "rgba(0, 0, 0, 0.45)",
   },
+  splashContainer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 3,
+  },
+  splashGradient: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  logoFloat: {
+    position: "absolute",
+    top: "5%",
+    left: 0,
+    right: 0,
+    alignItems: "center",
+    zIndex: 5,
+  },
+  logoWrapper: {
+    position: "absolute",
+    top: "12%",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: "center",
+    justifyContent: "flex-start",
+  },
+  // logo: {
+  //   width: 50,
+  //   height: 50,
+  //   resizeMode: "contain",
+  //   opacity: 0.9,
+  // },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -130,11 +240,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     backgroundColor: "rgba(0, 0, 0, 0.9)",
-  },
-  logo: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#fff",
   },
   menuButton: {
     padding: 8,
