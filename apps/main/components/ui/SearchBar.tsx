@@ -1,11 +1,6 @@
 import React from "react";
-import {
-  View,
-  TextInput,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-} from "react-native";
+import { View, TextInput, TouchableOpacity, StyleSheet } from "react-native";
+import { useTheme, Text } from "../../design-system";
 
 interface SearchBarProps {
   value: string;
@@ -20,17 +15,44 @@ export default function SearchBar({
   placeholder = "¿Qué estás buscando?",
   onSearch,
 }: SearchBarProps) {
+  const theme = useTheme();
+
   return (
-    <View style={styles.searchContainer}>
+    <View
+      style={[
+        styles.searchContainer,
+        {
+          backgroundColor: theme.colors.overlay.light,
+          borderRadius: theme.borderRadius.full,
+          ...theme.shadows.md,
+        },
+      ]}
+    >
       <TextInput
-        style={styles.searchInput}
+        style={[
+          styles.searchInput,
+          {
+            ...theme.typography.body.medium,
+            color: theme.colors.neutral[800],
+          },
+        ]}
         placeholder={placeholder}
-        placeholderTextColor="#999"
+        placeholderTextColor={theme.colors.neutral[500]}
         value={value}
         onChangeText={onChangeText}
       />
-      <TouchableOpacity style={styles.searchButton} onPress={onSearch}>
-        <Text style={styles.searchButtonText}>Buscar</Text>
+      <TouchableOpacity
+        style={[
+          styles.searchButton,
+          {
+            backgroundColor: theme.colors.primary[500],
+          },
+        ]}
+        onPress={onSearch}
+      >
+        <Text variant="button-medium" color="inverse">
+          Buscar
+        </Text>
       </TouchableOpacity>
     </View>
   );
@@ -42,31 +64,16 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 600,
     marginBottom: 40,
-    backgroundColor: "rgba(255, 255, 255, 0.95)",
-    borderRadius: 50,
     overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 5,
   },
   searchInput: {
     flex: 1,
     height: 56,
     paddingHorizontal: 24,
-    fontSize: 16,
-    color: "#333",
   },
   searchButton: {
-    backgroundColor: "#007AFF",
     paddingHorizontal: 32,
     justifyContent: "center",
     alignItems: "center",
-  },
-  searchButtonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
   },
 });

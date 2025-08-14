@@ -16,7 +16,10 @@ export default function Landing({ onEmpezar, onExplorar }: LandingProps) {
       {isWeb ? (
         <WebLanding />
       ) : (
-        <MobileLanding onEmpezar={onEmpezar} onExplorar={onExplorar} />
+        <MobileLanding
+          onEmpezar={onEmpezar || (() => {})}
+          onExplorar={onExplorar || (() => {})}
+        />
       )}
     </View>
   );

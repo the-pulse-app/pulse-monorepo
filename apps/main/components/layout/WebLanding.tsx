@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   View,
-  Text,
   TouchableOpacity,
   StyleSheet,
   Dimensions,
@@ -9,6 +8,7 @@ import {
 } from "react-native";
 import { Video } from "expo-av";
 import SearchBar from "../ui/SearchBar";
+import { useTheme, Text } from "../../design-system";
 
 const { width, height } = Dimensions.get("window");
 
@@ -18,6 +18,7 @@ interface WebLandingProps {
 
 export default function WebLanding({}: WebLandingProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const theme = useTheme();
 
   return (
     <View style={styles.container}>
@@ -39,17 +40,32 @@ export default function WebLanding({}: WebLandingProps) {
       <View style={styles.overlay} />
 
       {/* Navigation Bar */}
-      <View style={styles.navbar}>
-        <Text style={styles.logo}>Pulse</Text>
+      <View
+        style={[
+          styles.navbar,
+          {
+            backgroundColor: theme.colors.overlay.medium,
+          },
+        ]}
+      >
+        <Text variant="h3" color="inverse" style={{ fontWeight: "bold" }}>
+          Pulse
+        </Text>
         <View style={styles.navLinks}>
           <TouchableOpacity style={styles.navButton}>
-            <Text style={styles.navText}>Inicio</Text>
+            <Text variant="body-medium" color="inverse">
+              Inicio
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.navButton}>
-            <Text style={styles.navText}>Acerca</Text>
+            <Text variant="body-medium" color="inverse">
+              Acerca
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.navButton}>
-            <Text style={styles.navText}>Contacto</Text>
+            <Text variant="body-medium" color="inverse">
+              Contacto
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -57,8 +73,25 @@ export default function WebLanding({}: WebLandingProps) {
       {/* Main Content */}
       <View style={styles.mainContent}>
         <View style={styles.heroSection}>
-          <Text style={styles.heroTitle}>Descubre Pulse</Text>
-          <Text style={styles.heroSubtitle}>
+          <Text
+            variant="display-medium"
+            color="inverse"
+            style={{
+              textAlign: "center",
+              marginBottom: theme.spacing[4],
+            }}
+          >
+            Descubre Pulse
+          </Text>
+          <Text
+            variant="body-large"
+            color="inverse"
+            style={{
+              textAlign: "center",
+              marginBottom: theme.spacing[10],
+              opacity: 0.9,
+            }}
+          >
             La plataforma que conecta tus ideas con el mundo
           </Text>
 
@@ -102,7 +135,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 80,
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
     backdropFilter: "blur(10px)",
     flexDirection: "row",
     alignItems: "center",
@@ -115,11 +147,6 @@ const styles = StyleSheet.create({
       },
     }),
   },
-  logo: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#fff",
-  },
   navLinks: {
     flexDirection: "row",
     gap: 30,
@@ -127,11 +154,6 @@ const styles = StyleSheet.create({
   navButton: {
     paddingVertical: 8,
     paddingHorizontal: 16,
-  },
-  navText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "500",
   },
   mainContent: {
     flex: 1,
@@ -142,19 +164,5 @@ const styles = StyleSheet.create({
   heroSection: {
     alignItems: "center",
     maxWidth: 800,
-  },
-  heroTitle: {
-    fontSize: 48,
-    fontWeight: "bold",
-    color: "#fff",
-    textAlign: "center",
-    marginBottom: 16,
-  },
-  heroSubtitle: {
-    fontSize: 20,
-    color: "#fff",
-    textAlign: "center",
-    marginBottom: 40,
-    opacity: 0.9,
   },
 });
