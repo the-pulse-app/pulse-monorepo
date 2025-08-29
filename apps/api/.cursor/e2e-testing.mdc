@@ -1,0 +1,551 @@
+---
+alwaysApply: false
+---
+
+# E2E Testing Guide
+
+## Overview
+
+This guide defines comprehensive end-to-end testing patterns using testcontainers and minimal fixtures. All E2E tests must follow these conventions to ensure reliable, fast, and maintainable test suites.
+
+## Core Philosophy
+
+### 🎯 **Test Real Behavior**
+
+- **Testcontainers**: Isolated testing environment with real databases
+- **Minimal Fixtures**: Only create data absolutely necessary for tests
+- **Real Database**: Test against actual MongoDB/Redis behavior
+- **Fast Execution**: Parallel test execution with isolated containers
+- **Comprehensive Coverage**: Test all critical user paths
+
+## Testing Architecture
+
+### Testcontainers Setup
+
+```typescript
+// test/setup.ts
+import { Test, TestingModule } from '@nestjs/testing';
+import { INestApplication } from '@nestjs/common';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+import Redis from 'ioredis-mock';
+
+export class TestEnvironment {
+  private mongoServer: MongoMemoryServer;
+  private redisClient: Redis;
+  private app: INestApplication;
+
+  async setup(): Promise<void> {
+    // Start MongoDB container
+    this.mongoServer = await MongoMemoryServer.create();
+    const mongoUri = this.mongoServer.getUri();
+
+    // Start Redis container
+    this.redisClient = new Redis();
+
+    // Create test app
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    })
+      .overrideProvider('DATABASE_CONNECTION')
+      .useValue(mongoUri)
+      .overrideProvider('REDIS_CLIENT')
+      .useValue(this.redisClient)
+      .compile();
+
+    this.app = moduleFixture.createNestApplication();
+    await this.app.init();
+  }
+
+  async teardown(): Promise<void> {
+    await this.app.close();
+    await this.mongoServer.stop();
+    await this.redisClient.disconnect();
+  }
+
+  getApp(): INestApplication {
+    return this.app;
+  }
+}
+```
+
+## Test Structure
+
+### File Organization
+
+```
+test/
+├── setup.ts                    # Test environment setup
+├── fixtures/
+│   ├── index.ts               # Fixture exports
+│   ├── user.fixture.ts        # User fixtures
+│   ├── event.fixture.ts       # Event fixtures
+│   ├── ticket.fixture.ts      # Ticket fixtures
+│   └── country.fixture.ts     # Country fixtures
+├── mocks/
+│   ├── mail.service.ts        # Email service mocks
+│   └── payment.service.ts     # Payment service mocks
+└── {feature}.e2e-spec.ts      # Feature-specific tests
+```
+
+### Test File Structure
+
+```typescript
+describe('Feature (e2e)', () => {
+  let app: INestApplication;
+  let testEnv: TestEnvironment;
+
+  beforeAll(async () => {
+    testEnv = new TestEnvironment();
+    await testEnv.setup();
+    app = testEnv.getApp();
+  });
+
+  afterAll(async () => {
+    await testEnv.teardown();
+  });
+
+  beforeEach(async () => {
+    // Clear database between tests
+    await clearDatabase();
+  });
+
+  describe('POST /feature/endpoint', () => {
+    it('should perform action successfully', async () => {
+      // Test implementation
+    });
+  });
+});
+```
+
+## Fixture Patterns
+
+### Minimal Fixture Design
+
+```typescript
+// test/fixtures/user.fixture.ts
+export class UserFixture {
+  static async createMinimalUser(
+    userModel: Model<UserEntity>,
+    overrides: Partial<UserEntity> = {},
+  ): Promise<UserEntity> {
+    return userModel.create({
+      email: `test-${Date.now()}@example.com`,
+      password: 'hashedPassword123',
+      firstName: 'Test',
+      lastName: 'User',
+      isEmailVerified: true,
+      ...overrides,
+    });
+  }
+
+  static async createUserWithRole(
+    userModel: Model<UserEntity>,
+    role: UserRole,
+  ): Promise<UserEntity> {
+    return this.createMinimalUser(userModel, { role });
+  }
+}
+```
+
+### Event Fixtures
+
+```typescript
+// test/fixtures/event.fixture.ts
+export class EventFixture {
+  static async createMinimalEvent(
+    eventModel: Model<EventEntity>,
+    overrides: Partial<EventEntity> = {},
+  ): Promise<EventEntity> {
+    return eventModel.create({
+      name: `Test Event ${Date.now()}`,
+      description: 'Test event description',
+      startDate: new Date(Date.now() + 86400000), // Tomorrow
+      endDate: new Date(Date.now() + 172800000), // Day after tomorrow
+      location: {
+        name: 'Test Venue',
+        address: '123 Test St',
+        coordinates: { lat: -34.6037, lng: -58.3816 },
+      },
+      status: EventStatus.ACTIVE,
+      ...overrides,
+    });
+  }
+}
+```
+
+### Ticket Fixtures
+
+```typescript
+// test/fixtures/ticket.fixture.ts
+export class TicketFixture {
+  static async createPaidTicket(
+    ticketModel: Model<TicketEntity>,
+    eventId: string,
+    price: number,
+    overrides: Partial<TicketEntity> = {},
+  ): Promise<TicketEntity> {
+    return ticketModel.create({
+      eventId,
+      name: 'General Admission',
+      price,
+      quantity: 100,
+      availableQuantity: 100,
+      type: TicketType.PAID,
+      status: TicketStatus.ACTIVE,
+      ...overrides,
+    });
+  }
+
+  static async createFreeTicket(
+    ticketModel: Model<TicketEntity>,
+    eventId: string,
+    overrides: Partial<TicketEntity> = {},
+  ): Promise<TicketEntity> {
+    return ticketModel.create({
+      eventId,
+      name: 'Free Ticket',
+      price: 0,
+      quantity: 50,
+      availableQuantity: 50,
+      type: TicketType.FREE,
+      status: TicketStatus.ACTIVE,
+      ...overrides,
+    });
+  }
+}
+```
+
+## Test Patterns
+
+### 1. Happy Path Testing
+
+```typescript
+describe('Purchase (e2e)', () => {
+  describe('POST /purchase/orders', () => {
+    it('should create order successfully', async () => {
+      // Arrange
+      const user = await UserFixture.createMinimalUser(userModel);
+      const event = await EventFixture.createMinimalEvent(eventModel);
+      const ticket = await TicketFixture.createPaidTicket(
+        ticketModel,
+        event._id,
+        1000,
+      );
+
+      const createOrderDto = {
+        tickets: [{ ticketId: ticket._id, quantity: 1 }],
+      };
+
+      // Act
+      const response = await request(app.getHttpServer())
+        .post('/purchase/orders')
+        .set('Authorization', `Bearer ${generateJwtToken(user)}`)
+        .send(createOrderDto)
+        .expect(201);
+
+      // Assert
+      expect(response.body).toMatchObject({
+        id: expect.any(String),
+        userId: user._id.toString(),
+        status: 'PENDING',
+        totalAmount: 1000,
+        tickets: expect.arrayContaining([
+          expect.objectContaining({
+            ticketId: ticket._id.toString(),
+            quantity: 1,
+            price: 1000,
+          }),
+        ]),
+      });
+
+      // Verify database state
+      const order = await orderModel.findById(response.body.id);
+      expect(order).toBeDefined();
+      expect(order.status).toBe(OrderStatus.PENDING);
+    });
+  });
+});
+```
+
+### 2. Error Path Testing
+
+```typescript
+describe('POST /purchase/orders', () => {
+  it('should return 400 when ticket is not available', async () => {
+    // Arrange
+    const user = await UserFixture.createMinimalUser(userModel);
+    const event = await EventFixture.createMinimalEvent(eventModel);
+    const ticket = await TicketFixture.createPaidTicket(
+      ticketModel,
+      event._id,
+      1000,
+      { availableQuantity: 0 }, // No tickets available
+    );
+
+    const createOrderDto = {
+      tickets: [{ ticketId: ticket._id, quantity: 1 }],
+    };
+
+    // Act & Assert
+    const response = await request(app.getHttpServer())
+      .post('/purchase/orders')
+      .set('Authorization', `Bearer ${generateJwtToken(user)}`)
+      .send(createOrderDto)
+      .expect(400);
+
+    expect(response.body).toMatchObject({
+      message: 'Insufficient ticket availability',
+      error: 'Bad Request',
+    });
+  });
+
+  it('should return 401 when user is not authenticated', async () => {
+    // Arrange
+    const createOrderDto = {
+      tickets: [{ ticketId: 'invalid-id', quantity: 1 }],
+    };
+
+    // Act & Assert
+    await request(app.getHttpServer())
+      .post('/purchase/orders')
+      .send(createOrderDto)
+      .expect(401);
+  });
+});
+```
+
+### 3. Validation Testing
+
+```typescript
+describe('POST /purchase/orders', () => {
+  it('should validate required fields', async () => {
+    // Arrange
+    const user = await UserFixture.createMinimalUser(userModel);
+    const invalidDto = {
+      tickets: [], // Empty tickets array
+    };
+
+    // Act & Assert
+    const response = await request(app.getHttpServer())
+      .post('/purchase/orders')
+      .set('Authorization', `Bearer ${generateJwtToken(user)}`)
+      .send(invalidDto)
+      .expect(400);
+
+    expect(response.body.message).toContain('tickets should not be empty');
+  });
+
+  it('should validate ticket quantity limits', async () => {
+    // Arrange
+    const user = await UserFixture.createMinimalUser(userModel);
+    const event = await EventFixture.createMinimalEvent(eventModel);
+    const ticket = await TicketFixture.createPaidTicket(
+      ticketModel,
+      event._id,
+      1000,
+    );
+
+    const invalidDto = {
+      tickets: [{ ticketId: ticket._id, quantity: 11 }], // Exceeds limit
+    };
+
+    // Act & Assert
+    const response = await request(app.getHttpServer())
+      .post('/purchase/orders')
+      .set('Authorization', `Bearer ${generateJwtToken(user)}`)
+      .send(invalidDto)
+      .expect(400);
+
+    expect(response.body.message).toContain('Maximum 10 tickets per order');
+  });
+});
+```
+
+## Test Utilities
+
+### Authentication Helper
+
+```typescript
+// test/utils/auth.helper.ts
+export function generateJwtToken(user: UserEntity): string {
+  const payload = {
+    sub: user._id.toString(),
+    email: user.email,
+    role: user.role,
+  };
+
+  return jwt.sign(payload, process.env.JWT_SECRET || 'test-secret');
+}
+
+export async function createAuthenticatedUser(
+  userModel: Model<UserEntity>,
+): Promise<{ user: UserEntity; token: string }> {
+  const user = await UserFixture.createMinimalUser(userModel);
+  const token = generateJwtToken(user);
+  return { user, token };
+}
+```
+
+### Database Helper
+
+```typescript
+// test/utils/database.helper.ts
+export async function clearDatabase(): Promise<void> {
+  const collections = await mongoose.connection.db.collections();
+
+  for (const collection of collections) {
+    await collection.deleteMany({});
+  }
+}
+
+export async function seedTestData(): Promise<void> {
+  // Create minimal test data needed for all tests
+  const country = await CountryFixture.createArgentinaCountry(countryModel);
+  // Add other essential test data
+}
+```
+
+## Performance Considerations
+
+### 1. Parallel Execution
+
+```typescript
+// jest.config.js
+module.exports = {
+  maxWorkers: 1, // Ensure database isolation
+  testTimeout: 60000, // 60 seconds for container startup
+  setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],
+};
+```
+
+### 2. Fast Startup
+
+```typescript
+// Reuse containers across test suites
+let globalTestEnv: TestEnvironment;
+
+beforeAll(async () => {
+  if (!globalTestEnv) {
+    globalTestEnv = new TestEnvironment();
+    await globalTestEnv.setup();
+  }
+  app = globalTestEnv.getApp();
+});
+
+afterAll(async () => {
+  // Only teardown when all tests are complete
+  if (globalTestEnv) {
+    await globalTestEnv.teardown();
+  }
+});
+```
+
+## Test Coverage Requirements
+
+### 1. Critical Paths
+
+- **Authentication**: Login, registration, token validation
+- **Authorization**: Role-based access control
+- **Data Operations**: CRUD operations for all entities
+- **Business Logic**: Complex business rules and workflows
+- **Error Handling**: All error scenarios and edge cases
+
+### 2. Integration Points
+
+- **External Services**: Payment processing, email sending
+- **Database Operations**: Complex queries, transactions
+- **Caching**: Redis operations and cache invalidation
+- **File Operations**: Upload, download, image processing
+
+## Best Practices
+
+### 1. Test Isolation
+
+- **Independent Tests**: Each test should be independent
+- **Clean State**: Clear database between tests
+- **No Side Effects**: Tests shouldn't affect each other
+- **Proper Cleanup**: Clean up resources after tests
+
+### 2. Readable Tests
+
+- **Descriptive Names**: Clear test descriptions
+- **Arrange-Act-Assert**: Follow AAA pattern
+- **Minimal Setup**: Only create necessary test data
+- **Clear Assertions**: Explicit and meaningful assertions
+
+### 3. Maintainable Tests
+
+- **Reusable Fixtures**: Create reusable fixture methods
+- **Helper Functions**: Extract common test logic
+- **Consistent Patterns**: Follow established patterns
+- **Documentation**: Document complex test scenarios
+
+## Common Patterns
+
+### 1. Testing Protected Endpoints
+
+```typescript
+describe('Protected Endpoint', () => {
+  it('should require authentication', async () => {
+    await request(app.getHttpServer()).get('/protected-endpoint').expect(401);
+  });
+
+  it('should require proper authorization', async () => {
+    const user = await UserFixture.createUserWithRole(userModel, UserRole.USER);
+    const token = generateJwtToken(user);
+
+    await request(app.getHttpServer())
+      .get('/admin-endpoint')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(403);
+  });
+});
+```
+
+### 2. Testing Database State
+
+```typescript
+it('should update database correctly', async () => {
+  // Arrange
+  const user = await UserFixture.createMinimalUser(userModel);
+
+  // Act
+  await request(app.getHttpServer())
+    .put(`/users/${user._id}`)
+    .set('Authorization', `Bearer ${generateJwtToken(user)}`)
+    .send({ firstName: 'Updated' })
+    .expect(200);
+
+  // Assert
+  const updatedUser = await userModel.findById(user._id);
+  expect(updatedUser.firstName).toBe('Updated');
+});
+```
+
+### 3. Testing Error Responses
+
+```typescript
+it('should return proper error format', async () => {
+  const response = await request(app.getHttpServer())
+    .post('/invalid-endpoint')
+    .send({})
+    .expect(400);
+
+  expect(response.body).toMatchObject({
+    statusCode: 400,
+    message: expect.any(String),
+    error: 'Bad Request',
+    timestamp: expect.any(String),
+    path: '/invalid-endpoint',
+  });
+});
+```
+
+---
+
+**Remember**: E2E tests should test real behavior with minimal setup. Focus on critical user paths and ensure tests are fast, reliable, and maintainable.
+description:
+globs:
+alwaysApply: false
+
+---

@@ -1,0 +1,246 @@
+---
+alwaysApply: true
+---
+
+# Backend Rules Index
+
+This index provides a comprehensive overview of all available Cursor rules for backend development in the Bombo project. Each rule defines specific patterns, practices, and requirements for different aspects of backend development with a focus on small iterations and deep analysis.
+
+## Quick Reference
+
+### 🎯 **When to Use Each Rule**
+
+- **Feature Development**: When building new API features or endpoints
+- **E2E Testing**: When creating comprehensive end-to-end tests
+- **Refactoring**: When improving existing code structure and quality
+- **Module Creation**: When creating new NestJS modules
+- **Service Development**: When building business logic services
+- **Database Operations**: When working with MongoDB schemas and repositories
+- **API Design**: When designing REST endpoints and DTOs
+- **Error Handling**: When implementing error management and validation
+- **Performance**: When optimizing code and database queries
+
+---
+
+## Available Rules
+
+### 1. Feature Development Guide
+
+**File**: [feature-development.mdc](mdc:cursor/be-rules/feature-development.mdc)
+
+**Purpose**: Defines the iterative approach to feature development with deep analysis and small iterations.
+
+**Key Features**:
+
+- 🎯 **Analysis First**: Deep analysis before implementation
+- 📝 **Small Iterations**: Break features into manageable chunks
+- 🔧 **Incremental Development**: Build and test incrementally
+- 🧪 **Test-Driven**: Write tests before implementation
+- 📦 **Documentation**: Comprehensive documentation at each step
+
+**When to Use**: When developing new features, endpoints, or business logic.
+
+### 2. E2E Testing Guide
+
+**File**: [e2e-testing.mdc](mdc:cursor/be-rules/e2e-testing.mdc)
+
+**Purpose**: Defines comprehensive end-to-end testing patterns with testcontainers and minimal fixtures.
+
+**Key Features**:
+
+- 🎯 **Testcontainers**: Isolated testing environment
+- 📝 **Minimal Fixtures**: Only create necessary test data
+- 🔧 **Real Database**: Test against actual MongoDB/Redis
+- 🧪 **Comprehensive Coverage**: Test all critical paths
+- 📦 **Fast Execution**: Parallel test execution
+
+**When to Use**: When creating or modifying end-to-end tests.
+
+### 3. Refactoring Guide
+
+**File**: [refactoring.mdc](mdc:cursor/be-rules/refactoring.mdc)
+
+**Purpose**: Defines systematic refactoring approach with analysis and incremental improvements.
+
+**Key Features**:
+
+- 🎯 **Analysis Phase**: Deep code analysis before changes
+- 📝 **Incremental Changes**: Small, safe refactoring steps
+- 🔧 **Test Coverage**: Maintain or improve test coverage
+- 🧪 **Validation**: Verify changes don't break functionality
+- 📦 **Documentation**: Update documentation with changes
+
+**When to Use**: When improving existing code structure, performance, or maintainability.
+
+### 4. Module Creation Guide
+
+**File**: [module-creation.mdc](mdc:cursor/be-rules/module-creation.mdc)
+
+**Purpose**: Defines the standard patterns for creating NestJS modules with proper structure and organization.
+
+**Key Features**:
+
+- 🎯 **Module Structure**: Required file organization and patterns
+- 📝 **Dependency Injection**: Proper DI patterns and providers
+- 🔧 **Controller/Service Pattern**: Clear separation of concerns
+- 🧪 **Testing Setup**: Module-specific testing patterns
+- 📦 **Documentation**: Comprehensive module documentation
+
+**When to Use**: When creating new NestJS modules or organizing existing code.
+
+### 5. Service Development Guide
+
+**File**: [service-development.mdc](mdc:cursor/be-rules/service-development.mdc)
+
+**Purpose**: Defines patterns for building robust business logic services with proper error handling and validation.
+
+**Key Features**:
+
+- 🎯 **Business Logic**: Clear separation of business rules
+- 📝 **Error Handling**: Comprehensive error management
+- 🔧 **Validation**: Input validation and sanitization
+- 🧪 **Testing**: Service-specific testing patterns
+- 📦 **Performance**: Query optimization and caching
+
+**When to Use**: When building business logic, data processing, or external integrations.
+
+### 6. Database Operations Guide
+
+**File**: [database-operations.mdc](mdc:cursor/be-rules/database-operations.mdc)
+
+**Purpose**: Defines patterns for MongoDB operations, schema design, and repository patterns.
+
+**Key Features**:
+
+- 🎯 **Schema Design**: MongoDB schema patterns and validation
+- 📝 **Repository Pattern**: Data access layer organization
+- 🔧 **Query Optimization**: Efficient database queries
+- 🧪 **Indexing**: Proper index strategy
+- 📦 **Migrations**: Database migration patterns
+
+**When to Use**: When working with database schemas, queries, or data access.
+
+### 7. API Design Guide
+
+**File**: [api-design.mdc](mdc:cursor/be-rules/api-design.mdc)
+
+**Purpose**: Defines REST API design patterns, DTOs, and endpoint organization.
+
+**Key Features**:
+
+- 🎯 **REST Principles**: Proper REST API design
+- 📝 **DTO Patterns**: Request/response data transfer objects
+- 🔧 **Validation**: Input validation and sanitization
+- 🧪 **Documentation**: API documentation standards
+- 📦 **Versioning**: API versioning strategies
+
+**When to Use**: When designing new endpoints or modifying existing APIs.
+
+### 8. Error Handling Guide
+
+**File**: [error-handling.mdc](mdc:cursor/be-rules/error-handling.mdc)
+
+**Purpose**: Defines comprehensive error handling patterns and validation strategies.
+
+**Key Features**:
+
+- 🎯 **Error Types**: Custom error classes and types
+- 📝 **Validation**: Input validation and sanitization
+- 🔧 **Logging**: Proper error logging and monitoring
+- 🧪 **User Experience**: User-friendly error messages
+- 📦 **Recovery**: Error recovery and fallback strategies
+
+**When to Use**: When implementing error handling, validation, or user feedback.
+
+### 9. Performance Optimization Guide
+
+**File**: [performance-optimization.mdc](mdc:cursor/be-rules/performance-optimization.mdc)
+
+**Purpose**: Defines performance optimization patterns for code and database operations.
+
+**Key Features**:
+
+- 🎯 **Query Optimization**: Database query performance
+- 📝 **Caching Strategies**: Redis and in-memory caching
+- 🔧 **Code Optimization**: Algorithm and code efficiency
+- 🧪 **Monitoring**: Performance monitoring and metrics
+- 📦 **Load Testing**: Performance testing strategies
+
+**When to Use**: When optimizing performance, database queries, or system resources.
+
+---
+
+## Rule Dependencies
+
+### Primary Dependencies
+
+- **Feature Development** → **Module Creation** (for structure)
+- **Feature Development** → **Service Development** (for business logic)
+- **Feature Development** → **API Design** (for endpoints)
+- **E2E Testing** → **Feature Development** (for test scenarios)
+
+### Secondary Dependencies
+
+- **All Rules** → **Error Handling** (for robust code)
+- **All Rules** → **Performance Optimization** (for efficiency)
+- **All Rules** → **Database Operations** (for data access)
+
+---
+
+## Quick Start Workflows
+
+### Developing a New Feature
+
+1. **Feature Development**: Plan and analyze the feature
+2. **Module Creation**: Create or identify the target module
+3. **Service Development**: Build business logic services
+4. **API Design**: Design REST endpoints and DTOs
+5. **Database Operations**: Create schemas and repositories
+6. **E2E Testing**: Create comprehensive tests
+7. **Error Handling**: Implement proper error management
+8. **Performance Optimization**: Optimize for efficiency
+
+### Refactoring Existing Code
+
+1. **Refactoring**: Analyze current code structure
+2. **Module Creation**: Reorganize into proper modules
+3. **Service Development**: Extract and improve business logic
+4. **Database Operations**: Optimize database operations
+5. **Error Handling**: Improve error management
+6. **Performance Optimization**: Optimize performance
+7. **E2E Testing**: Update and improve tests
+
+---
+
+## Rule Enforcement
+
+All contributors must follow these rules when working on the backend. The rules are designed to ensure:
+
+- **Quality**: High-quality, maintainable code
+- **Consistency**: Uniform patterns across the codebase
+- **Testability**: Comprehensive test coverage
+- **Performance**: Efficient and scalable solutions
+- **Reliability**: Robust error handling and validation
+- **Documentation**: Clear and comprehensive documentation
+
+---
+
+## Small Iterations Philosophy
+
+All rules emphasize the importance of:
+
+1. **Deep Analysis**: Understand requirements and constraints before implementation
+2. **Small Steps**: Break work into manageable, testable chunks
+3. **Incremental Development**: Build and validate incrementally
+4. **Continuous Testing**: Test at every step
+5. **Documentation**: Document decisions and changes
+6. **Review**: Regular code reviews and validation
+
+---
+
+**Remember**: This index serves as the central documentation hub for all backend development conventions. Always refer to specific rules for detailed guidance and follow the small iterations philosophy for successful development.
+description:
+globs:
+alwaysApply: false
+
+---
