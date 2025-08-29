@@ -1,0 +1,78 @@
+Table USER_PROFILES {
+  id uuid [pk]
+  user_id uuid [ref: > USERS.id]
+  dni varchar
+  configs text
+  birth_date date
+}
+Enum USER_TYPE {
+  customer
+  ambassador
+  organizer
+  admin
+}
+Table USERS {
+  id uuid [pk]
+  user_type USER_TYPE
+  auth varchar
+  session_management varchar
+  permissions text
+  google_id varchar
+  apple_id varchar
+}
+Table ORDERS {
+  id uuid [pk]
+  user_id uuid [ref: > USERS.id]
+  amount decimal
+  service varchar
+  total decimal
+  date datetime
+  ambassador_id uuid
+}
+Table PAYMENTS {
+  id uuid [pk]
+  order_id uuid [ref: > ORDERS.id]
+  amount decimal
+  platform varchar
+  date datetime
+  status varchar
+}
+Table MEMBERSHIPS {
+  id uuid [pk]
+  organizer_id uuid [ref: > USERS.id]
+}
+Table ACTIVITIES {
+  id uuid [pk]
+  organizer_id uuid [ref: > USERS.id]
+  category_id uuid [ref: > CATEGORIES.id]
+  date datetime
+  description text
+  banner varchar
+  location varchar
+  start_date datetime
+  end_date datetime
+  requires_documentation bool
+  status varchar
+  badge varchar
+}
+Table ACCESS_TYPES {
+  id uuid [pk]
+  activity_id uuid [ref: > ACTIVITIES.id]
+  price decimal
+  quantity int
+  transferable bool
+  visible bool
+}
+Table ADDONS {
+  id uuid [pk]
+  activity_id uuid [ref: > ACTIVITIES.id]
+  price decimal
+  quantity int
+  transferable bool
+  visible bool
+  type varchar
+}
+Table CATEGORIES {
+  id uuid [pk]
+  name varchar
+}

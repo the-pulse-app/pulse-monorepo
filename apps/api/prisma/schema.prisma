@@ -1,4 +1,5 @@
-// This is your Prisma schema file,
+// Main Prisma schema for PostgreSQL
+// This is the primary schema for core business logic (users, orders, activities, etc.)
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
@@ -6,31 +7,167 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
 }
 
-// Example models - you can modify these based on your needs
+enum UserType {
+  customer
+  ambassador
+  organizer
+  admin
+}
+
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  posts     Post[]
+  id                String   @id @default(uuid()) @db.Uuid
+  userType          UserType
+  auth              String?
+  sessionManagement String?
+  permissions       String?
+  googleId          String?  @map("google_id")
+  appleId           String?  @map("apple_id")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  profile          UserProfile?
+  orders           Order[]
+  ambassadorOrders Order[]      @relation("AmbassadorOrders")
+  memberships      Membership[]
+  activities       Activity[]
 
   @@map("users")
 }
 
-model Post {
-  id        String   @id @default(cuid())
-  title     String
-  content   String?
-  published Boolean  @default(false)
-  authorId  String
-  author    User     @relation(fields: [authorId], references: [id])
+model UserProfile {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @unique @map("user_id") @db.Uuid
+  dni       String?
+  configs   String?
+  birthDate DateTime? @map("birth_date") @db.Date
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model Order {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  amount       Decimal  @db.Decimal(10, 2)
+  service      String
+  total        Decimal  @db.Decimal(10, 2)
+  date         DateTime
+  ambassadorId String?  @map("ambassador_id") @db.Uuid
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ambassador User?     @relation("AmbassadorOrders", fields: [ambassadorId], references: [id])
+  payments   Payment[]
+
+  @@map("orders")
+}
+
+model Payment {
+  id        String   @id @default(uuid()) @db.Uuid
+  orderId   String   @map("order_id") @db.Uuid
+  amount    Decimal  @db.Decimal(10, 2)
+  platform  String
+  date      DateTime
+  status    String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@map("posts")
+  // Relations
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+model Membership {
+  id          String   @id @default(uuid()) @db.Uuid
+  organizerId String   @map("organizer_id") @db.Uuid
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  organizer User @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  @@map("memberships")
+}
+
+model Category {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  activities Activity[]
+
+  @@map("categories")
+}
+
+model Activity {
+  id                    String   @id @default(uuid()) @db.Uuid
+  organizerId           String   @map("organizer_id") @db.Uuid
+  categoryId            String   @map("category_id") @db.Uuid
+  date                  DateTime
+  description           String?
+  banner                String?
+  location              String?
+  startDate             DateTime @map("start_date")
+  endDate               DateTime @map("end_date")
+  requiresDocumentation Boolean  @default(false) @map("requires_documentation")
+  status                String
+  badge                 String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  // Relations
+  organizer   User         @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  category    Category     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  accessTypes AccessType[]
+  addons      Addon[]
+
+  @@map("activities")
+}
+
+model AccessType {
+  id           String   @id @default(uuid()) @db.Uuid
+  activityId   String   @map("activity_id") @db.Uuid
+  price        Decimal  @db.Decimal(10, 2)
+  quantity     Int
+  transferable Boolean  @default(false)
+  visible      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@map("access_types")
+}
+
+model Addon {
+  id           String   @id @default(uuid()) @db.Uuid
+  activityId   String   @map("activity_id") @db.Uuid
+  price        Decimal  @db.Decimal(10, 2)
+  quantity     Int
+  transferable Boolean  @default(false)
+  visible      Boolean  @default(true)
+  type         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@map("addons")
 }

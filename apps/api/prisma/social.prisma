@@ -1,0 +1,16 @@
+// Social Prisma schema for MongoDB
+// This will be used for social features like posts, comments, likes, etc.
+// For now, it's empty but will be populated when we add MongoDB support
+
+generator socialClient {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/social-client"
+}
+
+datasource socialDb {
+  provider = "mongodb"
+  url      = env("SOCIAL_DATABASE_URL")
+}
+
+// Social models will be added here when we implement MongoDB
+// For now, this is a placeholder schema
