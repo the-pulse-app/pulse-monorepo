@@ -1,26 +1,75 @@
-# Turborepo starter
+# Pulse Monorepo
 
-This Turborepo starter is maintained by the Turborepo core team.
+A full-stack application monorepo built with Turborepo, featuring API, web dashboard, mobile app, and MCP server.
 
-## Using this example
+## Installation
 
-Run the following command:
+Install all dependencies for the entire monorepo:
 
-```sh
-npx create-turbo@latest
+```bash
+pnpm install
+```
+
+## Development Commands
+
+### Start All Apps
+```bash
+# Start all apps in development mode
+pnpm dev
+```
+
+### Start Individual Apps
+```bash
+# API (NestJS)
+pnpm dev --filter=api
+
+# Dashboard (React + Vite)
+pnpm dev --filter=dashboard
+
+# Mobile App (React Native + Expo)
+pnpm dev --filter=app
+
+# MCP Server
+pnpm dev --filter=mcp
+```
+
+### Build Commands
+```bash
+# Build all apps
+pnpm build
+
+# Build specific app
+pnpm build --filter=api
+pnpm build --filter=dashboard
+```
+
+### Other Commands
+```bash
+# Lint all apps
+pnpm lint
+
+# Type checking
+pnpm check-types
+
+# Format code
+pnpm format
 ```
 
 ## What's inside?
 
 This Turborepo includes the following packages/apps:
 
-### Apps and Packages
+### Apps
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+- `api`: NestJS API server with Prisma ORM
+- `dashboard`: React dashboard with Vite, TanStack Query, and Tailwind CSS
+- `app`: React Native mobile app with Expo and custom design system
+- `mcp`: Model Context Protocol server
+
+### Packages
+
+- `@pulse/shared`: Shared utilities and types across apps
+- Design system components and tokens (in mobile app)
 
 Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
 
