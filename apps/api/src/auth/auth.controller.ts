@@ -7,15 +7,20 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
+import { ConfigService } from '@nestjs/config';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @Get('login/google')
   async signInWithGoogle(@Req() req: Request, @Res() res: Response) {
+    const apiUrl = this.configService.get<string>('API_URL');
     const { data, error } = await this.authService.signInWithGoogle(
-      'http://localhost:3000/auth/callback',
+      `${apiUrl}/auth/callback`,
       req,
       res,
     );

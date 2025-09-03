@@ -26,13 +26,6 @@ export class UserService {
         },
       });
 
-      await this.prisma.userProfile.create({
-        data: {
-          userId: newUser.id,
-          // email: email,
-        },
-      });
-
       return newUser;
     } catch (error) {
       if (
@@ -55,12 +48,4 @@ export class UserService {
       },
     });
   }
-
-  // async findUserByEmail(email: string): Promise<UserProfile | null> {
-  //   return this.prisma.userProfile.findUnique({
-  //     where: {
-  //       email: email,
-  //     },
-  //   });
-  // }
 }

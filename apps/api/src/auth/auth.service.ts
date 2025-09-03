@@ -16,7 +16,7 @@ export class AuthService {
     private readonly userService: UserService,
   ) {}
 
-  async signInWithGoogle(redirectTo: string, req: Request, res: Response) {
+  private createSupabaseClient(req: Request, res: Response) {
     const supabaseUrl = this.configService.get<string>('SUPABASE_URL');
     const supabaseAnonKey = this.configService.get<string>('SUPABASE_ANON_KEY');
 
@@ -24,7 +24,7 @@ export class AuthService {
       throw new InternalServerErrorException('Missing Supabase credentials.');
     }
 
-    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+    return createServerClient(supabaseUrl, supabaseAnonKey, {
       cookies: {
         get: (name) => {
           const cookies = req.cookies as { [key: string]: string | undefined };
@@ -38,6 +38,10 @@ export class AuthService {
         },
       },
     });
+  }
+
+  async signInWithGoogle(redirectTo: string, req: Request, res: Response) {
+    const supabase = this.createSupabaseClient(req, res);
 
     return supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -48,35 +52,12 @@ export class AuthService {
   }
 
   async handleAuthCallback(reqUrl: string, req: Request, res: Response) {
-    const supabaseUrl = this.configService.get<string>('SUPABASE_URL');
-    const supabaseAnonKey = this.configService.get<string>('SUPABASE_ANON_KEY');
-
-    if (!supabaseUrl || !supabaseAnonKey) {
-      throw new InternalServerErrorException('Missing Supabase credentials.');
-    }
-
     const url = new URL(reqUrl, `http://${req.headers.host}`);
     const code = url.searchParams.get('code');
     const next = url.searchParams.get('next') ?? '/';
 
     if (code) {
-      const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
-        cookies: {
-          get: (name) => {
-            const cookies = req.cookies as {
-              [key: string]: string | undefined;
-            };
-            return cookies[name] ?? null;
-          },
-          set: (name, value, options) => {
-            res.cookie(name, value, options);
-          },
-          remove: (name, options) => {
-            res.clearCookie(name, options);
-          },
-        },
-      });
-
+      const supabase = this.createSupabaseClient(req, res);
       const { data: sessionData, error: sessionError } =
         await supabase.auth.exchangeCodeForSession(code);
 
