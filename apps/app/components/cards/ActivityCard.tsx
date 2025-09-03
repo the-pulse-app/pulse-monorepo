@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import { Text } from '../../design-system';
+import { spacing, Text } from '../../design-system';
 
 interface ActivityCardProps {
   activity: {
@@ -38,14 +38,11 @@ export default function ActivityCard({ activity, onPress }: ActivityCardProps) {
         </View>
 
         <View style={styles.info}>
-          <Text variant="h2" color="inverse" style={styles.title}>
+          <Text variant="h2" color="brand">
             {activity.title}
           </Text>
-          <Text variant="body1" color="inverse" style={styles.location}>
+          <Text variant="body2" color="inverse" style={styles.location}>
             {activity.location}
-          </Text>
-          <Text variant="body2" color="inverse" style={styles.fullDate}>
-            {activity.fullDate}
           </Text>
         </View>
       </View>
@@ -57,7 +54,7 @@ const styles = StyleSheet.create({
   card: {
     height: 200,
     marginBottom: 16,
-    borderRadius: 12,
+    borderRadius: 14,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -65,13 +62,18 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  dateBadge: {
+  overlay: {
+    flexDirection: 'row',
     position: 'absolute',
-    top: 16,
-    left: 16,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    paddingHorizontal: spacing[2],
+    paddingVertical: spacing[4],
+  },
+  dateBadge: {
     paddingHorizontal: 12,
-    paddingVertical: 8,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
@@ -88,31 +90,11 @@ const styles = StyleSheet.create({
     opacity: 0.9,
     marginTop: -2,
   },
-  overlay: {
-    flexDirection: 'row',
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    padding: 20,
-  },
   info: {
     flex: 1,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '700',
-    marginBottom: 4,
+    marginLeft: spacing[6],
   },
   location: {
     fontWeight: '600',
-    marginBottom: 4,
-    opacity: 0.9,
-  },
-  fullDate: {
-    fontSize: 12,
-    fontWeight: '500',
-    opacity: 0.8,
   },
 });
