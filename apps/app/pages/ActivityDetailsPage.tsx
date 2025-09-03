@@ -10,7 +10,7 @@ import {
   Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, Text } from '../design-system';
+import { colors, Text, spacing, shadows, borderRadius } from '../design-system';
 import { Button } from '../components';
 
 const { height } = Dimensions.get('window');
@@ -35,44 +35,6 @@ export default function ActivityDetailsPage({
   const slideAnim = useRef(new Animated.Value(300)).current; // Start off-screen to the right
   const opacityAnim = useRef(new Animated.Value(0)).current;
 
-  useEffect(() => {
-    // Slide in animation when component mounts
-    console.log('ActivityDetailsPage: Starting slide-in animation');
-    Animated.parallel([
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 300,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacityAnim, {
-        toValue: 1,
-        duration: 300,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      console.log('ActivityDetailsPage: Slide-in animation completed');
-    });
-  }, [slideAnim, opacityAnim]);
-
-  const handleBack = () => {
-    // Slide out animation before calling onBack
-    console.log('ActivityDetailsPage: Starting slide-out animation');
-    Animated.parallel([
-      Animated.timing(slideAnim, {
-        toValue: 300,
-        duration: 250,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacityAnim, {
-        toValue: 0,
-        duration: 250,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      console.log('ActivityDetailsPage: Slide-out animation completed');
-      onBack?.();
-    });
-  };
   const eventData = {
     id: '1',
     title: 'Social Run',
@@ -96,175 +58,157 @@ export default function ActivityDetailsPage({
   };
 
   return (
-    <Animated.View
-      style={[
-        styles.animatedContainer,
-        {
-          transform: [{ translateX: slideAnim }],
-          opacity: opacityAnim,
-        },
-      ]}
-    >
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={handleBack} style={styles.headerButton}>
-            <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={onShare} style={styles.headerButton}>
-            <Ionicons
-              name="share-outline"
-              size={24}
-              color={colors.neutral[0]}
-            />
-          </TouchableOpacity>
-        </View>
-        <ScrollView
-          style={styles.scrollView}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Fixed Header */}
+    <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={onBack} style={styles.headerButton}>
+          <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={onShare} style={styles.headerButton}>
+          <Ionicons name="share-outline" size={24} color={colors.neutral[0]} />
+        </TouchableOpacity>
+      </View>
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Fixed Header */}
 
-          {/* Hero Image */}
-          <View style={styles.heroContainer}>
+        {/* Hero Image */}
+        <View style={styles.heroContainer}>
+          <Image
+            source={{ uri: eventData.heroImage }}
+            style={styles.heroImage}
+            resizeMode="cover"
+          />
+
+          {/* Event Info Card Overlay */}
+          <View style={styles.eventCard}>
+            <View style={styles.eventInfo}>
+              <View style={styles.eventLeft}>
+                <Text variant="h1" color="inverse">
+                  {eventData.title}
+                </Text>
+                <Text variant="label-medium" color="muted">
+                  {eventData.time}, {eventData.location}
+                </Text>
+                <Text variant="h2" color="brand">
+                  {eventData.price}
+                </Text>
+              </View>
+              <View style={styles.eventRight}>
+                <Image
+                  source={{ uri: eventData.mapThumbnail }}
+                  style={styles.mapThumbnail}
+                  resizeMode="cover"
+                />
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Host Information */}
+        <View style={styles.hostSection}>
+          <View style={styles.hostInfo}>
             <Image
-              source={{ uri: eventData.heroImage }}
-              style={styles.heroImage}
+              source={{ uri: eventData.host.profileImage }}
+              style={styles.hostProfileImage}
               resizeMode="cover"
             />
-
-            {/* Event Info Card Overlay */}
-            <View style={styles.eventCard}>
-              <View style={styles.eventInfo}>
-                <View style={styles.eventLeft}>
-                  <Text variant="h1" color="inverse" style={styles.eventTitle}>
-                    {eventData.title}
-                  </Text>
-                  <Text
-                    variant="body1"
-                    color="inverse"
-                    style={styles.eventTimeLocation}
-                  >
-                    {eventData.time}, {eventData.location}
-                  </Text>
-                  <Text variant="h2" color="primary" style={styles.eventPrice}>
-                    {eventData.price}
-                  </Text>
-                </View>
-                <View style={styles.eventRight}>
-                  <Image
-                    source={{ uri: eventData.mapThumbnail }}
-                    style={styles.mapThumbnail}
-                    resizeMode="cover"
-                  />
-                </View>
-              </View>
+            <View style={styles.hostDetails}>
+              <Text variant="h2" color="inverse" style={styles.hostName}>
+                {eventData.host.name}
+              </Text>
+              <Text variant="body2" color="muted" style={styles.publishedDate}>
+                Publicado el {eventData.host.publishedDate}
+              </Text>
             </View>
           </View>
+          <View style={styles.contactIcons}>
+            <TouchableOpacity onPress={onCall} style={styles.contactButton}>
+              <Ionicons
+                name="call-outline"
+                size={24}
+                color={colors.neutral[0]}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={onEmail} style={styles.contactButton}>
+              <Ionicons
+                name="mail-outline"
+                size={24}
+                color={colors.neutral[0]}
+              />
+            </TouchableOpacity>
+          </View>
+        </View>
 
-          {/* Host Information */}
-          <View style={styles.hostSection}>
-            <View style={styles.hostInfo}>
+        {/* Event Description */}
+        <View style={styles.descriptionSection}>
+          <Text variant="h2" color="inverse" style={styles.sectionTitle}>
+            Acerca de este evento
+          </Text>
+          <Text
+            variant="label-large"
+            color="inverse"
+            style={styles.description}
+          >
+            {eventData.description}
+          </Text>
+          <Text variant="label-large" color="inverse" style={styles.includes}>
+            {eventData.includes}
+          </Text>
+        </View>
+
+        {/* Participants Section
+        <View style={styles.participantsSection}>
+          <View style={styles.participantAvatars}>
+            <View style={[styles.avatar, styles.avatar1]}>
               <Image
-                source={{ uri: eventData.host.profileImage }}
-                style={styles.hostProfileImage}
+                source={{
+                  uri: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&h=50&fit=crop&crop=face',
+                }}
+                style={styles.avatarImage}
                 resizeMode="cover"
               />
-              <View style={styles.hostDetails}>
-                <Text variant="h2" color="inverse" style={styles.hostName}>
-                  {eventData.host.name}
-                </Text>
-                <Text
-                  variant="body2"
-                  color="muted"
-                  style={styles.publishedDate}
-                >
-                  Publicado el {eventData.host.publishedDate}
-                </Text>
-              </View>
             </View>
-            <View style={styles.contactIcons}>
-              <TouchableOpacity onPress={onCall} style={styles.contactButton}>
-                <Ionicons
-                  name="call-outline"
-                  size={24}
-                  color={colors.neutral[0]}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={onEmail} style={styles.contactButton}>
-                <Ionicons
-                  name="mail-outline"
-                  size={24}
-                  color={colors.neutral[0]}
-                />
-              </TouchableOpacity>
+            <View style={[styles.avatar, styles.avatar2]}>
+              <Image
+                source={{
+                  uri: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=50&h=50&fit=crop&crop=face',
+                }}
+                style={styles.avatarImage}
+                resizeMode="cover"
+              />
+            </View>
+            <View style={[styles.avatar, styles.avatar3]}>
+              <Image
+                source={{
+                  uri: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face',
+                }}
+                style={styles.avatarImage}
+                resizeMode="cover"
+              />
             </View>
           </View>
+          <Text variant="h2" color="inverse" style={styles.participantCount}>
+            {eventData.participants}+
+          </Text>
+        </View> */}
 
-          {/* Event Description */}
-          <View style={styles.descriptionSection}>
-            <Text variant="h2" color="inverse" style={styles.sectionTitle}>
-              Acerca de este evento
-            </Text>
-            <Text variant="body1" color="inverse" style={styles.description}>
-              {eventData.description}
-            </Text>
-            <Text variant="label-large" color="inverse" style={styles.includes}>
-              {eventData.includes}
-            </Text>
-          </View>
+        {/* Bottom padding for CTA button */}
+        <View style={styles.bottomSpacing} />
+      </ScrollView>
 
-          {/* Participants Section */}
-          <View style={styles.participantsSection}>
-            <View style={styles.participantAvatars}>
-              <View style={[styles.avatar, styles.avatar1]}>
-                <Image
-                  source={{
-                    uri: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&h=50&fit=crop&crop=face',
-                  }}
-                  style={styles.avatarImage}
-                  resizeMode="cover"
-                />
-              </View>
-              <View style={[styles.avatar, styles.avatar2]}>
-                <Image
-                  source={{
-                    uri: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=50&h=50&fit=crop&crop=face',
-                  }}
-                  style={styles.avatarImage}
-                  resizeMode="cover"
-                />
-              </View>
-              <View style={[styles.avatar, styles.avatar3]}>
-                <Image
-                  source={{
-                    uri: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face',
-                  }}
-                  style={styles.avatarImage}
-                  resizeMode="cover"
-                />
-              </View>
-            </View>
-            <Text variant="h2" color="inverse" style={styles.participantCount}>
-              {eventData.participants}+
-            </Text>
-          </View>
-
-          {/* Bottom padding for CTA button */}
-          <View style={styles.bottomSpacing} />
-        </ScrollView>
-
-        {/* Call to Action Button */}
-        <View style={styles.ctaContainer}>
-          <Button
-            title="COMPRA AHORA"
-            onPress={onPurchase || (() => {})}
-            variant="primary"
-            size="large"
-            style={styles.ctaButton}
-          />
-        </View>
-      </SafeAreaView>
-    </Animated.View>
+      {/* Call to Action Button */}
+      <View style={styles.ctaContainer}>
+        <Button
+          title="COMPRA AHORA"
+          onPress={onPurchase || (() => {})}
+          variant="primary"
+          size="large"
+          style={styles.ctaButton}
+        />
+      </View>
+    </SafeAreaView>
   );
 }
 
@@ -283,70 +227,68 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 60, // Account for status bar
-    // paddingBottom: 16,
+    paddingHorizontal: spacing[5],
+    paddingTop: spacing[14], // Account for status bar
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     zIndex: 10,
-    // backgroundColor: 'rgba(0, 0, 0, 0.3)', // Semi-transparent background
   },
   headerButton: {
-    padding: 8,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Background for better visibility
-    borderRadius: 20,
+    padding: spacing[2],
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    borderRadius: borderRadius.full,
+    top: 10,
   },
   heroContainer: {
-    height: height * 0.5,
     position: 'relative',
+    height: height * 0.5,
+    // height: '100%',
   },
   heroImage: {
     width: '100%',
-    height: '100%',
+    height: '82%',
+    // height: '82%',
+    paddingHorizontal: spacing[3],
+    borderRadius: borderRadius['3xl'],
   },
   eventCard: {
     position: 'absolute',
-    bottom: 20,
-    left: 20,
-    right: 20,
+    bottom: spacing[12],
+    left: spacing[7],
+    right: spacing[7],
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    borderRadius: 16,
-    padding: 20,
+    borderRadius: 38,
+    // padding: spacing[5],
+    paddingHorizontal: spacing[6],
+    paddingVertical: spacing[3],
+    ...shadows.md,
   },
   eventInfo: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
   },
   eventLeft: {
     flex: 1,
   },
-  eventTitle: {
-    marginBottom: 8,
-  },
-  eventTimeLocation: {
-    marginBottom: 12,
-    opacity: 0.9,
-  },
-  eventPrice: {
-    // fontWeight will be handled by Text variant
-  },
   eventRight: {
-    marginLeft: 16,
+    marginLeft: spacing[4],
   },
   mapThumbnail: {
-    width: 60,
-    height: 60,
-    borderRadius: 8,
+    width: spacing[14],
+    height: spacing[14],
+    borderRadius: borderRadius.lg,
   },
   hostSection: {
+    marginTop: -spacing[8],
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 20,
+    paddingHorizontal: spacing[5],
+    // paddingVertical: spacing[5],
+    paddingBottom: spacing[5],
   },
   hostInfo: {
     flexDirection: 'row',
@@ -354,37 +296,37 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   hostProfileImage: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    marginRight: 12,
+    width: spacing[12],
+    height: spacing[12],
+    borderRadius: borderRadius.full,
+    marginRight: spacing[3],
   },
   hostDetails: {
     flex: 1,
   },
   hostName: {
-    marginBottom: 4,
+    marginBottom: spacing[1],
   },
   publishedDate: {
     // opacity handled by 'muted' color variant
   },
   contactIcons: {
     flexDirection: 'row',
-    gap: 16,
+    gap: spacing[4],
   },
   contactButton: {
-    padding: 8,
+    padding: spacing[2],
   },
   descriptionSection: {
-    paddingHorizontal: 20,
-    paddingBottom: 24,
+    paddingHorizontal: spacing[5],
+    paddingBottom: spacing[6],
   },
   sectionTitle: {
-    marginBottom: 16,
+    marginBottom: spacing[4],
   },
   description: {
-    lineHeight: 24,
-    marginBottom: 16,
+    lineHeight: spacing[6],
+    marginBottom: spacing[4],
   },
   includes: {
     // fontWeight handled by Text variant or can use 'label-large' variant
@@ -392,20 +334,20 @@ const styles = StyleSheet.create({
   participantsSection: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingBottom: 24,
+    paddingHorizontal: spacing[5],
+    paddingBottom: spacing[6],
   },
   participantAvatars: {
     flexDirection: 'row',
-    marginRight: 16,
+    marginRight: spacing[4],
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: spacing[10],
+    height: spacing[10],
+    borderRadius: borderRadius.full,
     borderWidth: 2,
     borderColor: colors.neutral[900],
-    marginLeft: -8,
+    marginLeft: -spacing[2],
   },
   avatar1: {
     marginLeft: 0,
@@ -419,23 +361,24 @@ const styles = StyleSheet.create({
   avatarImage: {
     width: '100%',
     height: '100%',
-    borderRadius: 18,
+    borderRadius: borderRadius.xl,
   },
   participantCount: {
     // fontWeight handled by Text variant
   },
   bottomSpacing: {
-    height: 100,
+    height: spacing[24],
   },
   ctaContainer: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: 20,
-    paddingBottom: 34, // Safe area bottom
-    paddingTop: 16,
+    paddingHorizontal: spacing[5],
+    paddingBottom: spacing[8], // Safe area bottom
+    paddingTop: spacing[4],
     backgroundColor: colors.neutral[1000],
+    ...shadows.lg,
   },
   ctaButton: {
     width: '100%',

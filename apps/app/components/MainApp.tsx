@@ -7,11 +7,13 @@ import {
   MiActivitiesPage,
   ProfilePage,
   ActivityDetailsPage,
+  CheckoutPage,
+  SuccessfulPurchasePage,
 } from '../pages';
 import TabNavigation from './TabNavigation';
 
 type TabName = 'home' | 'explore' | 'activities' | 'profile';
-type AppScreen = 'tabs' | 'activity-detail';
+type AppScreen = 'tabs' | 'activity-detail' | 'checkout' | 'success';
 
 export default function MainApp() {
   const [activeTab, setActiveTab] = useState<TabName>('home');
@@ -26,6 +28,19 @@ export default function MainApp() {
   };
 
   const handleBackToTabs = () => {
+    setCurrentScreen('tabs');
+    setSelectedActivityId(null);
+  };
+
+  const handleCheckout = () => {
+    setCurrentScreen('checkout');
+  };
+
+  const handleNavigateToSuccess = () => {
+    setCurrentScreen('success');
+  };
+
+  const handlePaymentComplete = () => {
     setCurrentScreen('tabs');
     setSelectedActivityId(null);
   };
@@ -47,7 +62,29 @@ export default function MainApp() {
 
   const renderCurrentScreen = () => {
     if (currentScreen === 'activity-detail') {
-      return <ActivityDetailsPage onBack={handleBackToTabs} />;
+      return (
+        <ActivityDetailsPage
+          onBack={handleBackToTabs}
+          onPurchase={handleCheckout}
+        />
+      );
+    }
+    if (currentScreen === 'checkout') {
+      return (
+        <CheckoutPage
+          onBack={handleBackToTabs}
+          onPaymentComplete={handlePaymentComplete}
+          onNavigateToSuccess={handleNavigateToSuccess}
+        />
+      );
+    }
+    if (currentScreen === 'success') {
+      return (
+        <SuccessfulPurchasePage
+          onClose={handlePaymentComplete}
+          onContinue={handlePaymentComplete}
+        />
+      );
     }
     return renderTabScreen();
   };

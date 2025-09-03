@@ -152,10 +152,13 @@ const theme = {
                 color: colors.neutral[600],
             },
             muted: {
-                color: colors.neutral[500],
+                color: colors.neutral[300],
             },
             inverse: {
                 color: colors.neutral[0],
+            },
+            brand: {
+                color: colors.primary[500],
             },
             error: {
                 color: colors.error[600],

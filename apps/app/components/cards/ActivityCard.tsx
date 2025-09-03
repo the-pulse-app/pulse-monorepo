@@ -2,20 +2,18 @@ import React from 'react';
 import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Text } from '../../design-system';
 
-interface Activity {
-  id: string;
-  title: string;
-  location: string;
-  date: {
-    day: string;
-    month: string;
-  };
-  fullDate: string;
-  image: string;
-}
-
 interface ActivityCardProps {
-  activity: Activity;
+  activity: {
+    id: string;
+    title: string;
+    location: string;
+    date: {
+      day: string;
+      month: string;
+    };
+    fullDate: string;
+    image: string;
+  };
   onPress?: () => void;
 }
 
@@ -30,10 +28,10 @@ export default function ActivityCard({ activity, onPress }: ActivityCardProps) {
 
       {/* Date Badge */}
       <View style={styles.dateBadge}>
-        <Text variant="h2" color="inverse" style={styles.dateDay}>
+        <Text variant="h1" color="inverse" style={styles.dateDay}>
           {activity.date.day}
         </Text>
-        <Text variant="caption" color="inverse" style={styles.dateMonth}>
+        <Text variant="body2" color="inverse" style={styles.dateMonth}>
           {activity.date.month}
         </Text>
       </View>
@@ -44,10 +42,10 @@ export default function ActivityCard({ activity, onPress }: ActivityCardProps) {
           <Text variant="h2" color="inverse" style={styles.title}>
             {activity.title}
           </Text>
-          <Text variant="label-large" color="inverse" style={styles.location}>
+          <Text variant="body1" color="inverse" style={styles.location}>
             {activity.location}
           </Text>
-          <Text variant="caption" color="muted" style={styles.date}>
+          <Text variant="body2" color="inverse" style={styles.fullDate}>
             {activity.fullDate}
           </Text>
         </View>
@@ -80,9 +78,14 @@ const styles = StyleSheet.create({
     minWidth: 60,
   },
   dateDay: {
+    fontSize: 24,
+    fontWeight: '700',
     lineHeight: 28,
   },
   dateMonth: {
+    fontSize: 12,
+    fontWeight: '600',
+    opacity: 0.9,
     marginTop: -2,
   },
   overlay: {
@@ -97,12 +100,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
+    fontSize: 20,
+    fontWeight: '700',
     marginBottom: 4,
   },
   location: {
+    fontWeight: '600',
     marginBottom: 4,
+    opacity: 0.9,
   },
-  date: {
-    // Design system handles opacity through 'muted' color
+  fullDate: {
+    fontSize: 12,
+    fontWeight: '500',
+    opacity: 0.8,
   },
 });
