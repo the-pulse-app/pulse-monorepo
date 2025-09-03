@@ -7,14 +7,12 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '../design-system';
+import { spacing, useTheme } from '../design-system';
 import Button from '../components/ui/Button';
 import EventCard from '../components/checkout/EventCard';
 import PurchaseSummary from '../components/checkout/PurchaseSummary';
 import PaymentMethod from '../components/checkout/PaymentMethod';
 import TotalSection from '../components/checkout/TotalSection';
-import PrivacyCheckbox from '../components/checkout/PrivacyCheckbox';
-
 interface CheckoutPageProps {
   onBack?: () => void;
   onPaymentComplete?: () => void;
@@ -26,7 +24,6 @@ export default function CheckoutPage({
   onPaymentComplete,
   onNavigateToSuccess,
 }: CheckoutPageProps) {
-  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const theme = useTheme();
 
@@ -43,23 +40,23 @@ export default function CheckoutPage({
   };
 
   const handlePayment = () => {
-    if (!privacyAccepted) return;
-    
-    console.log('Starting payment...');
     setIsProcessingPayment(true);
-    
+
     // Simulate payment processing
     setTimeout(() => {
-      console.log('Payment complete, navigating to success screen...');
       setIsProcessingPayment(false);
       onPaymentComplete?.();
       onNavigateToSuccess?.();
     }, 2000);
   };
 
-
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.neutral[1000] }]}>
+    <SafeAreaView
+      style={[
+        styles.container,
+        { backgroundColor: theme.colors.neutral[1000] },
+      ]}
+    >
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
@@ -67,7 +64,11 @@ export default function CheckoutPage({
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={onBack} style={styles.backButton}>
-            <Ionicons name="chevron-back" size={24} color={theme.colors.neutral[0]} />
+            <Ionicons
+              name="chevron-back"
+              size={24}
+              color={theme.colors.neutral[0]}
+            />
           </TouchableOpacity>
         </View>
 
@@ -94,31 +95,27 @@ export default function CheckoutPage({
       </ScrollView>
 
       {/* Bottom Payment Section */}
-      <View style={[styles.paymentSection, { backgroundColor: theme.colors.neutral[0] }]}>
+      <View
+        style={[
+          styles.paymentSection,
+          { backgroundColor: theme.colors.neutral[0] },
+        ]}
+      >
         <PaymentMethod />
 
-        <TotalSection
-          total={eventData.price}
-          currency={eventData.currency}
-        />
+        <TotalSection total={eventData.price} currency={eventData.currency} />
 
         <Button
-          title={isProcessingPayment ? "PROCESANDO..." : "PAGAR"}
+          title={isProcessingPayment ? 'PROCESANDO...' : 'PAGAR'}
           onPress={handlePayment}
           variant="primary"
           size="large"
           fullWidth={true}
           style={styles.payButton}
-          disabled={!privacyAccepted || isProcessingPayment}
+          disabled={isProcessingPayment}
           loading={isProcessingPayment}
         />
-
-        <PrivacyCheckbox
-          checked={privacyAccepted}
-          onToggle={() => setPrivacyAccepted(!privacyAccepted)}
-        />
       </View>
-
     </SafeAreaView>
   );
 }
@@ -131,17 +128,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 16,
+    paddingHorizontal: spacing[4],
   },
   backButton: {
-    padding: 8,
+    padding: spacing[2],
     alignSelf: 'flex-start',
   },
   eventSection: {
     paddingHorizontal: 20,
-    marginBottom: 32,
+    marginBottom: spacing[4],
   },
   spacer: {
     height: 100,
@@ -149,8 +144,7 @@ const styles = StyleSheet.create({
   paymentSection: {
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    padding: 20,
-    paddingBottom: 34,
+    padding: spacing[6],
   },
   payButton: {
     marginBottom: 16,

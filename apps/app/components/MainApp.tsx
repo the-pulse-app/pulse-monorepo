@@ -42,6 +42,7 @@ export default function MainApp() {
 
   const handlePaymentComplete = () => {
     setCurrentScreen('tabs');
+    setActiveTab('activities'); // Navigate to Mi Activities tab
     setSelectedActivityId(null);
   };
 

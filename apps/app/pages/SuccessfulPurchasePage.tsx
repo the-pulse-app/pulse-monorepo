@@ -23,34 +23,23 @@ export default function SuccessfulPurchasePage({
       <TouchableOpacity style={styles.closeButton} onPress={onClose}>
         <Ionicons name="close" size={24} color={theme.colors.neutral[0]} />
       </TouchableOpacity>
-
       {/* Main content */}
       <View style={styles.content}>
-        <View
-          style={[
-            styles.successIcon,
-            { backgroundColor: theme.colors.primary[500] },
-          ]}
-        >
-          <Text style={[styles.plusIcon, { color: theme.colors.neutral[900] }]}>
-            +
-          </Text>
+        <View style={[styles.successIcon]}>
+          <Ionicons name="flash" size={40} color="#D5FF2C" />
         </View>
-
         <Text variant="h2" color="inverse" style={styles.successTitle}>
-          LO QUE CONTÁS SUMA
+          COMPRA EXITOSA
         </Text>
-
-        <Text variant="body2" color="inverse" style={styles.successSubtitle}>
-          Gracias por ser parte de la comunidad Pulser
+        <Text variant="body1" color="inverse" style={styles.successSubtitle}>
+          Tu proxima aventura te espera
         </Text>
       </View>
-
       {/* Bottom actions */}
       <View style={styles.actions}>
         <Button
-          title="CONTINUAR"
-          onPress={onContinue}
+          title="Ir a mis actividades"
+          onPress={onContinue || (() => {})}
           variant="primary"
           size="medium"
           fullWidth={true}
