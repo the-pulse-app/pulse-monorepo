@@ -3,7 +3,7 @@ import { AppService } from './app.service';
 
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) { }
+  constructor(private readonly appService: AppService) {}
 
   @Get()
   getHello(): string {
@@ -13,10 +13,5 @@ export class AppController {
   @Get('users')
   getUsers() {
     return this.appService.getUsers();
-  }
-
-  @Get('posts')
-  getPosts() {
-    return this.appService.getPosts();
   }
 }
