@@ -1,13 +1,19 @@
 import React from 'react';
 import { View, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
 import { colors, Text } from '../design-system';
 import { HeroCard, CategoryCard, EventCard } from '../components/cards';
+import { HomeStackParamList } from '../navigation/types';
 
-interface HomePageProps {
-  onActivityPress?: (activityId: string) => void;
-}
+type HomeScreenNavigationProp = StackNavigationProp<HomeStackParamList, 'Home'>;
 
-export default function HomePage({ onActivityPress }: HomePageProps) {
+export default function HomePage() {
+  const navigation = useNavigation<HomeScreenNavigationProp>();
+
+  const handleActivityPress = (activityId: string) => {
+    navigation.navigate('ActivityDetails', { activityId });
+  };
   const categories = [
     {
       id: 1,
@@ -120,7 +126,7 @@ export default function HomePage({ onActivityPress }: HomePageProps) {
             <HeroCard
               key={event.id}
               event={event}
-              onPress={() => onActivityPress?.(event.id.toString())}
+              onPress={() => handleActivityPress(event.id.toString())}
             />
           ))}
         </ScrollView>
@@ -153,7 +159,7 @@ export default function HomePage({ onActivityPress }: HomePageProps) {
             <EventCard
               key={event.id}
               event={event}
-              onPress={() => onActivityPress?.(event.id.toString())}
+              onPress={() => handleActivityPress(event.id.toString())}
             />
           ))}
         </View>

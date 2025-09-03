@@ -6,24 +6,34 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
 import { Ionicons } from '@expo/vector-icons';
-import { spacing, useTheme } from '../design-system';
+import { spacing, useTheme, Text } from '../design-system';
 import Button from '../components/ui/Button';
 import EventCard from '../components/checkout/EventCard';
 import PurchaseSummary from '../components/checkout/PurchaseSummary';
 import PaymentMethod from '../components/checkout/PaymentMethod';
 import TotalSection from '../components/checkout/TotalSection';
-interface CheckoutPageProps {
-  onBack?: () => void;
-  onPaymentComplete?: () => void;
-  onNavigateToSuccess?: () => void;
-}
+import {
+  HomeStackParamList,
+  ActivitiesStackParamList,
+} from '../navigation/types';
 
-export default function CheckoutPage({
-  onBack,
-  onPaymentComplete,
-  onNavigateToSuccess,
-}: CheckoutPageProps) {
+type CheckoutScreenNavigationProp = StackNavigationProp<
+  HomeStackParamList | ActivitiesStackParamList,
+  'Checkout'
+>;
+
+type CheckoutScreenRouteProp = RouteProp<
+  HomeStackParamList | ActivitiesStackParamList,
+  'Checkout'
+>;
+
+export default function CheckoutPage() {
+  const navigation = useNavigation<CheckoutScreenNavigationProp>();
+  const route = useRoute<CheckoutScreenRouteProp>();
+  const { activityId } = route.params;
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const theme = useTheme();
 
@@ -40,13 +50,14 @@ export default function CheckoutPage({
   };
 
   const handlePayment = () => {
+    console.log('Starting payment...');
     setIsProcessingPayment(true);
 
     // Simulate payment processing
     setTimeout(() => {
+      console.log('Payment complete, navigating to success screen...');
       setIsProcessingPayment(false);
-      onPaymentComplete?.();
-      onNavigateToSuccess?.();
+      navigation.navigate('Success');
     }, 2000);
   };
 
@@ -63,7 +74,10 @@ export default function CheckoutPage({
       >
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={onBack} style={styles.backButton}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}
+          >
             <Ionicons
               name="chevron-back"
               size={24}

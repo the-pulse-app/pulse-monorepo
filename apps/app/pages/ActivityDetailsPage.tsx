@@ -9,29 +9,32 @@ import {
   Dimensions,
   Animated,
 } from 'react-native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, Text, spacing, shadows, borderRadius } from '../design-system';
 import { Button } from '../components';
+import {
+  HomeStackParamList,
+  ActivitiesStackParamList,
+} from '../navigation/types';
 
 const { height } = Dimensions.get('window');
 
-interface ActivityDetailsPageProps {
-  onBack?: () => void;
-  onShare?: () => void;
-  onBookmark?: () => void;
-  onCall?: () => void;
-  onEmail?: () => void;
-  onPurchase?: () => void;
-}
+type ActivityDetailsScreenNavigationProp = StackNavigationProp<
+  HomeStackParamList | ActivitiesStackParamList,
+  'ActivityDetails'
+>;
 
-export default function ActivityDetailsPage({
-  onBack,
-  onShare,
-  onBookmark,
-  onCall,
-  onEmail,
-  onPurchase,
-}: ActivityDetailsPageProps) {
+type ActivityDetailsScreenRouteProp = RouteProp<
+  HomeStackParamList | ActivitiesStackParamList,
+  'ActivityDetails'
+>;
+
+export default function ActivityDetailsPage() {
+  const navigation = useNavigation<ActivityDetailsScreenNavigationProp>();
+  const route = useRoute<ActivityDetailsScreenRouteProp>();
+  const { activityId } = route.params;
   const slideAnim = useRef(new Animated.Value(300)).current; // Start off-screen to the right
   const opacityAnim = useRef(new Animated.Value(0)).current;
 
@@ -60,10 +63,13 @@ export default function ActivityDetailsPage({
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={onBack} style={styles.headerButton}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.headerButton}
+        >
           <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={onShare} style={styles.headerButton}>
+        <TouchableOpacity onPress={() => {}} style={styles.headerButton}>
           <Ionicons name="share-outline" size={24} color={colors.neutral[0]} />
         </TouchableOpacity>
       </View>
@@ -124,14 +130,14 @@ export default function ActivityDetailsPage({
             </View>
           </View>
           <View style={styles.contactIcons}>
-            <TouchableOpacity onPress={onCall} style={styles.contactButton}>
+            <TouchableOpacity onPress={() => {}} style={styles.contactButton}>
               <Ionicons
                 name="call-outline"
                 size={24}
                 color={colors.neutral[0]}
               />
             </TouchableOpacity>
-            <TouchableOpacity onPress={onEmail} style={styles.contactButton}>
+            <TouchableOpacity onPress={() => {}} style={styles.contactButton}>
               <Ionicons
                 name="mail-outline"
                 size={24}
@@ -202,7 +208,7 @@ export default function ActivityDetailsPage({
       <View style={styles.ctaContainer}>
         <Button
           title="COMPRA AHORA"
-          onPress={onPurchase || (() => {})}
+          onPress={() => navigation.navigate('Checkout', { activityId })}
           variant="primary"
           size="large"
           style={styles.ctaButton}

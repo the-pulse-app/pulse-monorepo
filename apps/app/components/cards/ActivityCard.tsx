@@ -26,18 +26,17 @@ export default function ActivityCard({ activity, onPress }: ActivityCardProps) {
         resizeMode="cover"
       />
 
-      {/* Date Badge */}
-      <View style={styles.dateBadge}>
-        <Text variant="h1" color="inverse" style={styles.dateDay}>
-          {activity.date.day}
-        </Text>
-        <Text variant="body2" color="inverse" style={styles.dateMonth}>
-          {activity.date.month}
-        </Text>
-      </View>
-
       {/* Activity Info Overlay */}
       <View style={styles.overlay}>
+        <View style={styles.dateBadge}>
+          <Text variant="h1" color="inverse" style={styles.dateDay}>
+            {activity.date.day}
+          </Text>
+          <Text variant="body2" color="inverse" style={styles.dateMonth}>
+            {activity.date.month}
+          </Text>
+        </View>
+
         <View style={styles.info}>
           <Text variant="h2" color="inverse" style={styles.title}>
             {activity.title}
@@ -58,7 +57,7 @@ const styles = StyleSheet.create({
   card: {
     height: 200,
     marginBottom: 16,
-    borderRadius: 16,
+    borderRadius: 12,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -75,6 +74,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
     minWidth: 60,
   },
   dateDay: {
@@ -89,6 +89,7 @@ const styles = StyleSheet.create({
     marginTop: -2,
   },
   overlay: {
+    flexDirection: 'row',
     position: 'absolute',
     bottom: 0,
     left: 0,

@@ -1,15 +1,22 @@
 import React from 'react';
 import { View, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
 import { colors, spacing, Text } from '../design-system';
 import { ActivityCard } from '../components/cards';
+import { ActivitiesStackParamList } from '../navigation/types';
 
-interface MiActivitiesPageProps {
-  onActivityPress?: (activityId: string) => void;
-}
+type ActivitiesScreenNavigationProp = StackNavigationProp<
+  ActivitiesStackParamList,
+  'Activities'
+>;
 
-export default function MiActivitiesPage({
-  onActivityPress,
-}: MiActivitiesPageProps) {
+export default function MiActivitiesPage() {
+  const navigation = useNavigation<ActivitiesScreenNavigationProp>();
+
+  const handleActivityPress = (activityId: string) => {
+    navigation.navigate('ActivityDetails', { activityId });
+  };
   const myActivities = [
     {
       id: '1',
@@ -56,7 +63,7 @@ export default function MiActivitiesPage({
             <ActivityCard
               key={activity.id}
               activity={activity}
-              onPress={() => onActivityPress?.(activity.id)}
+              onPress={() => handleActivityPress(activity.id)}
             />
           ))}
         </View>

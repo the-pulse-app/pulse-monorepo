@@ -1,18 +1,22 @@
 import React from 'react';
 import { View, StyleSheet, SafeAreaView, TouchableOpacity } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, Text } from '../design-system';
 import Button from '../components/ui/Button';
+import {
+  HomeStackParamList,
+  ActivitiesStackParamList,
+} from '../navigation/types';
 
-interface SuccessfulPurchasePageProps {
-  onClose?: () => void;
-  onContinue?: () => void;
-}
+type SuccessScreenNavigationProp = StackNavigationProp<
+  HomeStackParamList | ActivitiesStackParamList,
+  'Success'
+>;
 
-export default function SuccessfulPurchasePage({
-  onClose,
-  onContinue,
-}: SuccessfulPurchasePageProps) {
+export default function SuccessfulPurchasePage() {
+  const navigation = useNavigation<SuccessScreenNavigationProp>();
   const theme = useTheme();
 
   return (
@@ -20,7 +24,10 @@ export default function SuccessfulPurchasePage({
       style={[styles.container, { backgroundColor: 'rgba(0, 0, 0, 0.95)' }]}
     >
       {/* Close button */}
-      <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+      <TouchableOpacity
+        style={styles.closeButton}
+        onPress={() => navigation.getParent()?.navigate('ActivitiesStack')}
+      >
         <Ionicons name="close" size={24} color={theme.colors.neutral[0]} />
       </TouchableOpacity>
       {/* Main content */}
@@ -39,7 +46,7 @@ export default function SuccessfulPurchasePage({
       <View style={styles.actions}>
         <Button
           title="Ir a mis actividades"
-          onPress={onContinue || (() => {})}
+          onPress={() => navigation.getParent()?.navigate('ActivitiesStack')}
           variant="primary"
           size="medium"
           fullWidth={true}
