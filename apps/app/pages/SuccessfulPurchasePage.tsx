@@ -26,7 +26,33 @@ export default function SuccessfulPurchasePage() {
       {/* Close button */}
       <TouchableOpacity
         style={styles.closeButton}
-        onPress={() => navigation.getParent()?.navigate('ActivitiesStack')}
+        onPress={() => {
+          // Navigate to Activities tab and reset the stack
+          navigation.getParent()?.navigate('ActivitiesStack');
+          navigation
+            .getParent()
+            ?.getParent()
+            ?.reset({
+              index: 0,
+              routes: [
+                {
+                  name: 'Main',
+                  state: {
+                    routes: [
+                      { name: 'HomeStack' },
+                      { name: 'ExploreStack' },
+                      {
+                        name: 'ActivitiesStack',
+                        state: { routes: [{ name: 'Activities' }], index: 0 },
+                      },
+                      { name: 'ProfileStack' },
+                    ],
+                    index: 2, // ActivitiesStack index
+                  },
+                },
+              ],
+            });
+        }}
       >
         <Ionicons name="close" size={24} color={theme.colors.neutral[0]} />
       </TouchableOpacity>
@@ -46,7 +72,34 @@ export default function SuccessfulPurchasePage() {
       <View style={styles.actions}>
         <Button
           title="Ir a mis actividades"
-          onPress={() => navigation.getParent()?.navigate('ActivitiesStack')}
+          onPress={() => {
+            // Navigate to Activities tab
+            navigation.getParent()?.navigate('ActivitiesStack');
+            // Reset the Activities stack to clear the navigation history
+            navigation
+              .getParent()
+              ?.getParent()
+              ?.reset({
+                index: 0,
+                routes: [
+                  {
+                    name: 'Main',
+                    state: {
+                      routes: [
+                        { name: 'HomeStack' },
+                        { name: 'ExploreStack' },
+                        {
+                          name: 'ActivitiesStack',
+                          state: { routes: [{ name: 'Activities' }], index: 0 },
+                        },
+                        { name: 'ProfileStack' },
+                      ],
+                      index: 2, // ActivitiesStack index
+                    },
+                  },
+                ],
+              });
+          }}
           variant="primary"
           size="medium"
           fullWidth={true}

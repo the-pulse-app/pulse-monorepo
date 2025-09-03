@@ -21,8 +21,18 @@ export default function PurchaseSummary({
         Resumen de compra
       </Text>
 
-      <View style={[styles.summaryItem, { borderBottomColor: theme.colors.neutral[700] }]}>
-        <View style={[styles.ticketIcon, { backgroundColor: theme.colors.neutral[800] }]}>
+      <View
+        style={[
+          styles.summaryItem,
+          { borderBottomColor: theme.colors.neutral[700] },
+        ]}
+      >
+        <View
+          style={[
+            styles.ticketIcon,
+            { backgroundColor: theme.colors.neutral[800] },
+          ]}
+        >
           <Text variant="h2" color="primary" style={styles.ticketNumber}>
             {quantity}
           </Text>
@@ -32,7 +42,7 @@ export default function PurchaseSummary({
             Entrada
           </Text>
         </View>
-        <Text variant="h2" color="primary" style={styles.itemPrice}>
+        <Text variant="h2" color="brand" style={styles.itemPrice}>
           {currency} {price}
         </Text>
       </View>

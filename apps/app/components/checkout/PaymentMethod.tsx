@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme, Text } from '../../design-system';
+import { useTheme, Text, spacing } from '../../design-system';
 
 interface PaymentMethodProps {
   onPress?: () => void;
@@ -16,8 +16,13 @@ export default function PaymentMethod({ onPress }: PaymentMethodProps) {
         Método de pago
       </Text>
       <View style={styles.paymentMethodRight}>
-        <View style={[styles.applePayIcon, { backgroundColor: theme.colors.neutral[900] }]}>
-          <Text style={[styles.applePayText, { color: theme.colors.neutral[0] }]}>Pay</Text>
+        <View
+          style={[
+            styles.applePayIcon,
+            { backgroundColor: theme.colors.neutral[900] },
+          ]}
+        >
+          <Text style={[{ color: theme.colors.neutral[0] }]}>Pay</Text>
         </View>
         <Ionicons
           name="chevron-forward"
@@ -34,11 +39,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 16,
-    marginBottom: 16,
-  },
-  paymentLabel: {
-    fontWeight: '500',
+    paddingVertical: spacing[4],
+    marginBottom: spacing[2],
   },
   paymentMethodRight: {
     flexDirection: 'row',
@@ -49,9 +51,5 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 6,
     marginRight: 8,
-  },
-  applePayText: {
-    fontSize: 14,
-    fontWeight: '600',
   },
 });

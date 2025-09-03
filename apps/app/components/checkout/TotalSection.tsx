@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme, Text } from '../../design-system';
+import { useTheme, Text, spacing } from '../../design-system';
 
 interface TotalSectionProps {
   total: number;
@@ -18,7 +18,9 @@ export default function TotalSection({
 
   return (
     <View style={styles.totalSection}>
-      <View style={[styles.totalRow, { borderTopColor: theme.colors.neutral[200] }]}>
+      <View
+        style={[styles.totalRow, { borderTopColor: theme.colors.neutral[200] }]}
+      >
         <Text variant="h2" color="primary" style={styles.totalLabel}>
           Total
         </Text>
@@ -41,7 +43,7 @@ export default function TotalSection({
 
 const styles = StyleSheet.create({
   totalSection: {
-    marginBottom: 20,
+    marginBottom: spacing[2],
   },
   totalRow: {
     flexDirection: 'row',

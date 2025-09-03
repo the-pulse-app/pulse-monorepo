@@ -103,9 +103,6 @@ export default function CheckoutPage() {
           price={eventData.price}
           currency={eventData.currency}
         />
-
-        {/* Spacer for bottom content */}
-        <View style={styles.spacer} />
       </ScrollView>
 
       {/* Bottom Payment Section */}
@@ -152,13 +149,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     marginBottom: spacing[4],
   },
-  spacer: {
-    height: 100,
-  },
   paymentSection: {
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    padding: spacing[6],
+    paddingHorizontal: spacing[6],
+    paddingBottom: spacing[2], // Extra padding for safe area
   },
   payButton: {
     marginBottom: 16,
