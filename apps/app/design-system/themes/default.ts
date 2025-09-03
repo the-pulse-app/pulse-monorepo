@@ -50,7 +50,7 @@ const theme = {
                     shadow: coloredShadows.primary,
                     ...componentBorders.button,
                     ...componentSpacing.button,
-                    ...typography.button.medium,
+                    ...typography.button.button1,
                 },
                 secondary: {
                     backgroundColor: 'transparent',
@@ -59,7 +59,7 @@ const theme = {
                     borderWidth: borderWidths[2],
                     ...componentBorders.button,
                     ...componentSpacing.button,
-                    ...typography.button.medium,
+                    ...typography.button.button1,
                 },
                 outline: {
                     backgroundColor: 'transparent',
@@ -68,7 +68,7 @@ const theme = {
                     borderWidth: borderWidths[1],
                     ...componentBorders.button,
                     ...componentSpacing.button,
-                    ...typography.button.medium,
+                    ...typography.button.button1,
                 },
                 ghost: {
                     backgroundColor: "transparent",
@@ -76,7 +76,7 @@ const theme = {
                     borderColor: 'transparent',
                     ...componentBorders.button,
                     ...componentSpacing.button,
-                    ...typography.button.medium,
+                    ...typography.button.button1,
                 },
             },
             sizes: {
@@ -84,17 +84,17 @@ const theme = {
                     ...componentSpacing.button,
                     paddingVertical: componentSpacing.button.paddingVerticalSmall,
                     paddingHorizontal: componentSpacing.button.paddingHorizontalSmall,
-                    ...typography.button.small,
+                    ...typography.button.button1,
                 },
                 medium: {
                     ...componentSpacing.button,
-                    ...typography.button.medium,
+                    ...typography.button.button1,
                 },
                 large: {
                     ...componentSpacing.button,
                     paddingVertical: componentSpacing.button.paddingVerticalLarge,
                     paddingHorizontal: componentSpacing.button.paddingHorizontalLarge,
-                    ...typography.button.large,
+                    ...typography.button.button1,
                 },
             },
         },

@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 import {
   View,
   StyleSheet,
@@ -8,15 +8,15 @@ import {
   Image,
   Animated,
   Easing,
-} from "react-native";
-import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
-import { Video, ResizeMode } from "expo-av";
-import Button from "../ui/Button";
-import { useTheme, Text } from "../../design-system";
-import { LinearGradient } from "expo-linear-gradient";
+} from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { Ionicons } from '@expo/vector-icons';
+import { Video, ResizeMode } from 'expo-av';
+import Button from '../ui/Button';
+import { useTheme, Text } from '../../design-system';
+import { LinearGradient } from 'expo-linear-gradient';
 
-const { width, height } = Dimensions.get("window");
+const { width, height } = Dimensions.get('window');
 
 interface MobileLandingProps {
   onEmpezar: () => void;
@@ -25,7 +25,7 @@ interface MobileLandingProps {
 }
 
 const DEFAULT_BG_VIDEO =
-  "https://videos.pexels.com/video-files/3125907/3125907-uhd_2560_1440_25fps.mp4";
+  'https://videos.pexels.com/video-files/3125907/3125907-uhd_2560_1440_25fps.mp4';
 const LOGO_SIZE = 150;
 const TOP_OFFSET = 20;
 
@@ -40,8 +40,8 @@ export default function MobileLanding({
   const logoScale = React.useRef(new Animated.Value(0.8)).current;
   const logoOpacity = React.useRef(new Animated.Value(0)).current;
   const startOffset = React.useMemo(
-    () => Dimensions.get("window").height / 2 - LOGO_SIZE / 2 - TOP_OFFSET,
-    []
+    () => Dimensions.get('window').height / 2 - LOGO_SIZE / 2 - TOP_OFFSET,
+    [],
   );
   const logoTranslateY = React.useRef(new Animated.Value(startOffset)).current;
 
@@ -88,7 +88,7 @@ export default function MobileLanding({
         isMuted
         shouldPlay
         resizeMode={ResizeMode.COVER}
-        onError={(error) => console.log("Video error:", error)}
+        onError={(error) => console.log('Video error:', error)}
       />
       <View style={styles.overlay} />
 
@@ -98,18 +98,18 @@ export default function MobileLanding({
         style={[styles.logoFloat, { opacity: logoOpacity }]}
       >
         <Animated.Image
-          source={require("../../assets/logo.png")}
+          source={require('../../assets/logo.png')}
           style={{
             width: LOGO_SIZE,
             height: LOGO_SIZE,
-            resizeMode: "contain",
+            resizeMode: 'contain',
             transform: [{ translateY: logoTranslateY }, { scale: logoScale }],
           }}
         />
       </Animated.View>
       {/* Splash gradient overlay (fades out) */}
       <Animated.View
-        pointerEvents={splashVisible ? "auto" : "none"}
+        pointerEvents={splashVisible ? 'auto' : 'none'}
         style={[styles.splashContainer, { opacity: gradientOpacity }]}
       >
         <LinearGradient
@@ -152,7 +152,7 @@ export default function MobileLanding({
                 variant="primary"
                 size="medium"
                 // icon={<Ionicons name="arrow-forward" size={20} color="#fff" />}
-                style={{ width: "100%" }}
+                style={{ width: '100%' }}
               />
               <Button
                 title="Explorar Pulse"
@@ -162,7 +162,7 @@ export default function MobileLanding({
                 // icon={
                 //   <Ionicons name="compass-outline" size={20} color="#fff" />
                 // }
-                style={{ width: "100%" }}
+                style={{ width: '100%' }}
               />
             </View>
           </View>
@@ -175,57 +175,57 @@ export default function MobileLanding({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000",
-    position: "relative",
+    backgroundColor: '#000',
+    position: 'relative',
   },
   videoBackground: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
   },
   overlay: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(0, 0, 0, 0.45)",
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
   },
   splashContainer: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     zIndex: 3,
   },
   splashGradient: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
   },
   logoFloat: {
-    position: "absolute",
-    top: "5%",
+    position: 'absolute',
+    top: '5%',
     left: 0,
     right: 0,
-    alignItems: "center",
+    alignItems: 'center',
     zIndex: 5,
   },
   logoWrapper: {
-    position: "absolute",
-    top: "12%",
+    position: 'absolute',
+    top: '12%',
     left: 0,
     right: 0,
     bottom: 0,
-    alignItems: "center",
-    justifyContent: "flex-start",
+    alignItems: 'center',
+    justifyContent: 'flex-start',
   },
   // logo: {
   //   width: 50,
@@ -234,12 +234,12 @@ const styles = StyleSheet.create({
   //   opacity: 0.9,
   // },
   header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: "rgba(0, 0, 0, 0.9)",
+    backgroundColor: 'rgba(0, 0, 0, 0.9)',
   },
   menuButton: {
     padding: 8,
@@ -253,27 +253,27 @@ const styles = StyleSheet.create({
   },
   heroSection: {
     flex: 1,
-    justifyContent: "center",
+    justifyContent: 'center',
     paddingBottom: 40,
   },
   heroContent: {
-    alignItems: "center",
+    alignItems: 'center',
     flex: 1,
     paddingHorizontal: 20,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
   },
   buttonContainer: {
-    width: "100%",
+    width: '100%',
     paddingHorizontal: 20,
   },
   heroTitle: {
-    textAlign: "left",
+    textAlign: 'left',
   },
   heroSubtitle: {
-    textAlign: "center",
+    textAlign: 'center',
     opacity: 0.9,
   },
   fullWidthButton: {
-    width: "100%",
+    width: '100%',
   },
 });

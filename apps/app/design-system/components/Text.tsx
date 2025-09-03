@@ -1,38 +1,30 @@
-import React from "react";
-import { Text as RNText, TextProps as RNTextProps } from "react-native";
-import { useTheme } from "../ThemeProvider";
+import React from 'react';
+import { Text as RNText, TextProps as RNTextProps } from 'react-native';
+import { useTheme } from '../ThemeProvider';
 
-// Text variant types
+// Text variant types based on style guide
 type TextVariant =
-  | "display-large"
-  | "display-medium"
-  | "display-small"
-  | "h1"
-  | "h2"
-  | "h3"
-  | "h4"
-  | "h5"
-  | "h6"
-  | "body-large"
-  | "body-medium"
-  | "body-small"
-  | "label-large"
-  | "label-medium"
-  | "label-small"
-  | "caption-large"
-  | "caption-medium"
-  | "button-large"
-  | "button-medium"
-  | "button-small";
+  | 'h1'
+  | 'h2'
+  | 'body1'
+  | 'body2'
+  | 'caption'
+  | 'button1'
+  | 'display-large'
+  | 'display-medium'
+  | 'display-small'
+  | 'label-large'
+  | 'label-medium'
+  | 'label-small';
 
 type TextColor =
-  | "primary"
-  | "secondary"
-  | "muted"
-  | "inverse"
-  | "error"
-  | "success"
-  | "warning";
+  | 'primary'
+  | 'secondary'
+  | 'muted'
+  | 'inverse'
+  | 'error'
+  | 'success'
+  | 'warning';
 
 interface TextProps extends RNTextProps {
   variant?: TextVariant;
@@ -41,8 +33,8 @@ interface TextProps extends RNTextProps {
 }
 
 export default function Text({
-  variant = "body-medium",
-  color = "primary",
+  variant = 'body1',
+  color = 'primary',
   children,
   style,
   ...props
@@ -52,26 +44,20 @@ export default function Text({
   // Get typography style based on variant
   let typographyStyle = {};
 
-  if (variant.startsWith("display-")) {
-    const size = variant.split("-")[1] as "large" | "medium" | "small";
+  if (variant === 'h1' || variant === 'h2') {
+    typographyStyle = theme.typography.heading[variant];
+  } else if (variant === 'body1' || variant === 'body2') {
+    typographyStyle = theme.typography.body[variant];
+  } else if (variant === 'caption') {
+    typographyStyle = theme.typography.caption.caption;
+  } else if (variant === 'button1') {
+    typographyStyle = theme.typography.button.button1;
+  } else if (variant.startsWith('display-')) {
+    const size = variant.split('-')[1] as 'large' | 'medium' | 'small';
     typographyStyle = theme.typography.display[size];
-  } else if (variant.startsWith("h")) {
-    typographyStyle =
-      theme.typography.heading[
-        variant as keyof typeof theme.typography.heading
-      ];
-  } else if (variant.startsWith("body-")) {
-    const size = variant.split("-")[1] as "large" | "medium" | "small";
-    typographyStyle = theme.typography.body[size];
-  } else if (variant.startsWith("label-")) {
-    const size = variant.split("-")[1] as "large" | "medium" | "small";
+  } else if (variant.startsWith('label-')) {
+    const size = variant.split('-')[1] as 'large' | 'medium' | 'small';
     typographyStyle = theme.typography.label[size];
-  } else if (variant.startsWith("caption-")) {
-    const size = variant.split("-")[1] as "large" | "medium";
-    typographyStyle = theme.typography.caption[size];
-  } else if (variant.startsWith("button-")) {
-    const size = variant.split("-")[1] as "large" | "medium" | "small";
-    typographyStyle = theme.typography.button[size];
   }
 
   // Get color style

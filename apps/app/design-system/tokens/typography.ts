@@ -3,16 +3,16 @@ import { Platform } from 'react-native';
 // Font families
 export const fontFamilies = {
     primary: Platform.select({
-        ios: 'Helvetica Neue',
-        android: 'sans-serif',
-        web: 'system-ui',
-        default: 'sans-serif',
+        ios: 'Futura Now Headline',
+        android: 'Futura Now Headline',
+        web: '"Futura Now Headline", system-ui, -apple-system, sans-serif',
+        default: 'Futura Now Headline',
     }),
     secondary: Platform.select({
-        ios: 'Helvetica Neue',
-        android: 'sans-serif',
-        web: 'system-ui',
-        default: 'sans-serif',
+        ios: 'Inter',
+        android: 'Inter',
+        web: '"Inter", system-ui, -apple-system, sans-serif',
+        default: 'Inter',
     }),
     mono: Platform.select({
         ios: 'Menlo',
@@ -24,12 +24,11 @@ export const fontFamilies = {
 
 // Font weights
 export const fontWeights = {
-    light: '300',
-    regular: '400',
-    medium: '500',
-    semibold: '600',
-    bold: '700',
-    extrabold: '800',
+    light: '300',      // Light
+    regular: '400',    // Regular
+    medium: '500',     // Medium
+    semibold: '600',   // Semi Bold
+    bold: '700',       // Bold
 } as const;
 
 // Font sizes
@@ -69,9 +68,67 @@ export const letterSpacing = {
     widest: 0.02,
 } as const;
 
-// Typography scale - predefined text styles
+// Typography scale - predefined text styles based on style guide
 export const typography = {
-    // Display text styles
+    // Heading text styles - using Futura Now Headline (primary font)
+    heading: {
+        h1: {
+            fontFamily: fontFamilies.primary,
+            fontSize: 24, // Heading 1: Bold 24
+            fontWeight: fontWeights.bold,
+            lineHeight: 32,
+            letterSpacing: letterSpacing.tight,
+        },
+        h2: {
+            fontFamily: fontFamilies.primary,
+            fontSize: 18, // Heading 2: Bold 18
+            fontWeight: fontWeights.bold,
+            lineHeight: 24,
+            letterSpacing: letterSpacing.normal,
+        },
+    },
+
+    // Body text styles - using Inter (secondary font)
+    body: {
+        body1: {
+            fontFamily: fontFamilies.secondary,
+            fontSize: 16, // Body 1: Bold 16
+            fontWeight: fontWeights.bold,
+            lineHeight: 24,
+            letterSpacing: letterSpacing.normal,
+        },
+        body2: {
+            fontFamily: fontFamilies.secondary,
+            fontSize: 12, // Body 2: Regular 12
+            fontWeight: fontWeights.regular,
+            lineHeight: 18,
+            letterSpacing: letterSpacing.normal,
+        },
+    },
+
+    // Caption text styles - using Inter (secondary font)
+    caption: {
+        caption: {
+            fontFamily: fontFamilies.secondary,
+            fontSize: 10, // Caption: Regular 10
+            fontWeight: fontWeights.regular,
+            lineHeight: 14,
+            letterSpacing: letterSpacing.normal,
+        },
+    },
+
+    // Button text styles - using Inter (secondary font)
+    button: {
+        button1: {
+            fontFamily: fontFamilies.secondary,
+            fontSize: 16, // Button 1: Bold 16
+            fontWeight: fontWeights.bold,
+            lineHeight: 24,
+            letterSpacing: letterSpacing.normal,
+        },
+    },
+
+    // Additional utility styles for flexibility
     display: {
         large: {
             fontFamily: fontFamilies.primary,
@@ -92,77 +149,6 @@ export const typography = {
             fontSize: fontSizes['4xl'],
             fontWeight: fontWeights.bold,
             lineHeight: lineHeights.snug,
-            letterSpacing: letterSpacing.normal,
-        },
-    },
-
-    // Heading text styles
-    heading: {
-        h1: {
-            fontFamily: fontFamilies.primary,
-            fontSize: fontSizes['3xl'],
-            fontWeight: fontWeights.bold,
-            lineHeight: lineHeights.snug,
-            letterSpacing: letterSpacing.tight,
-        },
-        h2: {
-            fontFamily: fontFamilies.primary,
-            fontSize: fontSizes['2xl'],
-            fontWeight: fontWeights.bold,
-            lineHeight: lineHeights.snug,
-            letterSpacing: letterSpacing.normal,
-        },
-        h3: {
-            fontFamily: fontFamilies.primary,
-            fontSize: fontSizes.xl,
-            fontWeight: fontWeights.semibold,
-            lineHeight: lineHeights.snug,
-            letterSpacing: letterSpacing.normal,
-        },
-        h4: {
-            fontFamily: fontFamilies.primary,
-            fontSize: fontSizes.lg,
-            fontWeight: fontWeights.semibold,
-            lineHeight: lineHeights.normal,
-            letterSpacing: letterSpacing.normal,
-        },
-        h5: {
-            fontFamily: fontFamilies.primary,
-            fontSize: fontSizes.base,
-            fontWeight: fontWeights.semibold,
-            lineHeight: lineHeights.normal,
-            letterSpacing: letterSpacing.normal,
-        },
-        h6: {
-            fontFamily: fontFamilies.primary,
-            fontSize: fontSizes.sm,
-            fontWeight: fontWeights.semibold,
-            lineHeight: lineHeights.normal,
-            letterSpacing: letterSpacing.wide,
-        },
-    },
-
-    // Body text styles
-    body: {
-        large: {
-            fontFamily: fontFamilies.secondary,
-            fontSize: fontSizes.lg,
-            fontWeight: fontWeights.regular,
-            lineHeight: lineHeights.relaxed,
-            letterSpacing: letterSpacing.normal,
-        },
-        medium: {
-            fontFamily: fontFamilies.secondary,
-            fontSize: fontSizes.base,
-            fontWeight: fontWeights.regular,
-            lineHeight: lineHeights.normal,
-            letterSpacing: letterSpacing.normal,
-        },
-        small: {
-            fontFamily: fontFamilies.secondary,
-            fontSize: fontSizes.sm,
-            fontWeight: fontWeights.regular,
-            lineHeight: lineHeights.normal,
             letterSpacing: letterSpacing.normal,
         },
     },
@@ -189,49 +175,6 @@ export const typography = {
             fontWeight: fontWeights.medium,
             lineHeight: lineHeights.normal,
             letterSpacing: letterSpacing.wide,
-        },
-    },
-
-    // Caption text styles
-    caption: {
-        large: {
-            fontFamily: fontFamilies.secondary,
-            fontSize: fontSizes.sm,
-            fontWeight: fontWeights.regular,
-            lineHeight: lineHeights.normal,
-            letterSpacing: letterSpacing.normal,
-        },
-        medium: {
-            fontFamily: fontFamilies.secondary,
-            fontSize: fontSizes.xs,
-            fontWeight: fontWeights.regular,
-            lineHeight: lineHeights.normal,
-            letterSpacing: letterSpacing.normal,
-        },
-    },
-
-    // Button text styles
-    button: {
-        large: {
-            fontFamily: fontFamilies.secondary,
-            fontSize: fontSizes.lg,
-            fontWeight: fontWeights.semibold,
-            lineHeight: lineHeights.none,
-            letterSpacing: letterSpacing.normal,
-        },
-        medium: {
-            fontFamily: fontFamilies.secondary,
-            fontSize: fontSizes.base,
-            fontWeight: fontWeights.semibold,
-            lineHeight: lineHeights.none,
-            letterSpacing: letterSpacing.normal,
-        },
-        small: {
-            fontFamily: fontFamilies.secondary,
-            fontSize: fontSizes.sm,
-            fontWeight: fontWeights.semibold,
-            lineHeight: lineHeights.none,
-            letterSpacing: letterSpacing.normal,
         },
     },
 

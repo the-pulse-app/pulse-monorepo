@@ -1,46 +1,46 @@
 export const colors = {
-    // Primary Brand Colors
+    // Primary Brand Colors from palette
     primary: {
-        50: '#FFF4E8',
-        100: '#FFE6CC',
-        200: '#FFD0A3',
-        300: '#FFB36E',
-        400: '#FF8F33',
-        500: '#FB6801', // Main brand color
-        600: '#D95700',
-        700: '#B34700',
-        800: '#8C3800',
-        900: '#662900',
+        50: '#FFFFFF',   // White
+        100: '#F5F5F5',
+        200: '#E0E0E0',
+        300: '#C4C4C4',  // Light Gray
+        400: '#CDDC2A',  // Light Yellow-Green
+        500: '#D5FF2C',  // Bright Yellow-Green (Main brand color)
+        600: '#F26922',  // Orange
+        700: '#D55A1A',
+        800: '#B84A15',
+        900: '#0C0C0C',  // Black
     },
 
-    // Secondary Colors
+    // Secondary Colors from palette
     secondary: {
-        50: '#F7F3FF',
-        100: '#EDE4FF',
-        200: '#D6C4FF',
-        300: '#B794F6',
-        400: '#9F7AEA',
-        500: '#805AD5',
-        600: '#6B46C1',
-        700: '#553C9A',
-        800: '#44337A',
-        900: '#322659',
+        50: '#FFFFFF',   // White
+        100: '#F0F9FF',
+        200: '#E0F2FE',
+        300: '#8FDAFF',  // Light Blue
+        400: '#7BC8F0',
+        500: '#5BB8E8',
+        600: '#3BA8E0',
+        700: '#1B98D8',
+        800: '#0A88D0',
+        900: '#0C0C0C',  // Black
     },
 
-    // Neutral/Gray Scale
+    // Neutral/Gray Scale from palette
     neutral: {
-        0: '#FFFFFF',
+        0: '#FFFFFF',    // White
         50: '#F9FAFB',
         100: '#F3F4F6',
         200: '#E5E7EB',
-        300: '#D1D5DB',
+        300: '#C4C4C4',  // Light Gray
         400: '#9CA3AF',
         500: '#6B7280',
         600: '#4B5563',
         700: '#374151',
         800: '#1F2937',
         900: '#111827',
-        1000: '#000000',
+        1000: '#0C0C0C', // Black
     },
 
     // Semantic Colors
@@ -96,11 +96,18 @@ export const colors = {
         900: '#1E3A8A',
     },
 
-    // Special Colors
+    // Special Colors - Gradients from palette
     gradient: {
-        primary: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-        secondary: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-        dark: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        // Light Blue to Light Yellow-Green
+        primary: 'linear-gradient(180deg, #8FDAFF 0%, #CDDC2A 100%)',
+        // Black to Light Blue
+        secondary: 'linear-gradient(180deg, #000000 0%, #8FDAFF 100%)',
+        // Light Yellow-Green to White
+        tertiary: 'linear-gradient(180deg, #CDDC2A 0%, #FFFFFF 100%)',
+        // White to Orange
+        quaternary: 'linear-gradient(180deg, #FFFFFF 0%, #F26922 100%)',
+        // Light Yellow-Green to Black
+        dark: 'linear-gradient(180deg, #CDDC2A 0%, #000000 100%)',
     },
 
     // Alpha colors for overlays
@@ -123,15 +130,23 @@ export const colors = {
     },
 } as const;
 
-// Color aliases for easier usage
+// Color aliases for easier usage - based on palette
 export const brandColors = {
-    primary: colors.primary[500],
-    secondary: colors.secondary[500],
+    // Main palette colors
+    white: '#FFFFFF',
+    lightYellowGreen: '#CDDC2A',
+    brightYellowGreen: '#D5FF2C',
+    black: '#0C0C0C',
+    orange: '#F26922',
+    lightBlue: '#8FDAFF',
+    lightGray: '#C4C4C4',
+
+    // Semantic aliases
+    primary: colors.primary[500],      // Bright Yellow-Green
+    secondary: colors.secondary[300],  // Light Blue
     success: colors.success[500],
     error: colors.error[500],
     warning: colors.warning[500],
     info: colors.info[500],
-    white: colors.neutral[0],
-    black: colors.neutral[1000],
-    gray: colors.neutral[500],
+    gray: colors.neutral[300],         // Light Gray
 } as const;

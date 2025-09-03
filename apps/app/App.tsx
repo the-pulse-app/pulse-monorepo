@@ -1,11 +1,11 @@
-import React from "react";
-import { LandingPage } from "./pages";
-import { ThemeProvider } from "./design-system";
+import React from 'react';
+import { ThemeProvider } from './design-system';
+import { MainApp } from './components';
 
 export default function App() {
   return (
     <ThemeProvider>
-      <LandingPage />
+      <MainApp />
     </ThemeProvider>
   );
 }
