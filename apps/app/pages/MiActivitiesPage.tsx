@@ -1,15 +1,22 @@
 import React from 'react';
 import { View, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
-import { colors, Text } from '../design-system';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { colors, spacing, Text } from '../design-system';
 import { ActivityCard } from '../components/cards';
+import { ActivitiesStackParamList } from '../navigation/types';
 
-interface MiActivitiesPageProps {
-  onActivityPress?: (activityId: string) => void;
-}
+type ActivitiesScreenNavigationProp = StackNavigationProp<
+  ActivitiesStackParamList,
+  'Activities'
+>;
 
-export default function MiActivitiesPage({
-  onActivityPress,
-}: MiActivitiesPageProps) {
+export default function MiActivitiesPage() {
+  const navigation = useNavigation<ActivitiesScreenNavigationProp>();
+
+  const handleActivityPress = (activityId: string) => {
+    navigation.navigate('ActivityDetails', { activityId });
+  };
   const myActivities = [
     {
       id: '1',
@@ -33,7 +40,7 @@ export default function MiActivitiesPage({
       },
       fullDate: 'OCTUBRE 2025',
       image:
-        'https://images.unsplash.com/photo-1594736797933-d0f06ba30ea1?w=800&h=300&fit=crop',
+        'https://plus.unsplash.com/premium_photo-1664304823165-888f56fc101b?q=80&w=1531&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
     },
   ];
 
@@ -56,7 +63,7 @@ export default function MiActivitiesPage({
             <ActivityCard
               key={activity.id}
               activity={activity}
-              onPress={() => onActivityPress?.(activity.id)}
+              onPress={() => handleActivityPress(activity.id)}
             />
           ))}
         </View>
@@ -77,14 +84,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingHorizontal: 20,
-    paddingBottom: 24,
+    paddingHorizontal: spacing[3],
+    paddingBottom: spacing[2],
   },
   title: {
     marginBottom: 4,
   },
   activitiesContainer: {
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing[3],
   },
   bottomPadding: {
     height: 100, // Space for tab bar

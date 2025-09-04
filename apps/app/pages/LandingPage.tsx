@@ -1,34 +1,31 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
 import { Landing } from '../components';
+import { RootStackParamList } from '../navigation/types';
 
-interface LandingPageProps {
-  onEmpezar?: () => void;
-  onExplorar?: () => void;
-}
+type LandingScreenNavigationProp = StackNavigationProp<
+  RootStackParamList,
+  'Landing'
+>;
 
-export default function LandingPage({
-  onEmpezar,
-  onExplorar,
-}: LandingPageProps) {
+export default function LandingPage() {
+  const navigation = useNavigation<LandingScreenNavigationProp>();
+
   const handleEmpezar = () => {
     console.log('Empezar pressed');
-    onEmpezar?.();
-    // Add navigation logic here
+    navigation.navigate('Main');
   };
 
   const handleExplorar = () => {
     console.log('Explorar Pulse pressed');
-    onExplorar?.();
-    // Add navigation logic here
+    navigation.navigate('Main');
   };
 
   return (
     <View style={styles.container}>
-      <Landing
-        onEmpezar={handleEmpezar}
-        onExplorar={handleExplorar}
-      />
+      <Landing onEmpezar={handleEmpezar} onExplorar={handleExplorar} />
     </View>
   );
 }

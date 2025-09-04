@@ -1,13 +1,19 @@
 import React from 'react';
 import { View, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
 import { colors, Text } from '../design-system';
 import { HeroCard, CategoryCard, EventCard } from '../components/cards';
+import { HomeStackParamList } from '../navigation/types';
 
-interface HomePageProps {
-  onActivityPress?: (activityId: string) => void;
-}
+type HomeScreenNavigationProp = StackNavigationProp<HomeStackParamList, 'Home'>;
 
-export default function HomePage({ onActivityPress }: HomePageProps) {
+export default function HomePage() {
+  const navigation = useNavigation<HomeScreenNavigationProp>();
+
+  const handleActivityPress = (activityId: string) => {
+    navigation.navigate('ActivityDetails', { activityId });
+  };
   const categories = [
     {
       id: 1,
@@ -54,7 +60,7 @@ export default function HomePage({ onActivityPress }: HomePageProps) {
       duration: '1 día',
       timeLeft: '10 días',
       image:
-        'https://www.shutterstock.com/es/image-photo/three-runners-behind-large-group-people-2562660179',
+        'https://plus.unsplash.com/premium_photo-1664304823165-888f56fc101b?q=80&w=1531&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
     },
     {
       id: 3,
@@ -120,7 +126,7 @@ export default function HomePage({ onActivityPress }: HomePageProps) {
             <HeroCard
               key={event.id}
               event={event}
-              onPress={() => onActivityPress?.(event.id.toString())}
+              onPress={() => handleActivityPress(event.id.toString())}
             />
           ))}
         </ScrollView>
@@ -153,7 +159,7 @@ export default function HomePage({ onActivityPress }: HomePageProps) {
             <EventCard
               key={event.id}
               event={event}
-              onPress={() => onActivityPress?.(event.id.toString())}
+              onPress={() => handleActivityPress(event.id.toString())}
             />
           ))}
         </View>

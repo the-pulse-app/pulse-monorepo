@@ -1,14 +1,14 @@
-import React from "react";
+import React from 'react';
 import {
   TouchableOpacity,
   StyleSheet,
   ViewStyle,
   TextStyle,
-} from "react-native";
-import { useTheme, Text } from "../../design-system";
+} from 'react-native';
+import { useTheme, Text } from '../../design-system';
 
-type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
-type ButtonSize = "small" | "medium" | "large";
+type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
+type ButtonSize = 'small' | 'medium' | 'large';
 
 interface ButtonProps {
   title: string;
@@ -17,6 +17,7 @@ interface ButtonProps {
   size?: ButtonSize;
   disabled?: boolean;
   loading?: boolean;
+  fullWidth?: boolean;
   style?: ViewStyle;
   textStyle?: TextStyle;
   icon?: React.ReactNode;
@@ -25,10 +26,11 @@ interface ButtonProps {
 export default function Button({
   title,
   onPress,
-  variant = "primary",
-  size = "medium",
+  variant = 'primary',
+  size = 'medium',
   disabled = false,
   loading = false,
+  fullWidth = false,
   style,
   textStyle,
   icon,
@@ -43,6 +45,7 @@ export default function Button({
       styles.button,
       baseStyle,
       sizeStyle,
+      fullWidth && styles.fullWidth,
       disabled && styles.disabled,
       style,
     ];
@@ -62,10 +65,10 @@ export default function Button({
     >
       <Text
         variant={getTextVariant()}
-        color={variant === "primary" ? "inverse" : "primary"}
+        color={variant === 'primary' ? 'primary' : 'inverse'}
         style={textStyle}
       >
-        {loading ? "Cargando..." : title}
+        {loading ? 'Cargando...' : title}
       </Text>
       {icon && !loading && icon}
     </TouchableOpacity>
@@ -74,10 +77,14 @@ export default function Button({
 
 const styles = StyleSheet.create({
   button: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
     minWidth: 120,
+  },
+  fullWidth: {
+    width: '100%',
+    minWidth: undefined,
   },
   disabled: {
     opacity: 0.5,

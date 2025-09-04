@@ -1,21 +1,19 @@
 import React from 'react';
 import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import { Text } from '../../design-system';
-
-interface Activity {
-  id: string;
-  title: string;
-  location: string;
-  date: {
-    day: string;
-    month: string;
-  };
-  fullDate: string;
-  image: string;
-}
+import { spacing, Text } from '../../design-system';
 
 interface ActivityCardProps {
-  activity: Activity;
+  activity: {
+    id: string;
+    title: string;
+    location: string;
+    date: {
+      day: string;
+      month: string;
+    };
+    fullDate: string;
+    image: string;
+  };
   onPress?: () => void;
 }
 
@@ -28,27 +26,23 @@ export default function ActivityCard({ activity, onPress }: ActivityCardProps) {
         resizeMode="cover"
       />
 
-      {/* Date Badge */}
-      <View style={styles.dateBadge}>
-        <Text variant="h2" color="inverse" style={styles.dateDay}>
-          {activity.date.day}
-        </Text>
-        <Text variant="caption" color="inverse" style={styles.dateMonth}>
-          {activity.date.month}
-        </Text>
-      </View>
-
       {/* Activity Info Overlay */}
       <View style={styles.overlay}>
+        <View style={styles.dateBadge}>
+          <Text variant="h1" color="inverse" style={styles.dateDay}>
+            {activity.date.day}
+          </Text>
+          <Text variant="body2" color="inverse" style={styles.dateMonth}>
+            {activity.date.month}
+          </Text>
+        </View>
+
         <View style={styles.info}>
-          <Text variant="h2" color="inverse" style={styles.title}>
+          <Text variant="h2" color="brand">
             {activity.title}
           </Text>
-          <Text variant="label-large" color="inverse" style={styles.location}>
+          <Text variant="body2" color="inverse" style={styles.location}>
             {activity.location}
-          </Text>
-          <Text variant="caption" color="muted" style={styles.date}>
-            {activity.fullDate}
           </Text>
         </View>
       </View>
@@ -60,7 +54,7 @@ const styles = StyleSheet.create({
   card: {
     height: 200,
     marginBottom: 16,
-    borderRadius: 16,
+    borderRadius: 14,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -68,41 +62,39 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  dateBadge: {
-    position: 'absolute',
-    top: 16,
-    left: 16,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    alignItems: 'center',
-    minWidth: 60,
-  },
-  dateDay: {
-    lineHeight: 28,
-  },
-  dateMonth: {
-    marginTop: -2,
-  },
   overlay: {
+    flexDirection: 'row',
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
     backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    padding: 20,
+    paddingHorizontal: spacing[2],
+    paddingVertical: spacing[4],
+  },
+  dateBadge: {
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 60,
+  },
+  dateDay: {
+    fontSize: 24,
+    fontWeight: '700',
+    lineHeight: 28,
+  },
+  dateMonth: {
+    fontSize: 12,
+    fontWeight: '600',
+    opacity: 0.9,
+    marginTop: -2,
   },
   info: {
     flex: 1,
-  },
-  title: {
-    marginBottom: 4,
+    marginLeft: spacing[6],
   },
   location: {
-    marginBottom: 4,
-  },
-  date: {
-    // Design system handles opacity through 'muted' color
+    fontWeight: '600',
   },
 });

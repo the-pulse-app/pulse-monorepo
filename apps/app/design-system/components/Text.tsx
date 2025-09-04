@@ -21,6 +21,7 @@ type TextColor =
   | 'primary'
   | 'secondary'
   | 'muted'
+  | 'brand'
   | 'inverse'
   | 'error'
   | 'success'
