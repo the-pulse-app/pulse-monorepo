@@ -1,27 +1,37 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { createServerClient } from '@supabase/ssr';
+import { SupabaseClient } from '@supabase/supabase-js';
 import { ConfigService } from '@nestjs/config';
+import type { Request, Response } from 'express';
+import { CookieOptions } from 'express';
 
 @Injectable()
 export class SupabaseService {
-  private supabase: SupabaseClient<any, any, any>;
+  constructor(private readonly configService: ConfigService) {}
 
-  constructor(private configService: ConfigService) {
+  createClient(req: Request, res: Response): SupabaseClient {
     const supabaseUrl = this.configService.get<string>('SUPABASE_URL');
-    const supabaseKey = this.configService.get<string>(
-      'SUPABASE_SERVICE_ROLE_KEY',
-    );
+    const supabaseAnonKey = this.configService.get<string>('SUPABASE_ANON_KEY');
 
-    if (!supabaseUrl || !supabaseKey) {
+    if (!supabaseUrl || !supabaseAnonKey) {
       throw new InternalServerErrorException(
-        'Missing Supabase URL or Service Role Key in environment variables.',
+        'Missing Supabase credentials in environment variables.',
       );
     }
 
-    this.supabase = createClient(supabaseUrl, supabaseKey);
-  }
-
-  get client(): SupabaseClient {
-    return this.supabase;
+    return createServerClient(supabaseUrl, supabaseAnonKey, {
+      cookies: {
+        get: (name: string): string | null => {
+          const cookies = req.cookies as Record<string, string | undefined>;
+          return cookies[name] ?? null;
+        },
+        set: (name: string, value: string, options: CookieOptions): void => {
+          res.cookie(name, value, options);
+        },
+        remove: (name: string, options: CookieOptions): void => {
+          res.clearCookie(name, options);
+        },
+      },
+    });
   }
 }

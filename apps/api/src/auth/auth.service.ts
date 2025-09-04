@@ -1,47 +1,20 @@
-import {
-  Injectable,
-  InternalServerErrorException,
-  UnauthorizedException,
-} from '@nestjs/common';
-import { createServerClient } from '@supabase/ssr';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import { URL } from 'url';
 import { UserService } from './infraestructure/user.service';
+import { SupabaseService } from '../supabase/supabase.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly configService: ConfigService,
     private readonly userService: UserService,
+    private readonly supabaseService: SupabaseService,
   ) {}
 
-  private createSupabaseClient(req: Request, res: Response) {
-    const supabaseUrl = this.configService.get<string>('SUPABASE_URL');
-    const supabaseAnonKey = this.configService.get<string>('SUPABASE_ANON_KEY');
-
-    if (!supabaseUrl || !supabaseAnonKey) {
-      throw new InternalServerErrorException('Missing Supabase credentials.');
-    }
-
-    return createServerClient(supabaseUrl, supabaseAnonKey, {
-      cookies: {
-        get: (name) => {
-          const cookies = req.cookies as { [key: string]: string | undefined };
-          return cookies[name] ?? null;
-        },
-        set: (name, value, options) => {
-          res.cookie(name, value, options);
-        },
-        remove: (name, options) => {
-          res.clearCookie(name, options);
-        },
-      },
-    });
-  }
-
   async signInWithGoogle(redirectTo: string, req: Request, res: Response) {
-    const supabase = this.createSupabaseClient(req, res);
+    const supabase = this.supabaseService.createClient(req, res);
 
     return supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -57,7 +30,7 @@ export class AuthService {
     const next = url.searchParams.get('next') ?? '/';
 
     if (code) {
-      const supabase = this.createSupabaseClient(req, res);
+      const supabase = this.supabaseService.createClient(req, res);
       const { data: sessionData, error: sessionError } =
         await supabase.auth.exchangeCodeForSession(code);
 
