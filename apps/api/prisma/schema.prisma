@@ -107,6 +107,7 @@ model Category {
   name      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  banner    String?
 
   // Relations
   activities Activity[]
