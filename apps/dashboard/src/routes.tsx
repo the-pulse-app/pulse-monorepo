@@ -3,6 +3,8 @@ import { Dashboard } from "./pages/Dashboard";
 import { Layout } from "./components/Layout";
 import { Settings } from "./pages/Settings";
 import { Analytics } from "./pages/Analytics";
+import { Experiences } from "./pages/Experiences";
+import { Reservations } from "./pages/Reservations";
 
 export const router = createBrowserRouter([
   {
@@ -12,6 +14,14 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <Dashboard />,
+      },
+      {
+        path: "experiences",
+        element: <Experiences />,
+      },
+      {
+        path: "reservations",
+        element: <Reservations />,
       },
       {
         path: "analytics",
