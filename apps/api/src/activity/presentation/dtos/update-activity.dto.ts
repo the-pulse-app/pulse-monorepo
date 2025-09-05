@@ -1,0 +1,149 @@
+import { ApiProperty } from '@nestjs/swagger';
+import {
+  IsString,
+  IsDateString,
+  IsBoolean,
+  IsOptional,
+  IsUUID,
+  IsEnum,
+} from 'class-validator';
+
+export class UpdateActivityRequestDto {
+  @ApiProperty({
+    description: 'Category ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  @IsUUID(4, { message: 'Category ID must be a valid UUID' })
+  categoryId?: string;
+
+  @ApiProperty({
+    description: 'Activity date',
+    example: '2024-06-15T10:00:00.000Z',
+    required: false,
+  })
+  @IsDateString(
+    {},
+    { message: 'Activity date must be a valid ISO date string' },
+  )
+  @IsOptional()
+  date?: Date;
+
+  @ApiProperty({
+    description: 'Activity description',
+    example: 'Join us for an amazing outdoor adventure!',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  description?: string;
+
+  @ApiProperty({
+    description: 'Activity banner image URL',
+    example: 'https://example.com/activity-banner.jpg',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  banner?: string;
+
+  @ApiProperty({
+    description: 'Activity location',
+    example: 'Central Park, New York',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  location?: string;
+
+  @ApiProperty({
+    description: 'Activity start date and time',
+    example: '2024-06-15T10:00:00.000Z',
+    required: false,
+  })
+  @IsDateString({}, { message: 'Start date must be a valid ISO date string' })
+  @IsOptional()
+  startDate?: Date;
+
+  @ApiProperty({
+    description: 'Activity end date and time',
+    example: '2024-06-15T18:00:00.000Z',
+    required: false,
+  })
+  @IsDateString({}, { message: 'End date must be a valid ISO date string' })
+  @IsOptional()
+  endDate?: Date;
+
+  @ApiProperty({
+    description: 'Whether the activity requires documentation',
+    example: false,
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  requiresDocumentation?: boolean;
+
+  @ApiProperty({
+    description: 'Activity status',
+    example: 'published',
+    enum: ['draft', 'published', 'cancelled', 'completed'],
+    required: false,
+  })
+  @IsEnum(['draft', 'published', 'cancelled', 'completed'], {
+    message: 'Status must be one of: draft, published, cancelled, completed',
+  })
+  @IsOptional()
+  status?: string;
+
+  @ApiProperty({
+    description: 'Activity badge',
+    example: 'featured',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  badge?: string;
+}
+
+export class UpdateActivityResponseDto {
+  @ApiProperty({ description: 'Success message' })
+  message: string;
+
+  @ApiProperty({
+    description: 'Updated activity data',
+    example: {
+      id: '123e4567-e89b-12d3-a456-426614174000',
+      organizerId: '123e4567-e89b-12d3-a456-426614174000',
+      categoryId: '123e4567-e89b-12d3-a456-426614174000',
+      date: '2024-06-15T10:00:00.000Z',
+      description: 'Join us for an amazing outdoor adventure!',
+      banner: 'https://example.com/activity-banner.jpg',
+      location: 'Central Park, New York',
+      startDate: '2024-06-15T10:00:00.000Z',
+      endDate: '2024-06-15T18:00:00.000Z',
+      requiresDocumentation: false,
+      status: 'published',
+      badge: 'featured',
+      createdAt: '2023-12-01T10:00:00.000Z',
+      updatedAt: '2023-12-01T10:30:00.000Z',
+    },
+  })
+  activity: {
+    id: string;
+    organizerId: string;
+    categoryId: string;
+    date: Date;
+    description: string | null;
+    banner: string | null;
+    location: string | null;
+    startDate: Date;
+    endDate: Date;
+    requiresDocumentation: boolean;
+    status: string;
+    badge: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  };
+}

@@ -1,0 +1,105 @@
+import { ApiProperty } from '@nestjs/swagger';
+
+export class ActivityResponseDto {
+  @ApiProperty({
+    description: 'Activity ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  id: string;
+
+  @ApiProperty({
+    description: 'Organizer ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  organizerId: string;
+
+  @ApiProperty({
+    description: 'Category ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  categoryId: string;
+
+  @ApiProperty({
+    description: 'Activity date',
+    example: '2024-06-15T10:00:00.000Z',
+  })
+  date: Date;
+
+  @ApiProperty({
+    description: 'Activity description',
+    example: 'Join us for an amazing outdoor adventure!',
+    required: false,
+  })
+  description: string | null;
+
+  @ApiProperty({
+    description: 'Activity banner image URL',
+    example: 'https://example.com/activity-banner.jpg',
+    required: false,
+  })
+  banner: string | null;
+
+  @ApiProperty({
+    description: 'Activity location',
+    example: 'Central Park, New York',
+    required: false,
+  })
+  location: string | null;
+
+  @ApiProperty({
+    description: 'Activity start date and time',
+    example: '2024-06-15T10:00:00.000Z',
+  })
+  startDate: Date;
+
+  @ApiProperty({
+    description: 'Activity end date and time',
+    example: '2024-06-15T18:00:00.000Z',
+  })
+  endDate: Date;
+
+  @ApiProperty({
+    description: 'Whether the activity requires documentation',
+    example: false,
+  })
+  requiresDocumentation: boolean;
+
+  @ApiProperty({
+    description: 'Activity status',
+    example: 'published',
+    enum: ['draft', 'published', 'cancelled', 'completed'],
+  })
+  status: string;
+
+  @ApiProperty({
+    description: 'Activity badge',
+    example: 'featured',
+    required: false,
+  })
+  badge: string | null;
+
+  @ApiProperty({
+    description: 'Creation date',
+    example: '2023-12-01T10:00:00.000Z',
+  })
+  createdAt: Date;
+
+  @ApiProperty({
+    description: 'Last update date',
+    example: '2023-12-01T10:00:00.000Z',
+  })
+  updatedAt: Date;
+}
+
+export class ActivityListResponseDto {
+  @ApiProperty({
+    description: 'List of activities',
+    type: [ActivityResponseDto],
+  })
+  activities: ActivityResponseDto[];
+}
+
+export class DeleteActivityResponseDto {
+  @ApiProperty({ description: 'Success message' })
+  message: string;
+}
