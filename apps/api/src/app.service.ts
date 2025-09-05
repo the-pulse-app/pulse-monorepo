@@ -3,7 +3,7 @@ import { PrismaService } from './prisma/prisma.service';
 
 @Injectable()
 export class AppService {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   getHello(): string {
     return 'Hello World!';
@@ -11,13 +11,5 @@ export class AppService {
 
   async getUsers() {
     return this.prisma.user.findMany();
-  }
-
-  async getPosts() {
-    return this.prisma.post.findMany({
-      include: {
-        author: true,
-      },
-    });
   }
 }
