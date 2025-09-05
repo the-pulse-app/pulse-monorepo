@@ -1,8 +1,4 @@
-// API exports
-export * from './api/index.js';
-
-// Type exports
+// Re-export from separate export files
+export * from './api-exports.js';
 export * from './types/index.js';
-
-// Utility exports
-export * from './utils/index.js';
+export * from './util-exports.js';

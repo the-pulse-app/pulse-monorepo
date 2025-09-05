@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
-import type { ApiResponse, ApiError } from '../types/index.js';
+import type { ApiResponse, ApiError } from '../types/index';
 
 export interface ApiClientConfig {
   baseURL: string;

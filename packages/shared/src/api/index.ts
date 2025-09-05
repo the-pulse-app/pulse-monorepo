@@ -1,9 +1,15 @@
-export { ApiClient } from './client.js';
-export { AuthApi, PulseApi, UserApi } from './endpoints.js';
-export type { ApiClientConfig } from './client.js';
+export { ApiClient } from './client';
+export { AuthApi } from './auth-api';
+export { UserApi } from './user-api';
+export { ActivityApi } from './activity-api';
+export { CategoryApi } from './category-api';
+export type { ApiClientConfig } from './client';
 
-import { ApiClient } from './client.js';
-import { AuthApi, PulseApi, UserApi } from './endpoints.js';
+import { ApiClient } from './client';
+import { AuthApi } from './auth-api';
+import { UserApi } from './user-api';
+import { ActivityApi } from './activity-api';
+import { CategoryApi } from './category-api';
 
 export function createApiClient(baseURL: string, options?: { timeout?: number }) {
   const client = new ApiClient({
@@ -14,7 +20,8 @@ export function createApiClient(baseURL: string, options?: { timeout?: number })
   return {
     client,
     auth: new AuthApi(client),
-    pulse: new PulseApi(client),
     user: new UserApi(client),
+    activity: new ActivityApi(client),
+    category: new CategoryApi(client),
   };
 }

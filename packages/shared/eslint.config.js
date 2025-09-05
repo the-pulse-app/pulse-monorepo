@@ -16,6 +16,10 @@ export default tseslint.config(
       },
       ecmaVersion: 2022,
       sourceType: "module",
+      parserOptions: {
+        tsconfigRootDir: import.meta.dirname,
+        project: ["./tsconfig.json"],
+      },
     },
     rules: {
       "@typescript-eslint/no-unused-vars": "warn",
