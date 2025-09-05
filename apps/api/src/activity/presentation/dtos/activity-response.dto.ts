@@ -89,6 +89,68 @@ export class ActivityResponseDto {
     example: '2023-12-01T10:00:00.000Z',
   })
   updatedAt: Date;
+
+  @ApiProperty({
+    description: 'Activity organizer',
+    example: {
+      id: '123e4567-e89b-12d3-a456-426614174000',
+      userType: 'organizer',
+    },
+  })
+  organizer: {
+    id: string;
+    userType: string;
+  };
+
+  @ApiProperty({
+    description: 'Activity category',
+    example: {
+      id: '123e4567-e89b-12d3-a456-426614174000',
+      name: 'Hiking & Trekking',
+    },
+  })
+  category: {
+    id: string;
+    name: string;
+  };
+
+  @ApiProperty({
+    description: 'Available sellables for this activity',
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        type: {
+          type: 'string',
+          enum: [
+            'access',
+            'merch',
+            'food',
+            'parking',
+            'insurance',
+            'equipment',
+          ],
+        },
+        name: { type: 'string' },
+        description: { type: 'string', nullable: true },
+        price: { type: 'number' },
+        quantity: { type: 'number' },
+        transferable: { type: 'boolean' },
+        visible: { type: 'boolean' },
+      },
+    },
+  })
+  sellables: Array<{
+    id: string;
+    type: string;
+    name: string;
+    description: string | null;
+    price: number;
+    quantity: number;
+    transferable: boolean;
+    visible: boolean;
+  }>;
 }
 
 export class ActivityListResponseDto {

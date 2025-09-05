@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
-import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
-import { Prisma, Activity } from '@prisma/client';
+import {
+  ActivityRepositoryInterface,
+  ActivityWithRelations,
+} from '@/activity/domain/interfaces/activity.repository-interface';
+import { Prisma } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
 import { ActivityStatus } from '@/activity/application/types/activity.types';
 
@@ -9,7 +12,7 @@ import { ActivityStatus } from '@/activity/application/types/activity.types';
 export class ActivityPrismaRepository implements ActivityRepositoryInterface {
   constructor(private readonly prisma: PrismaService) {}
 
-  save(data: Prisma.ActivityCreateInput): Promise<Activity> {
+  save(data: Prisma.ActivityCreateInput): Promise<ActivityWithRelations> {
     return this.prisma.activity.create({
       data: {
         id: uuidv4(),
@@ -23,7 +26,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     });
   }
 
-  findById(id: string): Promise<Activity | null> {
+  findById(id: string): Promise<ActivityWithRelations | null> {
     return this.prisma.activity.findUnique({
       where: { id },
       include: {
@@ -34,7 +37,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     });
   }
 
-  findByOrganizer(organizerId: string): Promise<Activity[]> {
+  findByOrganizer(organizerId: string): Promise<ActivityWithRelations[]> {
     return this.prisma.activity.findMany({
       where: { organizerId },
       include: {
@@ -46,7 +49,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     });
   }
 
-  findByCategory(categoryId: string): Promise<Activity[]> {
+  findByCategory(categoryId: string): Promise<ActivityWithRelations[]> {
     return this.prisma.activity.findMany({
       where: { categoryId },
       include: {
@@ -58,7 +61,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     });
   }
 
-  findByStatus(status: string): Promise<Activity[]> {
+  findByStatus(status: string): Promise<ActivityWithRelations[]> {
     return this.prisma.activity.findMany({
       where: { status },
       include: {
@@ -70,7 +73,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     });
   }
 
-  findAll(): Promise<Activity[]> {
+  findAll(): Promise<ActivityWithRelations[]> {
     return this.prisma.activity.findMany({
       include: {
         organizer: true,
@@ -81,7 +84,10 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     });
   }
 
-  update(id: string, data: Prisma.ActivityUpdateInput): Promise<Activity> {
+  update(
+    id: string,
+    data: Prisma.ActivityUpdateInput,
+  ): Promise<ActivityWithRelations> {
     return this.prisma.activity.update({
       where: { id },
       data: {
@@ -102,7 +108,10 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     });
   }
 
-  findByDateRange(startDate: Date, endDate: Date): Promise<Activity[]> {
+  findByDateRange(
+    startDate: Date,
+    endDate: Date,
+  ): Promise<ActivityWithRelations[]> {
     return this.prisma.activity.findMany({
       where: {
         AND: [{ startDate: { gte: startDate } }, { endDate: { lte: endDate } }],
@@ -116,9 +125,9 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     });
   }
 
-  findUpcoming(): Promise<Activity[]> {
+  async findUpcoming(): Promise<ActivityWithRelations[]> {
     const now = new Date();
-    return this.prisma.activity.findMany({
+    const activities = await this.prisma.activity.findMany({
       where: {
         startDate: { gt: now },
         status: ActivityStatus.PUBLISHED,
@@ -130,5 +139,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       },
       orderBy: { startDate: 'asc' },
     });
+
+    console.log(
+      'Activities with relations:',
+      JSON.stringify(activities[0], null, 2),
+    );
+    return activities;
   }
 }

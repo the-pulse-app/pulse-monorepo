@@ -1,22 +1,22 @@
-import { Activity } from '@prisma/client';
+import { ActivityWithRelations } from '@/activity/domain/interfaces/activity.repository-interface';
 
 // Response types for use cases
 export interface CreateActivityResponse {
   message: string;
-  activity: Activity;
+  activity: ActivityWithRelations;
 }
 
 export interface FindActivityResponse {
-  activity: Activity | null;
+  activity: ActivityWithRelations | null;
 }
 
 export interface FindActivitiesResponse {
-  activities: Activity[];
+  activities: ActivityWithRelations[];
 }
 
 export interface UpdateActivityResponse {
   message: string;
-  activity: Activity;
+  activity: ActivityWithRelations;
 }
 
 export interface DeleteActivityResponse {

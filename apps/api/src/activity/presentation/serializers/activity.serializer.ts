@@ -1,6 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 //@typescript-eslint/no-unsafe-assignment
-import { Activity } from '@prisma/client';
+import { ActivityWithRelations } from '@/activity/domain/interfaces/activity.repository-interface';
 import {
   ActivityResponseDto,
   ActivityListResponseDto,
@@ -15,7 +14,7 @@ import {
 } from '@/activity/application/types/activity.types';
 
 export class ActivitySerializer {
-  static toResponseDto(activity: Activity): ActivityResponseDto {
+  static toResponseDto(activity: ActivityWithRelations): ActivityResponseDto {
     return {
       id: activity.id,
       organizerId: activity.organizerId,
@@ -31,10 +30,30 @@ export class ActivitySerializer {
       badge: activity.badge,
       createdAt: activity.createdAt,
       updatedAt: activity.updatedAt,
+      organizer: {
+        id: activity.organizer.id,
+        userType: activity.organizer.userType,
+      },
+      category: {
+        id: activity.category.id,
+        name: activity.category.name,
+      },
+      sellables: activity.sellables.map((sellable) => ({
+        id: sellable.id,
+        type: sellable.type,
+        name: sellable.name,
+        description: sellable.description,
+        price: Number(sellable.price),
+        quantity: sellable.quantity,
+        transferable: sellable.transferable,
+        visible: sellable.visible,
+      })),
     };
   }
 
-  static toListResponseDto(activities: Activity[]): ActivityListResponseDto {
+  static toListResponseDto(
+    activities: ActivityWithRelations[],
+  ): ActivityListResponseDto {
     return {
       activities: activities.map((activity) => this.toResponseDto(activity)),
     };
