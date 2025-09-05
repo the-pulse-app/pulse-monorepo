@@ -18,8 +18,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
-        accessTypes: true,
-        addons: true,
+        sellables: true,
       },
     });
   }
@@ -30,8 +29,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
-        accessTypes: true,
-        addons: true,
+        sellables: true,
       },
     });
   }
@@ -42,8 +40,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
-        accessTypes: true,
-        addons: true,
+        sellables: true,
       },
       orderBy: { startDate: 'asc' },
     });
@@ -55,8 +52,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
-        accessTypes: true,
-        addons: true,
+        sellables: true,
       },
       orderBy: { startDate: 'asc' },
     });
@@ -68,8 +64,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
-        accessTypes: true,
-        addons: true,
+        sellables: true,
       },
       orderBy: { startDate: 'asc' },
     });
@@ -80,8 +75,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
-        accessTypes: true,
-        addons: true,
+        sellables: true,
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -97,8 +91,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
-        accessTypes: true,
-        addons: true,
+        sellables: true,
       },
     });
   }
@@ -117,8 +110,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
-        accessTypes: true,
-        addons: true,
+        sellables: true,
       },
       orderBy: { startDate: 'asc' },
     });
@@ -134,8 +126,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
-        accessTypes: true,
-        addons: true,
+        sellables: true,
       },
       orderBy: { startDate: 'asc' },
     });

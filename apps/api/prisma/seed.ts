@@ -4,8 +4,7 @@ const prisma = new PrismaClient();
 
 async function main() {
   // Clear existing data
-  await prisma.addon.deleteMany();
-  await prisma.accessType.deleteMany();
+  await prisma.sellable.deleteMany();
   await prisma.activity.deleteMany();
   await prisma.category.deleteMany();
   await prisma.payment.deleteMany();
@@ -174,7 +173,7 @@ async function main() {
         startDate: new Date('2025-10-15T08:00:00Z'),
         endDate: new Date('2025-10-15T16:00:00Z'),
         requiresDocumentation: true,
-        status: 'active',
+        status: 'published',
         badge: 'mountain-explorer',
       },
     }),
@@ -190,7 +189,7 @@ async function main() {
         startDate: new Date('2025-10-22T09:00:00Z'),
         endDate: new Date('2025-10-22T17:00:00Z'),
         requiresDocumentation: true,
-        status: 'active',
+        status: 'published',
         badge: 'rock-warrior',
       },
     }),
@@ -206,7 +205,7 @@ async function main() {
         startDate: new Date('2025-11-05T10:00:00Z'),
         endDate: new Date('2025-11-05T15:00:00Z'),
         requiresDocumentation: false,
-        status: 'active',
+        status: 'published',
         badge: 'river-runner',
       },
     }),
@@ -222,7 +221,7 @@ async function main() {
         startDate: new Date('2025-11-12T07:00:00Z'),
         endDate: new Date('2025-11-12T18:00:00Z'),
         requiresDocumentation: false,
-        status: 'active',
+        status: 'published',
         badge: 'trail-blazer',
       },
     }),
@@ -243,133 +242,180 @@ async function main() {
     }),
   ]);
 
-  // Create access types for activities
+  // Create sellables (access tickets and add-ons)
   await Promise.all([
-    // Mountain Hike access types
-    prisma.accessType.create({
+    // Mountain Hike - Access ticket
+    prisma.sellable.create({
       data: {
         activityId: activities[0].id,
+        type: 'access',
+        name: 'Mountain Hike Access',
+        description: 'Full day mountain hiking experience with guide',
         price: 75.0,
         quantity: 20,
         transferable: true,
         visible: true,
       },
     }),
-    // Rock Climbing access types
-    prisma.accessType.create({
+    // Mountain Hike - Equipment rental
+    prisma.sellable.create({
+      data: {
+        activityId: activities[0].id,
+        type: 'equipment',
+        name: 'Hiking Equipment Rental',
+        description:
+          'Complete hiking gear including boots, poles, and backpack',
+        price: 25.0,
+        quantity: 30,
+        transferable: false,
+        visible: true,
+      },
+    }),
+    // Mountain Hike - Lunch package
+    prisma.sellable.create({
+      data: {
+        activityId: activities[0].id,
+        type: 'food',
+        name: 'Trail Lunch Package',
+        description: 'Nutritious packed lunch for the hiking adventure',
+        price: 15.0,
+        quantity: 50,
+        transferable: false,
+        visible: true,
+      },
+    }),
+
+    // Rock Climbing - Access ticket
+    prisma.sellable.create({
       data: {
         activityId: activities[1].id,
+        type: 'access',
+        name: 'Rock Climbing Access',
+        description: 'Beginner rock climbing session with instructor',
         price: 120.0,
         quantity: 12,
         transferable: false,
         visible: true,
       },
     }),
-    // White Water Rafting access types
-    prisma.accessType.create({
+    // Rock Climbing - Premium gear
+    prisma.sellable.create({
+      data: {
+        activityId: activities[1].id,
+        type: 'equipment',
+        name: 'Premium Climbing Gear',
+        description: 'Professional-grade climbing equipment upgrade',
+        price: 40.0,
+        quantity: 20,
+        transferable: false,
+        visible: true,
+      },
+    }),
+
+    // White Water Rafting - Access ticket
+    prisma.sellable.create({
       data: {
         activityId: activities[2].id,
+        type: 'access',
+        name: 'White Water Rafting Access',
+        description: 'Thrilling rafting adventure on Colorado River',
         price: 95.0,
         quantity: 16,
         transferable: true,
         visible: true,
       },
     }),
-    // Mountain Biking access types
-    prisma.accessType.create({
+    // White Water Rafting - Photo package
+    prisma.sellable.create({
+      data: {
+        activityId: activities[2].id,
+        type: 'merch',
+        name: 'Adventure Photo Package',
+        description: 'Professional photos and video of your rafting experience',
+        price: 30.0,
+        quantity: 25,
+        transferable: false,
+        visible: true,
+      },
+    }),
+
+    // Mountain Biking - Standard access
+    prisma.sellable.create({
       data: {
         activityId: activities[3].id,
+        type: 'access',
+        name: 'Mountain Biking Access - Standard',
+        description: 'Full day mountain biking on intermediate trails',
         price: 85.0,
         quantity: 25,
         transferable: true,
         visible: true,
       },
     }),
-    prisma.accessType.create({
+    // Mountain Biking - Budget access
+    prisma.sellable.create({
       data: {
         activityId: activities[3].id,
+        type: 'access',
+        name: 'Mountain Biking Access - Budget',
+        description: 'Half day mountain biking on beginner trails',
         price: 65.0,
         quantity: 15,
         transferable: true,
         visible: true,
       },
     }),
-    // Survival Course access types
-    prisma.accessType.create({
+    // Mountain Biking - Bike rental
+    prisma.sellable.create({
+      data: {
+        activityId: activities[3].id,
+        type: 'equipment',
+        name: 'Mountain Bike Rental',
+        description: 'High-quality mountain bike rental for the day',
+        price: 35.0,
+        quantity: 40,
+        transferable: false,
+        visible: true,
+      },
+    }),
+    // Mountain Biking - Protective gear
+    prisma.sellable.create({
+      data: {
+        activityId: activities[3].id,
+        type: 'equipment',
+        name: 'Protective Gear Package',
+        description: 'Helmet, knee pads, and protective equipment',
+        price: 20.0,
+        quantity: 30,
+        transferable: false,
+        visible: true,
+      },
+    }),
+
+    // Survival Course - Access ticket (draft, not visible)
+    prisma.sellable.create({
       data: {
         activityId: activities[4].id,
+        type: 'access',
+        name: 'Wilderness Survival Course',
+        description: 'Comprehensive 3-day survival training program',
         price: 250.0,
         quantity: 8,
         transferable: false,
         visible: false,
       },
     }),
-  ]);
-
-  // Create addons
-  await Promise.all([
-    // Mountain Hike addons
-    prisma.addon.create({
+    // Survival Course - Insurance
+    prisma.sellable.create({
       data: {
-        activityId: activities[0].id,
-        price: 25.0,
-        quantity: 30,
+        activityId: activities[4].id,
+        type: 'insurance',
+        name: 'Adventure Insurance Coverage',
+        description: 'Comprehensive insurance for wilderness activities',
+        price: 45.0,
+        quantity: 15,
         transferable: false,
-        visible: true,
-        type: 'equipment_rental',
-      },
-    }),
-    prisma.addon.create({
-      data: {
-        activityId: activities[0].id,
-        price: 15.0,
-        quantity: 50,
-        transferable: false,
-        visible: true,
-        type: 'lunch_package',
-      },
-    }),
-    // Rock Climbing addons
-    prisma.addon.create({
-      data: {
-        activityId: activities[1].id,
-        price: 40.0,
-        quantity: 20,
-        transferable: false,
-        visible: true,
-        type: 'premium_gear',
-      },
-    }),
-    // White Water Rafting addons
-    prisma.addon.create({
-      data: {
-        activityId: activities[2].id,
-        price: 30.0,
-        quantity: 25,
-        transferable: false,
-        visible: true,
-        type: 'photo_package',
-      },
-    }),
-    // Mountain Biking addons
-    prisma.addon.create({
-      data: {
-        activityId: activities[3].id,
-        price: 35.0,
-        quantity: 40,
-        transferable: false,
-        visible: true,
-        type: 'bike_rental',
-      },
-    }),
-    prisma.addon.create({
-      data: {
-        activityId: activities[3].id,
-        price: 20.0,
-        quantity: 30,
-        transferable: false,
-        visible: true,
-        type: 'protective_gear',
+        visible: false,
       },
     }),
   ]);
@@ -445,7 +491,9 @@ async function main() {
     `- 1 admin, 2 organizers, 1 ambassador, ${customers.length} customers`,
   );
   console.log(`- ${activities.length} activities`);
-  console.log(`- Multiple access types and addons`);
+  console.log(
+    `- Multiple sellables (access, equipment, food, merch, insurance)`,
+  );
   console.log(`- ${orders.length} orders with payments`);
 }
 

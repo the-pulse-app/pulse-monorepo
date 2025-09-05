@@ -132,43 +132,37 @@ model Activity {
   updatedAt             DateTime @updatedAt
 
   // Relations
-  organizer   User         @relation(fields: [organizerId], references: [id], onDelete: Cascade)
-  category    Category     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  accessTypes AccessType[]
-  addons      Addon[]
+  organizer User       @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  category  Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  sellables Sellable[]
 
   @@map("activities")
 }
 
-model AccessType {
-  id           String   @id @default(uuid()) @db.Uuid
-  activityId   String   @map("activity_id") @db.Uuid
-  price        Decimal  @db.Decimal(10, 2)
-  quantity     Int
-  transferable Boolean  @default(false)
-  visible      Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  // Relations
-  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
-
-  @@map("access_types")
+enum SellableType {
+  access
+  merch
+  food
+  parking
+  insurance
+  equipment
 }
 
-model Addon {
-  id           String   @id @default(uuid()) @db.Uuid
-  activityId   String   @map("activity_id") @db.Uuid
-  price        Decimal  @db.Decimal(10, 2)
+model Sellable {
+  id           String       @id @default(uuid()) @db.Uuid
+  activityId   String       @map("activity_id") @db.Uuid
+  type         SellableType
+  name         String
+  description  String?
+  price        Decimal      @db.Decimal(10, 2)
   quantity     Int
-  transferable Boolean  @default(false)
-  visible      Boolean  @default(true)
-  type         String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  transferable Boolean      @default(false)
+  visible      Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
   // Relations
   activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
 
-  @@map("addons")
+  @@map("sellables")
 }
