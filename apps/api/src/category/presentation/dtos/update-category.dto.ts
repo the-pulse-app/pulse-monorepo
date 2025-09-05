@@ -11,6 +11,14 @@ export class UpdateCategoryRequestDto {
   @IsNotEmpty()
   @MaxLength(100)
   name: string;
+
+  @ApiProperty({
+    description: 'Category banner',
+    example: 'https://example.com/banner.jpg',
+  })
+  @IsString()
+  @IsNotEmpty()
+  banner: string;
 }
 
 export class UpdateCategoryResponseDto {
