@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "generate:routes": "tsr generate"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",
@@ -56,7 +57,6 @@
     "react-dom": "^19.1.1",
     "react-hook-form": "^7.62.0",
     "react-resizable-panels": "^3.0.5",
-    "react-router-dom": "^7.8.2",
     "recharts": "^2.15.4",
     "sonner": "^2.0.7",
     "ssh2": "^1.17.0",
@@ -70,6 +70,8 @@
   "devDependencies": {
     "@eslint/js": "^9.33.0",
     "@tailwindcss/postcss": "^4.1.12",
+    "@tanstack/router-cli": "^1.131.35",
+    "@tanstack/router-plugin": "^1.131.35",
     "@types/node": "^24.3.0",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",

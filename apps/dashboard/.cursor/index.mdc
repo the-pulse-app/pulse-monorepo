@@ -1,0 +1,133 @@
+# Dashboard Development Rules
+
+## Architecture Requirements
+
+### Component Library
+
+- **EXCLUSIVELY use ShadCN components** for all UI elements
+- No custom components unless absolutely necessary
+- Follow ShadCN design patterns and conventions
+- Use existing ShadCN components from `@/components/ui/`
+
+### State Management & Data Fetching
+
+- **Use TanStack Query** for all server state management
+- **Use TanStack Router** for routing (file-based routing preferred)
+- Create custom hooks for API interactions using TanStack Query
+- Implement proper query key factories for cache management
+
+### API Integration
+
+- **Consume API exclusively through `@pulse/shared` package**
+- Use the shared API clients: `ActivityApi`, `CategoryApi`, `AuthApi`, `UserApi`
+- Import from `@pulse/shared` for all API calls and types
+- Never create direct API calls - always use the shared clients
+
+### Code Organization
+
+#### File Structure
+
+```
+src/
+├── components/
+│   ├── ui/           # ShadCN components only
+│   └── ...           # Feature-specific components
+├── hooks/
+│   └── api/          # TanStack Query hooks
+├── lib/
+│   └── api.ts        # API client configuration
+├── pages/            # Page components
+└── routes/           # TanStack Router file-based routes
+```
+
+#### Component Guidelines
+
+- **Componentize everything** - break down pages into smaller, reusable components
+- Each component should have a single responsibility
+- Use ShadCN components as building blocks
+- Prefer composition over inheritance
+
+#### API Hooks Pattern
+
+```typescript
+// Query keys factory
+export const entityKeys = {
+  all: ['entity'] as const,
+  lists: () => [...entityKeys.all, 'list'] as const,
+  details: () => [...entityKeys.all, 'detail'] as const,
+  // ... more specific keys
+};
+
+// Custom hooks using TanStack Query
+export function useEntities() {
+  return useQuery({
+    queryKey: entityKeys.lists(),
+    queryFn: () => api.entity.getEntities(),
+  });
+}
+```
+
+### Routing
+
+- Use **TanStack Router** with file-based routing
+- Route files in `src/routes/` directory
+- Each route should be a separate file
+- Use proper TypeScript integration with TanStack Router
+
+### Data Flow
+
+1. Components use custom API hooks
+2. Hooks use TanStack Query for caching and state management
+3. TanStack Query calls shared API clients from `@pulse/shared`
+4. API clients handle HTTP requests and response formatting
+
+### Best Practices
+
+- Always handle loading and error states
+- Use proper TypeScript types from `@pulse/shared`
+- Implement optimistic updates where appropriate
+- Follow React Query best practices for cache invalidation
+- Use ShadCN's built-in accessibility features
+
+### Dependencies
+
+- `@tanstack/react-query` - Server state management
+- `@tanstack/react-router` - Client-side routing
+- `@pulse/shared` - API clients and types
+- ShadCN UI components - UI library
+
+### Environment Setup
+
+- Configure API base URL through environment variables
+- Set up proper error boundaries
+- Include TanStack devtools in development mode
+
+## Implementation Checklist
+
+### Initial Setup
+
+- [ ] Configure TanStack Router with file-based routing
+- [ ] Set up TanStack Query client with proper defaults
+- [ ] Create API client configuration using `@pulse/shared`
+- [ ] Set up custom hooks for each API entity
+
+### Component Development
+
+- [ ] Replace all custom UI with ShadCN components
+- [ ] Break down pages into smaller components
+- [ ] Implement proper loading and error states
+- [ ] Use ShadCN patterns for forms, dialogs, and data display
+
+### API Integration
+
+- [ ] Create TanStack Query hooks for all API operations
+- [ ] Implement proper query key factories
+- [ ] Set up mutations with cache invalidation
+- [ ] Handle authentication state properly
+
+### Testing & Quality
+
+- [ ] Ensure all components use ShadCN exclusively
+- [ ] Verify proper TypeScript integration
+- [ ] Test error handling and loading states
+- [ ] Validate responsive design with ShadCN utilities

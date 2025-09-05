@@ -1,18 +1,15 @@
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@tanstack/react-router';
 import { useState, useEffect } from 'react';
 import {
   Home,
   Sparkles,
   BarChart3,
-  FolderOpen,
+  Calendar,
   Users,
-  Library,
-  FileText,
-  PenTool,
-  MoreHorizontal,
+  UserCheck,
+  Bell,
+  MessageSquare,
   Settings,
-  HelpCircle,
-  Search,
   Moon,
   Sun,
 } from 'lucide-react';
@@ -33,74 +30,53 @@ import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 const navigation = [
   {
-    title: 'Dashboard',
+    title: 'Panel',
     url: '/',
     icon: Home,
   },
   {
-    title: 'Lifecycle',
-    url: '/lifecycle',
+    title: 'Actividades',
+    url: '/activities',
     icon: Sparkles,
   },
   {
-    title: 'Analytics',
+    title: 'Reservas',
+    url: '/reservations',
+    icon: Calendar,
+  },
+  {
+    title: 'Clientes',
+    url: '/clients',
+    icon: Users,
+  },
+  {
+    title: 'Embajadores',
+    url: '/ambassadors',
+    icon: UserCheck,
+  },
+  {
+    title: 'Analíticas',
     url: '/analytics',
     icon: BarChart3,
   },
   {
-    title: 'Projects',
-    url: '/projects',
-    icon: FolderOpen,
+    title: 'Notificaciones',
+    url: '/notifications',
+    icon: Bell,
   },
   {
-    title: 'Team',
-    url: '/team',
-    icon: Users,
-  },
-];
-
-const documentsNavigation = [
-  {
-    title: 'Data Library',
-    url: '/data-library',
-    icon: Library,
+    title: 'Mensajes',
+    url: '/messages',
+    icon: MessageSquare,
   },
   {
-    title: 'Reports',
-    url: '/reports',
-    icon: FileText,
-  },
-  {
-    title: 'Word Assistant',
-    url: '/word-assistant',
-    icon: PenTool,
-  },
-  {
-    title: 'More',
-    url: '/more',
-    icon: MoreHorizontal,
-  },
-];
-
-const bottomNavigation = [
-  {
-    title: 'Settings',
+    title: 'Configuración',
     url: '/settings',
     icon: Settings,
   },
-  {
-    title: 'Get Help',
-    url: '/help',
-    icon: HelpCircle,
-  },
-  {
-    title: 'Search',
-    url: '/search',
-    icon: Search,
-  },
 ];
 
-export function Layout() {
+export function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const [isDark, setIsDark] = useState(true);
 
@@ -125,25 +101,10 @@ export function Layout() {
 
   return (
     <SidebarProvider>
-      <Sidebar collapsible="icon">
+      <Sidebar>
         <SidebarContent>
           <SidebarMenu>
             {navigation.map((item) => (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={location.pathname === item.url}
-                  tooltip={item.title}
-                  // className="data-[active=true]:bg-lime-400 data-[active=true]:text-black"
-                >
-                  <Link to={item.url}>
-                    <item.icon className="size-4" />
-                    <span>{item.title}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-            {documentsNavigation.map((item) => (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton
                   asChild
@@ -162,23 +123,8 @@ export function Layout() {
         </SidebarContent>
 
         <SidebarFooter>
-          {/* Bottom Navigation */}
+          {/* User Profile */}
           <SidebarMenu>
-            {bottomNavigation.map((item) => (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={location.pathname === item.url}
-                  tooltip={item.title}
-                  // className="data-[active=true]:bg-lime-400 data-[active=true]:text-black"
-                >
-                  <Link to={item.url}>
-                    <item.icon className="size-4" />
-                    <span>{item.title}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
             <SidebarMenuItem>
               <SidebarMenuButton tooltip="Profile" size="lg">
                 <Avatar className="size-8">
@@ -211,9 +157,7 @@ export function Layout() {
             </Button>
           </div>
         </header>
-        <div className="flex flex-1 flex-col gap-4 p-4">
-          <Outlet />
-        </div>
+        <div className="flex flex-1 flex-col gap-4 p-4">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );
