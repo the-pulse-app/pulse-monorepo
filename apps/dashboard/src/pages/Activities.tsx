@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +11,11 @@ import {
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import {
   MapPin,
   Calendar,
   Users,
@@ -18,8 +24,21 @@ import {
   Search,
   MoreHorizontal,
 } from 'lucide-react';
+import { ActivityForm } from '@/components/ActivityForm';
 
 export function Activities() {
+  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
+
+  const handleFormSubmit = (data: any) => {
+    console.log('Activity created:', data);
+    // Here you would typically send the data to your API
+    setIsPopoverOpen(false);
+  };
+
+  const handleFormCancel = () => {
+    setIsPopoverOpen(false);
+  };
+
   const activities = [
     {
       id: 1,
@@ -67,24 +86,31 @@ export function Activities() {
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Carreras</h1>
+          <h1 className="text-2xl font-bold">Actividades</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Gestiona tus eventos deportivos y carreras
+            Gestiona tus actividades
           </p>
         </div>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          Crear Carrera
-        </Button>
+        <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
+          <PopoverTrigger asChild>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Crear Actividad
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-[600px] p-0 max-h-[80vh] overflow-y-auto" side="bottom" align="end">
+            <ActivityForm
+              onSubmit={handleFormSubmit}
+              onCancel={handleFormCancel}
+            />
+          </PopoverContent>
+        </Popover>
       </div>
       {/* Search and Filter */}
       <div className="flex gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-          <Input
-            placeholder="Buscar carrera..."
-            className="pl-10"
-          />
+          <Input placeholder="Buscar carrera..." className="pl-10" />
         </div>
         <Select defaultValue="all">
           <SelectTrigger className="w-40">
@@ -99,7 +125,7 @@ export function Activities() {
         </Select>
       </div>
       {/* Activity Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1  lg:grid-cols-2 xl:grid-cols-4 gap-4 max-w-[100em] mx-auto">
         {activities.map((activity) => (
           <Card key={activity.id} className="overflow-hidden">
             <CardContent className="p-0">
@@ -111,16 +137,10 @@ export function Activities() {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute top-3 left-3">
-                  <Badge variant="secondary">
-                    {activity.category}
-                  </Badge>
+                  <Badge variant="secondary">{activity.category}</Badge>
                 </div>
                 <div className="absolute top-3 right-3">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 w-8 p-0"
-                  >
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
                     <MoreHorizontal className="h-4 w-4" />
                   </Button>
                 </div>
@@ -142,9 +162,7 @@ export function Activities() {
                   >
                     {activity.status}
                   </Badge>
-                  <span className="text-xl font-bold">
-                    {activity.price}
-                  </span>
+                  <span className="text-xl font-bold">{activity.price}</span>
                 </div>
 
                 {/* Location */}
@@ -178,9 +196,7 @@ export function Activities() {
                   <Button variant="outline" className="flex-1">
                     Ver Detalles
                   </Button>
-                  <Button className="flex-1">
-                    Gestionar
-                  </Button>
+                  <Button className="flex-1">Gestionar</Button>
                 </div>
               </div>
             </CardContent>

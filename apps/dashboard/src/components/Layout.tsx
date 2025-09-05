@@ -24,9 +24,11 @@ import {
   SidebarRail,
   SidebarTrigger,
   SidebarFooter,
+  SidebarHeader,
 } from './ui/sidebar';
 import { Button } from './ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { Logo } from './Logo';
 
 const navigation = [
   {
@@ -102,7 +104,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <Sidebar>
-        <SidebarContent>
+        <SidebarHeader className="border-b border-sidebar-border">
+          <div className="flex items-center gap-2 px-2 py-2">
+            <Logo className="size-4" />
+            PULSE
+          </div>
+        </SidebarHeader>
+        <SidebarContent className="p-2">
           <SidebarMenu>
             {navigation.map((item) => (
               <SidebarMenuItem key={item.title}>
