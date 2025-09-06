@@ -16,8 +16,9 @@ import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as ClientsRouteImport } from './routes/clients'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as AmbassadorsRouteImport } from './routes/ambassadors'
-import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ActivitiesIndexRouteImport } from './routes/activities.index'
+import { Route as ActivitiesNewRouteImport } from './routes/activities.new'
 
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
@@ -54,20 +55,24 @@ const AmbassadorsRoute = AmbassadorsRouteImport.update({
   path: '/ambassadors',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ActivitiesRoute = ActivitiesRouteImport.update({
-  id: '/activities',
-  path: '/activities',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ActivitiesIndexRoute = ActivitiesIndexRouteImport.update({
+  id: '/activities/',
+  path: '/activities/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActivitiesNewRoute = ActivitiesNewRouteImport.update({
+  id: '/activities/new',
+  path: '/activities/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/activities': typeof ActivitiesRoute
   '/ambassadors': typeof AmbassadorsRoute
   '/analytics': typeof AnalyticsRoute
   '/clients': typeof ClientsRoute
@@ -75,10 +80,11 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/reservations': typeof ReservationsRoute
   '/settings': typeof SettingsRoute
+  '/activities/new': typeof ActivitiesNewRoute
+  '/activities': typeof ActivitiesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/activities': typeof ActivitiesRoute
   '/ambassadors': typeof AmbassadorsRoute
   '/analytics': typeof AnalyticsRoute
   '/clients': typeof ClientsRoute
@@ -86,11 +92,12 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/reservations': typeof ReservationsRoute
   '/settings': typeof SettingsRoute
+  '/activities/new': typeof ActivitiesNewRoute
+  '/activities': typeof ActivitiesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/activities': typeof ActivitiesRoute
   '/ambassadors': typeof AmbassadorsRoute
   '/analytics': typeof AnalyticsRoute
   '/clients': typeof ClientsRoute
@@ -98,12 +105,13 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/reservations': typeof ReservationsRoute
   '/settings': typeof SettingsRoute
+  '/activities/new': typeof ActivitiesNewRoute
+  '/activities/': typeof ActivitiesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/activities'
     | '/ambassadors'
     | '/analytics'
     | '/clients'
@@ -111,10 +119,11 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/reservations'
     | '/settings'
+    | '/activities/new'
+    | '/activities'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/activities'
     | '/ambassadors'
     | '/analytics'
     | '/clients'
@@ -122,10 +131,11 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/reservations'
     | '/settings'
+    | '/activities/new'
+    | '/activities'
   id:
     | '__root__'
     | '/'
-    | '/activities'
     | '/ambassadors'
     | '/analytics'
     | '/clients'
@@ -133,11 +143,12 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/reservations'
     | '/settings'
+    | '/activities/new'
+    | '/activities/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ActivitiesRoute: typeof ActivitiesRoute
   AmbassadorsRoute: typeof AmbassadorsRoute
   AnalyticsRoute: typeof AnalyticsRoute
   ClientsRoute: typeof ClientsRoute
@@ -145,6 +156,8 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   ReservationsRoute: typeof ReservationsRoute
   SettingsRoute: typeof SettingsRoute
+  ActivitiesNewRoute: typeof ActivitiesNewRoute
+  ActivitiesIndexRoute: typeof ActivitiesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -198,13 +211,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AmbassadorsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/activities': {
-      id: '/activities'
-      path: '/activities'
-      fullPath: '/activities'
-      preLoaderRoute: typeof ActivitiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -212,12 +218,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/activities/': {
+      id: '/activities/'
+      path: '/activities'
+      fullPath: '/activities'
+      preLoaderRoute: typeof ActivitiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/activities/new': {
+      id: '/activities/new'
+      path: '/activities/new'
+      fullPath: '/activities/new'
+      preLoaderRoute: typeof ActivitiesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ActivitiesRoute: ActivitiesRoute,
   AmbassadorsRoute: AmbassadorsRoute,
   AnalyticsRoute: AnalyticsRoute,
   ClientsRoute: ClientsRoute,
@@ -225,6 +244,8 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   ReservationsRoute: ReservationsRoute,
   SettingsRoute: SettingsRoute,
+  ActivitiesNewRoute: ActivitiesNewRoute,
+  ActivitiesIndexRoute: ActivitiesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

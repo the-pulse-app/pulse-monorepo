@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useNavigate } from '@tanstack/react-router';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,17 +18,44 @@ import {
 } from '@/components/ui/popover';
 import {
   MapPin,
-  Calendar,
+  Calendar as CalendarIcon,
   Users,
   Star,
   Plus,
   Search,
   MoreHorizontal,
+  Expand,
 } from 'lucide-react';
 import { ActivityForm } from '@/components/ActivityForm';
 
 export function Activities() {
+  const navigate = useNavigate();
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkIfMobile = () => {
+      setIsMobile(window.innerWidth < 768); // md breakpoint
+    };
+
+    checkIfMobile();
+    window.addEventListener('resize', checkIfMobile);
+
+    return () => window.removeEventListener('resize', checkIfMobile);
+  }, []);
+
+  const handleCreateClick = () => {
+    if (isMobile) {
+      navigate({ to: '/activities/new' });
+    } else {
+      setIsPopoverOpen(true);
+    }
+  };
+
+  const handleExpandClick = () => {
+    setIsPopoverOpen(false);
+    navigate({ to: '/activities/new' });
+  };
 
   const handleFormSubmit = (data: any) => {
     console.log('Activity created:', data);
@@ -91,20 +119,41 @@ export function Activities() {
             Gestiona tus actividades
           </p>
         </div>
-        <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
-          <PopoverTrigger asChild>
-            <Button>
-              <Plus className="h-4 w-4 mr-2" />
-              Crear Actividad
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-[600px] p-0 max-h-[80vh] overflow-y-auto" side="bottom" align="end">
-            <ActivityForm
-              onSubmit={handleFormSubmit}
-              onCancel={handleFormCancel}
-            />
-          </PopoverContent>
-        </Popover>
+        {isMobile ? (
+          <Button onClick={handleCreateClick}>
+            <Plus className="h-4 w-4 mr-2" />
+            Crear Actividad
+          </Button>
+        ) : (
+          <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
+            <PopoverTrigger asChild>
+              <Button onClick={handleCreateClick}>
+                <Plus className="h-4 w-4 mr-2" />
+                Crear Actividad
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent
+              className="w-[95vw] max-w-[600px] p-0 max-h-[90vh] overflow-y-auto"
+              side="bottom"
+              align="end"
+            >
+              <div className="relative">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="absolute top-2 right-2 z-10"
+                  onClick={handleExpandClick}
+                >
+                  <Expand className="h-4 w-4" />
+                </Button>
+                <ActivityForm
+                  onSubmit={handleFormSubmit}
+                  onCancel={handleFormCancel}
+                />
+              </div>
+            </PopoverContent>
+          </Popover>
+        )}
       </div>
       {/* Search and Filter */}
       <div className="flex gap-3">
@@ -173,7 +222,7 @@ export function Activities() {
 
                 {/* Date */}
                 <div className="flex items-center text-muted-foreground">
-                  <Calendar className="h-4 w-4 mr-2" />
+                  <CalendarIcon className="h-4 w-4 mr-2" />
                   <span className="text-sm">{activity.date}</span>
                 </div>
 

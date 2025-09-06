@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { DatePicker } from '@/components/ui/date-picker';
+import { LocationPicker } from '@/components/ui/location-picker';
 import { Upload, X } from 'lucide-react';
 
 interface ActivityFormData {
@@ -225,15 +226,29 @@ export function ActivityForm({
                 control={control}
                 rules={{ required: 'La fecha de inicio es requerida' }}
                 render={({ field }) => (
-                  <div>
-                    <DatePicker
-                      date={field.value}
-                      onSelect={field.onChange}
-                      placeholder="Seleccionar"
-                      label="Fecha de Inicio"
-                      id="start-date"
-                    />
-                  </div>
+                  <DatePicker
+                    date={field.value}
+                    onSelect={field.onChange}
+                    placeholder="Seleccionar"
+                    label="Fecha de Inicio"
+                    id="start-date"
+                    showTime={true}
+                    timeValue={
+                      field.value
+                        ? field.value.toLocaleTimeString('en-GB')
+                        : '09:00:00'
+                    }
+                    onTimeChange={(time) => {
+                      if (field.value) {
+                        const [hours, minutes, seconds] = time
+                          .split(':')
+                          .map(Number);
+                        const newDate = new Date(field.value);
+                        newDate.setHours(hours, minutes, seconds || 0);
+                        field.onChange(newDate);
+                      }
+                    }}
+                  />
                 )}
               />
               {errors.startDate && (
@@ -249,15 +264,29 @@ export function ActivityForm({
                 control={control}
                 rules={{ required: 'La fecha de fin es requerida' }}
                 render={({ field }) => (
-                  <div>
-                    <DatePicker
-                      date={field.value}
-                      onSelect={field.onChange}
-                      placeholder="Seleccionar"
-                      label="Fecha de Fin"
-                      id="end-date"
-                    />
-                  </div>
+                  <DatePicker
+                    date={field.value}
+                    onSelect={field.onChange}
+                    placeholder="Seleccionar"
+                    label="Fecha de Fin"
+                    id="end-date"
+                    showTime={true}
+                    timeValue={
+                      field.value
+                        ? field.value.toLocaleTimeString('en-GB')
+                        : '18:00:00'
+                    }
+                    onTimeChange={(time) => {
+                      if (field.value) {
+                        const [hours, minutes, seconds] = time
+                          .split(':')
+                          .map(Number);
+                        const newDate = new Date(field.value);
+                        newDate.setHours(hours, minutes, seconds || 0);
+                        field.onChange(newDate);
+                      }
+                    }}
+                  />
                 )}
               />
               {errors.endDate && (
@@ -271,12 +300,18 @@ export function ActivityForm({
           {/* Location */}
           <div className="space-y-2">
             <Label htmlFor="location">Ubicación</Label>
-            <Input
-              id="location"
-              {...register('location', {
-                required: 'La ubicación es requerida',
-              })}
-              placeholder="Ej. Buenos Aires, Argentina"
+            <Controller
+              name="location"
+              control={control}
+              rules={{ required: 'La ubicación es requerida' }}
+              render={({ field }) => (
+                <LocationPicker
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder="Buscar ubicación..."
+                  id="location"
+                />
+              )}
             />
             {errors.location && (
               <p className="text-sm text-destructive">

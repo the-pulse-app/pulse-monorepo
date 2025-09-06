@@ -12,7 +12,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { cn } from '@/lib/utils';
 
 interface DatePickerProps {
   date?: Date;
@@ -42,7 +41,7 @@ export function DatePicker({
   const [open, setOpen] = React.useState(false);
 
   return (
-    <div className={cn('flex gap-4', className)}>
+    <div className="flex gap-4">
       <div className="flex flex-col gap-3 flex-1">
         {label && (
           <Label htmlFor={id || 'date-picker'} className="px-1">
@@ -54,40 +53,30 @@ export function DatePicker({
             <Button
               variant="outline"
               id={id || 'date-picker'}
-              className={cn(
-                'w-32 justify-between font-normal',
-                !date && 'text-muted-foreground',
-              )}
+              className="w-full justify-between font-normal"
               disabled={disabled}
             >
               {date ? date.toLocaleDateString() : placeholder}
-              <ChevronDownIcon className="h-4 w-4" />
+              <ChevronDownIcon />
             </Button>
           </PopoverTrigger>
-          <PopoverContent
-            className="w-auto p-0 bg-popover border"
-            align="start"
-          >
-            <div className="bg-popover">
-              <Calendar
-                mode="single"
-                selected={date}
-                captionLayout="dropdown"
-                onSelect={(selectedDate) => {
-                  onSelect?.(selectedDate);
-                  setOpen(false);
-                }}
-                initialFocus
-                className="rounded-md border-0"
-              />
-            </div>
+          <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+            <Calendar
+              mode="single"
+              selected={date}
+              captionLayout="dropdown"
+              onSelect={(selectedDate) => {
+                onSelect?.(selectedDate);
+                setOpen(false);
+              }}
+            />
           </PopoverContent>
         </Popover>
       </div>
       {showTime && (
         <div className="flex flex-col gap-3">
           <Label htmlFor={`${id || 'date-picker'}-time`} className="px-1">
-            Time
+            Hora
           </Label>
           <Input
             type="time"
@@ -95,7 +84,7 @@ export function DatePicker({
             step="1"
             value={timeValue}
             onChange={(e) => onTimeChange?.(e.target.value)}
-            className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+            className="w-32 bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
           />
         </div>
       )}
