@@ -1,0 +1,40 @@
+{
+  "name": "@pulse/api-client",
+  "version": "0.1.0",
+  "description": "Generated API client from OpenAPI (Orval)",
+  "type": "module",
+  "main": "./dist/generated/base.js",
+  "types": "./dist/generated/base.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/generated/base.js",
+      "types": "./dist/generated/base.d.ts"
+    },
+    "./react": {
+      "import": "./dist/generated/react.js",
+      "types": "./dist/generated/react.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "axios": "^1.7.7"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/react-query": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "tsup": "^8.5.0",
+    "typescript": "5.8.3"
+  }
+}
