@@ -12,7 +12,9 @@ import {
   Settings,
   Moon,
   Sun,
+  LogOut,
 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   Sidebar,
   SidebarContent,
@@ -81,6 +83,7 @@ const navigation = [
 export function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const [isDark, setIsDark] = useState(true);
+  const { user, signOut } = useAuth();
 
   useEffect(() => {
     // Check for saved theme preference or default to dark
@@ -88,7 +91,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     const prefersDark = window.matchMedia(
       '(prefers-color-scheme: dark)',
     ).matches;
-    const shouldBeDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+    const shouldBeDark = savedTheme ? savedTheme === 'dark' : true;
 
     setIsDark(shouldBeDark);
     document.documentElement.classList.toggle('dark', shouldBeDark);
@@ -137,14 +140,29 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <SidebarMenuButton tooltip="Profile" size="lg">
                 <Avatar className="size-8">
                   <AvatarImage src="" />
-                  <AvatarFallback>CN</AvatarFallback>
+                  <AvatarFallback>
+                    {user?.email?.charAt(0).toUpperCase() || 'U'}
+                  </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">shadcn</span>
+                  <span className="truncate font-medium">
+                    {user?.userType?.charAt(0).toUpperCase() +
+                      user?.userType?.slice(1) || 'User'}
+                  </span>
                   <span className="truncate text-xs text-muted-foreground">
-                    m@example.com
+                    {user?.email}
                   </span>
                 </div>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip="Sign out"
+                onClick={() => signOut()}
+                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+              >
+                <LogOut className="size-4" />
+                <span>Sign out</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
