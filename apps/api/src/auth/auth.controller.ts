@@ -6,12 +6,21 @@ import {
   Req,
   Res,
   InternalServerErrorException,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBody,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { ConfigService } from '@nestjs/config';
 import { EmailAuthDto } from './dtos/email-auth.dto';
+import { SupabaseAuthGuard } from './guards/supabase-auth.guard';
+import { RequestUser } from './types/request-user.interface';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -21,7 +30,41 @@ export class AuthController {
     private readonly configService: ConfigService,
   ) {}
 
-  @Get('login/google')
+  @Get('profile')
+  @UseGuards(SupabaseAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Get user profile',
+    description: 'Get the authenticated user profile information from Supabase',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'User profile retrieved successfully',
+    content: {
+      'application/json': {
+        example: {
+          id: 'auth-user-id',
+          email: 'user@example.com',
+          userType: 'customer',
+          appUserId: 'app-user-id',
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Invalid or missing token',
+    content: {
+      'application/json': {
+        example: { message: 'Authentication failed', statusCode: 401 },
+      },
+    },
+  })
+  async getProfile(@Req() req: Request, @Res() res: Response): Promise<any> {
+    return await this.authService.getProfile(req, res);
+  }
+
+  @Get('signin/google')
   @ApiOperation({ summary: 'Initiate Google OAuth login flow' })
   @ApiResponse({
     status: 302,
@@ -81,7 +124,7 @@ export class AuthController {
     }
   }
 
-  @Post('email-signup')
+  @Post('signin/email')
   @ApiOperation({
     summary: 'Sign up with email (magic link)',
     description:
@@ -106,45 +149,16 @@ export class AuthController {
       },
     },
   })
-  async emailSignup(@Body() emailAuthDto: EmailAuthDto) {
+  async emailSignIn(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() emailAuthDto: EmailAuthDto,
+  ) {
     try {
-      await this.authService.sendMagicLink(emailAuthDto.email, 'signup');
+      await this.authService.sendMagicLink(emailAuthDto.email, req, res);
       return { message: 'Magic link sent to your email' };
-    } catch (_error) {
-      throw new InternalServerErrorException('Failed to send magic link');
-    }
-  }
-
-  @Post('email-signin')
-  @ApiOperation({
-    summary: 'Sign in with email (magic link)',
-    description:
-      'Sends a magic link to the provided email address for authentication',
-  })
-  @ApiBody({ type: EmailAuthDto })
-  @ApiResponse({
-    status: 200,
-    description: 'Magic link sent successfully',
-    content: {
-      'application/json': {
-        example: { message: 'Magic link sent to your email' },
-      },
-    },
-  })
-  @ApiResponse({
-    status: 500,
-    description: 'Failed to send magic link',
-    content: {
-      'application/json': {
-        example: { message: 'Failed to send magic link', statusCode: 500 },
-      },
-    },
-  })
-  async emailSignin(@Body() emailAuthDto: EmailAuthDto) {
-    try {
-      await this.authService.sendMagicLink(emailAuthDto.email, 'signin');
-      return { message: 'Magic link sent to your email' };
-    } catch (_error) {
+    } catch (error) {
+      console.error('Error en el signup con email:', error);
       throw new InternalServerErrorException('Failed to send magic link');
     }
   }

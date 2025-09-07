@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearch } from '@tanstack/react-router';
 import { AnimatedBackground } from '@/components/ui/animated-background';
-import { LoginForm } from '@/components/auth/LoginForm';
-import { SignUpForm } from '@/components/auth/SignUpForm';
+import { AuthForm } from '@/components/auth/LoginForm';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -20,16 +20,11 @@ import {
   ArrowRight,
   Star,
   X,
+  AlertCircle,
 } from 'lucide-react';
-import DotGrid from '@/components/DotGrid';
 
 export default function LandingPage() {
-  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [showAuth, setShowAuth] = useState(false);
-
-  const toggleAuthMode = () => {
-    setAuthMode(authMode === 'login' ? 'signup' : 'login');
-  };
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-background text-foreground">
@@ -45,11 +40,7 @@ export default function LandingPage() {
             >
               <X className="h-4 w-4" />
             </Button>
-            {authMode === 'login' ? (
-              <LoginForm onToggleMode={toggleAuthMode} />
-            ) : (
-              <SignUpForm onToggleMode={toggleAuthMode} />
-            )}
+            <AuthForm />
           </div>
         </DialogContent>
       </Dialog>
@@ -61,23 +52,10 @@ export default function LandingPage() {
           <span className="text-2xl font-bold text-foreground">Pulse</span>
         </div>
         <div className="space-x-4">
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setAuthMode('login');
-              setShowAuth(true);
-            }}
-          >
+          <Button variant="ghost" onClick={() => setShowAuth(true)}>
             Sign in
           </Button>
-          <Button
-            onClick={() => {
-              setAuthMode('signup');
-              setShowAuth(true);
-            }}
-          >
-            Get started
-          </Button>
+          <Button onClick={() => setShowAuth(true)}>Get started</Button>
         </div>
       </header>
 
@@ -99,10 +77,7 @@ export default function LandingPage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
               size="lg"
-              onClick={() => {
-                setAuthMode('signup');
-                setShowAuth(true);
-              }}
+              onClick={() => setShowAuth(true)}
               className="text-lg px-8 py-4"
             >
               Start your journey
@@ -110,10 +85,7 @@ export default function LandingPage() {
             <Button
               size="lg"
               variant="outline"
-              onClick={() => {
-                setAuthMode('login');
-                setShowAuth(true);
-              }}
+              onClick={() => setShowAuth(true)}
               className="text-lg px-8 py-4"
             >
               Sign in to dashboard
@@ -217,10 +189,7 @@ export default function LandingPage() {
             <Button
               size="lg"
               variant="secondary"
-              onClick={() => {
-                setAuthMode('signup');
-                setShowAuth(true);
-              }}
+              onClick={() => setShowAuth(true)}
               className="text-lg px-8 py-4 hover:scale-105 transition-transform"
             >
               Create your account

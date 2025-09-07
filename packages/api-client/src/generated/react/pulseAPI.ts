@@ -167,14 +167,14 @@ export const authControllerSignInWithGoogle = (
       
       
       return client<unknown>(
-      {url: `/auth/login/google`, method: 'GET', signal
+      {url: `/auth/signin/google`, method: 'GET', signal
     },
       );
     }
   
 
 export const getAuthControllerSignInWithGoogleQueryKey = () => {
-    return [`/auth/login/google`] as const;
+    return [`/auth/signin/google`] as const;
     }
 
     
@@ -289,14 +289,14 @@ export function useAuthControllerHandleAuthCallback<TData = Awaited<ReturnType<t
  * Sends a magic link to the provided email address for account creation
  * @summary Sign up with email (magic link)
  */
-export const authControllerEmailSignup = (
+export const authControllerEmailSignIn = (
     emailAuthDto: EmailAuthDto,
  signal?: AbortSignal
 ) => {
       
       
       return client<unknown>(
-      {url: `/auth/email-signup`, method: 'POST',
+      {url: `/auth/signin/email`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: emailAuthDto, signal
     },
@@ -305,11 +305,11 @@ export const authControllerEmailSignup = (
   
 
 
-export const getAuthControllerEmailSignupMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignup>>, TError,{data: EmailAuthDto}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignup>>, TError,{data: EmailAuthDto}, TContext> => {
+export const getAuthControllerEmailSignInMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignIn>>, TError,{data: EmailAuthDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignIn>>, TError,{data: EmailAuthDto}, TContext> => {
 
-const mutationKey = ['authControllerEmailSignup'];
+const mutationKey = ['authControllerEmailSignIn'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -319,10 +319,10 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerEmailSignup>>, {data: EmailAuthDto}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerEmailSignIn>>, {data: EmailAuthDto}> = (props) => {
           const {data} = props ?? {};
 
-          return  authControllerEmailSignup(data,)
+          return  authControllerEmailSignIn(data,)
         }
 
         
@@ -330,89 +330,23 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type AuthControllerEmailSignupMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerEmailSignup>>>
-    export type AuthControllerEmailSignupMutationBody = EmailAuthDto
-    export type AuthControllerEmailSignupMutationError = unknown
+    export type AuthControllerEmailSignInMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerEmailSignIn>>>
+    export type AuthControllerEmailSignInMutationBody = EmailAuthDto
+    export type AuthControllerEmailSignInMutationError = unknown
 
     /**
  * @summary Sign up with email (magic link)
  */
-export const useAuthControllerEmailSignup = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignup>>, TError,{data: EmailAuthDto}, TContext>, }
+export const useAuthControllerEmailSignIn = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignIn>>, TError,{data: EmailAuthDto}, TContext>, }
  ): UseMutationResult<
-        Awaited<ReturnType<typeof authControllerEmailSignup>>,
+        Awaited<ReturnType<typeof authControllerEmailSignIn>>,
         TError,
         {data: EmailAuthDto},
         TContext
       > => {
 
-      const mutationOptions = getAuthControllerEmailSignupMutationOptions(options);
-
-      return useMutation(mutationOptions );
-    }
-    
-/**
- * Sends a magic link to the provided email address for authentication
- * @summary Sign in with email (magic link)
- */
-export const authControllerEmailSignin = (
-    emailAuthDto: EmailAuthDto,
- signal?: AbortSignal
-) => {
-      
-      
-      return client<unknown>(
-      {url: `/auth/email-signin`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: emailAuthDto, signal
-    },
-      );
-    }
-  
-
-
-export const getAuthControllerEmailSigninMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignin>>, TError,{data: EmailAuthDto}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignin>>, TError,{data: EmailAuthDto}, TContext> => {
-
-const mutationKey = ['authControllerEmailSignin'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerEmailSignin>>, {data: EmailAuthDto}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authControllerEmailSignin(data,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthControllerEmailSigninMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerEmailSignin>>>
-    export type AuthControllerEmailSigninMutationBody = EmailAuthDto
-    export type AuthControllerEmailSigninMutationError = unknown
-
-    /**
- * @summary Sign in with email (magic link)
- */
-export const useAuthControllerEmailSignin = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignin>>, TError,{data: EmailAuthDto}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof authControllerEmailSignin>>,
-        TError,
-        {data: EmailAuthDto},
-        TContext
-      > => {
-
-      const mutationOptions = getAuthControllerEmailSigninMutationOptions(options);
+      const mutationOptions = getAuthControllerEmailSignInMutationOptions(options);
 
       return useMutation(mutationOptions );
     }

@@ -10,17 +10,15 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/contexts/AuthContext';
-import { Loader2, Mail } from 'lucide-react';
+import { Loader2, Mail, CheckCircle } from 'lucide-react';
 
-interface LoginFormProps {
-  onToggleMode: () => void;
-}
-
-export function LoginForm({ onToggleMode }: LoginFormProps) {
+export function AuthForm() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
 
   const { signIn, signInWithGoogle } = useAuth();
 
@@ -28,6 +26,7 @@ export function LoginForm({ onToggleMode }: LoginFormProps) {
     e.preventDefault();
     setLoading(true);
     setError('');
+    setSuccess(false);
 
     if (!email || !email.includes('@')) {
       setError('Please enter a valid email address');
@@ -37,8 +36,9 @@ export function LoginForm({ onToggleMode }: LoginFormProps) {
 
     try {
       await signIn(email);
+      setSuccess(true);
     } catch (error: any) {
-      setError(error.message || 'An error occurred during sign in');
+      setError(error.message || 'An error occurred during authentication');
     } finally {
       setLoading(false);
     }
@@ -56,14 +56,44 @@ export function LoginForm({ onToggleMode }: LoginFormProps) {
     }
   };
 
+  if (success) {
+    return (
+      <Card className="w-full max-w-md mx-auto backdrop-blur-sm bg-white/95 shadow-2xl border-0">
+        <CardHeader className="space-y-1 text-center">
+          <div className="flex justify-center mb-2">
+            <CheckCircle className="h-12 w-12 text-green-600" />
+          </div>
+          <CardTitle className="text-2xl font-bold text-green-600">
+            Check your email
+          </CardTitle>
+          <CardDescription className="text-base">
+            We've sent you a magic link to sign in to your account. If you don't
+            have an account yet, one will be created for you.
+          </CardDescription>
+        </CardHeader>
+        <CardFooter className="flex justify-center">
+          <Button
+            variant="outline"
+            onClick={() => setSuccess(false)}
+            className="h-11"
+          >
+            Send another link
+          </Button>
+        </CardFooter>
+      </Card>
+    );
+  }
+
   return (
     <Card className="w-full max-w-md mx-auto backdrop-blur-sm bg-white/95 shadow-2xl border-0">
       <CardHeader className="space-y-1 text-center">
-        <CardTitle className="text-2xl font-bold">Welcome back</CardTitle>
-        <CardDescription>Sign in to your Pulse dashboard</CardDescription>
+        <CardTitle className="text-2xl font-bold">Welcome to Pulse</CardTitle>
+        <CardDescription>
+          Sign in to your account or create a new one
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Button
+        {/* <Button
           variant="outline"
           className="w-full h-11"
           onClick={handleGoogleSignIn}
@@ -72,12 +102,29 @@ export function LoginForm({ onToggleMode }: LoginFormProps) {
           {loading ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : (
-            <Mail className="mr-2 h-4 w-4" />
+            <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
+              <path
+                fill="currentColor"
+                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+              />
+              <path
+                fill="currentColor"
+                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+              />
+              <path
+                fill="currentColor"
+                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+              />
+              <path
+                fill="currentColor"
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+              />
+            </svg>
           )}
           Continue with Google
-        </Button>
+        </Button> */}
 
-        <div className="relative">
+        {/* <div className="relative">
           <div className="absolute inset-0 flex items-center">
             <span className="w-full border-t" />
           </div>
@@ -86,26 +133,27 @@ export function LoginForm({ onToggleMode }: LoginFormProps) {
               Or continue with email
             </span>
           </div>
-        </div>
+        </div> */}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">Email address</Label>
             <Input
               id="email"
               type="email"
-              placeholder="Enter your email"
+              placeholder="Enter your email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
               disabled={loading}
+              className="h-11"
             />
           </div>
 
           {error && (
-            <div className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded-md">
-              {error}
-            </div>
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
 
           <Button type="submit" className="w-full h-11" disabled={loading}>
@@ -115,20 +163,18 @@ export function LoginForm({ onToggleMode }: LoginFormProps) {
                 Sending magic link...
               </>
             ) : (
-              'Send magic link'
+              <>
+                <Mail className="mr-2 h-4 w-4" />
+                Send magic link
+              </>
             )}
           </Button>
         </form>
       </CardContent>
       <CardFooter className="flex justify-center">
-        <p className="text-sm text-muted-foreground">
-          Don't have an account?{' '}
-          <button
-            onClick={onToggleMode}
-            className="text-primary hover:underline font-medium"
-          >
-            Sign up
-          </button>
+        <p className="text-sm text-muted-foreground text-center">
+          By continuing, you agree to our Terms of Service and Privacy Policy.{' '}
+          If you don't have an account, one will be created for you.
         </p>
       </CardFooter>
     </Card>

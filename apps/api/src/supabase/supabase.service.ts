@@ -1,9 +1,8 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { createServerClient } from '@supabase/ssr';
 import { SupabaseClient } from '@supabase/supabase-js';
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
-import { CookieOptions } from 'express';
+import { createServerClient } from '@supabase/ssr';
 
 @Injectable()
 export class SupabaseService {
@@ -21,15 +20,22 @@ export class SupabaseService {
 
     return createServerClient(supabaseUrl, supabaseAnonKey, {
       cookies: {
-        get: (name: string): string | null => {
-          const cookies = req.cookies as Record<string, string | undefined>;
-          return cookies[name] ?? null;
+        getAll() {
+          return Object.keys(req.cookies || {}).map((name) => ({
+            name,
+            value: req.cookies[name],
+          }));
         },
-        set: (name: string, value: string, options: CookieOptions): void => {
-          res.cookie(name, value, options);
-        },
-        remove: (name: string, options: CookieOptions): void => {
-          res.clearCookie(name, options);
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              res.cookie(name, value, options),
+            );
+          } catch {
+            // The `setAll` method was called from a Server Component.
+            // This can be ignored if you have middleware refreshing
+            // user sessions.
+          }
         },
       },
     });

@@ -72,9 +72,12 @@ export class AuthService {
     return res.redirect('/auth-error');
   }
 
-  async sendMagicLink(email: string, type: 'signin' | 'signup') {
+  async sendMagicLink(email: string, req: Request, res: Response) {
     // For now, we'll use Supabase's magic link functionality
-    const supabase = this.supabaseService.createClient({} as any, {} as any);
+    const supabase = this.supabaseService.createClient(
+      {} as Request,
+      {} as Response,
+    );
 
     const dashboardUrl = process.env.DASHBOARD_URL || 'http://localhost:5173';
     const redirectUrl = `${dashboardUrl}/auth/callback`;
@@ -93,5 +96,13 @@ export class AuthService {
     // If this is a signup and user doesn't exist, they'll be created automatically
     // when they click the magic link and go through the callback
     return { success: true };
+  }
+
+  async getProfile(req: Request, res: Response): Promise<any> {
+    const supabase = this.supabaseService.createClient(req, res);
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    return user;
   }
 }

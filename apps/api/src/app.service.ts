@@ -5,11 +5,10 @@ import { PrismaService } from './prisma/prisma.service';
 export class AppService {
   constructor(private prisma: PrismaService) {}
 
-  getHello(): string {
-    return 'Hello World!';
-  }
-
-  async getUsers() {
-    return this.prisma.user.findMany();
+  getStatus() {
+    return {
+      date: new Date(),
+      status: 'ok',
+    };
   }
 }

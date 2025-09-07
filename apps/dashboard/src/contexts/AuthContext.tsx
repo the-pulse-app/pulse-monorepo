@@ -1,4 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import {
+  useAuthControllerEmailSignIn,
+  useAuthControllerSignInWithGoogle,
+} from '@pulse/api-client/react';
 
 interface User {
   id: string;
@@ -11,7 +15,6 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   signIn: (email: string) => Promise<void>;
-  signUp: (email: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -34,6 +37,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Initialize API hooks
+  const emailSigninMutation = useAuthControllerEmailSignIn();
+  // const googleSigninMutation = useAuthControllerSignInWithGoogle();
+
   useEffect(() => {
     // Check if user is logged in on mount
     checkAuthStatus();
@@ -54,6 +61,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           Authorization: `Bearer ${token}`,
         },
       });
+      console.log('response', response);
 
       if (response.ok) {
         const userData = await response.json();
@@ -70,41 +78,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   const signIn = async (email: string) => {
-    const apiUrl = 'http://localhost:3000';
-    const response = await fetch(`${apiUrl}/auth/email-signin`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email }),
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || 'Failed to send magic link');
-    }
-  };
-
-  const signUp = async (email: string) => {
-    const apiUrl = 'http://localhost:3000';
-    const response = await fetch(`${apiUrl}/auth/email-signup`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email }),
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || 'Failed to send magic link');
+    try {
+      await emailSigninMutation.mutateAsync({ data: { email } });
+    } catch (error: any) {
+      throw new Error(error?.message || 'Failed to send magic link');
     }
   };
 
   const signInWithGoogle = async () => {
-    // Redirect to your API's Google OAuth endpoint
-    const apiUrl = 'http://localhost:3000'; // You might want to make this configurable
-    window.location.href = `${apiUrl}/auth/login/google`;
+    try {
+      // const result = await googleSigninMutation.refetch();
+      // The Google OAuth flow will redirect, so we don't need to handle the response here
+    } catch (error: any) {
+      throw new Error(error?.message || 'Failed to initiate Google sign in');
+    }
   };
 
   const signOut = async () => {
@@ -128,7 +115,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     user,
     loading,
     signIn,
-    signUp,
     signInWithGoogle,
     signOut,
   };

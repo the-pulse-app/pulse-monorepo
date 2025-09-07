@@ -49,7 +49,7 @@ const authControllerSignInWithGoogle = (
     
  ) => {
       return client<unknown>(
-      {url: `/auth/login/google`, method: 'GET'
+      {url: `/auth/signin/google`, method: 'GET'
     },
       );
     }
@@ -70,26 +70,11 @@ const authControllerHandleAuthCallback = (
  * Sends a magic link to the provided email address for account creation
  * @summary Sign up with email (magic link)
  */
-const authControllerEmailSignup = (
+const authControllerEmailSignIn = (
     emailAuthDto: EmailAuthDto,
  ) => {
       return client<unknown>(
-      {url: `/auth/email-signup`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: emailAuthDto
-    },
-      );
-    }
-  
-/**
- * Sends a magic link to the provided email address for authentication
- * @summary Sign in with email (magic link)
- */
-const authControllerEmailSignin = (
-    emailAuthDto: EmailAuthDto,
- ) => {
-      return client<unknown>(
-      {url: `/auth/email-signin`, method: 'POST',
+      {url: `/auth/signin/email`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: emailAuthDto
     },
@@ -263,13 +248,12 @@ const activityControllerDeleteActivity = (
       );
     }
   
-return {appControllerGetHello,appControllerGetUsers,authControllerSignInWithGoogle,authControllerHandleAuthCallback,authControllerEmailSignup,authControllerEmailSignin,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerCreateActivity,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByOrganizer,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityControllerUpdateActivity,activityControllerDeleteActivity}};
+return {appControllerGetHello,appControllerGetUsers,authControllerSignInWithGoogle,authControllerHandleAuthCallback,authControllerEmailSignIn,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerCreateActivity,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByOrganizer,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityControllerUpdateActivity,activityControllerDeleteActivity}};
 export type AppControllerGetHelloResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetHello']>>>
 export type AppControllerGetUsersResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetUsers']>>>
 export type AuthControllerSignInWithGoogleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerSignInWithGoogle']>>>
 export type AuthControllerHandleAuthCallbackResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerHandleAuthCallback']>>>
-export type AuthControllerEmailSignupResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerEmailSignup']>>>
-export type AuthControllerEmailSigninResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerEmailSignin']>>>
+export type AuthControllerEmailSignInResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerEmailSignIn']>>>
 export type CategoryControllerCreateCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerCreateCategory']>>>
 export type CategoryControllerFindAllCategoriesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerFindAllCategories']>>>
 export type CategoryControllerFindCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerFindCategory']>>>

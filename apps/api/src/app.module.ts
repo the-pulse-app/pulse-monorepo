@@ -8,9 +8,11 @@ import { AuthModule } from '@/auth/auth.module';
 import { CategoryModule } from '@/category/category.module';
 import { ActivityModule } from '@/activity/activity.module';
 import { ConfigModule } from '@nestjs/config';
+import { LoggerModule } from '@/logger/logger.module';
 
 @Module({
   imports: [
+    LoggerModule,
     PrismaModule,
     SupabaseModule,
     UserModule,
