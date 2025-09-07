@@ -1,6 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { ActivityDetails } from '../pages/ActivityDetails';
+import { createFileRoute, Outlet } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/activities/$activityId')({
-  component: ActivityDetails,
+  component: RouteComponent,
 });
+
+function RouteComponent() {
+  return <Outlet />;
+}

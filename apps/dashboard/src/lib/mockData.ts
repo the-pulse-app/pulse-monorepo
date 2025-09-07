@@ -107,7 +107,7 @@ export function transformActivityForForm(activity: Activity) {
         description: activity.description,
         requiresDocumentation: activity.requiresDocumentation,
         status: activity.formStatus,
-        requiredTextbooks: activity.requirements,
-        includedTextbooks: activity.included,
+        requiredItems: activity.requirements,
+        includedItems: activity.included,
     };
 }

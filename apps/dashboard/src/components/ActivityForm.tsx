@@ -28,8 +28,8 @@ interface ActivityFormData {
   description: string;
   requiresDocumentation: boolean;
   status: string;
-  requiredTextbooks: string[];
-  includedTextbooks: string[];
+  requiredItems: string[];
+  includedItems: string[];
 }
 
 const categories = [
@@ -83,44 +83,50 @@ export function ActivityForm({
       description: initialData?.description || '',
       requiresDocumentation: initialData?.requiresDocumentation || false,
       status: initialData?.status || 'draft',
-      requiredTextbooks: initialData?.requiredTextbooks || [],
-      includedTextbooks: initialData?.includedTextbooks || [],
+      requiredItems: initialData?.requiredItems || [],
+      includedItems: initialData?.includedItems || [],
     },
   });
 
   const imageValue = watch('image');
-  const requiredTextbooks = watch('requiredTextbooks');
-  const includedTextbooks = watch('includedTextbooks');
+  const requiredItems = watch('requiredItems');
+  const includedItems = watch('includedItems');
 
   // Image crop constraints - set aspect ratio for activity banners
   const cropConstraints: CropConstraints = {
     minWidth: 400,
     minHeight: 200,
     maxWidth: 1200,
-    maxHeight: 600,
+    maxHeight: 1000,
     aspectRatio: 2, // 2:1 aspect ratio for banners
     fixedRatio: true,
   };
 
-  const addTextbook = (type: 'required' | 'included', textbook: string) => {
-    if (!textbook.trim()) return;
-    
-    const currentBooks = getValues(type === 'required' ? 'requiredTextbooks' : 'includedTextbooks');
-    if (!currentBooks.includes(textbook.trim())) {
-      setValue(
-        type === 'required' ? 'requiredTextbooks' : 'includedTextbooks',
-        [...currentBooks, textbook.trim()]
-      );
+  const addItem = (type: 'required' | 'included', item: string) => {
+    if (!item.trim()) return;
+
+    const currentItems = getValues(
+      type === 'required' ? 'requiredItems' : 'includedItems',
+    );
+    if (!currentItems.includes(item.trim())) {
+      setValue(type === 'required' ? 'requiredItems' : 'includedItems', [
+        ...currentItems,
+        item.trim(),
+      ]);
     }
   };
 
-  const removeTextbook = (type: 'required' | 'included', index: number) => {
-    const currentBooks = getValues(type === 'required' ? 'requiredTextbooks' : 'includedTextbooks');
-    const updated = currentBooks.filter((_, i) => i !== index);
-    setValue(type === 'required' ? 'requiredTextbooks' : 'includedTextbooks', updated);
+  const removeItem = (type: 'required' | 'included', index: number) => {
+    const currentItems = getValues(
+      type === 'required' ? 'requiredItems' : 'includedItems',
+    );
+    const updated = currentItems.filter((_, i) => i !== index);
+    setValue(type === 'required' ? 'requiredItems' : 'includedItems', updated);
   };
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = event.target.files?.[0];
     if (file) {
       // Check file size (5MB = 5 * 1024 * 1024 bytes)
@@ -132,15 +138,15 @@ export function ActivityForm({
       // Check if image is larger than required and needs cropping
       const img = new Image();
       const objectUrl = URL.createObjectURL(file);
-      
+
       img.onload = () => {
         URL.revokeObjectURL(objectUrl);
-        
+
         // If image is larger than max dimensions or doesn't match aspect ratio, show crop dialog
-        const needsCropping = 
+        const needsCropping =
           img.width > cropConstraints.maxWidth! ||
           img.height > cropConstraints.maxHeight! ||
-          Math.abs((img.width / img.height) - cropConstraints.aspectRatio!) > 0.1;
+          Math.abs(img.width / img.height - cropConstraints.aspectRatio!) > 0.1;
 
         if (needsCropping) {
           setImageFile(file);
@@ -155,12 +161,14 @@ export function ActivityForm({
           reader.readAsDataURL(file);
         }
       };
-      
+
       img.onerror = () => {
         URL.revokeObjectURL(objectUrl);
-        alert('Error al cargar la imagen. Por favor, selecciona un archivo válido.');
+        alert(
+          'Error al cargar la imagen. Por favor, selecciona un archivo válido.',
+        );
       };
-      
+
       img.src = objectUrl;
     }
   };
@@ -406,21 +414,21 @@ export function ActivityForm({
             )}
           </div>
 
-          {/* Textbooks Section */}
+          {/* Materials Section */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Required Textbooks */}
+            {/* Required Materials */}
             <div className="space-y-3">
-              <Label className="text-sm font-medium">Material Requerido</Label>
-              
-              {/* Add new textbook input */}
+              <Label className="text-sm font-medium">Items Requerido</Label>
+
+              {/* Add new required item input */}
               <div className="flex gap-2">
                 <Input
-                  placeholder="Ej. Libro de anatomía..."
+                  placeholder="Ej. Zapatillas propias."
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
                       const input = e.currentTarget;
-                      addTextbook('required', input.value);
+                      addItem('required', input.value);
                       input.value = '';
                     }
                   }}
@@ -431,9 +439,10 @@ export function ActivityForm({
                   variant="outline"
                   size="sm"
                   onClick={(e) => {
-                    const input = e.currentTarget.parentElement?.querySelector('input');
+                    const input =
+                      e.currentTarget.parentElement?.querySelector('input');
                     if (input) {
-                      addTextbook('required', input.value);
+                      addItem('required', input.value);
                       input.value = '';
                     }
                   }}
@@ -442,22 +451,27 @@ export function ActivityForm({
                 </Button>
               </div>
 
-              {/* Display required textbooks */}
-              {requiredTextbooks.length > 0 && (
+              {/* Display required materials */}
+              {requiredItems.length > 0 && (
                 <div className="space-y-2">
-                  <div className="text-xs text-muted-foreground">Material que debe traer el participante:</div>
+                  <div className="text-xs text-muted-foreground">
+                    Items que debe traer el participante:
+                  </div>
                   <ul className="space-y-1">
-                    {requiredTextbooks.map((book, index) => (
-                      <li key={index} className="flex items-center justify-between text-sm bg-muted/50 rounded px-3 py-2">
+                    {requiredItems.map((item, index) => (
+                      <li
+                        key={index}
+                        className="flex items-center justify-between text-sm bg-muted/50 rounded px-3 py-2"
+                      >
                         <div className="flex items-center gap-2">
                           <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
-                          <span>{book}</span>
+                          <span>{item}</span>
                         </div>
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
-                          onClick={() => removeTextbook('required', index)}
+                          onClick={() => removeItem('required', index)}
                           className="h-6 w-6 p-0 hover:bg-destructive/10"
                         >
                           <X className="h-3 w-3" />
@@ -469,19 +483,19 @@ export function ActivityForm({
               )}
             </div>
 
-            {/* Included Textbooks */}
+            {/* Included Materials */}
             <div className="space-y-3">
-              <Label className="text-sm font-medium">Material Incluido</Label>
-              
-              {/* Add new textbook input */}
+              <Label className="text-sm font-medium">Items Incluido</Label>
+
+              {/* Add new included item input */}
               <div className="flex gap-2">
                 <Input
-                  placeholder="Ej. Manual del curso..."
+                  placeholder="Ej. Remera sin estampa."
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
                       const input = e.currentTarget;
-                      addTextbook('included', input.value);
+                      addItem('included', input.value);
                       input.value = '';
                     }
                   }}
@@ -492,9 +506,10 @@ export function ActivityForm({
                   variant="outline"
                   size="sm"
                   onClick={(e) => {
-                    const input = e.currentTarget.parentElement?.querySelector('input');
+                    const input =
+                      e.currentTarget.parentElement?.querySelector('input');
                     if (input) {
-                      addTextbook('included', input.value);
+                      addItem('included', input.value);
                       input.value = '';
                     }
                   }}
@@ -503,22 +518,27 @@ export function ActivityForm({
                 </Button>
               </div>
 
-              {/* Display included textbooks */}
-              {includedTextbooks.length > 0 && (
+              {/* Display included materials */}
+              {includedItems.length > 0 && (
                 <div className="space-y-2">
-                  <div className="text-xs text-muted-foreground">Material proporcionado en el curso:</div>
+                  <div className="text-xs text-muted-foreground">
+                    Items Incluidos:
+                  </div>
                   <ul className="space-y-1">
-                    {includedTextbooks.map((book, index) => (
-                      <li key={index} className="flex items-center justify-between text-sm bg-muted/50 rounded px-3 py-2">
+                    {includedItems.map((item, index) => (
+                      <li
+                        key={index}
+                        className="flex items-center justify-between text-sm bg-muted/50 rounded px-3 py-2"
+                      >
                         <div className="flex items-center gap-2">
                           <span className="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
-                          <span>{book}</span>
+                          <span>{item}</span>
                         </div>
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
-                          onClick={() => removeTextbook('included', index)}
+                          onClick={() => removeItem('included', index)}
                           className="h-6 w-6 p-0 hover:bg-destructive/10"
                         >
                           <X className="h-3 w-3" />
@@ -593,7 +613,7 @@ export function ActivityForm({
             </Button>
           </div>
         </form>
-        
+
         {/* Image Crop Modal */}
         {imageFile && (
           <ImageCrop
