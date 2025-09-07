@@ -1,15 +1,15 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import { URL } from 'url';
-import { UserService } from './infraestructure/user.service';
+import { CreateUserUseCase } from '@/user/application/use-cases/create-user.use-case';
+import { FindUserUseCase } from '@/user/application/use-cases/find-user.use-case';
 import { SupabaseService } from '../supabase/supabase.service';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly configService: ConfigService,
-    private readonly userService: UserService,
+    private readonly createUserUseCase: CreateUserUseCase,
+    private readonly findUserUseCase: FindUserUseCase,
     private readonly supabaseService: SupabaseService,
   ) {}
 
@@ -45,12 +45,24 @@ export class AuthService {
         );
       }
 
-      let existingUser = await this.userService.findUserByAuthId(user.id);
+      let { user: existingUser } = await this.findUserUseCase.findByAuthId(
+        user.id,
+      );
 
       if (!existingUser) {
-        existingUser = await this.userService.createUserWithProfile(
-          user.id,
-          user.email,
+        const { user: newUser } = await this.createUserUseCase.execute({
+          authId: user.id,
+          userType: 'customer',
+        });
+        existingUser = newUser;
+      }
+
+      // For dashboard, redirect with token in URL
+      if (next.includes('dashboard') || next === '/') {
+        const dashboardUrl =
+          process.env.DASHBOARD_URL || 'http://localhost:5173';
+        return res.redirect(
+          `${dashboardUrl}/auth/callback?token=${sessionData.session.access_token}`,
         );
       }
 
@@ -58,5 +70,28 @@ export class AuthService {
     }
 
     return res.redirect('/auth-error');
+  }
+
+  async sendMagicLink(email: string, type: 'signin' | 'signup') {
+    // For now, we'll use Supabase's magic link functionality
+    const supabase = this.supabaseService.createClient({} as any, {} as any);
+
+    const dashboardUrl = process.env.DASHBOARD_URL || 'http://localhost:5173';
+    const redirectUrl = `${dashboardUrl}/auth/callback`;
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: redirectUrl,
+      },
+    });
+
+    if (error) {
+      throw new Error(`Failed to send magic link: ${error.message}`);
+    }
+
+    // If this is a signup and user doesn't exist, they'll be created automatically
+    // when they click the magic link and go through the callback
+    return { success: true };
   }
 }
