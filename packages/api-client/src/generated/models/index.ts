@@ -28,6 +28,7 @@ export * from './createCategoryRequestDto';
 export * from './createCategoryResponseDto';
 export * from './createCategoryResponseDtoCategory';
 export * from './deleteActivityResponseDto';
+export * from './emailAuthDto';
 export * from './updateActivityRequestDto';
 export * from './updateActivityRequestDtoStatus';
 export * from './updateActivityResponseDto';

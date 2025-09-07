@@ -29,6 +29,7 @@ import type {
   CreateCategoryRequestDto,
   CreateCategoryResponseDto,
   DeleteActivityResponseDto,
+  EmailAuthDto,
   UpdateActivityRequestDto,
   UpdateActivityResponseDto,
   UpdateCategoryRequestDto,
@@ -156,13 +157,16 @@ export function useAppControllerGetUsers<TData = Awaited<ReturnType<typeof appCo
 
 
 
+/**
+ * @summary Initiate Google OAuth login flow
+ */
 export const authControllerSignInWithGoogle = (
     
  signal?: AbortSignal
 ) => {
       
       
-      return client<null>(
+      return client<unknown>(
       {url: `/auth/login/google`, method: 'GET', signal
     },
       );
@@ -174,7 +178,7 @@ export const getAuthControllerSignInWithGoogleQueryKey = () => {
     }
 
     
-export const getAuthControllerSignInWithGoogleQueryOptions = <TData = Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError, TData>, }
+export const getAuthControllerSignInWithGoogleQueryOptions = <TData = Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError = null | null>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError, TData>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -193,11 +197,14 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type AuthControllerSignInWithGoogleQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerSignInWithGoogle>>>
-export type AuthControllerSignInWithGoogleQueryError = unknown
+export type AuthControllerSignInWithGoogleQueryError = null | null
 
 
+/**
+ * @summary Initiate Google OAuth login flow
+ */
 
-export function useAuthControllerSignInWithGoogle<TData = Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError = unknown>(
+export function useAuthControllerSignInWithGoogle<TData = Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError = null | null>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError, TData>, }
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -214,13 +221,16 @@ export function useAuthControllerSignInWithGoogle<TData = Awaited<ReturnType<typ
 
 
 
+/**
+ * @summary Handle OAuth callback
+ */
 export const authControllerHandleAuthCallback = (
     
  signal?: AbortSignal
 ) => {
       
       
-      return client<null>(
+      return client<unknown>(
       {url: `/auth/callback`, method: 'GET', signal
     },
       );
@@ -232,7 +242,7 @@ export const getAuthControllerHandleAuthCallbackQueryKey = () => {
     }
 
     
-export const getAuthControllerHandleAuthCallbackQueryOptions = <TData = Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData>, }
+export const getAuthControllerHandleAuthCallbackQueryOptions = <TData = Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError = null>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -251,11 +261,14 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type AuthControllerHandleAuthCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>>
-export type AuthControllerHandleAuthCallbackQueryError = unknown
+export type AuthControllerHandleAuthCallbackQueryError = null
 
 
+/**
+ * @summary Handle OAuth callback
+ */
 
-export function useAuthControllerHandleAuthCallback<TData = Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError = unknown>(
+export function useAuthControllerHandleAuthCallback<TData = Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError = null>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData>, }
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -272,6 +285,138 @@ export function useAuthControllerHandleAuthCallback<TData = Awaited<ReturnType<t
 
 
 
+/**
+ * Sends a magic link to the provided email address for account creation
+ * @summary Sign up with email (magic link)
+ */
+export const authControllerEmailSignup = (
+    emailAuthDto: EmailAuthDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<unknown>(
+      {url: `/auth/email-signup`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: emailAuthDto, signal
+    },
+      );
+    }
+  
+
+
+export const getAuthControllerEmailSignupMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignup>>, TError,{data: EmailAuthDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignup>>, TError,{data: EmailAuthDto}, TContext> => {
+
+const mutationKey = ['authControllerEmailSignup'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerEmailSignup>>, {data: EmailAuthDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  authControllerEmailSignup(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthControllerEmailSignupMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerEmailSignup>>>
+    export type AuthControllerEmailSignupMutationBody = EmailAuthDto
+    export type AuthControllerEmailSignupMutationError = unknown
+
+    /**
+ * @summary Sign up with email (magic link)
+ */
+export const useAuthControllerEmailSignup = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignup>>, TError,{data: EmailAuthDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof authControllerEmailSignup>>,
+        TError,
+        {data: EmailAuthDto},
+        TContext
+      > => {
+
+      const mutationOptions = getAuthControllerEmailSignupMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * Sends a magic link to the provided email address for authentication
+ * @summary Sign in with email (magic link)
+ */
+export const authControllerEmailSignin = (
+    emailAuthDto: EmailAuthDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<unknown>(
+      {url: `/auth/email-signin`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: emailAuthDto, signal
+    },
+      );
+    }
+  
+
+
+export const getAuthControllerEmailSigninMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignin>>, TError,{data: EmailAuthDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignin>>, TError,{data: EmailAuthDto}, TContext> => {
+
+const mutationKey = ['authControllerEmailSignin'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerEmailSignin>>, {data: EmailAuthDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  authControllerEmailSignin(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthControllerEmailSigninMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerEmailSignin>>>
+    export type AuthControllerEmailSigninMutationBody = EmailAuthDto
+    export type AuthControllerEmailSigninMutationError = unknown
+
+    /**
+ * @summary Sign in with email (magic link)
+ */
+export const useAuthControllerEmailSignin = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignin>>, TError,{data: EmailAuthDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof authControllerEmailSignin>>,
+        TError,
+        {data: EmailAuthDto},
+        TContext
+      > => {
+
+      const mutationOptions = getAuthControllerEmailSigninMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
 /**
  * @summary Create a new category
  */
