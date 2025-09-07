@@ -22,232 +22,211 @@ import type {
 } from '../models';
 
 import { client } from '../../mutator';
-
-
-
 export const getPulseAPI = () => {
-  const appControllerGetHello = (
-
-  ) => {
-    return client<null>(
-      {
-        url: `/`, method: 'GET'
-      },
-    );
-  }
-
-  const appControllerGetUsers = (
-
-  ) => {
-    return client<null>(
-      {
-        url: `/users`, method: 'GET'
-      },
-    );
-  }
-
-  const authControllerSignInWithGoogle = (
-
-  ) => {
-    return client<null>(
-      {
-        url: `/auth/login/google`, method: 'GET'
-      },
-    );
-  }
-
-  const authControllerHandleAuthCallback = (
-
-  ) => {
-    return client<null>(
-      {
-        url: `/auth/callback`, method: 'GET'
-      },
-    );
-  }
-
-  /**
-   * @summary Create a new category
-   */
-  const categoryControllerCreateCategory = (
+const appControllerGetHello = (
+    
+ ) => {
+      return client<null>(
+      {url: `/`, method: 'GET'
+    },
+      );
+    }
+  
+const appControllerGetUsers = (
+    
+ ) => {
+      return client<null>(
+      {url: `/users`, method: 'GET'
+    },
+      );
+    }
+  
+const authControllerSignInWithGoogle = (
+    
+ ) => {
+      return client<null>(
+      {url: `/auth/login/google`, method: 'GET'
+    },
+      );
+    }
+  
+const authControllerHandleAuthCallback = (
+    
+ ) => {
+      return client<null>(
+      {url: `/auth/callback`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Create a new category
+ */
+const categoryControllerCreateCategory = (
     createCategoryRequestDto: CreateCategoryRequestDto,
-  ) => {
-    return client<CreateCategoryResponseDto>(
-      {
-        url: `/categories`, method: 'POST',
-        headers: { 'Content-Type': 'application/json', },
-        data: createCategoryRequestDto
-      },
-    );
-  }
-
-  /**
-   * @summary Get all categories
-   */
-  const categoryControllerFindAllCategories = (
-
-  ) => {
-    return client<CategoryListResponseDto>(
-      {
-        url: `/categories`, method: 'GET'
-      },
-    );
-  }
-
-  /**
-   * @summary Get category by ID
-   */
-  const categoryControllerFindCategory = (
+ ) => {
+      return client<CreateCategoryResponseDto>(
+      {url: `/categories`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createCategoryRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Get all categories
+ */
+const categoryControllerFindAllCategories = (
+    
+ ) => {
+      return client<CategoryListResponseDto>(
+      {url: `/categories`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Get category by ID
+ */
+const categoryControllerFindCategory = (
     id: string,
-  ) => {
-    return client<CategoryResponseDto>(
-      {
-        url: `/categories/${id}`, method: 'GET'
-      },
-    );
-  }
-
-  /**
-   * @summary Update category
-   */
-  const categoryControllerUpdateCategory = (
+ ) => {
+      return client<CategoryResponseDto>(
+      {url: `/categories/${id}`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Update category
+ */
+const categoryControllerUpdateCategory = (
     id: string,
     updateCategoryRequestDto: UpdateCategoryRequestDto,
-  ) => {
-    return client<UpdateCategoryResponseDto>(
-      {
-        url: `/categories/${id}`, method: 'PUT',
-        headers: { 'Content-Type': 'application/json', },
-        data: updateCategoryRequestDto
-      },
-    );
-  }
-
-  /**
-   * @summary Delete category
-   */
-  const categoryControllerDeleteCategory = (
+ ) => {
+      return client<UpdateCategoryResponseDto>(
+      {url: `/categories/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateCategoryRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Delete category
+ */
+const categoryControllerDeleteCategory = (
     id: string,
-  ) => {
-    return client<null>(
-      {
-        url: `/categories/${id}`, method: 'DELETE'
-      },
-    );
-  }
-
-  /**
-   * @summary Create a new activity
-   */
-  const activityControllerCreateActivity = (
+ ) => {
+      return client<null>(
+      {url: `/categories/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+/**
+ * @summary Create a new activity
+ */
+const activityControllerCreateActivity = (
     createActivityRequestDto: CreateActivityRequestDto,
-  ) => {
-    return client<CreateActivityResponseDto>(
-      {
-        url: `/activities`, method: 'POST',
-        headers: { 'Content-Type': 'application/json', },
-        data: createActivityRequestDto
-      },
-    );
-  }
-
-  /**
-   * @summary Get all activities
-   */
-  const activityControllerFindActivities = (
+ ) => {
+      return client<CreateActivityResponseDto>(
+      {url: `/activities`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createActivityRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Get all activities
+ */
+const activityControllerFindActivities = (
     params?: ActivityControllerFindActivitiesParams,
-  ) => {
-    return client<ActivityListResponseDto>(
-      {
-        url: `/activities`, method: 'GET',
+ ) => {
+      return client<ActivityListResponseDto>(
+      {url: `/activities`, method: 'GET',
         params
-      },
-    );
-  }
-
-  /**
-   * @summary Get upcoming activities
-   */
-  const activityControllerFindUpcomingActivities = (
-
-  ) => {
-    return client<ActivityListResponseDto>(
-      {
-        url: `/activities/upcoming`, method: 'GET'
-      },
-    );
-  }
-
-  /**
-   * @summary Get activities by organizer
-   */
-  const activityControllerFindActivitiesByOrganizer = (
+    },
+      );
+    }
+  
+/**
+ * @summary Get upcoming activities
+ */
+const activityControllerFindUpcomingActivities = (
+    
+ ) => {
+      return client<ActivityListResponseDto>(
+      {url: `/activities/upcoming`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Get activities by organizer
+ */
+const activityControllerFindActivitiesByOrganizer = (
     organizerId: string,
-  ) => {
-    return client<ActivityListResponseDto>(
-      {
-        url: `/activities/organizer/${organizerId}`, method: 'GET'
-      },
-    );
-  }
-
-  /**
-   * @summary Get activities by category
-   */
-  const activityControllerFindActivitiesByCategory = (
+ ) => {
+      return client<ActivityListResponseDto>(
+      {url: `/activities/organizer/${organizerId}`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Get activities by category
+ */
+const activityControllerFindActivitiesByCategory = (
     categoryId: string,
-  ) => {
-    return client<ActivityListResponseDto>(
-      {
-        url: `/activities/category/${categoryId}`, method: 'GET'
-      },
-    );
-  }
-
-  /**
-   * @summary Get activity by ID
-   */
-  const activityControllerFindActivityById = (
+ ) => {
+      return client<ActivityListResponseDto>(
+      {url: `/activities/category/${categoryId}`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Get activity by ID
+ */
+const activityControllerFindActivityById = (
     id: string,
-  ) => {
-    return client<ActivityResponseDto>(
-      {
-        url: `/activities/${id}`, method: 'GET'
-      },
-    );
-  }
-
-  /**
-   * @summary Update activity by ID
-   */
-  const activityControllerUpdateActivity = (
+ ) => {
+      return client<ActivityResponseDto>(
+      {url: `/activities/${id}`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Update activity by ID
+ */
+const activityControllerUpdateActivity = (
     id: string,
     updateActivityRequestDto: UpdateActivityRequestDto,
-  ) => {
-    return client<UpdateActivityResponseDto>(
-      {
-        url: `/activities/${id}`, method: 'PUT',
-        headers: { 'Content-Type': 'application/json', },
-        data: updateActivityRequestDto
-      },
-    );
-  }
-
-  /**
-   * @summary Delete activity by ID
-   */
-  const activityControllerDeleteActivity = (
+ ) => {
+      return client<UpdateActivityResponseDto>(
+      {url: `/activities/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateActivityRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Delete activity by ID
+ */
+const activityControllerDeleteActivity = (
     id: string,
-  ) => {
-    return client<DeleteActivityResponseDto>(
-      {
-        url: `/activities/${id}`, method: 'DELETE'
-      },
-    );
-  }
-
-  return { appControllerGetHello, appControllerGetUsers, authControllerSignInWithGoogle, authControllerHandleAuthCallback, categoryControllerCreateCategory, categoryControllerFindAllCategories, categoryControllerFindCategory, categoryControllerUpdateCategory, categoryControllerDeleteCategory, activityControllerCreateActivity, activityControllerFindActivities, activityControllerFindUpcomingActivities, activityControllerFindActivitiesByOrganizer, activityControllerFindActivitiesByCategory, activityControllerFindActivityById, activityControllerUpdateActivity, activityControllerDeleteActivity }
-};
+ ) => {
+      return client<DeleteActivityResponseDto>(
+      {url: `/activities/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+return {appControllerGetHello,appControllerGetUsers,authControllerSignInWithGoogle,authControllerHandleAuthCallback,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerCreateActivity,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByOrganizer,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityControllerUpdateActivity,activityControllerDeleteActivity}};
 export type AppControllerGetHelloResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetHello']>>>
 export type AppControllerGetUsersResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetUsers']>>>
 export type AuthControllerSignInWithGoogleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerSignInWithGoogle']>>>

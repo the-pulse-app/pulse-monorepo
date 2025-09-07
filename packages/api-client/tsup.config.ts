@@ -2,8 +2,8 @@ import { defineConfig } from 'tsup'
 
 export default defineConfig({
   entry: {
-    'generated/base': 'src/generated/base/pulseAPI.ts',
-    'generated/react': 'src/generated/react/pulseAPI.ts'
+    'index': 'src/index.ts',
+    'react': 'src/react/index.ts'
   },
   format: ['esm'],
   dts: {

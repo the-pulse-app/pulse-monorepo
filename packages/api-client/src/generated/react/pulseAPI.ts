@@ -41,40 +41,39 @@ import { client } from '../../mutator';
 
 
 export const appControllerGetHello = (
-
-  signal?: AbortSignal
+    
+ signal?: AbortSignal
 ) => {
-
-
-  return client<null>(
-    {
-      url: `/`, method: 'GET', signal
+      
+      
+      return client<null>(
+      {url: `/`, method: 'GET', signal
     },
-  );
-}
-
+      );
+    }
+  
 
 export const getAppControllerGetHelloQueryKey = () => {
-  return [`/`] as const;
-}
+    return [`/`] as const;
+    }
 
-
-export const getAppControllerGetHelloQueryOptions = <TData = Awaited<ReturnType<typeof appControllerGetHello>>, TError = unknown>(options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof appControllerGetHello>>, TError, TData>, }
+    
+export const getAppControllerGetHelloQueryOptions = <TData = Awaited<ReturnType<typeof appControllerGetHello>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof appControllerGetHello>>, TError, TData>, }
 ) => {
 
-  const { query: queryOptions } = options ?? {};
+const {query: queryOptions} = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getAppControllerGetHelloQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getAppControllerGetHelloQueryKey();
 
+  
 
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof appControllerGetHello>>> = ({ signal }) => appControllerGetHello(signal);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof appControllerGetHello>>> = ({ signal }) => appControllerGetHello(signal);
+      
 
+      
 
-
-
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof appControllerGetHello>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof appControllerGetHello>>, TError, TData> & { queryKey: QueryKey }
 }
 
 export type AppControllerGetHelloQueryResult = NonNullable<Awaited<ReturnType<typeof appControllerGetHello>>>
@@ -83,15 +82,15 @@ export type AppControllerGetHelloQueryError = unknown
 
 
 export function useAppControllerGetHello<TData = Awaited<ReturnType<typeof appControllerGetHello>>, TError = unknown>(
-  options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof appControllerGetHello>>, TError, TData>, }
-
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof appControllerGetHello>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getAppControllerGetHelloQueryOptions(options)
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
-  query.queryKey = queryOptions.queryKey;
+  query.queryKey = queryOptions.queryKey ;
 
   return query;
 }
@@ -100,40 +99,39 @@ export function useAppControllerGetHello<TData = Awaited<ReturnType<typeof appCo
 
 
 export const appControllerGetUsers = (
-
-  signal?: AbortSignal
+    
+ signal?: AbortSignal
 ) => {
-
-
-  return client<null>(
-    {
-      url: `/users`, method: 'GET', signal
+      
+      
+      return client<null>(
+      {url: `/users`, method: 'GET', signal
     },
-  );
-}
-
+      );
+    }
+  
 
 export const getAppControllerGetUsersQueryKey = () => {
-  return [`/users`] as const;
-}
+    return [`/users`] as const;
+    }
 
-
-export const getAppControllerGetUsersQueryOptions = <TData = Awaited<ReturnType<typeof appControllerGetUsers>>, TError = unknown>(options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof appControllerGetUsers>>, TError, TData>, }
+    
+export const getAppControllerGetUsersQueryOptions = <TData = Awaited<ReturnType<typeof appControllerGetUsers>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof appControllerGetUsers>>, TError, TData>, }
 ) => {
 
-  const { query: queryOptions } = options ?? {};
+const {query: queryOptions} = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getAppControllerGetUsersQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getAppControllerGetUsersQueryKey();
 
+  
 
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof appControllerGetUsers>>> = ({ signal }) => appControllerGetUsers(signal);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof appControllerGetUsers>>> = ({ signal }) => appControllerGetUsers(signal);
+      
 
+      
 
-
-
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof appControllerGetUsers>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof appControllerGetUsers>>, TError, TData> & { queryKey: QueryKey }
 }
 
 export type AppControllerGetUsersQueryResult = NonNullable<Awaited<ReturnType<typeof appControllerGetUsers>>>
@@ -142,15 +140,15 @@ export type AppControllerGetUsersQueryError = unknown
 
 
 export function useAppControllerGetUsers<TData = Awaited<ReturnType<typeof appControllerGetUsers>>, TError = unknown>(
-  options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof appControllerGetUsers>>, TError, TData>, }
-
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof appControllerGetUsers>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getAppControllerGetUsersQueryOptions(options)
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
-  query.queryKey = queryOptions.queryKey;
+  query.queryKey = queryOptions.queryKey ;
 
   return query;
 }
@@ -159,40 +157,39 @@ export function useAppControllerGetUsers<TData = Awaited<ReturnType<typeof appCo
 
 
 export const authControllerSignInWithGoogle = (
-
-  signal?: AbortSignal
+    
+ signal?: AbortSignal
 ) => {
-
-
-  return client<null>(
-    {
-      url: `/auth/login/google`, method: 'GET', signal
+      
+      
+      return client<null>(
+      {url: `/auth/login/google`, method: 'GET', signal
     },
-  );
-}
-
+      );
+    }
+  
 
 export const getAuthControllerSignInWithGoogleQueryKey = () => {
-  return [`/auth/login/google`] as const;
-}
+    return [`/auth/login/google`] as const;
+    }
 
-
-export const getAuthControllerSignInWithGoogleQueryOptions = <TData = Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError = unknown>(options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError, TData>, }
+    
+export const getAuthControllerSignInWithGoogleQueryOptions = <TData = Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError, TData>, }
 ) => {
 
-  const { query: queryOptions } = options ?? {};
+const {query: queryOptions} = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getAuthControllerSignInWithGoogleQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerSignInWithGoogleQueryKey();
 
+  
 
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerSignInWithGoogle>>> = ({ signal }) => authControllerSignInWithGoogle(signal);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerSignInWithGoogle>>> = ({ signal }) => authControllerSignInWithGoogle(signal);
+      
 
+      
 
-
-
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError, TData> & { queryKey: QueryKey }
 }
 
 export type AuthControllerSignInWithGoogleQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerSignInWithGoogle>>>
@@ -201,15 +198,15 @@ export type AuthControllerSignInWithGoogleQueryError = unknown
 
 
 export function useAuthControllerSignInWithGoogle<TData = Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError = unknown>(
-  options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError, TData>, }
-
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerSignInWithGoogle>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getAuthControllerSignInWithGoogleQueryOptions(options)
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
-  query.queryKey = queryOptions.queryKey;
+  query.queryKey = queryOptions.queryKey ;
 
   return query;
 }
@@ -218,40 +215,39 @@ export function useAuthControllerSignInWithGoogle<TData = Awaited<ReturnType<typ
 
 
 export const authControllerHandleAuthCallback = (
-
-  signal?: AbortSignal
+    
+ signal?: AbortSignal
 ) => {
-
-
-  return client<null>(
-    {
-      url: `/auth/callback`, method: 'GET', signal
+      
+      
+      return client<null>(
+      {url: `/auth/callback`, method: 'GET', signal
     },
-  );
-}
-
+      );
+    }
+  
 
 export const getAuthControllerHandleAuthCallbackQueryKey = () => {
-  return [`/auth/callback`] as const;
-}
+    return [`/auth/callback`] as const;
+    }
 
-
-export const getAuthControllerHandleAuthCallbackQueryOptions = <TData = Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError = unknown>(options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData>, }
+    
+export const getAuthControllerHandleAuthCallbackQueryOptions = <TData = Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData>, }
 ) => {
 
-  const { query: queryOptions } = options ?? {};
+const {query: queryOptions} = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getAuthControllerHandleAuthCallbackQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerHandleAuthCallbackQueryKey();
 
+  
 
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>> = ({ signal }) => authControllerHandleAuthCallback(signal);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>> = ({ signal }) => authControllerHandleAuthCallback(signal);
+      
 
+      
 
-
-
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData> & { queryKey: QueryKey }
 }
 
 export type AuthControllerHandleAuthCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>>
@@ -260,15 +256,15 @@ export type AuthControllerHandleAuthCallbackQueryError = unknown
 
 
 export function useAuthControllerHandleAuthCallback<TData = Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError = unknown>(
-  options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData>, }
-
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getAuthControllerHandleAuthCallbackQueryOptions(options)
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
-  query.queryKey = queryOptions.queryKey;
+  query.queryKey = queryOptions.queryKey ;
 
   return query;
 }
@@ -280,107 +276,104 @@ export function useAuthControllerHandleAuthCallback<TData = Awaited<ReturnType<t
  * @summary Create a new category
  */
 export const categoryControllerCreateCategory = (
-  createCategoryRequestDto: CreateCategoryRequestDto,
-  signal?: AbortSignal
+    createCategoryRequestDto: CreateCategoryRequestDto,
+ signal?: AbortSignal
 ) => {
-
-
-  return client<CreateCategoryResponseDto>(
-    {
-      url: `/categories`, method: 'POST',
-      headers: { 'Content-Type': 'application/json', },
+      
+      
+      return client<CreateCategoryResponseDto>(
+      {url: `/categories`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
       data: createCategoryRequestDto, signal
     },
-  );
-}
-
+      );
+    }
+  
 
 
 export const getCategoryControllerCreateCategoryMutationOptions = <TError = null,
-  TContext = unknown>(options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof categoryControllerCreateCategory>>, TError, { data: CreateCategoryRequestDto }, TContext>, }
-  ): UseMutationOptions<Awaited<ReturnType<typeof categoryControllerCreateCategory>>, TError, { data: CreateCategoryRequestDto }, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryControllerCreateCategory>>, TError,{data: CreateCategoryRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof categoryControllerCreateCategory>>, TError,{data: CreateCategoryRequestDto}, TContext> => {
 
-  const mutationKey = ['categoryControllerCreateCategory'];
-  const { mutation: mutationOptions } = options ?
-    options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+const mutationKey = ['categoryControllerCreateCategory'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey, } };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
 
 
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryControllerCreateCategory>>, {data: CreateCategoryRequestDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  categoryControllerCreateCategory(data,)
+        }
+
+        
 
 
-  const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryControllerCreateCategory>>, { data: CreateCategoryRequestDto }> = (props) => {
-    const { data } = props ?? {};
+  return  { mutationFn, ...mutationOptions }}
 
-    return categoryControllerCreateCategory(data,)
-  }
+    export type CategoryControllerCreateCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof categoryControllerCreateCategory>>>
+    export type CategoryControllerCreateCategoryMutationBody = CreateCategoryRequestDto
+    export type CategoryControllerCreateCategoryMutationError = null
 
-
-
-
-  return { mutationFn, ...mutationOptions }
-}
-
-export type CategoryControllerCreateCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof categoryControllerCreateCategory>>>
-export type CategoryControllerCreateCategoryMutationBody = CreateCategoryRequestDto
-export type CategoryControllerCreateCategoryMutationError = null
-
-/**
-* @summary Create a new category
-*/
+    /**
+ * @summary Create a new category
+ */
 export const useCategoryControllerCreateCategory = <TError = null,
-  TContext = unknown>(options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof categoryControllerCreateCategory>>, TError, { data: CreateCategoryRequestDto }, TContext>, }
-  ): UseMutationResult<
-    Awaited<ReturnType<typeof categoryControllerCreateCategory>>,
-    TError,
-    { data: CreateCategoryRequestDto },
-    TContext
-  > => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryControllerCreateCategory>>, TError,{data: CreateCategoryRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof categoryControllerCreateCategory>>,
+        TError,
+        {data: CreateCategoryRequestDto},
+        TContext
+      > => {
 
-  const mutationOptions = getCategoryControllerCreateCategoryMutationOptions(options);
+      const mutationOptions = getCategoryControllerCreateCategoryMutationOptions(options);
 
-  return useMutation(mutationOptions);
-}
-
+      return useMutation(mutationOptions );
+    }
+    
 /**
  * @summary Get all categories
  */
 export const categoryControllerFindAllCategories = (
-
-  signal?: AbortSignal
+    
+ signal?: AbortSignal
 ) => {
-
-
-  return client<CategoryListResponseDto>(
-    {
-      url: `/categories`, method: 'GET', signal
+      
+      
+      return client<CategoryListResponseDto>(
+      {url: `/categories`, method: 'GET', signal
     },
-  );
-}
-
+      );
+    }
+  
 
 export const getCategoryControllerFindAllCategoriesQueryKey = () => {
-  return [`/categories`] as const;
-}
+    return [`/categories`] as const;
+    }
 
-
-export const getCategoryControllerFindAllCategoriesQueryOptions = <TData = Awaited<ReturnType<typeof categoryControllerFindAllCategories>>, TError = unknown>(options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindAllCategories>>, TError, TData>, }
+    
+export const getCategoryControllerFindAllCategoriesQueryOptions = <TData = Awaited<ReturnType<typeof categoryControllerFindAllCategories>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindAllCategories>>, TError, TData>, }
 ) => {
 
-  const { query: queryOptions } = options ?? {};
+const {query: queryOptions} = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getCategoryControllerFindAllCategoriesQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getCategoryControllerFindAllCategoriesQueryKey();
 
+  
 
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof categoryControllerFindAllCategories>>> = ({ signal }) => categoryControllerFindAllCategories(signal);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof categoryControllerFindAllCategories>>> = ({ signal }) => categoryControllerFindAllCategories(signal);
+      
 
+      
 
-
-
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindAllCategories>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindAllCategories>>, TError, TData> & { queryKey: QueryKey }
 }
 
 export type CategoryControllerFindAllCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof categoryControllerFindAllCategories>>>
@@ -392,15 +385,15 @@ export type CategoryControllerFindAllCategoriesQueryError = unknown
  */
 
 export function useCategoryControllerFindAllCategories<TData = Awaited<ReturnType<typeof categoryControllerFindAllCategories>>, TError = unknown>(
-  options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindAllCategories>>, TError, TData>, }
-
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindAllCategories>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getCategoryControllerFindAllCategoriesQueryOptions(options)
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
-  query.queryKey = queryOptions.queryKey;
+  query.queryKey = queryOptions.queryKey ;
 
   return query;
 }
@@ -412,40 +405,39 @@ export function useCategoryControllerFindAllCategories<TData = Awaited<ReturnTyp
  * @summary Get category by ID
  */
 export const categoryControllerFindCategory = (
-  id: string,
-  signal?: AbortSignal
+    id: string,
+ signal?: AbortSignal
 ) => {
-
-
-  return client<CategoryResponseDto>(
-    {
-      url: `/categories/${id}`, method: 'GET', signal
+      
+      
+      return client<CategoryResponseDto>(
+      {url: `/categories/${id}`, method: 'GET', signal
     },
-  );
-}
-
+      );
+    }
+  
 
 export const getCategoryControllerFindCategoryQueryKey = (id?: string,) => {
-  return [`/categories/${id}`] as const;
-}
+    return [`/categories/${id}`] as const;
+    }
 
-
-export const getCategoryControllerFindCategoryQueryOptions = <TData = Awaited<ReturnType<typeof categoryControllerFindCategory>>, TError = null>(id: string, options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindCategory>>, TError, TData>, }
+    
+export const getCategoryControllerFindCategoryQueryOptions = <TData = Awaited<ReturnType<typeof categoryControllerFindCategory>>, TError = null>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindCategory>>, TError, TData>, }
 ) => {
 
-  const { query: queryOptions } = options ?? {};
+const {query: queryOptions} = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getCategoryControllerFindCategoryQueryKey(id);
+  const queryKey =  queryOptions?.queryKey ?? getCategoryControllerFindCategoryQueryKey(id);
 
+  
 
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof categoryControllerFindCategory>>> = ({ signal }) => categoryControllerFindCategory(id, signal);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof categoryControllerFindCategory>>> = ({ signal }) => categoryControllerFindCategory(id, signal);
+      
 
+      
 
-
-
-
-  return { queryKey, queryFn, enabled: !!(id), ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindCategory>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindCategory>>, TError, TData> & { queryKey: QueryKey }
 }
 
 export type CategoryControllerFindCategoryQueryResult = NonNullable<Awaited<ReturnType<typeof categoryControllerFindCategory>>>
@@ -457,15 +449,15 @@ export type CategoryControllerFindCategoryQueryError = null
  */
 
 export function useCategoryControllerFindCategory<TData = Awaited<ReturnType<typeof categoryControllerFindCategory>>, TError = null>(
-  id: string, options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindCategory>>, TError, TData>, }
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindCategory>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getCategoryControllerFindCategoryQueryOptions(id,options)
 
-  const queryOptions = getCategoryControllerFindCategoryQueryOptions(id, options)
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey;
+  query.queryKey = queryOptions.queryKey ;
 
   return query;
 }
@@ -477,239 +469,232 @@ export function useCategoryControllerFindCategory<TData = Awaited<ReturnType<typ
  * @summary Update category
  */
 export const categoryControllerUpdateCategory = (
-  id: string,
-  updateCategoryRequestDto: UpdateCategoryRequestDto,
-) => {
-
-
-  return client<UpdateCategoryResponseDto>(
-    {
-      url: `/categories/${id}`, method: 'PUT',
-      headers: { 'Content-Type': 'application/json', },
+    id: string,
+    updateCategoryRequestDto: UpdateCategoryRequestDto,
+ ) => {
+      
+      
+      return client<UpdateCategoryResponseDto>(
+      {url: `/categories/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
       data: updateCategoryRequestDto
     },
-  );
-}
-
+      );
+    }
+  
 
 
 export const getCategoryControllerUpdateCategoryMutationOptions = <TError = null | null,
-  TContext = unknown>(options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>, TError, { id: string; data: UpdateCategoryRequestDto }, TContext>, }
-  ): UseMutationOptions<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>, TError, { id: string; data: UpdateCategoryRequestDto }, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>, TError,{id: string;data: UpdateCategoryRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>, TError,{id: string;data: UpdateCategoryRequestDto}, TContext> => {
 
-  const mutationKey = ['categoryControllerUpdateCategory'];
-  const { mutation: mutationOptions } = options ?
-    options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+const mutationKey = ['categoryControllerUpdateCategory'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey, } };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
 
 
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>, {id: string;data: UpdateCategoryRequestDto}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  categoryControllerUpdateCategory(id,data,)
+        }
+
+        
 
 
-  const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>, { id: string; data: UpdateCategoryRequestDto }> = (props) => {
-    const { id, data } = props ?? {};
+  return  { mutationFn, ...mutationOptions }}
 
-    return categoryControllerUpdateCategory(id, data,)
-  }
+    export type CategoryControllerUpdateCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>>
+    export type CategoryControllerUpdateCategoryMutationBody = UpdateCategoryRequestDto
+    export type CategoryControllerUpdateCategoryMutationError = null | null
 
-
-
-
-  return { mutationFn, ...mutationOptions }
-}
-
-export type CategoryControllerUpdateCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>>
-export type CategoryControllerUpdateCategoryMutationBody = UpdateCategoryRequestDto
-export type CategoryControllerUpdateCategoryMutationError = null | null
-
-/**
-* @summary Update category
-*/
+    /**
+ * @summary Update category
+ */
 export const useCategoryControllerUpdateCategory = <TError = null | null,
-  TContext = unknown>(options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>, TError, { id: string; data: UpdateCategoryRequestDto }, TContext>, }
-  ): UseMutationResult<
-    Awaited<ReturnType<typeof categoryControllerUpdateCategory>>,
-    TError,
-    { id: string; data: UpdateCategoryRequestDto },
-    TContext
-  > => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>, TError,{id: string;data: UpdateCategoryRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof categoryControllerUpdateCategory>>,
+        TError,
+        {id: string;data: UpdateCategoryRequestDto},
+        TContext
+      > => {
 
-  const mutationOptions = getCategoryControllerUpdateCategoryMutationOptions(options);
+      const mutationOptions = getCategoryControllerUpdateCategoryMutationOptions(options);
 
-  return useMutation(mutationOptions);
-}
-
+      return useMutation(mutationOptions );
+    }
+    
 /**
  * @summary Delete category
  */
 export const categoryControllerDeleteCategory = (
-  id: string,
-) => {
-
-
-  return client<null>(
-    {
-      url: `/categories/${id}`, method: 'DELETE'
+    id: string,
+ ) => {
+      
+      
+      return client<null>(
+      {url: `/categories/${id}`, method: 'DELETE'
     },
-  );
-}
-
+      );
+    }
+  
 
 
 export const getCategoryControllerDeleteCategoryMutationOptions = <TError = null,
-  TContext = unknown>(options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>, TError, { id: string }, TContext>, }
-  ): UseMutationOptions<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>, TError, { id: string }, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>, TError,{id: string}, TContext> => {
 
-  const mutationKey = ['categoryControllerDeleteCategory'];
-  const { mutation: mutationOptions } = options ?
-    options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+const mutationKey = ['categoryControllerDeleteCategory'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey, } };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
 
 
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  categoryControllerDeleteCategory(id,)
+        }
+
+        
 
 
-  const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>, { id: string }> = (props) => {
-    const { id } = props ?? {};
+  return  { mutationFn, ...mutationOptions }}
 
-    return categoryControllerDeleteCategory(id,)
-  }
+    export type CategoryControllerDeleteCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>>
+    
+    export type CategoryControllerDeleteCategoryMutationError = null
 
-
-
-
-  return { mutationFn, ...mutationOptions }
-}
-
-export type CategoryControllerDeleteCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>>
-
-export type CategoryControllerDeleteCategoryMutationError = null
-
-/**
-* @summary Delete category
-*/
+    /**
+ * @summary Delete category
+ */
 export const useCategoryControllerDeleteCategory = <TError = null,
-  TContext = unknown>(options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>, TError, { id: string }, TContext>, }
-  ): UseMutationResult<
-    Awaited<ReturnType<typeof categoryControllerDeleteCategory>>,
-    TError,
-    { id: string },
-    TContext
-  > => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>, TError,{id: string}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof categoryControllerDeleteCategory>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
 
-  const mutationOptions = getCategoryControllerDeleteCategoryMutationOptions(options);
+      const mutationOptions = getCategoryControllerDeleteCategoryMutationOptions(options);
 
-  return useMutation(mutationOptions);
-}
-
+      return useMutation(mutationOptions );
+    }
+    
 /**
  * @summary Create a new activity
  */
 export const activityControllerCreateActivity = (
-  createActivityRequestDto: CreateActivityRequestDto,
-  signal?: AbortSignal
+    createActivityRequestDto: CreateActivityRequestDto,
+ signal?: AbortSignal
 ) => {
-
-
-  return client<CreateActivityResponseDto>(
-    {
-      url: `/activities`, method: 'POST',
-      headers: { 'Content-Type': 'application/json', },
+      
+      
+      return client<CreateActivityResponseDto>(
+      {url: `/activities`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
       data: createActivityRequestDto, signal
     },
-  );
-}
-
+      );
+    }
+  
 
 
 export const getActivityControllerCreateActivityMutationOptions = <TError = null,
-  TContext = unknown>(options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof activityControllerCreateActivity>>, TError, { data: CreateActivityRequestDto }, TContext>, }
-  ): UseMutationOptions<Awaited<ReturnType<typeof activityControllerCreateActivity>>, TError, { data: CreateActivityRequestDto }, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityControllerCreateActivity>>, TError,{data: CreateActivityRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof activityControllerCreateActivity>>, TError,{data: CreateActivityRequestDto}, TContext> => {
 
-  const mutationKey = ['activityControllerCreateActivity'];
-  const { mutation: mutationOptions } = options ?
-    options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+const mutationKey = ['activityControllerCreateActivity'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey, } };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
 
 
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityControllerCreateActivity>>, {data: CreateActivityRequestDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  activityControllerCreateActivity(data,)
+        }
+
+        
 
 
-  const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityControllerCreateActivity>>, { data: CreateActivityRequestDto }> = (props) => {
-    const { data } = props ?? {};
+  return  { mutationFn, ...mutationOptions }}
 
-    return activityControllerCreateActivity(data,)
-  }
+    export type ActivityControllerCreateActivityMutationResult = NonNullable<Awaited<ReturnType<typeof activityControllerCreateActivity>>>
+    export type ActivityControllerCreateActivityMutationBody = CreateActivityRequestDto
+    export type ActivityControllerCreateActivityMutationError = null
 
-
-
-
-  return { mutationFn, ...mutationOptions }
-}
-
-export type ActivityControllerCreateActivityMutationResult = NonNullable<Awaited<ReturnType<typeof activityControllerCreateActivity>>>
-export type ActivityControllerCreateActivityMutationBody = CreateActivityRequestDto
-export type ActivityControllerCreateActivityMutationError = null
-
-/**
-* @summary Create a new activity
-*/
+    /**
+ * @summary Create a new activity
+ */
 export const useActivityControllerCreateActivity = <TError = null,
-  TContext = unknown>(options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof activityControllerCreateActivity>>, TError, { data: CreateActivityRequestDto }, TContext>, }
-  ): UseMutationResult<
-    Awaited<ReturnType<typeof activityControllerCreateActivity>>,
-    TError,
-    { data: CreateActivityRequestDto },
-    TContext
-  > => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityControllerCreateActivity>>, TError,{data: CreateActivityRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof activityControllerCreateActivity>>,
+        TError,
+        {data: CreateActivityRequestDto},
+        TContext
+      > => {
 
-  const mutationOptions = getActivityControllerCreateActivityMutationOptions(options);
+      const mutationOptions = getActivityControllerCreateActivityMutationOptions(options);
 
-  return useMutation(mutationOptions);
-}
-
+      return useMutation(mutationOptions );
+    }
+    
 /**
  * @summary Get all activities
  */
 export const activityControllerFindActivities = (
-  params?: ActivityControllerFindActivitiesParams,
-  signal?: AbortSignal
+    params?: ActivityControllerFindActivitiesParams,
+ signal?: AbortSignal
 ) => {
-
-
-  return client<ActivityListResponseDto>(
-    {
-      url: `/activities`, method: 'GET',
-      params, signal
+      
+      
+      return client<ActivityListResponseDto>(
+      {url: `/activities`, method: 'GET',
+        params, signal
     },
-  );
-}
-
+      );
+    }
+  
 
 export const getActivityControllerFindActivitiesQueryKey = (params?: ActivityControllerFindActivitiesParams,) => {
-  return [`/activities`, ...(params ? [params] : [])] as const;
-}
+    return [`/activities`, ...(params ? [params]: [])] as const;
+    }
 
-
-export const getActivityControllerFindActivitiesQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindActivities>>, TError = unknown>(params?: ActivityControllerFindActivitiesParams, options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivities>>, TError, TData>, }
+    
+export const getActivityControllerFindActivitiesQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindActivities>>, TError = unknown>(params?: ActivityControllerFindActivitiesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivities>>, TError, TData>, }
 ) => {
 
-  const { query: queryOptions } = options ?? {};
+const {query: queryOptions} = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getActivityControllerFindActivitiesQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getActivityControllerFindActivitiesQueryKey(params);
 
+  
 
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindActivities>>> = ({ signal }) => activityControllerFindActivities(params, signal);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindActivities>>> = ({ signal }) => activityControllerFindActivities(params, signal);
+      
 
+      
 
-
-
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivities>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivities>>, TError, TData> & { queryKey: QueryKey }
 }
 
 export type ActivityControllerFindActivitiesQueryResult = NonNullable<Awaited<ReturnType<typeof activityControllerFindActivities>>>
@@ -721,15 +706,15 @@ export type ActivityControllerFindActivitiesQueryError = unknown
  */
 
 export function useActivityControllerFindActivities<TData = Awaited<ReturnType<typeof activityControllerFindActivities>>, TError = unknown>(
-  params?: ActivityControllerFindActivitiesParams, options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivities>>, TError, TData>, }
+ params?: ActivityControllerFindActivitiesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivities>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getActivityControllerFindActivitiesQueryOptions(params,options)
 
-  const queryOptions = getActivityControllerFindActivitiesQueryOptions(params, options)
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey;
+  query.queryKey = queryOptions.queryKey ;
 
   return query;
 }
@@ -741,40 +726,39 @@ export function useActivityControllerFindActivities<TData = Awaited<ReturnType<t
  * @summary Get upcoming activities
  */
 export const activityControllerFindUpcomingActivities = (
-
-  signal?: AbortSignal
+    
+ signal?: AbortSignal
 ) => {
-
-
-  return client<ActivityListResponseDto>(
-    {
-      url: `/activities/upcoming`, method: 'GET', signal
+      
+      
+      return client<ActivityListResponseDto>(
+      {url: `/activities/upcoming`, method: 'GET', signal
     },
-  );
-}
-
+      );
+    }
+  
 
 export const getActivityControllerFindUpcomingActivitiesQueryKey = () => {
-  return [`/activities/upcoming`] as const;
-}
+    return [`/activities/upcoming`] as const;
+    }
 
-
-export const getActivityControllerFindUpcomingActivitiesQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError = unknown>(options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError, TData>, }
+    
+export const getActivityControllerFindUpcomingActivitiesQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError, TData>, }
 ) => {
 
-  const { query: queryOptions } = options ?? {};
+const {query: queryOptions} = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getActivityControllerFindUpcomingActivitiesQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getActivityControllerFindUpcomingActivitiesQueryKey();
 
+  
 
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>> = ({ signal }) => activityControllerFindUpcomingActivities(signal);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>> = ({ signal }) => activityControllerFindUpcomingActivities(signal);
+      
 
+      
 
-
-
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError, TData> & { queryKey: QueryKey }
 }
 
 export type ActivityControllerFindUpcomingActivitiesQueryResult = NonNullable<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>>
@@ -786,15 +770,15 @@ export type ActivityControllerFindUpcomingActivitiesQueryError = unknown
  */
 
 export function useActivityControllerFindUpcomingActivities<TData = Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError = unknown>(
-  options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError, TData>, }
-
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getActivityControllerFindUpcomingActivitiesQueryOptions(options)
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
-  query.queryKey = queryOptions.queryKey;
+  query.queryKey = queryOptions.queryKey ;
 
   return query;
 }
@@ -806,40 +790,39 @@ export function useActivityControllerFindUpcomingActivities<TData = Awaited<Retu
  * @summary Get activities by organizer
  */
 export const activityControllerFindActivitiesByOrganizer = (
-  organizerId: string,
-  signal?: AbortSignal
+    organizerId: string,
+ signal?: AbortSignal
 ) => {
-
-
-  return client<ActivityListResponseDto>(
-    {
-      url: `/activities/organizer/${organizerId}`, method: 'GET', signal
+      
+      
+      return client<ActivityListResponseDto>(
+      {url: `/activities/organizer/${organizerId}`, method: 'GET', signal
     },
-  );
-}
-
+      );
+    }
+  
 
 export const getActivityControllerFindActivitiesByOrganizerQueryKey = (organizerId?: string,) => {
-  return [`/activities/organizer/${organizerId}`] as const;
-}
+    return [`/activities/organizer/${organizerId}`] as const;
+    }
 
-
-export const getActivityControllerFindActivitiesByOrganizerQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>, TError = unknown>(organizerId: string, options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>, TError, TData>, }
+    
+export const getActivityControllerFindActivitiesByOrganizerQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>, TError = unknown>(organizerId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>, TError, TData>, }
 ) => {
 
-  const { query: queryOptions } = options ?? {};
+const {query: queryOptions} = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getActivityControllerFindActivitiesByOrganizerQueryKey(organizerId);
+  const queryKey =  queryOptions?.queryKey ?? getActivityControllerFindActivitiesByOrganizerQueryKey(organizerId);
 
+  
 
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>> = ({ signal }) => activityControllerFindActivitiesByOrganizer(organizerId, signal);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>> = ({ signal }) => activityControllerFindActivitiesByOrganizer(organizerId, signal);
+      
 
+      
 
-
-
-
-  return { queryKey, queryFn, enabled: !!(organizerId), ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, enabled: !!(organizerId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>, TError, TData> & { queryKey: QueryKey }
 }
 
 export type ActivityControllerFindActivitiesByOrganizerQueryResult = NonNullable<Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>>
@@ -851,15 +834,15 @@ export type ActivityControllerFindActivitiesByOrganizerQueryError = unknown
  */
 
 export function useActivityControllerFindActivitiesByOrganizer<TData = Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>, TError = unknown>(
-  organizerId: string, options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>, TError, TData>, }
+ organizerId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getActivityControllerFindActivitiesByOrganizerQueryOptions(organizerId,options)
 
-  const queryOptions = getActivityControllerFindActivitiesByOrganizerQueryOptions(organizerId, options)
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey;
+  query.queryKey = queryOptions.queryKey ;
 
   return query;
 }
@@ -871,40 +854,39 @@ export function useActivityControllerFindActivitiesByOrganizer<TData = Awaited<R
  * @summary Get activities by category
  */
 export const activityControllerFindActivitiesByCategory = (
-  categoryId: string,
-  signal?: AbortSignal
+    categoryId: string,
+ signal?: AbortSignal
 ) => {
-
-
-  return client<ActivityListResponseDto>(
-    {
-      url: `/activities/category/${categoryId}`, method: 'GET', signal
+      
+      
+      return client<ActivityListResponseDto>(
+      {url: `/activities/category/${categoryId}`, method: 'GET', signal
     },
-  );
-}
-
+      );
+    }
+  
 
 export const getActivityControllerFindActivitiesByCategoryQueryKey = (categoryId?: string,) => {
-  return [`/activities/category/${categoryId}`] as const;
-}
+    return [`/activities/category/${categoryId}`] as const;
+    }
 
-
-export const getActivityControllerFindActivitiesByCategoryQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindActivitiesByCategory>>, TError = unknown>(categoryId: string, options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByCategory>>, TError, TData>, }
+    
+export const getActivityControllerFindActivitiesByCategoryQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindActivitiesByCategory>>, TError = unknown>(categoryId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByCategory>>, TError, TData>, }
 ) => {
 
-  const { query: queryOptions } = options ?? {};
+const {query: queryOptions} = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getActivityControllerFindActivitiesByCategoryQueryKey(categoryId);
+  const queryKey =  queryOptions?.queryKey ?? getActivityControllerFindActivitiesByCategoryQueryKey(categoryId);
 
+  
 
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindActivitiesByCategory>>> = ({ signal }) => activityControllerFindActivitiesByCategory(categoryId, signal);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindActivitiesByCategory>>> = ({ signal }) => activityControllerFindActivitiesByCategory(categoryId, signal);
+      
 
+      
 
-
-
-
-  return { queryKey, queryFn, enabled: !!(categoryId), ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByCategory>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, enabled: !!(categoryId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByCategory>>, TError, TData> & { queryKey: QueryKey }
 }
 
 export type ActivityControllerFindActivitiesByCategoryQueryResult = NonNullable<Awaited<ReturnType<typeof activityControllerFindActivitiesByCategory>>>
@@ -916,15 +898,15 @@ export type ActivityControllerFindActivitiesByCategoryQueryError = unknown
  */
 
 export function useActivityControllerFindActivitiesByCategory<TData = Awaited<ReturnType<typeof activityControllerFindActivitiesByCategory>>, TError = unknown>(
-  categoryId: string, options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByCategory>>, TError, TData>, }
+ categoryId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByCategory>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getActivityControllerFindActivitiesByCategoryQueryOptions(categoryId,options)
 
-  const queryOptions = getActivityControllerFindActivitiesByCategoryQueryOptions(categoryId, options)
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey;
+  query.queryKey = queryOptions.queryKey ;
 
   return query;
 }
@@ -936,40 +918,39 @@ export function useActivityControllerFindActivitiesByCategory<TData = Awaited<Re
  * @summary Get activity by ID
  */
 export const activityControllerFindActivityById = (
-  id: string,
-  signal?: AbortSignal
+    id: string,
+ signal?: AbortSignal
 ) => {
-
-
-  return client<ActivityResponseDto>(
-    {
-      url: `/activities/${id}`, method: 'GET', signal
+      
+      
+      return client<ActivityResponseDto>(
+      {url: `/activities/${id}`, method: 'GET', signal
     },
-  );
-}
-
+      );
+    }
+  
 
 export const getActivityControllerFindActivityByIdQueryKey = (id?: string,) => {
-  return [`/activities/${id}`] as const;
-}
+    return [`/activities/${id}`] as const;
+    }
 
-
-export const getActivityControllerFindActivityByIdQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindActivityById>>, TError = null>(id: string, options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivityById>>, TError, TData>, }
+    
+export const getActivityControllerFindActivityByIdQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindActivityById>>, TError = null>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivityById>>, TError, TData>, }
 ) => {
 
-  const { query: queryOptions } = options ?? {};
+const {query: queryOptions} = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getActivityControllerFindActivityByIdQueryKey(id);
+  const queryKey =  queryOptions?.queryKey ?? getActivityControllerFindActivityByIdQueryKey(id);
 
+  
 
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindActivityById>>> = ({ signal }) => activityControllerFindActivityById(id, signal);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindActivityById>>> = ({ signal }) => activityControllerFindActivityById(id, signal);
+      
 
+      
 
-
-
-
-  return { queryKey, queryFn, enabled: !!(id), ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivityById>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivityById>>, TError, TData> & { queryKey: QueryKey }
 }
 
 export type ActivityControllerFindActivityByIdQueryResult = NonNullable<Awaited<ReturnType<typeof activityControllerFindActivityById>>>
@@ -981,15 +962,15 @@ export type ActivityControllerFindActivityByIdQueryError = null
  */
 
 export function useActivityControllerFindActivityById<TData = Awaited<ReturnType<typeof activityControllerFindActivityById>>, TError = null>(
-  id: string, options?: { query?: UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivityById>>, TError, TData>, }
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivityById>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getActivityControllerFindActivityByIdQueryOptions(id,options)
 
-  const queryOptions = getActivityControllerFindActivityByIdQueryOptions(id, options)
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey;
+  query.queryKey = queryOptions.queryKey ;
 
   return query;
 }
@@ -1001,130 +982,126 @@ export function useActivityControllerFindActivityById<TData = Awaited<ReturnType
  * @summary Update activity by ID
  */
 export const activityControllerUpdateActivity = (
-  id: string,
-  updateActivityRequestDto: UpdateActivityRequestDto,
-) => {
-
-
-  return client<UpdateActivityResponseDto>(
-    {
-      url: `/activities/${id}`, method: 'PUT',
-      headers: { 'Content-Type': 'application/json', },
+    id: string,
+    updateActivityRequestDto: UpdateActivityRequestDto,
+ ) => {
+      
+      
+      return client<UpdateActivityResponseDto>(
+      {url: `/activities/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
       data: updateActivityRequestDto
     },
-  );
-}
-
+      );
+    }
+  
 
 
 export const getActivityControllerUpdateActivityMutationOptions = <TError = null | null,
-  TContext = unknown>(options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof activityControllerUpdateActivity>>, TError, { id: string; data: UpdateActivityRequestDto }, TContext>, }
-  ): UseMutationOptions<Awaited<ReturnType<typeof activityControllerUpdateActivity>>, TError, { id: string; data: UpdateActivityRequestDto }, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityControllerUpdateActivity>>, TError,{id: string;data: UpdateActivityRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof activityControllerUpdateActivity>>, TError,{id: string;data: UpdateActivityRequestDto}, TContext> => {
 
-  const mutationKey = ['activityControllerUpdateActivity'];
-  const { mutation: mutationOptions } = options ?
-    options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+const mutationKey = ['activityControllerUpdateActivity'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey, } };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
 
 
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityControllerUpdateActivity>>, {id: string;data: UpdateActivityRequestDto}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  activityControllerUpdateActivity(id,data,)
+        }
+
+        
 
 
-  const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityControllerUpdateActivity>>, { id: string; data: UpdateActivityRequestDto }> = (props) => {
-    const { id, data } = props ?? {};
+  return  { mutationFn, ...mutationOptions }}
 
-    return activityControllerUpdateActivity(id, data,)
-  }
+    export type ActivityControllerUpdateActivityMutationResult = NonNullable<Awaited<ReturnType<typeof activityControllerUpdateActivity>>>
+    export type ActivityControllerUpdateActivityMutationBody = UpdateActivityRequestDto
+    export type ActivityControllerUpdateActivityMutationError = null | null
 
-
-
-
-  return { mutationFn, ...mutationOptions }
-}
-
-export type ActivityControllerUpdateActivityMutationResult = NonNullable<Awaited<ReturnType<typeof activityControllerUpdateActivity>>>
-export type ActivityControllerUpdateActivityMutationBody = UpdateActivityRequestDto
-export type ActivityControllerUpdateActivityMutationError = null | null
-
-/**
-* @summary Update activity by ID
-*/
+    /**
+ * @summary Update activity by ID
+ */
 export const useActivityControllerUpdateActivity = <TError = null | null,
-  TContext = unknown>(options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof activityControllerUpdateActivity>>, TError, { id: string; data: UpdateActivityRequestDto }, TContext>, }
-  ): UseMutationResult<
-    Awaited<ReturnType<typeof activityControllerUpdateActivity>>,
-    TError,
-    { id: string; data: UpdateActivityRequestDto },
-    TContext
-  > => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityControllerUpdateActivity>>, TError,{id: string;data: UpdateActivityRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof activityControllerUpdateActivity>>,
+        TError,
+        {id: string;data: UpdateActivityRequestDto},
+        TContext
+      > => {
 
-  const mutationOptions = getActivityControllerUpdateActivityMutationOptions(options);
+      const mutationOptions = getActivityControllerUpdateActivityMutationOptions(options);
 
-  return useMutation(mutationOptions);
-}
-
+      return useMutation(mutationOptions );
+    }
+    
 /**
  * @summary Delete activity by ID
  */
 export const activityControllerDeleteActivity = (
-  id: string,
-) => {
-
-
-  return client<DeleteActivityResponseDto>(
-    {
-      url: `/activities/${id}`, method: 'DELETE'
+    id: string,
+ ) => {
+      
+      
+      return client<DeleteActivityResponseDto>(
+      {url: `/activities/${id}`, method: 'DELETE'
     },
-  );
-}
-
+      );
+    }
+  
 
 
 export const getActivityControllerDeleteActivityMutationOptions = <TError = null | null,
-  TContext = unknown>(options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof activityControllerDeleteActivity>>, TError, { id: string }, TContext>, }
-  ): UseMutationOptions<Awaited<ReturnType<typeof activityControllerDeleteActivity>>, TError, { id: string }, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityControllerDeleteActivity>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof activityControllerDeleteActivity>>, TError,{id: string}, TContext> => {
 
-  const mutationKey = ['activityControllerDeleteActivity'];
-  const { mutation: mutationOptions } = options ?
-    options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+const mutationKey = ['activityControllerDeleteActivity'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey, } };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
 
 
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityControllerDeleteActivity>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  activityControllerDeleteActivity(id,)
+        }
+
+        
 
 
-  const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityControllerDeleteActivity>>, { id: string }> = (props) => {
-    const { id } = props ?? {};
+  return  { mutationFn, ...mutationOptions }}
 
-    return activityControllerDeleteActivity(id,)
-  }
+    export type ActivityControllerDeleteActivityMutationResult = NonNullable<Awaited<ReturnType<typeof activityControllerDeleteActivity>>>
+    
+    export type ActivityControllerDeleteActivityMutationError = null | null
 
-
-
-
-  return { mutationFn, ...mutationOptions }
-}
-
-export type ActivityControllerDeleteActivityMutationResult = NonNullable<Awaited<ReturnType<typeof activityControllerDeleteActivity>>>
-
-export type ActivityControllerDeleteActivityMutationError = null | null
-
-/**
-* @summary Delete activity by ID
-*/
+    /**
+ * @summary Delete activity by ID
+ */
 export const useActivityControllerDeleteActivity = <TError = null | null,
-  TContext = unknown>(options?: { mutation?: UseMutationOptions<Awaited<ReturnType<typeof activityControllerDeleteActivity>>, TError, { id: string }, TContext>, }
-  ): UseMutationResult<
-    Awaited<ReturnType<typeof activityControllerDeleteActivity>>,
-    TError,
-    { id: string },
-    TContext
-  > => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityControllerDeleteActivity>>, TError,{id: string}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof activityControllerDeleteActivity>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
 
-  const mutationOptions = getActivityControllerDeleteActivityMutationOptions(options);
+      const mutationOptions = getActivityControllerDeleteActivityMutationOptions(options);
 
-  return useMutation(mutationOptions);
-}
-
+      return useMutation(mutationOptions );
+    }
+    

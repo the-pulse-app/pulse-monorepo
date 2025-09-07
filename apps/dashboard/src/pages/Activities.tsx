@@ -27,6 +27,8 @@ import {
   Expand,
 } from 'lucide-react';
 import { ActivityForm } from '@/components/ActivityForm';
+import { useActivityControllerFindActivities } from '@pulse/api-client/react';
+import { getPulseAPI } from '@pulse/api-client';
 
 export function Activities() {
   const navigate = useNavigate();
@@ -43,6 +45,14 @@ export function Activities() {
 
     return () => window.removeEventListener('resize', checkIfMobile);
   }, []);
+
+  const activitiesQuery = useActivityControllerFindActivities();
+
+  useEffect(() => {
+    if (activitiesQuery.data) {
+      console.log('Activities data:', activitiesQuery.data);
+    }
+  }, [activitiesQuery.data]);
 
   const handleCreateClick = () => {
     if (isMobile) {

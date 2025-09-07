@@ -2,7 +2,7 @@ export default {
     apiAxios: {
         input: 'http://localhost:3000/api-json',
         output: {
-            target: 'packages/api-client/src/generated/base.ts',
+            target: 'packages/api-client/src/generated/base',
             schemas: 'packages/api-client/src/generated/models',
             client: 'axios',
             mode: 'single',
@@ -15,7 +15,7 @@ export default {
     apiReactQuery: {
         input: 'http://localhost:3000/api-json',
         output: {
-            target: 'packages/api-client/src/generated/react.ts',
+            target: 'packages/api-client/src/generated/react',
             schemas: 'packages/api-client/src/generated/models',
             client: 'react-query',
             mode: 'split',

@@ -3,16 +3,16 @@
   "version": "0.1.0",
   "description": "Generated API client from OpenAPI (Orval)",
   "type": "module",
-  "main": "./dist/generated/base.js",
-  "types": "./dist/generated/base.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/generated/base.js",
-      "types": "./dist/generated/base.d.ts"
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
     },
     "./react": {
-      "import": "./dist/generated/react.js",
-      "types": "./dist/generated/react.d.ts"
+      "import": "./dist/react.js",
+      "types": "./dist/react.d.ts"
     }
   },
   "files": [
