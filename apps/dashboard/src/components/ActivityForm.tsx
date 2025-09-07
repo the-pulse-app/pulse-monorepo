@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,11 @@ import {
 } from '@/components/ui/select';
 import { DatePicker } from '@/components/ui/date-picker';
 import { LocationPicker } from '@/components/ui/location-picker';
-import { ImageCrop, type CropConstraints } from '@/components/ui/image-crop';
+import {
+  ImageCropper,
+  type FileWithPreview,
+  type CropConstraints,
+} from '@/components/ui/image-crop';
 import { Upload, X, Plus } from 'lucide-react';
 
 interface ActivityFormData {
@@ -61,8 +65,19 @@ export function ActivityForm({
   onCancel,
   initialData,
 }: ActivityFormProps) {
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [showImageCrop, setShowImageCrop] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<FileWithPreview | null>(
+    null,
+  );
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  // Cleanup preview URLs on unmount
+  useEffect(() => {
+    return () => {
+      if (selectedFile) {
+        URL.revokeObjectURL(selectedFile.preview);
+      }
+    };
+  }, [selectedFile]);
 
   const {
     register,
@@ -135,58 +150,24 @@ export function ActivityForm({
         return;
       }
 
-      // Check if image is larger than required and needs cropping
-      const img = new Image();
-      const objectUrl = URL.createObjectURL(file);
+      // Create FileWithPreview
+      const preview = URL.createObjectURL(file);
+      const fileWithPreview = Object.assign(file, {
+        preview,
+      }) as FileWithPreview;
 
-      img.onload = () => {
-        URL.revokeObjectURL(objectUrl);
-
-        // If image is larger than max dimensions or doesn't match aspect ratio, show crop dialog
-        const needsCropping =
-          img.width > cropConstraints.maxWidth! ||
-          img.height > cropConstraints.maxHeight! ||
-          Math.abs(img.width / img.height - cropConstraints.aspectRatio!) > 0.1;
-
-        if (needsCropping) {
-          setImageFile(file);
-          setShowImageCrop(true);
-        } else {
-          // Image is fine as-is, use it directly
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            const imageUrl = e.target?.result as string;
-            setValue('image', imageUrl);
-          };
-          reader.readAsDataURL(file);
-        }
-      };
-
-      img.onerror = () => {
-        URL.revokeObjectURL(objectUrl);
-        alert(
-          'Error al cargar la imagen. Por favor, selecciona un archivo válido.',
-        );
-      };
-
-      img.src = objectUrl;
+      setSelectedFile(fileWithPreview);
+      setDialogOpen(true);
     }
   };
 
-  const handleImageCrop = (croppedBlob: Blob) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const imageUrl = e.target?.result as string;
-      setValue('image', imageUrl);
-    };
-    reader.readAsDataURL(croppedBlob);
-    setShowImageCrop(false);
-    setImageFile(null);
-  };
-
-  const handleCropCancel = () => {
-    setShowImageCrop(false);
-    setImageFile(null);
+  const handleImageCrop = (croppedImageUrl: string) => {
+    setValue('image', croppedImageUrl);
+    setDialogOpen(false);
+    if (selectedFile) {
+      URL.revokeObjectURL(selectedFile.preview);
+    }
+    setSelectedFile(null);
   };
 
   const removeImage = () => {
@@ -615,13 +596,14 @@ export function ActivityForm({
         </form>
 
         {/* Image Crop Modal */}
-        {imageFile && (
-          <ImageCrop
-            imageFile={imageFile}
-            isOpen={showImageCrop}
-            onClose={handleCropCancel}
+        {selectedFile && (
+          <ImageCropper
+            selectedFile={selectedFile}
+            dialogOpen={dialogOpen}
+            setDialogOpen={setDialogOpen}
+            setSelectedFile={setSelectedFile}
             onCrop={handleImageCrop}
-            constraints={cropConstraints}
+            aspect={cropConstraints.aspectRatio || 2}
           />
         )}
       </CardContent>
