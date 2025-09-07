@@ -242,7 +242,13 @@ export function Activities() {
 
                 {/* Action Buttons */}
                 <div className="flex gap-3 pt-2">
-                  <Button variant="outline" className="flex-1">
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() =>
+                      navigate({ to: `/activities/${activity.id}` })
+                    }
+                  >
                     Ver Detalles
                   </Button>
                   <Button className="flex-1">Gestionar</Button>
