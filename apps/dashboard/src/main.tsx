@@ -5,7 +5,8 @@ import App from './App.tsx';
 import { initApi } from '@pulse/api-client';
 
 initApi({
-  baseURL: 'http://localhost:3000', //import.meta.env.VITE_API_URL as string,
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+  authBaseURL: import.meta.env.VITE_API_URL_AUTH, // Optional: separate auth service URL
   getToken: () => localStorage.getItem('access_token'),
 });
 

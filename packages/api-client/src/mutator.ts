@@ -1,34 +1,50 @@
-import type { AxiosRequestConfig, AxiosResponse } from 'axios'
-import axios from 'axios'
-import { getConfig } from './http.js'
+import type { AxiosRequestConfig, AxiosResponse } from 'axios';
+import axios from 'axios';
+import { getConfig } from './http.js';
+
+// Helper function to check if a URL is an auth route
+const isAuthRoute = (url: string): boolean => {
+  return url.startsWith('/auth');
+};
 
 // Orval will call this with the prepared Axios config.
 export const client = async <T>(config: AxiosRequestConfig): Promise<T> => {
-    const apiConfig = getConfig()
-    
-    // Ensure we have configuration
-    if (!apiConfig) {
-        throw new Error('API client not initialized. Call initApi() before making requests.')
-    }
-    
-    // Create a fresh axios instance with the current config
-    const httpInstance = axios.create({
-        baseURL: apiConfig.baseURL,
-        ...config
-    })
-    
-    // Add auth interceptor if getToken is available
-    if (apiConfig.getToken) {
-        httpInstance.interceptors.request.use((requestConfig: any) => {
-            const token = apiConfig.getToken?.()
-            if (token) {
-                requestConfig.headers = requestConfig.headers ?? {}
-                requestConfig.headers.Authorization = `Bearer ${token}`
-            }
-            return requestConfig
-        })
-    }
-    
-    const res: AxiosResponse<T> = await httpInstance.request<T>(config)
-    return res.data
-}
+  const apiConfig = getConfig();
+
+  // Ensure we have configuration
+  if (!apiConfig) {
+    throw new Error(
+      'API client not initialized. Call initApi() before making requests.',
+    );
+  }
+
+  // Determine the base URL to use
+  let baseURL = apiConfig.baseURL;
+  const requestUrl = config.url || '';
+
+  // Check if this is an auth route and we have a separate auth URL
+  if (isAuthRoute(requestUrl) && apiConfig.authBaseURL) {
+    baseURL = apiConfig.authBaseURL;
+  }
+
+  // Create a fresh axios instance with the appropriate base URL
+  const httpInstance = axios.create({
+    baseURL,
+    ...config,
+  });
+
+  // Add auth interceptor if getToken is available
+  if (apiConfig.getToken) {
+    httpInstance.interceptors.request.use((requestConfig: any) => {
+      const token = apiConfig.getToken?.();
+      if (token) {
+        requestConfig.headers = requestConfig.headers ?? {};
+        requestConfig.headers.Authorization = `Bearer ${token}`;
+      }
+      return requestConfig;
+    });
+  }
+
+  const res: AxiosResponse<T> = await httpInstance.request<T>(config);
+  return res.data;
+};
