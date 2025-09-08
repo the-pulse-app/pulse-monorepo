@@ -41,7 +41,7 @@ COPY --from=builder /app/prisma ./prisma
 COPY ./apps/api/.env .env
 
 # Expose the port the app runs on
-EXPOSE 3000
+EXPOSE 8080
 
 # Start the application
 CMD ["pnpm", "start:prod"]
