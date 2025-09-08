@@ -8,8 +8,8 @@ import { Logger } from 'nestjs-pino';
 config();
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
 
+  const app = await NestFactory.create(AppModule, { bufferLogs: true });
   // Use Pino logger
   app.useLogger(app.get(Logger));
 

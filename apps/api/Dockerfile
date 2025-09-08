@@ -1,72 +1,47 @@
-# Use Node.js 20 LTS as base image
-FROM node:20-alpine AS base
-
-# Install pnpm globally
-RUN corepack enable pnpm
+# Use Node.js LTS as the base image
+FROM node:20-alpine AS builder
 
 # Set working directory
 WORKDIR /app
 
-# Copy monorepo package files from root (build context is monorepo root)
-COPY package.json pnpm-workspace.yaml ./
+# Install pnpm globally
+RUN npm install -g pnpm
 
-# Copy package.json files for all workspaces to enable proper dependency resolution
-COPY apps/api/package.json ./apps/api/
-COPY packages/*/package.json ./packages/*/
+# Copy package files
+COPY ./apps/api/package.json ./
 
 # Install dependencies
 RUN pnpm install
 
-# Build stage
-FROM base AS builder
+# Copy source code and prisma files
+COPY ./apps/api/ .
 
-# Copy all source code
-COPY . .
-
-# Change to API directory for building
-WORKDIR /app/apps/api
-
-# Generate Prisma client
+# Generate Prisma Client
 RUN pnpm db:generate
 
 # Build the application
 RUN pnpm build
 
 # Production stage
-FROM node:20-alpine AS production
+FROM node:20-alpine
 
-# Install pnpm globally
-RUN corepack enable pnpm
-
-# Create non-root user
-RUN addgroup -g 1001 -S nodejs
-RUN adduser -S nestjs -u 1001
-
-# Set working directory
 WORKDIR /app
 
-# Copy monorepo package files
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY apps/api/package.json ./apps/api/
-COPY packages/*/package.json ./packages/*/
+# Install pnpm globally in production
+RUN npm install -g pnpm
 
-# Install only production dependencies
-RUN pnpm install --frozen-lockfile --prod
+# Copy built assets from builder stage
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/prisma ./prisma
 
-# Copy built application from builder stage
-COPY --from=builder --chown=nestjs:nodejs /app/apps/api/dist ./dist
-COPY --from=builder --chown=nestjs:nodejs /app/apps/api/prisma ./prisma
-COPY --from=builder --chown=nestjs:nodejs /app/apps/api/node_modules/.prisma ./node_modules/.prisma
 
-# Switch to non-root user
-USER nestjs
+# TODO REMOVE LATER
+COPY ./apps/api/.env .env
 
-# Expose port 8080
-EXPOSE 8080
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:8080/health || exit 1
+# Expose the port the app runs on
+EXPOSE 3000
 
 # Start the application
-CMD ["node", "dist/main"]
+CMD ["pnpm", "start:prod"]

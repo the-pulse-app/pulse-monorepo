@@ -1,17 +1,24 @@
-node_modules
-npm-debug.log
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-dist
-coverage
+# Version control
 .git
 .gitignore
+
+# Dependencies
+node_modules
+dist
+
+# Development files
 README.md
-.eslintrc.js
-.prettierrc
-.nyc_output
+*.log
+coverage
+.vscode
+.idea
+
+# Test files
 test
-**/*.test.ts
 **/*.spec.ts
+**/*.test.ts
+
+# Temporary files
+*.swp
+.DS_Store
+Thumbs.db
