@@ -7,8 +7,12 @@ RUN corepack enable pnpm
 # Set working directory
 WORKDIR /app
 
-# Copy package files
-COPY package.json pnpm-lock.yaml* ./
+# Copy monorepo package files from root (build context is monorepo root)
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+# Copy package.json files for all workspaces to enable proper dependency resolution
+COPY apps/api/package.json ./apps/api/
+COPY packages/*/package.json ./packages/*/
 
 # Install dependencies
 RUN pnpm install --frozen-lockfile
@@ -16,8 +20,11 @@ RUN pnpm install --frozen-lockfile
 # Build stage
 FROM base AS builder
 
-# Copy source code
+# Copy all source code
 COPY . .
+
+# Change to API directory for building
+WORKDIR /app/apps/api
 
 # Generate Prisma client
 RUN pnpm db:generate
@@ -38,26 +45,28 @@ RUN adduser -S nestjs -u 1001
 # Set working directory
 WORKDIR /app
 
-# Copy package files
-COPY package.json pnpm-lock.yaml* ./
+# Copy monorepo package files
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/api/package.json ./apps/api/
+COPY packages/*/package.json ./packages/*/
 
 # Install only production dependencies
 RUN pnpm install --frozen-lockfile --prod
 
 # Copy built application from builder stage
-COPY --from=builder --chown=nestjs:nodejs /app/dist ./dist
-COPY --from=builder --chown=nestjs:nodejs /app/prisma ./prisma
-COPY --from=builder --chown=nestjs:nodejs /app/node_modules/.prisma ./node_modules/.prisma
+COPY --from=builder --chown=nestjs:nodejs /app/apps/api/dist ./dist
+COPY --from=builder --chown=nestjs:nodejs /app/apps/api/prisma ./prisma
+COPY --from=builder --chown=nestjs:nodejs /app/apps/api/node_modules/.prisma ./node_modules/.prisma
 
 # Switch to non-root user
 USER nestjs
 
-# Expose port 3000
-EXPOSE 3000
+# Expose port 8080
+EXPOSE 8080
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:3000/health || exit 1
+  CMD curl -f http://localhost:8080/health || exit 1
 
 # Start the application
 CMD ["node", "dist/main"]

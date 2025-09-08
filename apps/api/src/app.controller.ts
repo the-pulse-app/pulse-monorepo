@@ -5,7 +5,7 @@ import { AppService } from './app.service';
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
-  @Get('status')
+  @Get('health')
   getStatus(): { date: Date; status: string } {
     return this.appService.getStatus();
   }
