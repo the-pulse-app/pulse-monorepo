@@ -8,14 +8,14 @@ RUN corepack enable pnpm
 WORKDIR /app
 
 # Copy monorepo package files from root (build context is monorepo root)
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-workspace.yaml ./
 
 # Copy package.json files for all workspaces to enable proper dependency resolution
 COPY apps/api/package.json ./apps/api/
 COPY packages/*/package.json ./packages/*/
 
 # Install dependencies
-RUN pnpm install --frozen-lockfile
+RUN pnpm install
 
 # Build stage
 FROM base AS builder
