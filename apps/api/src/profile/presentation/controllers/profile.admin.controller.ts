@@ -1,0 +1,127 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  UseGuards,
+  BadRequestException,
+  Param,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBody,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
+import { CreateProfileUseCase } from '@/profile/application/use-cases/create-profile.use-case';
+import { FindProfileUseCase } from '@/profile/application/use-cases/find-profile.use-case';
+import { CreateProfileDto } from '@/profile/presentation/dtos/create-profile.dto';
+import { ProfileSerializer } from '@/profile/presentation/serializers/profile.serializer';
+import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
+import { Roles } from '@/auth/decorators/roles.decorator';
+import { RolesGuard } from '@/auth/guards/roles.guard';
+
+@ApiTags('Admin - Profiles')
+@ApiBearerAuth()
+@Controller('profiles/admin')
+@UseGuards(SupabaseAuthGuard, RolesGuard)
+export class ProfileAdminController {
+  constructor(
+    private readonly createProfileUseCase: CreateProfileUseCase,
+    private readonly findProfileUseCase: FindProfileUseCase,
+  ) {}
+
+  @Post('organizer')
+  @ApiOperation({ summary: 'Create a new organizer profile (Admin only)' })
+  @ApiBody({
+    type: CreateProfileDto,
+    description: 'Profile creation data. Type will be forced to organizer.',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Organizer profile successfully created',
+    type: ProfileSerializer,
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Valid admin token required',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - User is not an admin',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad Request - Invalid profile data',
+  })
+  async createOrganizer(@Body() createProfileDto: CreateProfileDto) {
+    if (!createProfileDto.userId) {
+      throw new BadRequestException('User ID is required');
+    }
+    // Force type to be organizer regardless of input
+    return this.createProfileUseCase.execute(createProfileDto.userId, {
+      ...createProfileDto,
+      type: 'organizer',
+    });
+  }
+
+  @Post('admin')
+  @ApiOperation({ summary: 'Create a new admin profile (Admin only)' })
+  @ApiBody({
+    type: CreateProfileDto,
+    description: 'Profile creation data. Type will be forced to admin.',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Admin profile successfully created',
+    type: ProfileSerializer,
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Valid admin token required',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - User is not an admin',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad Request - Invalid profile data',
+  })
+  @Roles('admin')
+  async createAdmin(@Body() createProfileDto: CreateProfileDto) {
+    // Force type to be admin regardless of input
+    if (!createProfileDto.userId) {
+      throw new BadRequestException('User ID is required');
+    }
+    return this.createProfileUseCase.execute(createProfileDto.userId, {
+      ...createProfileDto,
+      type: 'admin',
+    });
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get a profile by user ID (Admin only)' })
+  @ApiResponse({
+    status: 200,
+    description: 'Profile found successfully',
+    type: ProfileSerializer,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Profile not found',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Valid admin token required',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - User is not an admin',
+  })
+  @Roles('admin')
+  async getProfileByUserId(@Param('id') userId: string) {
+    return this.findProfileUseCase.execute(userId);
+  }
+}

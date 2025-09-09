@@ -28,8 +28,10 @@ import type {
   CreateActivityResponseDto,
   CreateCategoryRequestDto,
   CreateCategoryResponseDto,
+  CreateProfileDto,
   DeleteActivityResponseDto,
   EmailAuthDto,
+  ProfileSerializer,
   UpdateActivityRequestDto,
   UpdateActivityResponseDto,
   UpdateCategoryRequestDto,
@@ -41,53 +43,53 @@ import { client } from '../../mutator';
 
 
 
-export const appControllerGetHello = (
+export const appControllerGetStatus = (
     
  signal?: AbortSignal
 ) => {
       
       
       return client<null>(
-      {url: `/`, method: 'GET', signal
+      {url: `/health`, method: 'GET', signal
     },
       );
     }
   
 
-export const getAppControllerGetHelloQueryKey = () => {
-    return [`/`] as const;
+export const getAppControllerGetStatusQueryKey = () => {
+    return [`/health`] as const;
     }
 
     
-export const getAppControllerGetHelloQueryOptions = <TData = Awaited<ReturnType<typeof appControllerGetHello>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof appControllerGetHello>>, TError, TData>, }
+export const getAppControllerGetStatusQueryOptions = <TData = Awaited<ReturnType<typeof appControllerGetStatus>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof appControllerGetStatus>>, TError, TData>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getAppControllerGetHelloQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getAppControllerGetStatusQueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof appControllerGetHello>>> = ({ signal }) => appControllerGetHello(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof appControllerGetStatus>>> = ({ signal }) => appControllerGetStatus(signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof appControllerGetHello>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof appControllerGetStatus>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type AppControllerGetHelloQueryResult = NonNullable<Awaited<ReturnType<typeof appControllerGetHello>>>
-export type AppControllerGetHelloQueryError = unknown
+export type AppControllerGetStatusQueryResult = NonNullable<Awaited<ReturnType<typeof appControllerGetStatus>>>
+export type AppControllerGetStatusQueryError = unknown
 
 
 
-export function useAppControllerGetHello<TData = Awaited<ReturnType<typeof appControllerGetHello>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof appControllerGetHello>>, TError, TData>, }
+export function useAppControllerGetStatus<TData = Awaited<ReturnType<typeof appControllerGetStatus>>, TError = unknown>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof appControllerGetStatus>>, TError, TData>, }
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getAppControllerGetHelloQueryOptions(options)
+  const queryOptions = getAppControllerGetStatusQueryOptions(options)
 
   const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -99,53 +101,254 @@ export function useAppControllerGetHello<TData = Awaited<ReturnType<typeof appCo
 
 
 
-export const appControllerGetUsers = (
-    
+/**
+ * @summary Create a new user profile
+ */
+export const profileControllerCreate = (
+    createProfileDto: CreateProfileDto,
  signal?: AbortSignal
 ) => {
       
       
-      return client<null>(
-      {url: `/users`, method: 'GET', signal
+      return client<ProfileSerializer>(
+      {url: `/profiles`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createProfileDto, signal
     },
       );
     }
   
 
-export const getAppControllerGetUsersQueryKey = () => {
-    return [`/users`] as const;
+
+export const getProfileControllerCreateMutationOptions = <TError = null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerCreate>>, TError,{data: CreateProfileDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof profileControllerCreate>>, TError,{data: CreateProfileDto}, TContext> => {
+
+const mutationKey = ['profileControllerCreate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof profileControllerCreate>>, {data: CreateProfileDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  profileControllerCreate(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProfileControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof profileControllerCreate>>>
+    export type ProfileControllerCreateMutationBody = CreateProfileDto
+    export type ProfileControllerCreateMutationError = null | null | null
+
+    /**
+ * @summary Create a new user profile
+ */
+export const useProfileControllerCreate = <TError = null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerCreate>>, TError,{data: CreateProfileDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof profileControllerCreate>>,
+        TError,
+        {data: CreateProfileDto},
+        TContext
+      > => {
+
+      const mutationOptions = getProfileControllerCreateMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Create a new organizer profile (Admin only)
+ */
+export const profileAdminControllerCreateOrganizer = (
+    createProfileDto: CreateProfileDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ProfileSerializer>(
+      {url: `/profiles/admin/organizer`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createProfileDto, signal
+    },
+      );
+    }
+  
+
+
+export const getProfileAdminControllerCreateOrganizerMutationOptions = <TError = null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileAdminControllerCreateOrganizer>>, TError,{data: CreateProfileDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof profileAdminControllerCreateOrganizer>>, TError,{data: CreateProfileDto}, TContext> => {
+
+const mutationKey = ['profileAdminControllerCreateOrganizer'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof profileAdminControllerCreateOrganizer>>, {data: CreateProfileDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  profileAdminControllerCreateOrganizer(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProfileAdminControllerCreateOrganizerMutationResult = NonNullable<Awaited<ReturnType<typeof profileAdminControllerCreateOrganizer>>>
+    export type ProfileAdminControllerCreateOrganizerMutationBody = CreateProfileDto
+    export type ProfileAdminControllerCreateOrganizerMutationError = null | null | null
+
+    /**
+ * @summary Create a new organizer profile (Admin only)
+ */
+export const useProfileAdminControllerCreateOrganizer = <TError = null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileAdminControllerCreateOrganizer>>, TError,{data: CreateProfileDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof profileAdminControllerCreateOrganizer>>,
+        TError,
+        {data: CreateProfileDto},
+        TContext
+      > => {
+
+      const mutationOptions = getProfileAdminControllerCreateOrganizerMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Create a new admin profile (Admin only)
+ */
+export const profileAdminControllerCreateAdmin = (
+    createProfileDto: CreateProfileDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ProfileSerializer>(
+      {url: `/profiles/admin/admin`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createProfileDto, signal
+    },
+      );
+    }
+  
+
+
+export const getProfileAdminControllerCreateAdminMutationOptions = <TError = null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileAdminControllerCreateAdmin>>, TError,{data: CreateProfileDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof profileAdminControllerCreateAdmin>>, TError,{data: CreateProfileDto}, TContext> => {
+
+const mutationKey = ['profileAdminControllerCreateAdmin'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof profileAdminControllerCreateAdmin>>, {data: CreateProfileDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  profileAdminControllerCreateAdmin(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProfileAdminControllerCreateAdminMutationResult = NonNullable<Awaited<ReturnType<typeof profileAdminControllerCreateAdmin>>>
+    export type ProfileAdminControllerCreateAdminMutationBody = CreateProfileDto
+    export type ProfileAdminControllerCreateAdminMutationError = null | null | null
+
+    /**
+ * @summary Create a new admin profile (Admin only)
+ */
+export const useProfileAdminControllerCreateAdmin = <TError = null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileAdminControllerCreateAdmin>>, TError,{data: CreateProfileDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof profileAdminControllerCreateAdmin>>,
+        TError,
+        {data: CreateProfileDto},
+        TContext
+      > => {
+
+      const mutationOptions = getProfileAdminControllerCreateAdminMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Get a profile by user ID (Admin only)
+ */
+export const profileAdminControllerGetProfileByUserId = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ProfileSerializer>(
+      {url: `/profiles/admin/${id}`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getProfileAdminControllerGetProfileByUserIdQueryKey = (id?: string,) => {
+    return [`/profiles/admin/${id}`] as const;
     }
 
     
-export const getAppControllerGetUsersQueryOptions = <TData = Awaited<ReturnType<typeof appControllerGetUsers>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof appControllerGetUsers>>, TError, TData>, }
+export const getProfileAdminControllerGetProfileByUserIdQueryOptions = <TData = Awaited<ReturnType<typeof profileAdminControllerGetProfileByUserId>>, TError = null | null | null>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof profileAdminControllerGetProfileByUserId>>, TError, TData>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getAppControllerGetUsersQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getProfileAdminControllerGetProfileByUserIdQueryKey(id);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof appControllerGetUsers>>> = ({ signal }) => appControllerGetUsers(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof profileAdminControllerGetProfileByUserId>>> = ({ signal }) => profileAdminControllerGetProfileByUserId(id, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof appControllerGetUsers>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof profileAdminControllerGetProfileByUserId>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type AppControllerGetUsersQueryResult = NonNullable<Awaited<ReturnType<typeof appControllerGetUsers>>>
-export type AppControllerGetUsersQueryError = unknown
+export type ProfileAdminControllerGetProfileByUserIdQueryResult = NonNullable<Awaited<ReturnType<typeof profileAdminControllerGetProfileByUserId>>>
+export type ProfileAdminControllerGetProfileByUserIdQueryError = null | null | null
 
 
+/**
+ * @summary Get a profile by user ID (Admin only)
+ */
 
-export function useAppControllerGetUsers<TData = Awaited<ReturnType<typeof appControllerGetUsers>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof appControllerGetUsers>>, TError, TData>, }
+export function useProfileAdminControllerGetProfileByUserId<TData = Awaited<ReturnType<typeof profileAdminControllerGetProfileByUserId>>, TError = null | null | null>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof profileAdminControllerGetProfileByUserId>>, TError, TData>, }
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getAppControllerGetUsersQueryOptions(options)
+  const queryOptions = getProfileAdminControllerGetProfileByUserIdQueryOptions(id,options)
 
   const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

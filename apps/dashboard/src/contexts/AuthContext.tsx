@@ -2,7 +2,9 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import {
   useAuthControllerEmailSignIn,
   useAuthControllerSignInWithGoogle,
+  useProfileAdminControllerGetProfileByUserId,
 } from '@pulse/api-client/react';
+import { createClient } from '@supabase/supabase-js';
 
 interface User {
   id: string;
@@ -34,11 +36,14 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<unknown | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Initialize API hooks
   const emailSigninMutation = useAuthControllerEmailSignIn();
+  const getProfileByUserIdQuery =
+    useProfileAdminControllerGetProfileByUserId('');
+
   // const googleSigninMutation = useAuthControllerSignInWithGoogle();
 
   useEffect(() => {
@@ -54,24 +59,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
         return;
       }
 
-      // Validate token and get user info from your API
-      const apiUrl = 'http://localhost:3000'; // You might want to make this configurable
-      const response = await fetch(`${apiUrl}/auth/profile`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      console.log('response', response);
+      const supabase = createClient(
+        import.meta.env.VITE_SUPABASE_URL!,
+        import.meta.env.VITE_SUPABASE_ANON_KEY!,
+      );
+      const { data, error } = await supabase.auth.getUser(token);
 
-      if (response.ok) {
-        const userData = await response.json();
-        setUser(userData);
+      if (error) {
+        console.error('Auth check failed:', error);
+        // localStorage.removeItem('access_token');
+        setLoading(false);
+        return;
+      }
+
+      const profile = await getProfileByUserIdQuery;
+      console.log('🚀 ~ checkAuthStatus ~ profile:', profile);
+      if (data.user) {
+        setUser(data.user);
       } else {
-        localStorage.removeItem('access_token');
+        // localStorage.removeItem('access_token');
       }
     } catch (error) {
       console.error('Auth check failed:', error);
-      localStorage.removeItem('access_token');
+      // localStorage.removeItem('access_token');
     } finally {
       setLoading(false);
     }
@@ -79,7 +89,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const signIn = async (email: string) => {
     try {
-      await emailSigninMutation.mutateAsync({ data: { email } });
+      // const supabase = createClient(
+      //   import.meta.env.VITE_SUPABASE_URL!,
+      //   import.meta.env.VITE_SUPABASE_ANON_KEY!,
+      // );
+      // await supabase.auth.signInWithOtp({
+      //   email,
+      //   options: { emailRedirectTo: 'http://localhost:5173/auth/callback' },
+      // });
+      const result = await emailSigninMutation.mutate({
+        data: {
+          email,
+        },
+      });
+      console.log('🚀 ~ signIn ~ result:', result);
     } catch (error: any) {
       throw new Error(error?.message || 'Failed to send magic link');
     }

@@ -1,9 +1,9 @@
-import { UserType } from '@prisma/client';
+import { UserProfileType } from '@prisma/client';
 
 export interface RequestUser {
   id: string; // Supabase user ID
   email: string;
-  userType: UserType;
+  userType: UserProfileType;
   appUserId: string; // Our app's user ID
 }
 

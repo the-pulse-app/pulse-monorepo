@@ -58,12 +58,12 @@ export function AuthForm() {
 
   if (success) {
     return (
-      <Card className="w-full max-w-md mx-auto backdrop-blur-sm bg-white/95 shadow-2xl border-0">
+      <Card className="w-full max-w-md mx-auto backdrop-blur-sm bg-card shadow-2xl border-0">
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-2">
-            <CheckCircle className="h-12 w-12 text-green-600" />
+            <CheckCircle className="h-12 w-12 text-primary" />
           </div>
-          <CardTitle className="text-2xl font-bold text-green-600">
+          <CardTitle className="text-2xl font-bold text-primary">
             Check your email
           </CardTitle>
           <CardDescription className="text-base">
@@ -85,7 +85,7 @@ export function AuthForm() {
   }
 
   return (
-    <Card className="w-full max-w-md mx-auto backdrop-blur-sm bg-white/95 shadow-2xl border-0">
+    <Card className="w-full max-w-md mx-auto backdrop-blur-sm bg-card shadow-2xl border-0">
       <CardHeader className="space-y-1 text-center">
         <CardTitle className="text-2xl font-bold">Welcome to Pulse</CardTitle>
         <CardDescription>
@@ -129,7 +129,7 @@ export function AuthForm() {
             <span className="w-full border-t" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-white px-2 text-muted-foreground">
+            <span className="bg-card px-2 text-muted-foreground">
               Or continue with email
             </span>
           </div>

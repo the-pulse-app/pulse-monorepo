@@ -1,0 +1,27 @@
+import { Module } from '@nestjs/common';
+import { PrismaModule } from '@/prisma/prisma.module';
+import { ProfileController } from './presentation/controllers/profile.api.controller';
+import { ProfileAdminController } from './presentation/controllers/profile.admin.controller';
+import { CreateProfileUseCase } from './application/use-cases/create-profile.use-case';
+import { FindProfileUseCase } from './application/use-cases/find-profile.use-case';
+import { ProfileRepositoryInterface } from './domain/interfaces/profile.repository-interface';
+import { ProfilePrismaRepository } from './infrastructure/persistence/prisma/repositories/profile-prisma.repository';
+import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
+import { SupabaseService } from '@/supabase/supabase.service';
+
+@Module({
+  imports: [PrismaModule],
+  controllers: [ProfileController, ProfileAdminController],
+  providers: [
+    CreateProfileUseCase,
+    FindProfileUseCase,
+    {
+      provide: ProfileRepositoryInterface,
+      useClass: ProfilePrismaRepository,
+    },
+    SupabaseAuthGuard,
+    SupabaseService,
+  ],
+  exports: [FindProfileUseCase, ProfileRepositoryInterface],
+})
+export class ProfileModule {}

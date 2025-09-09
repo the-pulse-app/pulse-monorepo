@@ -1,6 +1,4 @@
-import { useState, useEffect } from 'react';
-import { useSearch } from '@tanstack/react-router';
-import { AnimatedBackground } from '@/components/ui/animated-background';
+import { useState } from 'react';
 import { AuthForm } from '@/components/auth/LoginForm';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,7 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import {
   Activity,
   BarChart3,
@@ -20,23 +18,37 @@ import {
   ArrowRight,
   Star,
   X,
-  AlertCircle,
 } from 'lucide-react';
+
+import DotGrid from '@/components/DotGrid';
 
 export default function LandingPage() {
   const [showAuth, setShowAuth] = useState(false);
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-background text-foreground">
+    <div className="min-h-screen relative overflow-hidden bg-background text-foreground dark">
+      <div className="absolute inset-0 w-full bottom-0 h-full pointer-events-none hidden sm:block">
+        <DotGrid
+          dotSize={5}
+          gap={15}
+          proximity={120}
+          shockRadius={250}
+          shockStrength={5}
+          resistance={750}
+          returnDuration={1.5}
+          baseColor="#271e37"
+          activeColor="#F26922"
+        />
+      </div>
       {/* Auth Dialog */}
       <Dialog open={showAuth} onOpenChange={setShowAuth}>
-        <DialogContent className="max-w-md p-0 border-0 bg-transparent shadow-none">
+        <DialogContent className="max-w-md p-0 border-0 bg-transparent shadow-none dark">
           <div className="relative">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setShowAuth(false)}
-              className="absolute -top-12 -right-0 text-white hover:bg-white/10 z-50"
+              className="absolute -top-12 -right-0 text-foreground hover:bg-accent z-50"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -65,7 +77,7 @@ export default function LandingPage() {
           <h1 className="text-5xl md:text-7xl font-bold text-foreground mb-6 leading-tight">
             Manage Activities
             <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-600">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-chart-1">
               Like a Pro
             </span>
           </h1>
@@ -111,7 +123,7 @@ export default function LandingPage() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="text-center hover:shadow-lg transition-shadow duration-300 border border-border bg-card/80 backdrop-blur-sm">
+          <Card className="text-center hover:shadow-lg transition-shadow duration-300 border-border bg-card/80 backdrop-blur-sm">
             <CardHeader className="pb-4">
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
                 <Activity className="h-6 w-6 text-primary" />
@@ -126,7 +138,7 @@ export default function LandingPage() {
             </CardContent>
           </Card>
 
-          <Card className="text-center hover:shadow-lg transition-shadow duration-300 border border-border bg-card/80 backdrop-blur-sm">
+          <Card className="text-center hover:shadow-lg transition-shadow duration-300 border-border bg-card/80 backdrop-blur-sm">
             <CardHeader className="pb-4">
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
                 <Users className="h-6 w-6 text-primary" />
@@ -141,7 +153,7 @@ export default function LandingPage() {
             </CardContent>
           </Card>
 
-          <Card className="text-center hover:shadow-lg transition-shadow duration-300 border border-border bg-card/80 backdrop-blur-sm">
+          <Card className="text-center hover:shadow-lg transition-shadow duration-300 border-border bg-card/80 backdrop-blur-sm">
             <CardHeader className="pb-4">
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
                 <Calendar className="h-6 w-6 text-primary" />
@@ -156,7 +168,7 @@ export default function LandingPage() {
             </CardContent>
           </Card>
 
-          <Card className="text-center hover:shadow-lg transition-shadow duration-300 border border-border bg-card/80 backdrop-blur-sm">
+          <Card className="text-center hover:shadow-lg transition-shadow duration-300 border-border bg-card/80 backdrop-blur-sm">
             <CardHeader className="pb-4">
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
                 <BarChart3 className="h-6 w-6 text-primary" />
@@ -175,12 +187,12 @@ export default function LandingPage() {
 
       {/* CTA Section */}
       <section className="relative z-10 max-w-4xl mx-auto px-6 pb-20">
-        <Card className="text-center border-0 bg-gradient-to-r from-primary to-purple-600 text-white shadow-2xl">
+        <Card className="text-center border-0 bg-gradient-to-r from-primary to-chart-1 text-primary-foreground shadow-2xl">
           <CardHeader className="pb-6">
             <CardTitle className="text-3xl font-bold mb-4">
               Ready to get started?
             </CardTitle>
-            <CardDescription className="text-lg text-white/90">
+            <CardDescription className="text-lg text-primary-foreground/90">
               Join thousands of organizers who trust Pulse to manage their
               outdoor adventures and create unforgettable experiences.
             </CardDescription>

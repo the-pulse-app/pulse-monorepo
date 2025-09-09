@@ -1,0 +1,23 @@
+import { Injectable, ConflictException } from '@nestjs/common';
+import { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
+import { CreateProfileDto } from '@/profile/presentation/dtos/create-profile.dto';
+import { UserProfile } from '@prisma/client';
+
+@Injectable()
+export class CreateProfileUseCase {
+  constructor(private readonly profileRepository: ProfileRepositoryInterface) {}
+
+  async execute(userId: string, data: CreateProfileDto): Promise<UserProfile> {
+    const existingProfile = await this.profileRepository.findByUserId(userId);
+    if (existingProfile) {
+      throw new ConflictException('User already has a profile');
+    }
+
+    // Create new profile
+    return this.profileRepository.create({
+      user: { connect: { id: userId } },
+      type: data.type,
+      name: data.name,
+    });
+  }
+}

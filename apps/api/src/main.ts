@@ -8,7 +8,6 @@ import { Logger } from 'nestjs-pino';
 config();
 
 async function bootstrap() {
-
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   // Use Pino logger
   app.useLogger(app.get(Logger));
@@ -23,7 +22,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api', app, document); // UI at /api, JSON at /api-json
 
-  await app.listen(process.env.PORT ?? 8080);
+  await app.listen(process.env.PORT ?? 3000);
 }
 
 // eslint-disable-next-line @typescript-eslint/no-floating-promises

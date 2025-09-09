@@ -14,8 +14,10 @@ import type {
   CreateActivityResponseDto,
   CreateCategoryRequestDto,
   CreateCategoryResponseDto,
+  CreateProfileDto,
   DeleteActivityResponseDto,
   EmailAuthDto,
+  ProfileSerializer,
   UpdateActivityRequestDto,
   UpdateActivityResponseDto,
   UpdateCategoryRequestDto,
@@ -24,20 +26,65 @@ import type {
 
 import { client } from '../../mutator';
 export const getPulseAPI = () => {
-const appControllerGetHello = (
+const appControllerGetStatus = (
     
  ) => {
       return client<null>(
-      {url: `/`, method: 'GET'
+      {url: `/health`, method: 'GET'
     },
       );
     }
   
-const appControllerGetUsers = (
-    
+/**
+ * @summary Create a new user profile
+ */
+const profileControllerCreate = (
+    createProfileDto: CreateProfileDto,
  ) => {
-      return client<null>(
-      {url: `/users`, method: 'GET'
+      return client<ProfileSerializer>(
+      {url: `/profiles`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createProfileDto
+    },
+      );
+    }
+  
+/**
+ * @summary Create a new organizer profile (Admin only)
+ */
+const profileAdminControllerCreateOrganizer = (
+    createProfileDto: CreateProfileDto,
+ ) => {
+      return client<ProfileSerializer>(
+      {url: `/profiles/admin/organizer`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createProfileDto
+    },
+      );
+    }
+  
+/**
+ * @summary Create a new admin profile (Admin only)
+ */
+const profileAdminControllerCreateAdmin = (
+    createProfileDto: CreateProfileDto,
+ ) => {
+      return client<ProfileSerializer>(
+      {url: `/profiles/admin/admin`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createProfileDto
+    },
+      );
+    }
+  
+/**
+ * @summary Get a profile by user ID (Admin only)
+ */
+const profileAdminControllerGetProfileByUserId = (
+    id: string,
+ ) => {
+      return client<ProfileSerializer>(
+      {url: `/profiles/admin/${id}`, method: 'GET'
     },
       );
     }
@@ -248,9 +295,12 @@ const activityControllerDeleteActivity = (
       );
     }
   
-return {appControllerGetHello,appControllerGetUsers,authControllerSignInWithGoogle,authControllerHandleAuthCallback,authControllerEmailSignIn,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerCreateActivity,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByOrganizer,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityControllerUpdateActivity,activityControllerDeleteActivity}};
-export type AppControllerGetHelloResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetHello']>>>
-export type AppControllerGetUsersResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetUsers']>>>
+return {appControllerGetStatus,profileControllerCreate,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetProfileByUserId,authControllerSignInWithGoogle,authControllerHandleAuthCallback,authControllerEmailSignIn,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerCreateActivity,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByOrganizer,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityControllerUpdateActivity,activityControllerDeleteActivity}};
+export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
+export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
+export type ProfileAdminControllerCreateOrganizerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerCreateOrganizer']>>>
+export type ProfileAdminControllerCreateAdminResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerCreateAdmin']>>>
+export type ProfileAdminControllerGetProfileByUserIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerGetProfileByUserId']>>>
 export type AuthControllerSignInWithGoogleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerSignInWithGoogle']>>>
 export type AuthControllerHandleAuthCallbackResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerHandleAuthCallback']>>>
 export type AuthControllerEmailSignInResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerEmailSignIn']>>>

@@ -32,7 +32,7 @@ export class ActivitySerializer {
       updatedAt: activity.updatedAt,
       organizer: {
         id: activity.organizer.id,
-        userType: activity.organizer.userType,
+        userType: activity.organizer.type,
       },
       category: {
         id: activity.category.id,

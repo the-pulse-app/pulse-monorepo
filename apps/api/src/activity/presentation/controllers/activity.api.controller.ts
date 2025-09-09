@@ -9,6 +9,7 @@ import {
   HttpCode,
   HttpStatus,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -35,9 +36,11 @@ import {
   DeleteActivityResponseDto,
 } from '@/activity/presentation/dtos/activity-response.dto';
 import { ActivitySerializer } from '@/activity/presentation/serializers/activity.serializer';
+import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 
 @ApiTags('activities')
 @Controller('activities')
+@UseGuards(SupabaseAuthGuard)
 export class ActivityController {
   constructor(
     private readonly createActivityUseCase: CreateActivityUseCase,

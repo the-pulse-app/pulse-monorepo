@@ -9,50 +9,72 @@ generator client {
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
+  // schemas = ["auth", "public"]
   directUrl = env("DIRECT_DATABASE_URL")
 }
 
-enum UserType {
+enum UserProfileType {
   customer
   ambassador
   organizer
   admin
+  owner
 }
 
-model User {
-  id                String   @id @default(uuid()) @db.Uuid
-  userType          UserType
-  auth              String?
-  sessionManagement String?
-  permissions       String?
-  googleId          String?  @map("google_id")
-  appleId           String?  @map("apple_id")
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+enum UserProfileStatus {
+  active
+  inactive
+  pending
+}
 
-  // Relations
-  profile          UserProfile?
-  orders           Order[]
-  ambassadorOrders Order[]      @relation("AmbassadorOrders")
-  memberships      Membership[]
-  activities       Activity[]
+model AuthUser {
+  id    String @id @default(uuid()) @db.Uuid
+  email String @unique
+  // other auth.users fields if needed
 
-  @@map("users")
+  // Relation to your public schema
+  profiles UserProfile[]
+
+  @@map("auth.users")
 }
 
 model UserProfile {
-  id        String    @id @default(uuid()) @db.Uuid
-  userId    String    @unique @map("user_id") @db.Uuid
-  dni       String?
-  configs   String?
-  birthDate DateTime? @map("birth_date") @db.Date
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @unique @map("user_id") @db.Uuid
+  status          UserProfileStatus
+  type            UserProfileType
+  avatar          String?         
+  name            String
+  dni             String?
+  birthDate       DateTime?       @map("birth_date") @db.Date
 
   // Relations
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user             AuthUser     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  memberships      Membership[]
+  activities       Activity[]
+  orders           Order[] // Orders made by the user
+  ambassadorOrders Order[]      @relation("AmbassadorOrders") // Orders where user is ambassador
+  // organization     Organization?
+
+
 
   @@map("user_profiles")
+}
+
+model Organization {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  ownerId   String   @map("owner_id") @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  phone           String?         @map("phone")
+  contactEmail    String?         @map("contact_email")
+  website         String?         @map("website")
+  address         String?         @map("address")
+  description     String?         @map("description")
+  socialLinks     Json?           @map("social_links") // Store social media links
+
+  // owner UserProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 }
 
 model Order {
@@ -67,8 +89,8 @@ model Order {
   updatedAt    DateTime @updatedAt
 
   // Relations
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  ambassador User?     @relation("AmbassadorOrders", fields: [ambassadorId], references: [id])
+  user       UserProfile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ambassador UserProfile? @relation("AmbassadorOrders", fields: [ambassadorId], references: [id])
   payments   Payment[]
 
   @@map("orders")
@@ -97,7 +119,7 @@ model Membership {
   updatedAt   DateTime @updatedAt
 
   // Relations
-  organizer User @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  organizer UserProfile @relation(fields: [organizerId], references: [id], onDelete: Cascade)
 
   @@map("memberships")
 }
@@ -132,8 +154,8 @@ model Activity {
   updatedAt             DateTime @updatedAt
 
   // Relations
-  organizer User       @relation(fields: [organizerId], references: [id], onDelete: Cascade)
-  category  Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  organizer UserProfile @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  category  Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   sellables Sellable[]
 
   @@map("activities")

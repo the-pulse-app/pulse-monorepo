@@ -6,21 +6,12 @@ import {
   Req,
   Res,
   InternalServerErrorException,
-  UseGuards,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiBody,
-  ApiBearerAuth,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { ConfigService } from '@nestjs/config';
 import { EmailAuthDto } from './dtos/email-auth.dto';
-import { SupabaseAuthGuard } from './guards/supabase-auth.guard';
-import { RequestUser } from './types/request-user.interface';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -29,40 +20,6 @@ export class AuthController {
     private readonly authService: AuthService,
     private readonly configService: ConfigService,
   ) {}
-
-  @Get('profile')
-  @UseGuards(SupabaseAuthGuard)
-  @ApiBearerAuth()
-  @ApiOperation({
-    summary: 'Get user profile',
-    description: 'Get the authenticated user profile information from Supabase',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'User profile retrieved successfully',
-    content: {
-      'application/json': {
-        example: {
-          id: 'auth-user-id',
-          email: 'user@example.com',
-          userType: 'customer',
-          appUserId: 'app-user-id',
-        },
-      },
-    },
-  })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - Invalid or missing token',
-    content: {
-      'application/json': {
-        example: { message: 'Authentication failed', statusCode: 401 },
-      },
-    },
-  })
-  async getProfile(@Req() req: Request, @Res() res: Response): Promise<any> {
-    return await this.authService.getProfile(req, res);
-  }
 
   @Get('signin/google')
   @ApiOperation({ summary: 'Initiate Google OAuth login flow' })
@@ -120,7 +77,16 @@ export class AuthController {
       await this.authService.handleAuthCallback(req.url, req, res);
     } catch (error) {
       console.error('Error en el callback de autenticación:', error);
-      return res.redirect('/auth-error');
+      const errorDescription = encodeURIComponent(
+        error.message || 'Invalid authentication code.',
+      );
+      const dashboardUrl =
+        this.configService.get<string>('DASHBOARD_URL') ||
+        'http://localhost:5173';
+      return res.redirect(
+        dashboardUrl +
+          `/auth/callback?error_description=${errorDescription}&error=INVALID_TOKEN`,
+      );
     }
   }
 
@@ -149,13 +115,9 @@ export class AuthController {
       },
     },
   })
-  async emailSignIn(
-    @Req() req: Request,
-    @Res() res: Response,
-    @Body() emailAuthDto: EmailAuthDto,
-  ) {
+  async emailSignIn(@Body() emailAuthDto: EmailAuthDto) {
     try {
-      await this.authService.sendMagicLink(emailAuthDto.email, req, res);
+      await this.authService.sendMagicLink(emailAuthDto.email);
       return { message: 'Magic link sent to your email' };
     } catch (error) {
       console.error('Error en el signup con email:', error);

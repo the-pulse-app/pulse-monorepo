@@ -43,36 +43,36 @@ const navigation = [
     url: '/activities',
     icon: Sparkles,
   },
-  {
-    title: 'Reservas',
-    url: '/reservations',
-    icon: Calendar,
-  },
-  {
-    title: 'Clientes',
-    url: '/clients',
-    icon: Users,
-  },
-  {
-    title: 'Embajadores',
-    url: '/ambassadors',
-    icon: UserCheck,
-  },
-  {
-    title: 'Analíticas',
-    url: '/analytics',
-    icon: BarChart3,
-  },
-  {
-    title: 'Notificaciones',
-    url: '/notifications',
-    icon: Bell,
-  },
-  {
-    title: 'Mensajes',
-    url: '/messages',
-    icon: MessageSquare,
-  },
+  // {
+  //   title: 'Reservas',
+  //   url: '/reservations',
+  //   icon: Calendar,
+  // },
+  // {
+  //   title: 'Clientes',
+  //   url: '/clients',
+  //   icon: Users,
+  // },
+  // {
+  //   title: 'Embajadores',
+  //   url: '/ambassadors',
+  //   icon: UserCheck,
+  // },
+  // {
+  //   title: 'Analíticas',
+  //   url: '/analytics',
+  //   icon: BarChart3,
+  // },
+  // {
+  //   title: 'Notificaciones',
+  //   url: '/notifications',
+  //   icon: Bell,
+  // },
+  // {
+  //   title: 'Mensajes',
+  //   url: '/messages',
+  //   icon: MessageSquare,
+  // },
   {
     title: 'Configuración',
     url: '/settings',

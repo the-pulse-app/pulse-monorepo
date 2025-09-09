@@ -8,9 +8,11 @@ import { ActivityDomainService } from '@/activity/domain/services/activity.domai
 import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
 import { ActivityPrismaRepository } from '@/activity/infrastructure/persistence/prisma/repositories/activity-prisma.repository';
 import { PrismaModule } from '@/prisma/prisma.module';
+import { AuthModule } from '@/auth/auth.module';
+import { SupabaseModule } from '@/supabase/supabase.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, AuthModule, SupabaseModule],
   controllers: [ActivityController],
   providers: [
     // Use Cases

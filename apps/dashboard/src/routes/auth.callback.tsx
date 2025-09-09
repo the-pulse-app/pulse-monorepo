@@ -9,37 +9,41 @@ function AuthCallback() {
   useEffect(() => {
     const handleAuthCallback = async () => {
       try {
-        // Get the token from URL parameters
+        console.debug(
+          'AuthCallback: window.location.href:',
+          window.location.href,
+        );
+
         const urlParams = new URLSearchParams(window.location.search);
-        const token = urlParams.get('token');
+        const access_token = urlParams.get('access_token');
+        const refresh_token = urlParams.get('refresh_token');
+        const expires_in = urlParams.get('expires_in');
         const error = urlParams.get('error');
         const errorDescription = urlParams.get('error_description');
+        const isOnboarding = urlParams.get('isOnboarding');
 
         if (error) {
           console.error('Auth error:', error, errorDescription);
-          // Redirect to landing with error
-          navigate({ 
-            to: '/landing', 
-            search: { error: errorDescription || error } 
+          navigate({
+            to: '/landing',
+            search: { error: errorDescription || error },
           });
           return;
         }
 
-        if (token) {
-          // Store the token in localStorage
-          localStorage.setItem('access_token', token);
-          
-          // Redirect to dashboard root - the auth context will handle user state
-          navigate({ to: '/' });
-        } else {
-          // No token found, redirect to landing
-          navigate({ to: '/landing' });
+        if (access_token && refresh_token && expires_in) {
+          localStorage.setItem('access_token', access_token);
+          localStorage.setItem('refresh_token', refresh_token);
+          localStorage.setItem('expires_in', expires_in);
+
+          navigate({ to: isOnboarding ? '/onboarding' : '/activities' });
+          return;
         }
       } catch (error) {
         console.error('Error handling auth callback:', error);
-        navigate({ 
-          to: '/landing', 
-          search: { error: 'Authentication failed' } 
+        navigate({
+          to: '/landing',
+          search: { error: 'Authentication failed' },
         });
       }
     };
@@ -64,4 +68,4 @@ function AuthCallback() {
 
 export const Route = createFileRoute('/auth/callback')({
   component: AuthCallback,
-}); 
+});
