@@ -6,12 +6,23 @@ import {
   Req,
   Res,
   InternalServerErrorException,
+  UseGuards,
+  UnauthorizedException,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBody,
+  ApiHeader,
+} from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { ConfigService } from '@nestjs/config';
 import { EmailAuthDto } from './dtos/email-auth.dto';
+import { AuthUserResponseDto } from './dtos/user-profile.response.dto';
+import { ErrorResponseDto } from './dtos/error-response.dto';
+import { SupabaseAuthGuard } from './guards/supabase-auth.guard';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -122,6 +133,64 @@ export class AuthController {
     } catch (error) {
       console.error('Error en el signup con email:', error);
       throw new InternalServerErrorException('Failed to send magic link');
+    }
+  }
+
+  @Get('user')
+  @ApiOperation({
+    summary: 'Get authenticated user profile',
+    description:
+      'Retrieves the profile information of the currently authenticated user',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'User profile retrieved successfully',
+    type: AuthUserResponseDto,
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - User is not authenticated',
+    type: ErrorResponseDto,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Not Found - User profile does not exist',
+    type: ErrorResponseDto,
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Internal server error',
+    type: ErrorResponseDto,
+  })
+  @ApiHeader({
+    name: 'Authorization',
+    description: 'Bearer token for authentication',
+    required: true,
+    schema: { type: 'string', example: 'Bearer eyJhbGciOiJIUzI1NiIs...' },
+  })
+  @UseGuards(SupabaseAuthGuard)
+  async getUser(@Req() req: Request, @Res() res: Response) {
+    try {
+      const token = req.headers.authorization?.split(' ')[1];
+      if (!token) {
+        return res.status(401).json({
+          message: 'Unauthorized',
+          error: 'Unauthorized',
+          statusCode: 401,
+        });
+      }
+      const user = await this.authService.getUser(token);
+      return res.json(user);
+    } catch (error) {
+      console.error('Error en el getUser:', error);
+      const statusCode = error instanceof UnauthorizedException ? 401 : 500;
+      const errorMessage =
+        error instanceof Error ? error.message : 'Failed to get user';
+      return res.status(statusCode).json({
+        message: errorMessage,
+        error: statusCode === 401 ? 'Unauthorized' : 'Internal Server Error',
+        statusCode,
+      });
     }
   }
 }

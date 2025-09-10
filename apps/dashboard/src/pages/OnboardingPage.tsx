@@ -8,6 +8,10 @@ import { Label } from '../components/ui/label';
 import { Input } from '../components/ui/input';
 import { Textarea } from '../components/ui/textarea';
 import { useAuth } from '../contexts/AuthContext';
+import {
+  useProfileControllerCreate,
+  useCategoryControllerFindAllCategories,
+} from '@pulse/api-client/react';
 
 type UserType = 'organizer' | 'ambassador' | 'customer';
 
@@ -40,13 +44,22 @@ export function OnboardingPage() {
     setCurrentStep(3);
   };
 
+  const { mutateAsync: updateProfile } = useProfileControllerCreate();
+  const { data: categories } = useCategoryControllerFindAllCategories();
+  console.log('🚀 ~ OnboardingPage ~ categories:', categories);
+
   const handleFinalSubmit = async () => {
     try {
-      // TODO: Implement API call to save onboarding data
-      console.log('Submitting onboarding data:', formData);
+      await updateProfile({
+        data: {
+          name: formData.displayName,
+          type: formData.userType,
+        },
+      });
       navigate({ to: '/' });
     } catch (error) {
       console.error('Error saving onboarding data:', error);
+      // TODO: Add error toast notification
     }
   };
 

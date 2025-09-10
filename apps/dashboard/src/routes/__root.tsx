@@ -7,15 +7,16 @@ import { useEffect } from 'react';
 function RootComponent() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  console.log('🚀 ~ RootComponent ~ user:', user);
 
   useEffect(() => {
-    // if (!loading) {
-    //   if (!user && window.location.pathname !== '/landing') {
-    //     navigate({ to: '/landing' });
-    //   } else if (user && window.location.pathname === '/landing') {
-    //     navigate({ to: '/' });
-    //   }
-    // }
+    if (!loading) {
+      if (!user && window.location.pathname !== '/landing') {
+        navigate({ to: '/landing' });
+      } else if (user && window.location.pathname === '/landing') {
+        navigate({ to: '/' });
+      }
+    }
   }, [user, loading, navigate]);
 
   if (loading) {

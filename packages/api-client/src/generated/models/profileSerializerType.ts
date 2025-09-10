@@ -17,4 +17,5 @@ export const ProfileSerializerType = {
   ambassador: 'ambassador',
   organizer: 'organizer',
   admin: 'admin',
+  owner: 'owner',
 } as const;

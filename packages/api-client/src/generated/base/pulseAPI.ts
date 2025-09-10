@@ -8,6 +8,7 @@ import type {
   ActivityControllerFindActivitiesParams,
   ActivityListResponseDto,
   ActivityResponseDto,
+  AuthUserResponseDto,
   CategoryListResponseDto,
   CategoryResponseDto,
   CreateActivityRequestDto,
@@ -45,6 +46,18 @@ const profileControllerCreate = (
       {url: `/profiles`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createProfileDto
+    },
+      );
+    }
+  
+/**
+ * @summary Get profile for user
+ */
+const profileControllerGetMyProfile = (
+    
+ ) => {
+      return client<ProfileSerializer>(
+      {url: `/profiles`, method: 'GET'
     },
       );
     }
@@ -124,6 +137,19 @@ const authControllerEmailSignIn = (
       {url: `/auth/signin/email`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: emailAuthDto
+    },
+      );
+    }
+  
+/**
+ * Retrieves the profile information of the currently authenticated user
+ * @summary Get authenticated user profile
+ */
+const authControllerGetUser = (
+    
+ ) => {
+      return client<AuthUserResponseDto>(
+      {url: `/auth/user`, method: 'GET'
     },
       );
     }
@@ -295,15 +321,17 @@ const activityControllerDeleteActivity = (
       );
     }
   
-return {appControllerGetStatus,profileControllerCreate,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetProfileByUserId,authControllerSignInWithGoogle,authControllerHandleAuthCallback,authControllerEmailSignIn,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerCreateActivity,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByOrganizer,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityControllerUpdateActivity,activityControllerDeleteActivity}};
+return {appControllerGetStatus,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetProfileByUserId,authControllerSignInWithGoogle,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerCreateActivity,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByOrganizer,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityControllerUpdateActivity,activityControllerDeleteActivity}};
 export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
 export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
+export type ProfileControllerGetMyProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerGetMyProfile']>>>
 export type ProfileAdminControllerCreateOrganizerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerCreateOrganizer']>>>
 export type ProfileAdminControllerCreateAdminResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerCreateAdmin']>>>
 export type ProfileAdminControllerGetProfileByUserIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerGetProfileByUserId']>>>
 export type AuthControllerSignInWithGoogleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerSignInWithGoogle']>>>
 export type AuthControllerHandleAuthCallbackResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerHandleAuthCallback']>>>
 export type AuthControllerEmailSignInResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerEmailSignIn']>>>
+export type AuthControllerGetUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerGetUser']>>>
 export type CategoryControllerCreateCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerCreateCategory']>>>
 export type CategoryControllerFindAllCategoriesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerFindAllCategories']>>>
 export type CategoryControllerFindCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerFindCategory']>>>

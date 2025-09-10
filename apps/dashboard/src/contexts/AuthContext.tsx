@@ -1,20 +1,11 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import {
-  useAuthControllerEmailSignIn,
-  useAuthControllerSignInWithGoogle,
-  useProfileAdminControllerGetProfileByUserId,
-} from '@pulse/api-client/react';
-import { createClient } from '@supabase/supabase-js';
-
-interface User {
-  id: string;
-  email: string;
-  userType: 'admin' | 'organizer' | 'ambassador' | 'customer';
-  appUserId: string;
-}
+import type { User } from '@supabase/supabase-js';
+import { useAuthControllerEmailSignIn } from '@pulse/api-client/react';
+import { getPulseAPI } from '@pulse/api-client';
 
 interface AuthContextType {
   user: User | null;
+  error: Error | null;
   loading: boolean;
   signIn: (email: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
@@ -36,15 +27,13 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [user, setUser] = useState<unknown | null>(null);
+  const [user, setUser] = useState<Omit<User, 'aud'> | null>(null);
+  console.log('🚀 ~ AuthProvider ~ user:', user);
+  const [error, setError] = useState<Error | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Initialize API hooks
   const emailSigninMutation = useAuthControllerEmailSignIn();
-  const getProfileByUserIdQuery =
-    useProfileAdminControllerGetProfileByUserId('');
-
-  // const googleSigninMutation = useAuthControllerSignInWithGoogle();
 
   useEffect(() => {
     // Check if user is logged in on mount
@@ -53,35 +42,46 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const checkAuthStatus = async () => {
     try {
+      setError(null);
       const token = localStorage.getItem('access_token');
       if (!token) {
+        setUser(null);
         setLoading(false);
         return;
       }
 
-      const supabase = createClient(
-        import.meta.env.VITE_SUPABASE_URL!,
-        import.meta.env.VITE_SUPABASE_ANON_KEY!,
-      );
-      const { data, error } = await supabase.auth.getUser(token);
+      const response = await getPulseAPI().authControllerGetUser();
+      console.log('🚀 ~ checkAuthStatus ~ user:', response);
 
-      if (error) {
-        console.error('Auth check failed:', error);
-        // localStorage.removeItem('access_token');
-        setLoading(false);
+      if (response.error) {
+        setError(
+          new Error(
+            typeof response.error === 'string'
+              ? response.error
+              : 'Authentication failed',
+          ),
+        );
+        localStorage.removeItem('access_token');
+        setUser(null);
         return;
       }
 
-      const profile = await getProfileByUserIdQuery;
-      console.log('🚀 ~ checkAuthStatus ~ profile:', profile);
-      if (data.user) {
-        setUser(data.user);
+      if (response) {
+        setUser({ ...response, user_metadata: {}, app_metadata: {} } as Omit<
+          User,
+          'aud'
+        >);
       } else {
-        // localStorage.removeItem('access_token');
+        setError(new Error('Invalid user data received'));
+        localStorage.removeItem('access_token');
+        setUser(null);
       }
-    } catch (error) {
-      console.error('Auth check failed:', error);
-      // localStorage.removeItem('access_token');
+    } catch (err) {
+      setError(
+        err instanceof Error ? err : new Error('Failed to check auth status'),
+      );
+      localStorage.removeItem('access_token');
+      setUser(null);
     } finally {
       setLoading(false);
     }
@@ -89,33 +89,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const signIn = async (email: string) => {
     try {
-      // const supabase = createClient(
-      //   import.meta.env.VITE_SUPABASE_URL!,
-      //   import.meta.env.VITE_SUPABASE_ANON_KEY!,
-      // );
-      // await supabase.auth.signInWithOtp({
-      //   email,
-      //   options: { emailRedirectTo: 'http://localhost:5173/auth/callback' },
-      // });
-      const result = await emailSigninMutation.mutate({
+      await emailSigninMutation.mutate({
         data: {
           email,
         },
       });
-      console.log('🚀 ~ signIn ~ result:', result);
     } catch (error: any) {
       throw new Error(error?.message || 'Failed to send magic link');
     }
   };
 
-  const signInWithGoogle = async () => {
-    try {
-      // const result = await googleSigninMutation.refetch();
-      // The Google OAuth flow will redirect, so we don't need to handle the response here
-    } catch (error: any) {
-      throw new Error(error?.message || 'Failed to initiate Google sign in');
-    }
-  };
+  // const signInWithGoogle = async () => {
+  //   try {
+  //     // const result = await googleSigninMutation.refetch();
+  //     // The Google OAuth flow will redirect, so we don't need to handle the response here
+  //   } catch (error: any) {
+  //     throw new Error(error?.message || 'Failed to initiate Google sign in');
+  //   }
+  // };
 
   const signOut = async () => {
     localStorage.removeItem('access_token');
@@ -136,9 +127,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const value = {
     user,
+    error,
     loading,
     signIn,
-    signInWithGoogle,
+    signInWithGoogle: async () => {
+      return;
+    },
     signOut,
   };
 

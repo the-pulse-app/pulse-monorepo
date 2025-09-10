@@ -22,6 +22,7 @@ import type {
   ActivityControllerFindActivitiesParams,
   ActivityListResponseDto,
   ActivityResponseDto,
+  AuthUserResponseDto,
   CategoryListResponseDto,
   CategoryResponseDto,
   CreateActivityRequestDto,
@@ -31,6 +32,7 @@ import type {
   CreateProfileDto,
   DeleteActivityResponseDto,
   EmailAuthDto,
+  ErrorResponseDto,
   ProfileSerializer,
   UpdateActivityRequestDto,
   UpdateActivityResponseDto,
@@ -166,6 +168,70 @@ export const useProfileControllerCreate = <TError = null | null | null,
       return useMutation(mutationOptions );
     }
     
+/**
+ * @summary Get profile for user
+ */
+export const profileControllerGetMyProfile = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ProfileSerializer>(
+      {url: `/profiles`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getProfileControllerGetMyProfileQueryKey = () => {
+    return [`/profiles`] as const;
+    }
+
+    
+export const getProfileControllerGetMyProfileQueryOptions = <TData = Awaited<ReturnType<typeof profileControllerGetMyProfile>>, TError = null | null | null>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetMyProfile>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getProfileControllerGetMyProfileQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof profileControllerGetMyProfile>>> = ({ signal }) => profileControllerGetMyProfile(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetMyProfile>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ProfileControllerGetMyProfileQueryResult = NonNullable<Awaited<ReturnType<typeof profileControllerGetMyProfile>>>
+export type ProfileControllerGetMyProfileQueryError = null | null | null
+
+
+/**
+ * @summary Get profile for user
+ */
+
+export function useProfileControllerGetMyProfile<TData = Awaited<ReturnType<typeof profileControllerGetMyProfile>>, TError = null | null | null>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof profileControllerGetMyProfile>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getProfileControllerGetMyProfileQueryOptions(options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
 /**
  * @summary Create a new organizer profile (Admin only)
  */
@@ -554,6 +620,71 @@ export const useAuthControllerEmailSignIn = <TError = unknown,
       return useMutation(mutationOptions );
     }
     
+/**
+ * Retrieves the profile information of the currently authenticated user
+ * @summary Get authenticated user profile
+ */
+export const authControllerGetUser = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<AuthUserResponseDto>(
+      {url: `/auth/user`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getAuthControllerGetUserQueryKey = () => {
+    return [`/auth/user`] as const;
+    }
+
+    
+export const getAuthControllerGetUserQueryOptions = <TData = Awaited<ReturnType<typeof authControllerGetUser>>, TError = ErrorResponseDto | ErrorResponseDto | ErrorResponseDto>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerGetUser>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerGetUserQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerGetUser>>> = ({ signal }) => authControllerGetUser(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerGetUser>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AuthControllerGetUserQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerGetUser>>>
+export type AuthControllerGetUserQueryError = ErrorResponseDto | ErrorResponseDto | ErrorResponseDto
+
+
+/**
+ * @summary Get authenticated user profile
+ */
+
+export function useAuthControllerGetUser<TData = Awaited<ReturnType<typeof authControllerGetUser>>, TError = ErrorResponseDto | ErrorResponseDto | ErrorResponseDto>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerGetUser>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAuthControllerGetUserQueryOptions(options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
 /**
  * @summary Create a new category
  */

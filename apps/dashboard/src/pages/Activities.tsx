@@ -45,13 +45,13 @@ export function Activities() {
     return () => window.removeEventListener('resize', checkIfMobile);
   }, []);
 
-  const activitiesQuery = useActivityControllerFindActivities();
+  // const activitiesQuery = useActivityControllerFindActivities();
 
-  useEffect(() => {
-    if (activitiesQuery.data) {
-      console.log('Activities data:', activitiesQuery.data);
-    }
-  }, [activitiesQuery.data]);
+  // useEffect(() => {
+  //   if (activitiesQuery.data) {
+  //     console.log('Activities data:', activitiesQuery.data);
+  //   }
+  // }, [activitiesQuery.data]);
 
   const handleCreateClick = () => {
     if (isMobile) {

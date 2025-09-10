@@ -18,6 +18,7 @@ export class CreateProfileUseCase {
       user: { connect: { id: userId } },
       type: data.type,
       name: data.name,
+      status: 'pending',
     });
   }
 }

@@ -145,10 +145,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">
+                  {/* <span className="truncate font-medium">
                     {user?.userType?.charAt(0).toUpperCase() +
                       user?.userType?.slice(1) || 'User'}
-                  </span>
+                  </span> */}
                   <span className="truncate text-xs text-muted-foreground">
                     {user?.email}
                   </span>

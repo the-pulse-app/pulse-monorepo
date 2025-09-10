@@ -7,7 +7,8 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
-    "orval:client": "orval --config orval.config.ts"
+    "orval:client": "orval --config orval.config.ts",
+    "refresh:orval:client": "pnpm run orval:client && pnpm --filter @pulse/api-client build"
   },
   "devDependencies": {
     "orval": "^7.11.2",

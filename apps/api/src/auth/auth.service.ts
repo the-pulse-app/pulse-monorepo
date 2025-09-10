@@ -3,6 +3,8 @@ import type { Request, Response } from 'express';
 import { URL } from 'url';
 import { SupabaseService } from '../supabase/supabase.service';
 import { FindProfileUseCase } from '@/profile/application/use-cases/find-profile.use-case';
+import { EmailOtpType } from '@supabase/supabase-js';
+import { AuthUserResponseDto } from './dtos/user-profile.response.dto';
 
 @Injectable()
 export class AuthService {
@@ -25,23 +27,25 @@ export class AuthService {
   async handleAuthCallback(reqUrl: string, req: Request, res: Response) {
     const url = new URL(reqUrl, `http://${req.headers.host}`);
     console.log('🚀 ~ AuthService ~ handleAuthCallback ~ url:', url);
-    const code = url.searchParams.get('code');
+    const token_hash = url.searchParams.get('token_hash');
+    const type = url.searchParams.get('type') as EmailOtpType;
     // const next = url.searchParams.get('next') ?? '/';
 
-    if (!code) {
+    if (!token_hash) {
       throw new UnauthorizedException('No token provided.');
     }
 
     const supabase = this.supabaseService.createClient(req, res);
+
     const { data: sessionData, error: errorMessage } =
       await supabase.auth.verifyOtp({
-        type: 'magiclink',
-        token_hash: code,
+        token_hash: token_hash,
+        type,
       });
 
     if (!!errorMessage || !sessionData.session) {
       throw new UnauthorizedException(
-        errorMessage || 'Invalid authentication code.',
+        errorMessage || 'Invalid authentication token_hash.',
       );
     }
 
@@ -71,8 +75,8 @@ export class AuthService {
       {} as Response,
     );
 
-    const dashboardUrl = process.env.APP_URL || 'http://localhost:3000';
-    const redirectUrl = `${dashboardUrl}/auth/callback`;
+    const apiUrl = process.env.API_URL || 'http://localhost:3000';
+    const redirectUrl = `${apiUrl}/auth/callback`;
 
     const { error } = await supabase.auth.signInWithOtp({
       email,
@@ -85,8 +89,21 @@ export class AuthService {
       throw new Error(`Failed to send magic link: ${error.message}`);
     }
 
-    // If this is a signup and user doesn't exist, they'll be created automatically
-    // when they click the magic link and go through the callback
     return { success: true };
+  }
+
+  async getUser(token: string) {
+    const supabase = this.supabaseService.createClient(
+      {} as Request,
+      {} as Response,
+    );
+    const { data, error } = await supabase.auth.getUser(token);
+
+    if (error || !data.user) {
+      throw new Error(
+        `Failed to get user: ${error?.message || 'User not found'}`,
+      );
+    }
+    return new AuthUserResponseDto(data.user);
   }
 }

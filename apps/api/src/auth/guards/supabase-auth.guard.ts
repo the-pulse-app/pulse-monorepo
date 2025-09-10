@@ -23,7 +23,6 @@ export class SupabaseAuthGuard implements CanActivate {
 
     try {
       const { data, error } = await supabase.auth.getUser(token);
-      console.log('🚀 ~ SupabaseAuthGuard ~ canActivate ~ data:', data);
 
       if (error || !data?.user) {
         throw new UnauthorizedException('Invalid or missing authentication');

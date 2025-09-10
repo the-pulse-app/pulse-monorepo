@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards, Req } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Req, Get } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -11,13 +11,17 @@ import { CreateProfileDto } from '@/profile/presentation/dtos/create-profile.dto
 import { ProfileSerializer } from '@/profile/presentation/serializers/profile.serializer';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { RequestUser } from '@/auth/types/request-user.interface';
+import { FindProfileUseCase } from '@/profile/application/use-cases/find-profile.use-case';
 
 @ApiTags('Profiles')
 @ApiBearerAuth()
 @Controller('profiles')
 @UseGuards(SupabaseAuthGuard)
 export class ProfileController {
-  constructor(private readonly createProfileUseCase: CreateProfileUseCase) {}
+  constructor(
+    private readonly createProfileUseCase: CreateProfileUseCase,
+    private readonly findProfileUseCase: FindProfileUseCase,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new user profile' })
@@ -50,5 +54,28 @@ export class ProfileController {
       ...createProfileDto,
       type: 'customer',
     });
+  }
+
+  @ApiOperation({ summary: 'Get profile for user' })
+  @ApiResponse({
+    status: 200,
+    description: 'Profile found successfully',
+    type: ProfileSerializer,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Profile not found',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Valid admin token required',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - User is not an admin',
+  })
+  @Get()
+  getMyProfile(@Req() req: Request & { user: RequestUser }) {
+    return this.findProfileUseCase.execute(req.user.id);
   }
 }
