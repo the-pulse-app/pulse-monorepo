@@ -7,6 +7,7 @@ import { AuthModule } from '@/auth/auth.module';
 import { CategoryModule } from '@/category/category.module';
 import { ActivityModule } from '@/activity/activity.module';
 import { ProfileModule } from '@/profile/profile.module';
+import { OrganizationModule } from '@/organization/organization.module';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from '@/logger/logger.module';
 
@@ -15,6 +16,7 @@ import { LoggerModule } from '@/logger/logger.module';
     LoggerModule,
     PrismaModule,
     ProfileModule,
+    OrganizationModule,
     SupabaseModule,
     AuthModule,
     CategoryModule,

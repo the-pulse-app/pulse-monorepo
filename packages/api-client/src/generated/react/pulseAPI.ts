@@ -29,15 +29,18 @@ import type {
   CreateActivityResponseDto,
   CreateCategoryRequestDto,
   CreateCategoryResponseDto,
+  CreateOrganizationDto,
   CreateProfileDto,
   DeleteActivityResponseDto,
   EmailAuthDto,
   ErrorResponseDto,
+  OrganizationSerializer,
   ProfileSerializer,
   UpdateActivityRequestDto,
   UpdateActivityResponseDto,
   UpdateCategoryRequestDto,
-  UpdateCategoryResponseDto
+  UpdateCategoryResponseDto,
+  UpdateOrganizationDto
 } from '../models';
 
 import { client } from '../../mutator';
@@ -415,6 +418,328 @@ export function useProfileAdminControllerGetProfileByUserId<TData = Awaited<Retu
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getProfileAdminControllerGetProfileByUserIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Create a new organization
+ */
+export const organizationControllerCreate = (
+    createOrganizationDto: CreateOrganizationDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<OrganizationSerializer>(
+      {url: `/organizations/admin`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createOrganizationDto, signal
+    },
+      );
+    }
+  
+
+
+export const getOrganizationControllerCreateMutationOptions = <TError = null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof organizationControllerCreate>>, TError,{data: CreateOrganizationDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof organizationControllerCreate>>, TError,{data: CreateOrganizationDto}, TContext> => {
+
+const mutationKey = ['organizationControllerCreate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof organizationControllerCreate>>, {data: CreateOrganizationDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  organizationControllerCreate(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OrganizationControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof organizationControllerCreate>>>
+    export type OrganizationControllerCreateMutationBody = CreateOrganizationDto
+    export type OrganizationControllerCreateMutationError = null | null | null
+
+    /**
+ * @summary Create a new organization
+ */
+export const useOrganizationControllerCreate = <TError = null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof organizationControllerCreate>>, TError,{data: CreateOrganizationDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof organizationControllerCreate>>,
+        TError,
+        {data: CreateOrganizationDto},
+        TContext
+      > => {
+
+      const mutationOptions = getOrganizationControllerCreateMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Get all organizations
+ */
+export const organizationControllerFindAll = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<OrganizationSerializer[]>(
+      {url: `/organizations/admin`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getOrganizationControllerFindAllQueryKey = () => {
+    return [`/organizations/admin`] as const;
+    }
+
+    
+export const getOrganizationControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof organizationControllerFindAll>>, TError = null>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof organizationControllerFindAll>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrganizationControllerFindAllQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof organizationControllerFindAll>>> = ({ signal }) => organizationControllerFindAll(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof organizationControllerFindAll>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type OrganizationControllerFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof organizationControllerFindAll>>>
+export type OrganizationControllerFindAllQueryError = null
+
+
+/**
+ * @summary Get all organizations
+ */
+
+export function useOrganizationControllerFindAll<TData = Awaited<ReturnType<typeof organizationControllerFindAll>>, TError = null>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof organizationControllerFindAll>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getOrganizationControllerFindAllQueryOptions(options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Get organization by ID
+ */
+export const organizationControllerFindOne = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<OrganizationSerializer>(
+      {url: `/organizations/admin/${id}`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getOrganizationControllerFindOneQueryKey = (id?: string,) => {
+    return [`/organizations/admin/${id}`] as const;
+    }
+
+    
+export const getOrganizationControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof organizationControllerFindOne>>, TError = null | null>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof organizationControllerFindOne>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrganizationControllerFindOneQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof organizationControllerFindOne>>> = ({ signal }) => organizationControllerFindOne(id, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof organizationControllerFindOne>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type OrganizationControllerFindOneQueryResult = NonNullable<Awaited<ReturnType<typeof organizationControllerFindOne>>>
+export type OrganizationControllerFindOneQueryError = null | null
+
+
+/**
+ * @summary Get organization by ID
+ */
+
+export function useOrganizationControllerFindOne<TData = Awaited<ReturnType<typeof organizationControllerFindOne>>, TError = null | null>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof organizationControllerFindOne>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getOrganizationControllerFindOneQueryOptions(id,options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Update organization
+ */
+export const organizationControllerUpdate = (
+    id: string,
+    updateOrganizationDto: UpdateOrganizationDto,
+ ) => {
+      
+      
+      return client<OrganizationSerializer>(
+      {url: `/organizations/admin/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateOrganizationDto
+    },
+      );
+    }
+  
+
+
+export const getOrganizationControllerUpdateMutationOptions = <TError = null | null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof organizationControllerUpdate>>, TError,{id: string;data: UpdateOrganizationDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof organizationControllerUpdate>>, TError,{id: string;data: UpdateOrganizationDto}, TContext> => {
+
+const mutationKey = ['organizationControllerUpdate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof organizationControllerUpdate>>, {id: string;data: UpdateOrganizationDto}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  organizationControllerUpdate(id,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OrganizationControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof organizationControllerUpdate>>>
+    export type OrganizationControllerUpdateMutationBody = UpdateOrganizationDto
+    export type OrganizationControllerUpdateMutationError = null | null | null | null
+
+    /**
+ * @summary Update organization
+ */
+export const useOrganizationControllerUpdate = <TError = null | null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof organizationControllerUpdate>>, TError,{id: string;data: UpdateOrganizationDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof organizationControllerUpdate>>,
+        TError,
+        {id: string;data: UpdateOrganizationDto},
+        TContext
+      > => {
+
+      const mutationOptions = getOrganizationControllerUpdateMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Get current user's organization
+ */
+export const organizationControllerFindMyOrganization = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<OrganizationSerializer>(
+      {url: `/organizations/admin/my/organization`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getOrganizationControllerFindMyOrganizationQueryKey = () => {
+    return [`/organizations/admin/my/organization`] as const;
+    }
+
+    
+export const getOrganizationControllerFindMyOrganizationQueryOptions = <TData = Awaited<ReturnType<typeof organizationControllerFindMyOrganization>>, TError = null | null>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof organizationControllerFindMyOrganization>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrganizationControllerFindMyOrganizationQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof organizationControllerFindMyOrganization>>> = ({ signal }) => organizationControllerFindMyOrganization(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof organizationControllerFindMyOrganization>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type OrganizationControllerFindMyOrganizationQueryResult = NonNullable<Awaited<ReturnType<typeof organizationControllerFindMyOrganization>>>
+export type OrganizationControllerFindMyOrganizationQueryError = null | null
+
+
+/**
+ * @summary Get current user's organization
+ */
+
+export function useOrganizationControllerFindMyOrganization<TData = Awaited<ReturnType<typeof organizationControllerFindMyOrganization>>, TError = null | null>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof organizationControllerFindMyOrganization>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getOrganizationControllerFindMyOrganizationQueryOptions(options)
 
   const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
