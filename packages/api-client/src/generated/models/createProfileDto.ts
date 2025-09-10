@@ -11,6 +11,8 @@ export interface CreateProfileDto {
   type: CreateProfileDtoType;
   /** The name of the profile owner */
   name: string;
+  /** Avatar URL for the profile (Unsplash placeholder) */
+  avatar?: string;
   /** The ID of the auth user to create the profile for. Only used in admin routes. */
   userId?: string;
 }

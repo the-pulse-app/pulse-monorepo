@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { Button } from '../components/ui/button';
 import {
@@ -25,7 +25,7 @@ import { Separator } from '../components/ui/separator';
 import { Badge } from '../components/ui/badge';
 import { useAuth } from '../contexts/AuthContext';
 import {
-  useProfileControllerCreate,
+  useProfileAdminControllerCreateOrganizer,
   useCategoryControllerFindAllCategories,
   useOrganizationControllerCreate,
 } from '@pulse/api-client/react';
@@ -79,17 +79,41 @@ export function OnboardingPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState<OnboardingFormData>({
     userType: 'organizer',
-    displayName: '',
+    displayName: 'Santiago Diaz',
     avatar: getRandomAvatarUrl(),
-    organizationSocialLinks: {},
+    organizationName: 'Adventure Seekers Co.',
+    organizationPhone: '+1 (555) 123-4567',
+    organizationEmail: 'hello@adventureseekers.co',
+    organizationWebsite: 'https://adventureseekers.co',
+    organizationAddress: '123 Mountain View Ave, Boulder, CO 80301',
+    organizationDescription:
+      'We organize outdoor adventures and mountain activities for all skill levels. From beginner-friendly hikes to advanced rock climbing expeditions, we help people connect with nature and push their limits safely.',
+    organizationSocialLinks: {
+      instagram: 'https://instagram.com/adventureseekers',
+      facebook: 'https://facebook.com/adventureseekers',
+    },
+    favoriteCategoryId: '', // Will be set when categories load
+    searchQuery: 'Adventure Seekers',
+    skipSearch: false,
   });
 
   const totalSteps = 3;
   const progress = (currentStep / totalSteps) * 100;
 
-  const { mutateAsync: createProfile } = useProfileControllerCreate();
+  const { mutateAsync: createProfile } =
+    useProfileAdminControllerCreateOrganizer();
   const { mutateAsync: createOrganization } = useOrganizationControllerCreate();
   const { data: categories } = useCategoryControllerFindAllCategories();
+
+  // Auto-select first category when categories load
+  useEffect(() => {
+    if (categories?.categories?.length && !formData.favoriteCategoryId) {
+      setFormData((prev) => ({
+        ...prev,
+        favoriteCategoryId: categories.categories[0].id,
+      }));
+    }
+  }, [categories, formData.favoriteCategoryId]);
 
   // Step 1: Handle user type selection and name input
   const handleStep1Submit = (e: React.FormEvent) => {
@@ -120,6 +144,7 @@ export function OnboardingPage() {
       console.log('Creating profile...');
       await createProfile({
         data: {
+          userId: _user?.id,
           name: formData.displayName,
           type:
             formData.userType === 'collaborator'
@@ -157,6 +182,16 @@ export function OnboardingPage() {
         });
 
         console.log('Organization created successfully!');
+      }
+
+      // Refresh JWT to get updated claims with profile data
+      console.log('Refreshing JWT to include profile claims...');
+      try {
+        const supabase = getPulseAPI().auth;
+        await supabase.refreshSession();
+        console.log('JWT refreshed with updated claims!');
+      } catch (refreshError) {
+        console.warn('Failed to refresh JWT, but continuing:', refreshError);
       }
 
       console.log('Onboarding completed successfully!');

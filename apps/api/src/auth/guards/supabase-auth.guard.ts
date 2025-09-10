@@ -6,6 +6,8 @@ import {
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { SupabaseService } from '@/supabase/supabase.service';
+import { User } from '@supabase/supabase-js';
+import { UserProfile } from '@prisma/client';
 
 @Injectable()
 export class SupabaseAuthGuard implements CanActivate {
@@ -23,25 +25,26 @@ export class SupabaseAuthGuard implements CanActivate {
 
     try {
       const { data, error } = await supabase.auth.getUser(token);
+      console.dir(data, { depth: null });
 
       if (error || !data?.user) {
         throw new UnauthorizedException('Invalid or missing authentication');
       }
 
-      // Load the local user to get userType and other app-specific data
+      const user = data.user as User & {
+        profiles: UserProfile[];
+        profile_count: number;
+        user_role: string;
+      };
 
-      // if (!appUser) {
-      //   throw new UnauthorizedException(
-      //     'User not found in application database',
-      //   );
-      // }
-
-      // Attach user info to request for use in controllers and other guards
       (request as any).user = {
-        id: data.user.id,
-        email: data.user.email,
-        userType: data.user.user_metadata.user_type,
-        appUserId: data.user.id,
+        id: user.id,
+        email: user.email,
+        userType: user.user_metadata.user_type,
+        appUserId: user.id,
+        profiles: user.profiles,
+        profileCount: user.profile_count,
+        userRole: user.user_role,
       };
 
       return true;

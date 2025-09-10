@@ -16,6 +16,6 @@ export const ProfileSerializerType = {
   customer: 'customer',
   ambassador: 'ambassador',
   organizer: 'organizer',
+  collaborator: 'collaborator',
   admin: 'admin',
-  owner: 'owner',
 } as const;

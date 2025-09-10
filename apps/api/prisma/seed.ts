@@ -1,48 +1,52 @@
-// import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 
-// const prisma = new PrismaClient();
+const prisma = new PrismaClient();
 
-// async function main() {
-//   // Clear existing data
-//   await prisma.sellable.deleteMany();
-//   await prisma.activity.deleteMany();
-//   await prisma.category.deleteMany();
-//   await prisma.payment.deleteMany();
-//   await prisma.order.deleteMany();
-//   await prisma.membership.deleteMany();
-//   await prisma.userProfile.deleteMany();
-//   await prisma.userProfile.deleteMany();
+async function main() {
+  //   // Clear existing data
+  //   await prisma.sellable.deleteMany();
+  //   await prisma.activity.deleteMany();
+  //   await prisma.category.deleteMany();
+  //   await prisma.payment.deleteMany();
+  //   await prisma.order.deleteMany();
+  //   await prisma.membership.deleteMany();
+  //   await prisma.userProfile.deleteMany();
+  //   await prisma.userProfile.deleteMany();
 
-//   console.log('Seeding database...');
+  //   console.log('Seeding database...');
 
-//   // Create categories for outdoor adventures
-//   const categories = await Promise.all([
-//     prisma.category.create({
-//       data: {
-//         name: 'Hiking & Trekking',
-//       },
-//     }),
-//     prisma.category.create({
-//       data: {
-//         name: 'Rock Climbing',
-//       },
-//     }),
-//     prisma.category.create({
-//       data: {
-//         name: 'Water Sports',
-//       },
-//     }),
-//     prisma.category.create({
-//       data: {
-//         name: 'Mountain Biking',
-//       },
-//     }),
-//     prisma.category.create({
-//       data: {
-//         name: 'Camping & Survival',
-//       },
-//     }),
-//   ]);
+  //   // Create categories for outdoor adventures
+  const categories = await Promise.all([
+    prisma.category.create({
+      data: {
+        name: 'Hiking & Trekking',
+      },
+    }),
+    prisma.category.create({
+      data: {
+        name: 'Rock Climbing',
+      },
+    }),
+    prisma.category.create({
+      data: {
+        name: 'Water Sports',
+      },
+    }),
+    prisma.category.create({
+      data: {
+        name: 'Mountain Biking',
+      },
+    }),
+    prisma.category.create({
+      data: {
+        name: 'Camping & Survival',
+      },
+    }),
+  ]);
+
+  console.log('Categories created successfully!');
+  console.log(`Created ${categories.length} categories`);
+}
 
 //   // Create users
 //   const admin = await prisma.userProfile.create({
@@ -497,11 +501,11 @@
 //   console.log(`- ${orders.length} orders with payments`);
 // }
 
-// main()
-//   .catch((e) => {
-//     console.error(e);
-//     process.exit(1);
-//   })
-//   .finally(async () => {
-//     await prisma.$disconnect();
-//   });
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

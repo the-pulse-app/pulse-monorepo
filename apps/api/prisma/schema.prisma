@@ -9,7 +9,6 @@ generator client {
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
-  // schemas = ["auth", "public"]
   directUrl = env("DIRECT_DATABASE_URL")
 }
 
@@ -17,8 +16,8 @@ enum UserProfileType {
   customer
   ambassador
   organizer
+  collaborator
   admin
-  owner
 }
 
 enum UserProfileStatus {
@@ -27,57 +26,64 @@ enum UserProfileStatus {
   pending
 }
 
+// View of auth.users table for safe querying
 model AuthUser {
-  id    String @id @default(uuid()) @db.Uuid
-  email String @unique
-  // other auth.users fields if needed
+  id               String    @id @db.Uuid
+  email            String    @unique
+  createdAt        DateTime  @map("created_at")
+  updatedAt        DateTime  @map("updated_at")
+  emailConfirmedAt DateTime? @map("email_confirmed_at")
+  lastSignInAt     DateTime? @map("last_sign_in_at")
 
-  // Relation to your public schema
+  // Relations
   profiles UserProfile[]
 
-  @@map("auth.users")
+  @@map("auth_users_view")
 }
 
 model UserProfile {
-  id              String          @id @default(uuid()) @db.Uuid
-  userId          String          @unique @map("user_id") @db.Uuid
-  status          UserProfileStatus @default(pending)
-  type            UserProfileType @default(customer)
-  avatar          String?         
-  name            String?
-  dni             String?
-  birthDate       DateTime?       @map("birth_date") @db.Date
+  id        String            @id @default(uuid()) @db.Uuid
+  userId    String            @unique @map("user_id") @db.Uuid
+  status    UserProfileStatus @default(pending)
+  type      UserProfileType   @default(customer)
+  avatar    String?
+  name      String?
+  dni       String?
+  birthDate DateTime?         @map("birth_date") @db.Date
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @default(now()) @updatedAt @map("updated_at")
 
-  // Relations
-  user             AuthUser     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user AuthUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Relations (userId references auth.users.id but without foreign key constraint)
   memberships      Membership[]
   activities       Activity[]
   orders           Order[] // Orders made by the user
-  ambassadorOrders Order[]      @relation("AmbassadorOrders") // Orders where user is ambassador
+  ambassadorOrders Order[]       @relation("AmbassadorOrders") // Orders where user is ambassador
   organization     Organization?
-
-
 
   @@map("user_profiles")
 }
 
 model Organization {
-  id        String   @id @default(uuid()) @db.Uuid
+  id        String            @id @default(uuid()) @db.Uuid
   name      String
-  ownerId   String   @map("owner_id") @db.Uuid @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  status UserProfileStatus @default(pending)
+  ownerId   String            @unique @map("owner_id") @db.Uuid
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  status    UserProfileStatus @default(pending)
 
-  avatar          String?         @map("avatar")
-  phone           String?         @map("phone")
-  contactEmail    String?         @map("contact_email")
-  website         String?         @map("website")
-  address         String?         @map("address")
-  description     String?         @map("description")
-  socialLinks     Json?           @map("social_links") // Store social media links
+  avatar       String? @map("avatar")
+  phone        String? @map("phone")
+  contactEmail String? @map("contact_email")
+  website      String? @map("website")
+  address      String? @map("address")
+  description  String? @map("description")
+  socialLinks  Json?   @map("social_links") // Store social media links
 
   owner UserProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("organizations")
 }
 
 model Order {
@@ -89,7 +95,7 @@ model Order {
   date         DateTime
   ambassadorId String?  @map("ambassador_id") @db.Uuid
   createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  updatedAt    DateTime @default(now()) @updatedAt
 
   // Relations
   user       UserProfile  @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -107,7 +113,7 @@ model Payment {
   date      DateTime
   status    String
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Relations
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
