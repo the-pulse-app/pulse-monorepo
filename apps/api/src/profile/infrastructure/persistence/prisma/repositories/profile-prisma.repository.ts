@@ -8,6 +8,9 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: Prisma.UserProfileCreateInput): Promise<UserProfile> {
+    const users = await this.prisma.authUser.findMany();
+    console.log('🚀 ~ ProfilePrismaRepository ~ create ~ users:', users);
+
     return this.prisma.userProfile.create({
       data,
       include: {

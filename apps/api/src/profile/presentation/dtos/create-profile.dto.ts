@@ -1,4 +1,12 @@
-import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsString,
+  IsOptional,
+  IsObject,
+  IsEmail,
+  IsUUID,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { UserProfileType } from '@prisma/client';
 
@@ -25,6 +33,15 @@ export class CreateProfileDto {
   @IsString()
   @IsNotEmpty()
   name: string;
+
+  @ApiProperty({
+    description: 'Avatar URL for the profile (Unsplash placeholder)',
+    example: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  avatar?: string;
 
   @ApiProperty({
     description:
