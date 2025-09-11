@@ -14,11 +14,11 @@ export function Dashboard() {
     data: profileData,
     isLoading: profileLoading,
     refetch: refetchProfile,
+    error: profileError,
   } = useProfileControllerGetMyProfile();
 
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  console.log('🚀 ~ Dashboard ~ isMobile:', isMobile);
 
   useEffect(() => {
     const checkIfMobile = () => {
@@ -33,16 +33,14 @@ export function Dashboard() {
 
   useEffect(() => {
     if (!loading && !user) {
-      console.log('🚀 ~ useEffect ~ navigating to /');
       navigate({ to: '/' });
       return;
     }
   }, [loading, user, navigate]);
 
   useEffect(() => {
-    if (!profileLoading) {
-      const needsOnboarding = !profileData?.name || !profileData?.type;
-      if (needsOnboarding) {
+    if (!profileLoading && (!profileError || !profileData)) {
+      if (!profileData) {
         if (isMobile) {
           navigate({ to: '/onboarding' });
         } else if (!isOnboardingOpen) {
@@ -50,7 +48,7 @@ export function Dashboard() {
         }
       }
     }
-  }, [profileLoading, isMobile, navigate, profileData]);
+  }, [profileError, profileData]);
 
   const handleOnboardingComplete = async () => {
     setIsOnboardingOpen(false);

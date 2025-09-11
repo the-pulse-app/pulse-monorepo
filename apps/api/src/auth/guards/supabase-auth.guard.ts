@@ -95,8 +95,6 @@ export class SupabaseAuthGuard implements CanActivate {
         appMetadata: user.app_metadata,
       };
 
-      console.dir(request.user, { depth: null });
-
       return true;
     } catch (error) {
       console.error('Authentication failed:', error);

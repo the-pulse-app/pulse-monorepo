@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm run generate:routes && vite",
-    "build": "vite build",
+    "build": "npm run generate:routes && vite build",
     "build:production": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
