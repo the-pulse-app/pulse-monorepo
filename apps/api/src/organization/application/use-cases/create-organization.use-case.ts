@@ -1,4 +1,9 @@
-import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  Injectable,
+  HttpException,
+  HttpStatus,
+  BadRequestException,
+} from '@nestjs/common';
 import { OrganizationDomainService } from '../../domain/services/organization.domain-service';
 import { OrganizationRepositoryInterface } from '../../domain/interfaces/organization.repository-interface';
 import { CreateOrganizationDto } from '../../presentation/dtos/create-organization.dto';
@@ -33,25 +38,17 @@ export class CreateOrganizationUseCase {
     // Check if owner already has an organization
     const existingOwnerOrganization =
       await this.organizationRepository.findByOwnerId(ownerId);
-    if (existingOwnerOrganization) {
-      throw new HttpException(
-        'User already owns an organization',
-        HttpStatus.CONFLICT,
-      );
-    }
 
     // Validate organization creation using domain service
     const { canCreate, reason } =
       this.organizationDomainService.validateOrganizationCreation(
         existingOrganization,
+        existingOwnerOrganization,
         ownerId,
       );
 
     if (!canCreate) {
-      throw new HttpException(
-        reason || 'Organization cannot be created',
-        HttpStatus.BAD_REQUEST,
-      );
+      throw new BadRequestException(reason || 'Organization cannot be created');
     }
 
     // Validate social links if provided

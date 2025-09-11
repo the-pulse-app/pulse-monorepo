@@ -40,6 +40,7 @@ import { LoggerModule as PinoLoggerModule } from 'nestjs-pino';
           }),
           res: (res) => ({
             statusCode: res.statusCode,
+            statusMessage: res.statusMessage,
             headers: {
               'content-type': res.headers?.['content-type'],
               'content-length': res.headers?.['content-length'],

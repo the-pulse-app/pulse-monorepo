@@ -16,9 +16,9 @@ export function Dashboard() {
     }
 
     // Check if user needs onboarding
-    if (!loading && !profileLoading && profileData?.data) {
-      const profile = profileData.data;
-      const needsOnboarding = !profile.name || !profile.type || !profile.status;
+    if (!loading && !profileLoading && profileData) {
+      const profile = profileData;
+      const needsOnboarding = !profile.name || !profile.type;
 
       if (needsOnboarding) {
         navigate({ to: '/onboarding' });

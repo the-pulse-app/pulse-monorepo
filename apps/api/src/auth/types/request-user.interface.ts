@@ -1,13 +1,22 @@
 import { UserProfile, UserProfileType } from '@prisma/client';
 
 export interface RequestUser {
-  id: string; // Supabase user ID
+  id: string;
   email: string;
-  userType: UserProfileType;
-  appUserId: string; // Our app's user ID
-  profiles: UserProfile[];
-  profileCount: number;
-  userRole: string;
+  appUserId: string;
+
+  // Custom claims from JWT hook
+  userRoles: UserProfileType[];
+  profiles: any | null;
+  hasOrganizer: boolean;
+  hasCollaborator: boolean;
+  hasAdmin: boolean;
+  hasCustomer: boolean;
+  hasAmbassador: boolean;
+
+  // Original Supabase metadata
+  userMetadata: any;
+  appMetadata: any;
 }
 
 declare global {

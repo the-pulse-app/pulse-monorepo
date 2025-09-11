@@ -15,7 +15,7 @@ import { LoggerModule } from '@/logger/logger.module';
   imports: [
     LoggerModule,
     PrismaModule,
-    ProfileModule,
+    ProfileModule.forRoot(),
     OrganizationModule,
     SupabaseModule,
     AuthModule,

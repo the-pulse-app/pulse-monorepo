@@ -24,7 +24,11 @@ import { CreateOrganizationDto } from '../dtos/create-organization.dto';
 import { UpdateOrganizationDto } from '../dtos/update-organization.dto';
 import { OrganizationSerializer } from '../serializers/organization.serializer';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
-import { RequestUser } from '@/auth/types/request-user.interface';
+import type { RequestUser } from '@/auth/types/request-user.interface';
+import { CurrentUser } from '@/auth/decorators/current-user.decorator';
+import { Roles } from '@/auth/decorators/roles.decorator';
+import { UserProfileType } from '@prisma/client';
+import { RolesGuard } from '@/auth/guards/roles.guard';
 
 @ApiTags('Admin - Organizations')
 @ApiBearerAuth()
@@ -61,13 +65,14 @@ export class OrganizationController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Bad Request - Invalid organization data',
   })
+  @UseGuards(RolesGuard)
+  @Roles(UserProfileType.organizer, UserProfileType.admin)
   async create(
     @Body() createOrganizationDto: CreateOrganizationDto,
-    @Req() req,
+    @CurrentUser() user: RequestUser,
   ) {
-    const user = req.user as RequestUser;
     return this.createOrganizationUseCase.execute(
-      user.id,
+      user.profiles.organizer.id,
       createOrganizationDto,
     );
   }

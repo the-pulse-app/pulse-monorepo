@@ -8,7 +8,11 @@ export class CreateProfileUseCase {
   constructor(private readonly profileRepository: ProfileRepositoryInterface) {}
 
   async execute(userId: string, data: CreateProfileDto): Promise<UserProfile> {
-    const existingProfile = await this.profileRepository.findByUserId(userId);
+    const existingProfile = await this.profileRepository.find({
+      userId,
+      type: data.type,
+    });
+
     if (existingProfile) {
       throw new ConflictException('User already has a profile');
     }

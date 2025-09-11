@@ -140,10 +140,6 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       orderBy: { startDate: 'asc' },
     });
 
-    console.log(
-      'Activities with relations:',
-      JSON.stringify(activities[0], null, 2),
-    );
     return activities;
   }
 }

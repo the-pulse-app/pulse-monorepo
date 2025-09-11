@@ -8,9 +8,6 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: Prisma.UserProfileCreateInput): Promise<UserProfile> {
-    const users = await this.prisma.authUser.findMany();
-    console.log('🚀 ~ ProfilePrismaRepository ~ create ~ users:', users);
-
     return this.prisma.userProfile.create({
       data,
       include: {
@@ -31,6 +28,24 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
   async findByUserId(userId: string): Promise<UserProfile | null> {
     return this.prisma.userProfile.findUnique({
       where: { userId },
+      include: {
+        user: true,
+      },
+    });
+  }
+
+  async findAllByUserId(userId: string): Promise<UserProfile[]> {
+    return this.prisma.userProfile.findMany({
+      where: { userId },
+      include: {
+        user: true,
+      },
+    });
+  }
+
+  async find(where: Prisma.UserProfileWhereInput): Promise<UserProfile | null> {
+    return this.prisma.userProfile.findFirst({
+      where,
       include: {
         user: true,
       },

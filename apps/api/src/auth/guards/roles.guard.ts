@@ -13,16 +13,20 @@ export class RolesGuard implements CanActivate {
     );
 
     if (!requiredRoles) {
-      return true; // No roles required, allow access
+      return true;
     }
 
     const request = context.switchToHttp().getRequest();
     const user = request.user;
 
     if (!user) {
-      return false; // No user attached (should be handled by auth guard first)
+      return false;
     }
 
-    return requiredRoles.includes(user.userType);
+    const hasRequiredRole = requiredRoles.some((role) =>
+      user.userRoles.includes(role),
+    );
+
+    return hasRequiredRole;
   }
 }

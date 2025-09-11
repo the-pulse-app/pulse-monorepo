@@ -6,12 +6,16 @@ import {
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { SupabaseService } from '@/supabase/supabase.service';
-import { User } from '@supabase/supabase-js';
+import { GetUserProfilesUseCase } from '@/profile/application/use-cases/get-user-profiles.use-case';
 import { UserProfile } from '@prisma/client';
+import { find } from 'lodash';
 
 @Injectable()
 export class SupabaseAuthGuard implements CanActivate {
-  constructor(private readonly supabaseService: SupabaseService) {}
+  constructor(
+    private readonly supabaseService: SupabaseService,
+    private readonly getUserProfilesUseCase: GetUserProfilesUseCase,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
@@ -23,32 +27,83 @@ export class SupabaseAuthGuard implements CanActivate {
     const authHeader = request.headers.authorization;
     const token = authHeader?.replace(/^Bearer\s+/i, '');
 
+    if (!token) {
+      throw new UnauthorizedException('Missing authentication token');
+    }
+
     try {
+      // Verify user with Supabase
       const { data, error } = await supabase.auth.getUser(token);
-      console.dir(data, { depth: null });
 
       if (error || !data?.user) {
         throw new UnauthorizedException('Invalid or missing authentication');
       }
+      const user = data.user;
 
-      const user = data.user as User & {
-        profiles: UserProfile[];
-        profile_count: number;
-        user_role: string;
+      // Get active user profiles from the database
+      let activeProfiles: UserProfile[] = [];
+      let profileInfo = {
+        hasOrganizer: false,
+        hasCollaborator: false,
+        hasAdmin: false,
+        hasCustomer: false,
+        hasAmbassador: false,
+        profiles: {
+          organizer: null,
+          collaborator: null,
+          admin: null,
+          customer: null,
+          ambassador: null,
+        },
       };
 
-      (request as any).user = {
+      try {
+        activeProfiles = await this.getUserProfilesUseCase.execute(user.id);
+        console.log(
+          '🚀 ~ SupabaseAuthGuard ~ canActivate ~ activeProfiles:',
+          activeProfiles,
+        );
+
+        // Map profiles to boolean flags
+        profileInfo = {
+          hasOrganizer: activeProfiles.some((p) => p.type === 'organizer'),
+          hasCollaborator: activeProfiles.some(
+            (p) => p.type === 'collaborator',
+          ),
+          hasAdmin: activeProfiles.some((p) => p.type === 'admin'),
+          hasCustomer: activeProfiles.some((p) => p.type === 'customer'),
+          hasAmbassador: activeProfiles.some((p) => p.type === 'ambassador'),
+          profiles: {
+            organizer: find(activeProfiles, { type: 'organizer' }),
+            collaborator: find(activeProfiles, { type: 'collaborator' }),
+            admin: find(activeProfiles, { type: 'admin' }),
+            customer: find(activeProfiles, { type: 'customer' }),
+            ambassador: find(activeProfiles, { type: 'ambassador' }),
+          },
+        };
+      } catch (profileError) {
+        console.warn('Failed to fetch user profiles:', profileError);
+        // Continue with empty profiles if database fetch fails
+      }
+
+      // Attach user info and JWT claims to request
+      (request as Request & { user?: unknown }).user = {
         id: user.id,
-        email: user.email,
-        userType: user.user_metadata.user_type,
+        email: user.email || '',
         appUserId: user.id,
-        profiles: user.profiles,
-        profileCount: user.profile_count,
-        userRole: user.user_role,
+        userRoles: activeProfiles.map((p) => p.type),
+        // Custom claims from JWT hook (fallback to database values)
+        ...profileInfo,
+        // Original user metadata
+        userMetadata: user.user_metadata,
+        appMetadata: user.app_metadata,
       };
+
+      console.dir(request.user, { depth: null });
 
       return true;
     } catch (error) {
+      console.error('Authentication failed:', error);
       throw new UnauthorizedException('Authentication failed');
     }
   }

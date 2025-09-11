@@ -26,7 +26,6 @@ export class AuthService {
 
   async handleAuthCallback(reqUrl: string, req: Request, res: Response) {
     const url = new URL(reqUrl, `http://${req.headers.host}`);
-    console.log('🚀 ~ AuthService ~ handleAuthCallback ~ url:', url);
     const token_hash = url.searchParams.get('token_hash');
     const type = url.searchParams.get('type') as EmailOtpType;
     // const next = url.searchParams.get('next') ?? '/';

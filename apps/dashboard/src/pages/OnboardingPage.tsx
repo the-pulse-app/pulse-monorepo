@@ -28,6 +28,7 @@ import {
   useProfileAdminControllerCreateOrganizer,
   useCategoryControllerFindAllCategories,
   useOrganizationControllerCreate,
+  useProfileControllerGetMyProfile,
 } from '@pulse/api-client/react';
 
 type UserType = 'organizer' | 'collaborator';
@@ -77,6 +78,7 @@ export function OnboardingPage() {
   const { user: _user } = useAuth();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasExistingProfile, setHasExistingProfile] = useState(false);
   const [formData, setFormData] = useState<OnboardingFormData>({
     userType: 'organizer',
     displayName: 'Santiago Diaz',
@@ -97,13 +99,41 @@ export function OnboardingPage() {
     skipSearch: false,
   });
 
-  const totalSteps = 3;
-  const progress = (currentStep / totalSteps) * 100;
-
   const { mutateAsync: createProfile } =
     useProfileAdminControllerCreateOrganizer();
   const { mutateAsync: createOrganization } = useOrganizationControllerCreate();
   const { data: categories } = useCategoryControllerFindAllCategories();
+  const { data: existingProfile, isLoading: profileLoading } =
+    useProfileControllerGetMyProfile();
+
+  // Calculate total steps and progress based on whether user has existing profile
+  const totalSteps = hasExistingProfile ? 2 : 3;
+  const adjustedCurrentStep = hasExistingProfile
+    ? currentStep - 1
+    : currentStep;
+  const progress = (adjustedCurrentStep / totalSteps) * 100;
+
+  // Check for existing profile and populate form data
+  useEffect(() => {
+    if (!profileLoading && existingProfile) {
+      const profile = existingProfile;
+      setHasExistingProfile(true);
+
+      // Start at step 2 if user already has a profile
+      setCurrentStep(2);
+
+      // Populate form data with existing profile information
+      setFormData((prev) => ({
+        ...prev,
+        displayName: profile.name || prev.displayName,
+        userType:
+          profile.type === 'customer'
+            ? 'collaborator'
+            : (profile.type as UserType) || prev.userType,
+        // Keep other organization data as default since user might want to create new organization
+      }));
+    }
+  }, [profileLoading, existingProfile]);
 
   // Auto-select first category when categories load
   useEffect(() => {
@@ -140,19 +170,23 @@ export function OnboardingPage() {
     setIsSubmitting(true);
 
     try {
-      // Step 1: Create the profile first
-      console.log('Creating profile...');
-      await createProfile({
-        data: {
-          userId: _user?.id,
-          name: formData.displayName,
-          type:
-            formData.userType === 'collaborator'
-              ? 'customer'
-              : formData.userType,
-          // TODO: Add avatar support once API client is regenerated
-        },
-      });
+      // Step 1: Create the profile first (only if user doesn't have one)
+      if (!hasExistingProfile) {
+        console.log('Creating profile...');
+        await createProfile({
+          data: {
+            userId: _user?.id,
+            name: formData.displayName,
+            type:
+              formData.userType === 'collaborator'
+                ? 'customer'
+                : formData.userType,
+            // TODO: Add avatar support once API client is regenerated
+          },
+        });
+      } else {
+        console.log('Skipping profile creation - user already has a profile');
+      }
 
       // Step 2: If organizer, create organization
       if (formData.userType === 'organizer' && formData.organizationName) {
@@ -184,15 +218,8 @@ export function OnboardingPage() {
         console.log('Organization created successfully!');
       }
 
-      // Refresh JWT to get updated claims with profile data
-      console.log('Refreshing JWT to include profile claims...');
-      try {
-        const supabase = getPulseAPI().auth;
-        await supabase.refreshSession();
-        console.log('JWT refreshed with updated claims!');
-      } catch (refreshError) {
-        console.warn('Failed to refresh JWT, but continuing:', refreshError);
-      }
+      // Note: JWT refresh will happen automatically on next API call
+      console.log('Profile and organization setup completed!');
 
       console.log('Onboarding completed successfully!');
       navigate({ to: '/' });
@@ -205,12 +232,35 @@ export function OnboardingPage() {
     }
   };
 
+  // Show loading state while checking for existing profile
+  if (profileLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <Card className="w-full max-w-2xl">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl">Welcome to Pulse!</CardTitle>
+            <CardDescription>
+              Setting up your onboarding experience...
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex justify-center py-8">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-2xl">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Welcome to Pulse!</CardTitle>
-          <CardDescription>Let's get you set up</CardDescription>
+          <CardDescription>
+            {hasExistingProfile
+              ? 'Complete your setup'
+              : "Let's get you set up"}
+          </CardDescription>
           <Progress value={progress} className="mt-4" />
         </CardHeader>
         <CardContent className="space-y-6">
@@ -491,7 +541,7 @@ export function OnboardingPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setCurrentStep(1)}
+                  onClick={() => setCurrentStep(hasExistingProfile ? 2 : 1)}
                 >
                   Back
                 </Button>
@@ -532,7 +582,7 @@ export function OnboardingPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setCurrentStep(1)}
+                  onClick={() => setCurrentStep(hasExistingProfile ? 2 : 1)}
                 >
                   Back
                 </Button>

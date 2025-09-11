@@ -5,12 +5,20 @@ import { Organization } from '@prisma/client';
 export class OrganizationDomainService {
   validateOrganizationCreation(
     existingOrganization: Organization | null,
+    existingOwnerOrganization: Organization | null,
     ownerId: string,
   ): { canCreate: boolean; reason?: string } {
     if (existingOrganization) {
       return {
         canCreate: false,
         reason: 'An organization with this name already exists',
+      };
+    }
+
+    if (existingOwnerOrganization) {
+      return {
+        canCreate: false,
+        reason: 'User already owns an organization',
       };
     }
 
