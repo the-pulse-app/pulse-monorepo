@@ -28,7 +28,6 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<Omit<User, 'aud'> | null>(null);
-  console.log('🚀 ~ AuthProvider ~ user:', user);
   const [error, setError] = useState<Error | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -51,7 +50,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
 
       const response = await getPulseAPI().authControllerGetUser();
-      console.log('🚀 ~ checkAuthStatus ~ user:', response);
 
       if (response.error) {
         setError(
@@ -112,17 +110,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
     localStorage.removeItem('access_token');
     setUser(null);
     // Optionally call your API's logout endpoint
-    try {
-      const apiUrl = 'http://localhost:3000';
-      await fetch(`${apiUrl}/auth/logout`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-        },
-      });
-    } catch (error) {
-      console.error('Logout API call failed:', error);
-    }
+    // try {
+    //   const apiUrl = 'http://localhost:3000';
+    //   await fetch(`${apiUrl}/auth/logout`, {
+    //     method: 'POST',
+    //     headers: {
+    //       Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+    //     },
+    //   });
+    // } catch (error) {
+    //   console.error('Logout API call failed:', error);
+    // }
   };
 
   const value = {

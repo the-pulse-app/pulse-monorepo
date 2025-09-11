@@ -103,6 +103,7 @@ export class AuthService {
         `Failed to get user: ${error?.message || 'User not found'}`,
       );
     }
+
     return new AuthUserResponseDto(data.user);
   }
 }

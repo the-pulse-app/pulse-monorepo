@@ -63,18 +63,6 @@ export class CreateOrganizationUseCase {
       }
     }
 
-    console.log('Saving organization...');
-    console.log({
-      name,
-      avatar,
-      phone,
-      contactEmail,
-      website,
-      address,
-      description,
-      socialLinks: socialLinks || {},
-      owner: { connect: { id: ownerId } },
-    });
     // Save organization
     const savedOrganization = await this.organizationRepository.save({
       name,

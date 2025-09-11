@@ -27,7 +27,6 @@ import {
   Expand,
 } from 'lucide-react';
 import { ActivityForm } from '@/components/ActivityForm';
-import { useActivityControllerFindActivities } from '@pulse/api-client/react';
 
 export function Activities() {
   const navigate = useNavigate();

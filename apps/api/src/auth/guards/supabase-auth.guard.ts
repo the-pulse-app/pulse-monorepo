@@ -59,10 +59,6 @@ export class SupabaseAuthGuard implements CanActivate {
 
       try {
         activeProfiles = await this.getUserProfilesUseCase.execute(user.id);
-        console.log(
-          '🚀 ~ SupabaseAuthGuard ~ canActivate ~ activeProfiles:',
-          activeProfiles,
-        );
 
         // Map profiles to boolean flags
         profileInfo = {

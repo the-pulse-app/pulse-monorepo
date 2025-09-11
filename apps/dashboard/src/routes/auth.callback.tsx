@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { LoadingSpinner } from '../components/ui/loading-spinner';
 
 function AuthCallback() {
   const navigate = useNavigate();
@@ -20,7 +21,6 @@ function AuthCallback() {
         const expires_in = urlParams.get('expires_in');
         const error = urlParams.get('error');
         const errorDescription = urlParams.get('error_description');
-        const isOnboarding = urlParams.get('isOnboarding');
 
         if (error) {
           console.error('Auth error:', error, errorDescription);
@@ -36,7 +36,7 @@ function AuthCallback() {
           localStorage.setItem('refresh_token', refresh_token);
           localStorage.setItem('expires_in', expires_in);
 
-          navigate({ to: isOnboarding ? '/onboarding' : '/activities' });
+          navigate({ to: '/landing' });
           return;
         }
       } catch (error) {
@@ -56,13 +56,11 @@ function AuthCallback() {
 
   // Show loading spinner while processing
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-        <h2 className="text-xl font-semibold mb-2">Completing sign in...</h2>
-        <p className="text-gray-600">Please wait while we authenticate you.</p>
-      </div>
-    </div>
+    <LoadingSpinner
+      fullScreen
+      size="lg"
+      text="Completing sign in... Please wait while we authenticate you."
+    />
   );
 }
 

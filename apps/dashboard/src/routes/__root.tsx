@@ -3,11 +3,11 @@ import { TanStackRouterDevtools } from '@tanstack/router-devtools';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../contexts/AuthContext';
 import { useEffect } from 'react';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 function RootComponent() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
-  console.log('🚀 ~ RootComponent ~ user:', user);
 
   useEffect(() => {
     if (!loading) {
@@ -21,8 +21,8 @@ function RootComponent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="min-h-screen flex items-center justify-center dark bg-background">
+        <LoadingSpinner fullScreen />
       </div>
     );
   }
