@@ -84,6 +84,10 @@ export function ActivityForm({
     };
   }, [selectedFile]);
 
+  // Mock banner URL for development
+  const mockBannerUrl =
+    'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80';
+
   const {
     register,
     handleSubmit,
@@ -94,7 +98,7 @@ export function ActivityForm({
     formState: { errors },
   } = useForm<ActivityFormData>({
     defaultValues: {
-      image: initialData?.image || '',
+      image: initialData?.image || mockBannerUrl,
       title: initialData?.title || '',
       category: initialData?.category || '',
       startDate: initialData?.startDate,
@@ -283,7 +287,7 @@ export function ActivityForm({
                   </SelectTrigger>
                   <SelectContent>
                     {categoriesLoading ? (
-                      <SelectItem value="" disabled>
+                      <SelectItem value="loading" disabled>
                         Cargando categorías...
                       </SelectItem>
                     ) : (

@@ -2,7 +2,7 @@ import { useParams, useNavigate } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import {
   ArrowLeft,
   Share2,
@@ -15,33 +15,39 @@ import {
   CheckCircle,
   Circle,
   Clock,
-  Loader2,
 } from 'lucide-react';
 import { useActivityControllerFindActivityById } from '@pulse/api-client/react';
+import { useEffect, useState } from 'react';
 
 export function ActivityDetails() {
   const params = useParams({ from: '/activities/$activityId' });
   const navigate = useNavigate();
+  const [activity, setActivity] = useState<unknown>();
 
   // Get the activity data from API
   const {
-    data: activity,
+    data: activityData,
     isLoading,
     error,
   } = useActivityControllerFindActivityById(params.activityId);
+
+  useEffect(() => {
+    if (activityData) {
+      setActivity(activityData);
+    }
+  }, [activityData]);
 
   // Show loading state
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="ml-2">Cargando actividad...</span>
+        <LoadingSpinner size="lg" text="Cargando actividad..." />
       </div>
     );
   }
 
-  // Show error state or redirect if not found
-  if (error || !activity) {
+  // Show error state
+  if (error) {
     return (
       <div className="text-center p-8">
         <p className="text-red-500">Error al cargar la actividad</p>
@@ -55,31 +61,38 @@ export function ActivityDetails() {
     );
   }
 
-  // Map API response to expected component structure
-  const mappedActivity = {
-    ...activity,
-    subtitle: mappedActivity.category?.name || 'Sin categoría',
-    date: new Date(mappedActivity.startDate).toLocaleDateString('es-ES', {
+  // Show not found state (only after loading is complete)
+  if (!isLoading && !activity) {
+    return (
+      <div className="text-center p-8">
+        <p className="text-gray-500">Actividad no encontrada</p>
+        <Button
+          onClick={() => navigate({ to: '/activities' })}
+          className="mt-4"
+        >
+          Volver a actividades
+        </Button>
+      </div>
+    );
+  }
+
+  // Format dates for display
+  const formattedDate = new Date(activity.startDate).toLocaleDateString(
+    'es-ES',
+    {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
-    }),
-    time: new Date(mappedActivity.startDate).toLocaleTimeString('es-ES', {
+    },
+  );
+
+  const formattedTime = new Date(activity.startDate).toLocaleTimeString(
+    'es-ES',
+    {
       hour: '2-digit',
       minute: '2-digit',
-    }),
-    price: '$0', // Will come from sellables
-    participants: {
-      current: 0, // Will be calculated from sellables
-      total: 0,
     },
-    participantsList: [], // Will come from orders/registrations
-    estimatedRevenue: '$0',
-    availability:
-      mappedActivity.status === 'published' ? 'Disponible' : 'No disponible',
-    requirements: mappedActivity.requiredItems || [],
-    included: mappedActivity.includedItems || [],
-  };
+  );
 
   const handleBack = () => {
     navigate({ to: '/activities' });
@@ -115,10 +128,6 @@ export function ActivityDetails() {
     console.log('Cancel experience');
   };
 
-  const handleContactParticipant = (participantId: string) => {
-    console.log('Contact participant:', participantId);
-  };
-
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -135,10 +144,10 @@ export function ActivityDetails() {
             </Button>
             <div>
               <h1 className="font-semibold text-lg leading-tight">
-                {mappedActivity.title}
+                {activity.title}
               </h1>
               <p className="text-sm text-muted-foreground">
-                {mappedActivity.subtitle}
+                {activity.category?.name || 'Sin categoría'}
               </p>
             </div>
           </div>
@@ -201,41 +210,49 @@ export function ActivityDetails() {
                 variant="secondary"
                 className="bg-orange-100 text-orange-800"
               >
-                {mappedActivity.status}
+                {activity.status}
               </Badge>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* Image placeholder */}
-              <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
-                <p className="text-muted-foreground text-sm">
-                  Imagen de la experiencia
-                </p>
-              </div>
+              {/* Activity Banner */}
+              {activity.banner ? (
+                <img
+                  src={activity.banner}
+                  alt={activity.title}
+                  className="aspect-video w-full object-cover rounded-lg"
+                />
+              ) : (
+                <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
+                  <p className="text-muted-foreground text-sm">
+                    Sin imagen disponible
+                  </p>
+                </div>
+              )}
 
               {/* Activity details */}
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">
-                  {mappedActivity.description}
+                  {activity.description}
                 </p>
 
                 <div className="flex items-center gap-2 text-sm">
                   <Calendar className="h-4 w-4 text-muted-foreground" />
-                  <span>{mappedActivity.date}</span>
+                  <span>{formattedDate}</span>
                 </div>
 
                 <div className="flex items-center gap-2 text-sm">
                   <Clock className="h-4 w-4 text-muted-foreground" />
-                  <span>{mappedActivity.time}</span>
+                  <span>{formattedTime}</span>
                 </div>
 
                 <div className="flex items-center gap-2 text-sm">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span>{mappedActivity.location}</span>
+                  <span>{activity.location || 'No especificada'}</span>
                 </div>
 
                 <div className="flex items-center gap-2 text-sm">
                   <DollarSign className="h-4 w-4 text-muted-foreground" />
-                  <span>{mappedActivity.price}</span>
+                  <span>${activity.sellables?.[0]?.price || '0'}</span>
                 </div>
               </div>
             </CardContent>
@@ -245,54 +262,21 @@ export function ActivityDetails() {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">
-                Participantes ({mappedActivity.participants.current}/
-                {mappedActivity.participants.total})
+                Participantes (0/
+                {activity.sellables?.reduce(
+                  (total: number, sellable: any) => total + sellable.quantity,
+                  0,
+                ) || 0}
+                )
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {mappedActivity.participantsList.map((participant, index) => (
-                  <div key={participant.id}>
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-1">
-                        <p className="font-medium text-sm">
-                          {participant.name}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {participant.email}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <Badge
-                          variant={
-                            participant.status === 'confirmado'
-                              ? 'default'
-                              : 'secondary'
-                          }
-                          className={
-                            participant.status === 'confirmado'
-                              ? 'bg-green-100 text-green-800'
-                              : 'bg-orange-100 text-orange-800'
-                          }
-                        >
-                          {participant.status}
-                        </Badge>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() =>
-                            handleContactParticipant(participant.id)
-                          }
-                        >
-                          Contactar
-                        </Button>
-                      </div>
-                    </div>
-                    {index < mappedActivity.participantsList.length - 1 && (
-                      <Separator className="mt-3" />
-                    )}
-                  </div>
-                ))}
+                <div className="text-center py-8">
+                  <p className="text-sm text-muted-foreground">
+                    Aún no hay participantes registrados
+                  </p>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -311,8 +295,11 @@ export function ActivityDetails() {
                   Participantes
                 </span>
                 <span className="font-medium">
-                  {mappedActivity.participants.current}/
-                  {mappedActivity.participants.total}
+                  0/
+                  {activity.sellables?.reduce(
+                    (total: number, sellable: any) => total + sellable.quantity,
+                    0,
+                  ) || 0}
                 </span>
               </div>
 
@@ -320,9 +307,7 @@ export function ActivityDetails() {
                 <span className="text-sm text-muted-foreground">
                   Ingresos estimados
                 </span>
-                <span className="font-medium">
-                  {mappedActivity.estimatedRevenue}
-                </span>
+                <span className="font-medium">$0</span>
               </div>
 
               <div className="flex items-center justify-between">
@@ -330,7 +315,9 @@ export function ActivityDetails() {
                   Disponibilidad
                 </span>
                 <span className="font-medium">
-                  {mappedActivity.availability}
+                  {activity.status === 'published'
+                    ? 'Disponible'
+                    : 'No disponible'}
                 </span>
               </div>
             </CardContent>
@@ -386,12 +373,14 @@ export function ActivityDetails() {
             </CardHeader>
             <CardContent>
               <ul className="space-y-2">
-                {mappedActivity.requirements.map((requirement, index) => (
-                  <li key={index} className="flex items-start gap-2 text-sm">
-                    <Circle className="h-3 w-3 mt-1 text-muted-foreground flex-shrink-0" />
-                    <span>{requirement}</span>
-                  </li>
-                ))}
+                {(activity.requiredItems || []).map(
+                  (requirement: string, index: number) => (
+                    <li key={index} className="flex items-start gap-2 text-sm">
+                      <Circle className="h-3 w-3 mt-1 text-muted-foreground flex-shrink-0" />
+                      <span>{requirement}</span>
+                    </li>
+                  ),
+                )}
               </ul>
             </CardContent>
           </Card>
@@ -403,12 +392,14 @@ export function ActivityDetails() {
             </CardHeader>
             <CardContent>
               <ul className="space-y-2">
-                {mappedActivity.included.map((item, index) => (
-                  <li key={index} className="flex items-start gap-2 text-sm">
-                    <CheckCircle className="h-3 w-3 mt-1 text-green-600 flex-shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
+                {(activity.includedItems || []).map(
+                  (item: string, index: number) => (
+                    <li key={index} className="flex items-start gap-2 text-sm">
+                      <CheckCircle className="h-3 w-3 mt-1 text-green-600 flex-shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ),
+                )}
               </ul>
             </CardContent>
           </Card>
