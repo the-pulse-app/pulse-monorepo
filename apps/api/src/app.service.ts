@@ -9,6 +9,8 @@ export class AppService {
     return {
       date: new Date(),
       status: 'ok',
+      dashboardUrl: process.env.DASHBOARD_URL, 
+      apiUrl: process.env.API_URL,
     };
   }
 }
