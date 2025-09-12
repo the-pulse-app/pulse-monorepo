@@ -1,9 +1,17 @@
 import { createRootRoute, Outlet, useNavigate } from '@tanstack/react-router';
-import { TanStackRouterDevtools } from '@tanstack/router-devtools';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../contexts/AuthContext';
-import { useEffect } from 'react';
+import React, { useEffect, Suspense } from 'react';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
+
+// Conditionally import devtools only in development
+const TanStackRouterDevtools = import.meta.env.DEV
+  ? React.lazy(() =>
+      import('@tanstack/router-devtools').then((res) => ({
+        default: res.TanStackRouterDevtools,
+      })),
+    )
+  : () => null;
 
 function RootComponent() {
   const { user, loading } = useAuth();
@@ -32,7 +40,11 @@ function RootComponent() {
     return (
       <>
         <Outlet />
-        <TanStackRouterDevtools />
+        {import.meta.env.DEV && (
+          <Suspense fallback={null}>
+            <TanStackRouterDevtools />
+          </Suspense>
+        )}
       </>
     );
   }
@@ -41,7 +53,11 @@ function RootComponent() {
   return (
     <Layout>
       <Outlet />
-      <TanStackRouterDevtools />
+      {import.meta.env.DEV && (
+        <Suspense fallback={null}>
+          <TanStackRouterDevtools />
+        </Suspense>
+      )}
     </Layout>
   );
 }
