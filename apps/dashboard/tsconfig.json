@@ -10,7 +10,9 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@pulse/api-client": ["../../packages/api-client/src"],
+      "@pulse/api-client/*": ["../../packages/api-client/src/*"]
     }
   }
 }
