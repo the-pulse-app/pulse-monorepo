@@ -32,41 +32,42 @@ export class AuthController {
     private readonly configService: ConfigService,
   ) {}
 
-  @Get('signin/google')
-  @ApiOperation({ summary: 'Initiate Google OAuth login flow' })
-  @ApiResponse({
-    status: 302,
-    description: 'Redirect to Google OAuth consent screen',
-  })
-  @ApiResponse({
-    status: 500,
-    description: 'Failed to initiate Google login',
-  })
-  async signInWithGoogle(@Req() req: Request, @Res() res: Response) {
-    const apiUrl = this.configService.get<string>('API_URL');
-    const dashboardUrl =
-      this.configService.get<string>('DASHBOARD_URL') ||
-      'http://localhost:5173';
-    const { data, error } = await this.authService.signInWithGoogle(
-      `${apiUrl}/auth/callback?next=${encodeURIComponent(dashboardUrl)}`,
-      req,
-      res,
-    );
+  // @Get('signin/google')
+  // @ApiOperation({ summary: 'Initiate Google OAuth login flow' })
+  // @ApiResponse({
+  //   status: 302,
+  //   description: 'Redirect to Google OAuth consent screen',
+  // })
+  // @ApiResponse({
+  //   status: 500,
+  //   description: 'Failed to initiate Google login',
+  // })
+  // async signInWithGoogle(@Req() req: Request, @Res() res: Response) {
+  //   const apiUrl = this.configService.get<string>('API_URL');
+  //   const dashboardUrl =
+  //     this.configService.get<string>('DASHBOARD_URL') ||
+  //     'http://localhost:5173';
 
-    if (error) {
-      throw new InternalServerErrorException(
-        'Error al iniciar el login con Google.',
-      );
-    }
+  //   const { data, error } = await this.authService.signInWithGoogle(
+  //     `${apiUrl}/auth/callback?next=${encodeURIComponent(dashboardUrl)}`,
+  //     req,
+  //     res,
+  //   );
 
-    if (!data?.url) {
-      throw new InternalServerErrorException(
-        'URL de redirección no encontrada.',
-      );
-    }
+  //   if (error) {
+  //     throw new InternalServerErrorException(
+  //       'Error al iniciar el login con Google.',
+  //     );
+  //   }
 
-    return res.redirect(data.url);
-  }
+  //   if (!data?.url) {
+  //     throw new InternalServerErrorException(
+  //       'URL de redirección no encontrada.',
+  //     );
+  //   }
+
+  //   return res.redirect(data.url);
+  // }
 
   @Get('callback')
   @ApiOperation({ summary: 'Handle OAuth callback' })
@@ -92,8 +93,8 @@ export class AuthController {
         error.message || 'Invalid authentication code.',
       );
       const dashboardUrl =
-        this.configService.get<string>('DASHBOARD_URL') ||
-        'http://localhost:5173';
+        this.configService.getOrThrow<string>('DASHBOARD_URL');
+
       return res.redirect(
         dashboardUrl +
           `/auth/callback?error_description=${errorDescription}&error=INVALID_TOKEN`,

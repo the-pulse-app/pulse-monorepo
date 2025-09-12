@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { URL } from 'url';
 import { SupabaseService } from '../supabase/supabase.service';
-import { FindProfileUseCase } from '@/profile/application/use-cases/find-profile.use-case';
+import { ConfigService } from '@nestjs/config';
 import { EmailOtpType } from '@supabase/supabase-js';
 import { AuthUserResponseDto } from './dtos/user-profile.response.dto';
 
@@ -10,7 +10,7 @@ import { AuthUserResponseDto } from './dtos/user-profile.response.dto';
 export class AuthService {
   constructor(
     private readonly supabaseService: SupabaseService,
-    private readonly findProfileUseCase: FindProfileUseCase,
+    private readonly configService: ConfigService,
   ) {}
 
   async signInWithGoogle(redirectTo: string, req: Request, res: Response) {
@@ -61,7 +61,7 @@ export class AuthService {
       }
     });
 
-    const dashboardUrl = process.env.DASHBOARD_URL || 'http://localhost:5173';
+    const dashboardUrl = this.configService.getOrThrow<string>('DASHBOARD_URL');
     return res.redirect(
       `${dashboardUrl}/auth/callback?${sessionParams.toString()}`,
     );
@@ -74,7 +74,7 @@ export class AuthService {
       {} as Response,
     );
 
-    const apiUrl = process.env.API_URL || 'http://localhost:3000';
+    const apiUrl = this.configService.getOrThrow<string>('API_URL');
     const redirectUrl = `${apiUrl}/auth/callback`;
 
     const { error } = await supabase.auth.signInWithOtp({
