@@ -11,6 +11,8 @@ export interface CreateActivityRequestDto {
   organizerId: string;
   /** Category ID */
   categoryId: string;
+  /** Activity title */
+  title: string;
   /** Activity date */
   date: string;
   /** Activity description */
@@ -25,6 +27,10 @@ export interface CreateActivityRequestDto {
   endDate: string;
   /** Whether the activity requires documentation */
   requiresDocumentation?: boolean;
+  /** Required items for the activity */
+  requiredItems?: string[];
+  /** Items included in the activity */
+  includedItems?: string[];
   /** Activity status */
   status: CreateActivityRequestDtoStatus;
   /** Activity badge */
