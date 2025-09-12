@@ -109,18 +109,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const signOut = async () => {
     localStorage.removeItem('access_token');
     setUser(null);
-    // Optionally call your API's logout endpoint
-    // try {
-    //   const apiUrl = 'http://localhost:3000';
-    //   await fetch(`${apiUrl}/auth/logout`, {
-    //     method: 'POST',
-    //     headers: {
-    //       Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-    //     },
-    //   });
-    // } catch (error) {
-    //   console.error('Logout API call failed:', error);
-    // }
   };
 
   const value = {
