@@ -1,35 +1,95 @@
 import { useParams, useNavigate } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { ActivityForm } from '@/components/ActivityForm';
-import { ArrowLeft } from 'lucide-react';
-import { getActivityById, transformActivityForForm } from '@/lib/mockData';
+import { ArrowLeft, Loader2 } from 'lucide-react';
+import {
+  useActivityControllerFindActivityById,
+  useActivityAdminControllerUpdateActivity,
+} from '@pulse/api-client/react';
 
 export function ActivityEdit() {
   const params = useParams({ from: '/activities/$activityId/edit' });
   const navigate = useNavigate();
 
-  // Get the activity data based on the activityId from URL params
-  const activity = getActivityById(params.activityId);
+  // Get the activity data from API
+  const {
+    data: activity,
+    isLoading,
+    error,
+  } = useActivityControllerFindActivityById(params.activityId);
 
-  // If activity not found, redirect back to activities list
-  if (!activity) {
-    navigate({ to: '/activities' });
-    return null;
+  // Update activity mutation
+  const updateActivityMutation = useActivityAdminControllerUpdateActivity();
+
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <span className="ml-2">Cargando actividad...</span>
+      </div>
+    );
+  }
+
+  // Show error state or redirect if not found
+  if (error || !activity) {
+    return (
+      <div className="text-center p-8">
+        <p className="text-red-500">Error al cargar la actividad</p>
+        <Button
+          onClick={() => navigate({ to: '/activities' })}
+          className="mt-4"
+        >
+          Volver a actividades
+        </Button>
+      </div>
+    );
   }
 
   // Transform the activity data for the form
-  const initialData = transformActivityForForm(activity);
+  const initialData = {
+    image: activity.banner || '',
+    title: activity.title || '',
+    category: activity.categoryId || '',
+    startDate: activity.startDate ? new Date(activity.startDate) : undefined,
+    endDate: activity.endDate ? new Date(activity.endDate) : undefined,
+    location: activity.location || '',
+    description: activity.description || '',
+    requiresDocumentation: activity.requiresDocumentation || false,
+    status: activity.status || 'draft',
+    requiredItems: activity.requiredItems || [],
+    includedItems: activity.includedItems || [],
+  };
 
   const handleBack = () => {
     navigate({ to: `/activities/${params.activityId}` });
   };
 
-  const handleSubmit = (data: any) => {
-    // In a real app, this would update the activity via API
-    console.log('Updating activity:', data);
+  const handleSubmit = async (data: any) => {
+    try {
+      await updateActivityMutation.mutateAsync({
+        id: params.activityId,
+        data: {
+          title: data.title,
+          categoryId: data.category,
+          date: data.startDate,
+          startDate: data.startDate,
+          endDate: data.endDate,
+          description: data.description,
+          location: data.location,
+          banner: data.image,
+          requiresDocumentation: data.requiresDocumentation,
+          status: data.status,
+          requiredItems: data.requiredItems,
+          includedItems: data.includedItems,
+        },
+      });
 
-    // Navigate back to activity details after successful update
-    navigate({ to: `/activities/${params.activityId}` });
+      // Navigate back to activity details after successful update
+      navigate({ to: `/activities/${params.activityId}` });
+    } catch (error) {
+      console.error('Error updating activity:', error);
+    }
   };
 
   const handleCancel = () => {

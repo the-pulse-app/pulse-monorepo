@@ -7,6 +7,8 @@
 import type { ActivityResponseDtoDescription } from './activityResponseDtoDescription';
 import type { ActivityResponseDtoBanner } from './activityResponseDtoBanner';
 import type { ActivityResponseDtoLocation } from './activityResponseDtoLocation';
+import type { ActivityResponseDtoRequiredItems } from './activityResponseDtoRequiredItems';
+import type { ActivityResponseDtoIncludedItems } from './activityResponseDtoIncludedItems';
 import type { ActivityResponseDtoStatus } from './activityResponseDtoStatus';
 import type { ActivityResponseDtoBadge } from './activityResponseDtoBadge';
 import type { ActivityResponseDtoOrganizer } from './activityResponseDtoOrganizer';
@@ -20,6 +22,8 @@ export interface ActivityResponseDto {
   organizerId: string;
   /** Category ID */
   categoryId: string;
+  /** Activity title */
+  title: string;
   /** Activity date */
   date: string;
   /** Activity description */
@@ -34,6 +38,10 @@ export interface ActivityResponseDto {
   endDate: string;
   /** Whether the activity requires documentation */
   requiresDocumentation: boolean;
+  /** Required items for the activity */
+  requiredItems?: ActivityResponseDtoRequiredItems;
+  /** Items included in the activity */
+  includedItems?: ActivityResponseDtoIncludedItems;
   /** Activity status */
   status: ActivityResponseDtoStatus;
   /** Activity badge */

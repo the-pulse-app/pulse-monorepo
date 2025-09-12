@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
+import { useCategoryControllerFindAllCategories } from '@pulse/api-client/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -69,6 +70,10 @@ export function ActivityForm({
     null,
   );
   const [dialogOpen, setDialogOpen] = useState(false);
+
+  // Get categories from API
+  const { data: categoriesData, isLoading: categoriesLoading } =
+    useCategoryControllerFindAllCategories();
 
   // Cleanup preview URLs on unmount
   useEffect(() => {
@@ -277,11 +282,17 @@ export function ActivityForm({
                     <SelectValue placeholder="Selecciona una categoría" />
                   </SelectTrigger>
                   <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category} value={category}>
-                        {category}
+                    {categoriesLoading ? (
+                      <SelectItem value="" disabled>
+                        Cargando categorías...
                       </SelectItem>
-                    ))}
+                    ) : (
+                      categoriesData?.categories?.map((category: any) => (
+                        <SelectItem key={category.id} value={category.id}>
+                          {category.name}
+                        </SelectItem>
+                      )) || []
+                    )}
                   </SelectContent>
                 </Select>
               )}

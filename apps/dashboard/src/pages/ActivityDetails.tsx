@@ -15,21 +15,71 @@ import {
   CheckCircle,
   Circle,
   Clock,
+  Loader2,
 } from 'lucide-react';
-import { getActivityById } from '@/lib/mockData';
+import { useActivityControllerFindActivityById } from '@pulse/api-client/react';
 
 export function ActivityDetails() {
   const params = useParams({ from: '/activities/$activityId' });
   const navigate = useNavigate();
 
-  // Get the activity data based on the activityId from URL params
-  const mockActivity = getActivityById(params.activityId);
+  // Get the activity data from API
+  const {
+    data: activity,
+    isLoading,
+    error,
+  } = useActivityControllerFindActivityById(params.activityId);
 
-  // If activity not found, redirect back to activities list
-  if (!mockActivity) {
-    navigate({ to: '/activities' });
-    return null;
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <span className="ml-2">Cargando actividad...</span>
+      </div>
+    );
   }
+
+  // Show error state or redirect if not found
+  if (error || !activity) {
+    return (
+      <div className="text-center p-8">
+        <p className="text-red-500">Error al cargar la actividad</p>
+        <Button
+          onClick={() => navigate({ to: '/activities' })}
+          className="mt-4"
+        >
+          Volver a actividades
+        </Button>
+      </div>
+    );
+  }
+
+  // Map API response to expected component structure
+  const mappedActivity = {
+    ...activity,
+    subtitle: mappedActivity.category?.name || 'Sin categoría',
+    date: new Date(mappedActivity.startDate).toLocaleDateString('es-ES', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }),
+    time: new Date(mappedActivity.startDate).toLocaleTimeString('es-ES', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+    price: '$0', // Will come from sellables
+    participants: {
+      current: 0, // Will be calculated from sellables
+      total: 0,
+    },
+    participantsList: [], // Will come from orders/registrations
+    estimatedRevenue: '$0',
+    availability:
+      mappedActivity.status === 'published' ? 'Disponible' : 'No disponible',
+    requirements: mappedActivity.requiredItems || [],
+    included: mappedActivity.includedItems || [],
+  };
 
   const handleBack = () => {
     navigate({ to: '/activities' });
@@ -85,10 +135,10 @@ export function ActivityDetails() {
             </Button>
             <div>
               <h1 className="font-semibold text-lg leading-tight">
-                {mockActivity.title}
+                {mappedActivity.title}
               </h1>
               <p className="text-sm text-muted-foreground">
-                {mockActivity.subtitle}
+                {mappedActivity.subtitle}
               </p>
             </div>
           </div>
@@ -151,7 +201,7 @@ export function ActivityDetails() {
                 variant="secondary"
                 className="bg-orange-100 text-orange-800"
               >
-                {mockActivity.status}
+                {mappedActivity.status}
               </Badge>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -165,27 +215,27 @@ export function ActivityDetails() {
               {/* Activity details */}
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">
-                  {mockActivity.description}
+                  {mappedActivity.description}
                 </p>
 
                 <div className="flex items-center gap-2 text-sm">
                   <Calendar className="h-4 w-4 text-muted-foreground" />
-                  <span>{mockActivity.date}</span>
+                  <span>{mappedActivity.date}</span>
                 </div>
 
                 <div className="flex items-center gap-2 text-sm">
                   <Clock className="h-4 w-4 text-muted-foreground" />
-                  <span>{mockActivity.time}</span>
+                  <span>{mappedActivity.time}</span>
                 </div>
 
                 <div className="flex items-center gap-2 text-sm">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span>{mockActivity.location}</span>
+                  <span>{mappedActivity.location}</span>
                 </div>
 
                 <div className="flex items-center gap-2 text-sm">
                   <DollarSign className="h-4 w-4 text-muted-foreground" />
-                  <span>{mockActivity.price}</span>
+                  <span>{mappedActivity.price}</span>
                 </div>
               </div>
             </CardContent>
@@ -195,13 +245,13 @@ export function ActivityDetails() {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">
-                Participantes ({mockActivity.participants.current}/
-                {mockActivity.participants.total})
+                Participantes ({mappedActivity.participants.current}/
+                {mappedActivity.participants.total})
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {mockActivity.participantsList.map((participant, index) => (
+                {mappedActivity.participantsList.map((participant, index) => (
                   <div key={participant.id}>
                     <div className="flex items-center justify-between">
                       <div className="space-y-1">
@@ -238,7 +288,7 @@ export function ActivityDetails() {
                         </Button>
                       </div>
                     </div>
-                    {index < mockActivity.participantsList.length - 1 && (
+                    {index < mappedActivity.participantsList.length - 1 && (
                       <Separator className="mt-3" />
                     )}
                   </div>
@@ -261,8 +311,8 @@ export function ActivityDetails() {
                   Participantes
                 </span>
                 <span className="font-medium">
-                  {mockActivity.participants.current}/
-                  {mockActivity.participants.total}
+                  {mappedActivity.participants.current}/
+                  {mappedActivity.participants.total}
                 </span>
               </div>
 
@@ -271,7 +321,7 @@ export function ActivityDetails() {
                   Ingresos estimados
                 </span>
                 <span className="font-medium">
-                  {mockActivity.estimatedRevenue}
+                  {mappedActivity.estimatedRevenue}
                 </span>
               </div>
 
@@ -279,7 +329,9 @@ export function ActivityDetails() {
                 <span className="text-sm text-muted-foreground">
                   Disponibilidad
                 </span>
-                <span className="font-medium">{mockActivity.availability}</span>
+                <span className="font-medium">
+                  {mappedActivity.availability}
+                </span>
               </div>
             </CardContent>
           </Card>
@@ -334,7 +386,7 @@ export function ActivityDetails() {
             </CardHeader>
             <CardContent>
               <ul className="space-y-2">
-                {mockActivity.requirements.map((requirement, index) => (
+                {mappedActivity.requirements.map((requirement, index) => (
                   <li key={index} className="flex items-start gap-2 text-sm">
                     <Circle className="h-3 w-3 mt-1 text-muted-foreground flex-shrink-0" />
                     <span>{requirement}</span>
@@ -351,7 +403,7 @@ export function ActivityDetails() {
             </CardHeader>
             <CardContent>
               <ul className="space-y-2">
-                {mockActivity.included.map((item, index) => (
+                {mappedActivity.included.map((item, index) => (
                   <li key={index} className="flex items-start gap-2 text-sm">
                     <CheckCircle className="h-3 w-3 mt-1 text-green-600 flex-shrink-0" />
                     <span>{item}</span>

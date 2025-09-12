@@ -4,7 +4,6 @@ import { useAuth } from '../contexts/AuthContext';
 import React, { useEffect, Suspense } from 'react';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
-// Conditionally import devtools only in development
 const TanStackRouterDevtools = import.meta.env.DEV
   ? React.lazy(() =>
       import('@tanstack/router-devtools').then((res) => ({
@@ -35,7 +34,6 @@ function RootComponent() {
     );
   }
 
-  // Show landing page without layout for unauthenticated users
   if (!user && window.location.pathname === '/landing') {
     return (
       <>
@@ -49,7 +47,6 @@ function RootComponent() {
     );
   }
 
-  // Show dashboard layout for authenticated users
   return (
     <Layout>
       <Outlet />

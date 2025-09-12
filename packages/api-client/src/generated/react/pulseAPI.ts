@@ -245,7 +245,7 @@ export const profileAdminControllerCreateOrganizer = (
       
       
       return client<ProfileSerializer>(
-      {url: `/profiles/admin/organizer`, method: 'POST',
+      {url: `/profiles-admin/organizer`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createProfileDto, signal
     },
@@ -310,7 +310,7 @@ export const profileAdminControllerCreateAdmin = (
       
       
       return client<ProfileSerializer>(
-      {url: `/profiles/admin/admin`, method: 'POST',
+      {url: `/profiles-admin/admin`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createProfileDto, signal
     },
@@ -375,14 +375,14 @@ export const profileAdminControllerGetProfileByUserId = (
       
       
       return client<ProfileSerializer>(
-      {url: `/profiles/admin/${id}`, method: 'GET', signal
+      {url: `/profiles-admin/${id}`, method: 'GET', signal
     },
       );
     }
   
 
 export const getProfileAdminControllerGetProfileByUserIdQueryKey = (id?: string,) => {
-    return [`/profiles/admin/${id}`] as const;
+    return [`/profiles-admin/${id}`] as const;
     }
 
     
@@ -439,7 +439,7 @@ export const organizationControllerCreate = (
       
       
       return client<OrganizationSerializer>(
-      {url: `/organizations/admin`, method: 'POST',
+      {url: `/organizations-admin`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createOrganizationDto, signal
     },
@@ -504,14 +504,14 @@ export const organizationControllerFindAll = (
       
       
       return client<OrganizationSerializer[]>(
-      {url: `/organizations/admin`, method: 'GET', signal
+      {url: `/organizations-admin`, method: 'GET', signal
     },
       );
     }
   
 
 export const getOrganizationControllerFindAllQueryKey = () => {
-    return [`/organizations/admin`] as const;
+    return [`/organizations-admin`] as const;
     }
 
     
@@ -568,14 +568,14 @@ export const organizationControllerFindOne = (
       
       
       return client<OrganizationSerializer>(
-      {url: `/organizations/admin/${id}`, method: 'GET', signal
+      {url: `/organizations-admin/${id}`, method: 'GET', signal
     },
       );
     }
   
 
 export const getOrganizationControllerFindOneQueryKey = (id?: string,) => {
-    return [`/organizations/admin/${id}`] as const;
+    return [`/organizations-admin/${id}`] as const;
     }
 
     
@@ -632,7 +632,7 @@ export const organizationControllerUpdate = (
       
       
       return client<OrganizationSerializer>(
-      {url: `/organizations/admin/${id}`, method: 'PUT',
+      {url: `/organizations-admin/${id}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateOrganizationDto
     },
@@ -697,14 +697,14 @@ export const organizationControllerFindMyOrganization = (
       
       
       return client<OrganizationSerializer>(
-      {url: `/organizations/admin/my/organization`, method: 'GET', signal
+      {url: `/organizations-admin/my/organization`, method: 'GET', signal
     },
       );
     }
   
 
 export const getOrganizationControllerFindMyOrganizationQueryKey = () => {
-    return [`/organizations/admin/my/organization`] as const;
+    return [`/organizations-admin/my/organization`] as const;
     }
 
     
@@ -1331,71 +1331,6 @@ export const useCategoryControllerDeleteCategory = <TError = null,
     }
     
 /**
- * @summary Create a new activity
- */
-export const activityControllerCreateActivity = (
-    createActivityRequestDto: CreateActivityRequestDto,
- signal?: AbortSignal
-) => {
-      
-      
-      return client<CreateActivityResponseDto>(
-      {url: `/activities`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createActivityRequestDto, signal
-    },
-      );
-    }
-  
-
-
-export const getActivityControllerCreateActivityMutationOptions = <TError = null,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityControllerCreateActivity>>, TError,{data: CreateActivityRequestDto}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof activityControllerCreateActivity>>, TError,{data: CreateActivityRequestDto}, TContext> => {
-
-const mutationKey = ['activityControllerCreateActivity'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityControllerCreateActivity>>, {data: CreateActivityRequestDto}> = (props) => {
-          const {data} = props ?? {};
-
-          return  activityControllerCreateActivity(data,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ActivityControllerCreateActivityMutationResult = NonNullable<Awaited<ReturnType<typeof activityControllerCreateActivity>>>
-    export type ActivityControllerCreateActivityMutationBody = CreateActivityRequestDto
-    export type ActivityControllerCreateActivityMutationError = null
-
-    /**
- * @summary Create a new activity
- */
-export const useActivityControllerCreateActivity = <TError = null,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityControllerCreateActivity>>, TError,{data: CreateActivityRequestDto}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof activityControllerCreateActivity>>,
-        TError,
-        {data: CreateActivityRequestDto},
-        TContext
-      > => {
-
-      const mutationOptions = getActivityControllerCreateActivityMutationOptions(options);
-
-      return useMutation(mutationOptions );
-    }
-    
-/**
  * @summary Get all activities
  */
 export const activityControllerFindActivities = (
@@ -1513,70 +1448,6 @@ export function useActivityControllerFindUpcomingActivities<TData = Awaited<Retu
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getActivityControllerFindUpcomingActivitiesQueryOptions(options)
-
-  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-/**
- * @summary Get activities by organizer
- */
-export const activityControllerFindActivitiesByOrganizer = (
-    organizerId: string,
- signal?: AbortSignal
-) => {
-      
-      
-      return client<ActivityListResponseDto>(
-      {url: `/activities/organizer/${organizerId}`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-export const getActivityControllerFindActivitiesByOrganizerQueryKey = (organizerId?: string,) => {
-    return [`/activities/organizer/${organizerId}`] as const;
-    }
-
-    
-export const getActivityControllerFindActivitiesByOrganizerQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>, TError = unknown>(organizerId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>, TError, TData>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getActivityControllerFindActivitiesByOrganizerQueryKey(organizerId);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>> = ({ signal }) => activityControllerFindActivitiesByOrganizer(organizerId, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(organizerId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type ActivityControllerFindActivitiesByOrganizerQueryResult = NonNullable<Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>>
-export type ActivityControllerFindActivitiesByOrganizerQueryError = unknown
-
-
-/**
- * @summary Get activities by organizer
- */
-
-export function useActivityControllerFindActivitiesByOrganizer<TData = Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>, TError = unknown>(
- organizerId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivitiesByOrganizer>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getActivityControllerFindActivitiesByOrganizerQueryOptions(organizerId,options)
 
   const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -1717,16 +1588,145 @@ export function useActivityControllerFindActivityById<TData = Awaited<ReturnType
 
 
 /**
+ * @summary Get activites for user
+ */
+export const activityAdminControllerFindActivitiesByOrganizer = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ActivityListResponseDto>(
+      {url: `/activities-admin`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getActivityAdminControllerFindActivitiesByOrganizerQueryKey = () => {
+    return [`/activities-admin`] as const;
+    }
+
+    
+export const getActivityAdminControllerFindActivitiesByOrganizerQueryOptions = <TData = Awaited<ReturnType<typeof activityAdminControllerFindActivitiesByOrganizer>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityAdminControllerFindActivitiesByOrganizer>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getActivityAdminControllerFindActivitiesByOrganizerQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityAdminControllerFindActivitiesByOrganizer>>> = ({ signal }) => activityAdminControllerFindActivitiesByOrganizer(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activityAdminControllerFindActivitiesByOrganizer>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ActivityAdminControllerFindActivitiesByOrganizerQueryResult = NonNullable<Awaited<ReturnType<typeof activityAdminControllerFindActivitiesByOrganizer>>>
+export type ActivityAdminControllerFindActivitiesByOrganizerQueryError = unknown
+
+
+/**
+ * @summary Get activites for user
+ */
+
+export function useActivityAdminControllerFindActivitiesByOrganizer<TData = Awaited<ReturnType<typeof activityAdminControllerFindActivitiesByOrganizer>>, TError = unknown>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityAdminControllerFindActivitiesByOrganizer>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getActivityAdminControllerFindActivitiesByOrganizerQueryOptions(options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Create a new activity
+ */
+export const activityAdminControllerCreateActivity = (
+    createActivityRequestDto: CreateActivityRequestDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<CreateActivityResponseDto>(
+      {url: `/activities-admin`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createActivityRequestDto, signal
+    },
+      );
+    }
+  
+
+
+export const getActivityAdminControllerCreateActivityMutationOptions = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityAdminControllerCreateActivity>>, TError,{data: CreateActivityRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof activityAdminControllerCreateActivity>>, TError,{data: CreateActivityRequestDto}, TContext> => {
+
+const mutationKey = ['activityAdminControllerCreateActivity'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityAdminControllerCreateActivity>>, {data: CreateActivityRequestDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  activityAdminControllerCreateActivity(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActivityAdminControllerCreateActivityMutationResult = NonNullable<Awaited<ReturnType<typeof activityAdminControllerCreateActivity>>>
+    export type ActivityAdminControllerCreateActivityMutationBody = CreateActivityRequestDto
+    export type ActivityAdminControllerCreateActivityMutationError = null
+
+    /**
+ * @summary Create a new activity
+ */
+export const useActivityAdminControllerCreateActivity = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityAdminControllerCreateActivity>>, TError,{data: CreateActivityRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof activityAdminControllerCreateActivity>>,
+        TError,
+        {data: CreateActivityRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getActivityAdminControllerCreateActivityMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
  * @summary Update activity by ID
  */
-export const activityControllerUpdateActivity = (
+export const activityAdminControllerUpdateActivity = (
     id: string,
     updateActivityRequestDto: UpdateActivityRequestDto,
  ) => {
       
       
       return client<UpdateActivityResponseDto>(
-      {url: `/activities/${id}`, method: 'PUT',
+      {url: `/activities-admin/${id}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateActivityRequestDto
     },
@@ -1735,11 +1735,11 @@ export const activityControllerUpdateActivity = (
   
 
 
-export const getActivityControllerUpdateActivityMutationOptions = <TError = null | null,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityControllerUpdateActivity>>, TError,{id: string;data: UpdateActivityRequestDto}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof activityControllerUpdateActivity>>, TError,{id: string;data: UpdateActivityRequestDto}, TContext> => {
+export const getActivityAdminControllerUpdateActivityMutationOptions = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityAdminControllerUpdateActivity>>, TError,{id: string;data: UpdateActivityRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof activityAdminControllerUpdateActivity>>, TError,{id: string;data: UpdateActivityRequestDto}, TContext> => {
 
-const mutationKey = ['activityControllerUpdateActivity'];
+const mutationKey = ['activityAdminControllerUpdateActivity'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1749,10 +1749,10 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityControllerUpdateActivity>>, {id: string;data: UpdateActivityRequestDto}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityAdminControllerUpdateActivity>>, {id: string;data: UpdateActivityRequestDto}> = (props) => {
           const {id,data} = props ?? {};
 
-          return  activityControllerUpdateActivity(id,data,)
+          return  activityAdminControllerUpdateActivity(id,data,)
         }
 
         
@@ -1760,23 +1760,23 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type ActivityControllerUpdateActivityMutationResult = NonNullable<Awaited<ReturnType<typeof activityControllerUpdateActivity>>>
-    export type ActivityControllerUpdateActivityMutationBody = UpdateActivityRequestDto
-    export type ActivityControllerUpdateActivityMutationError = null | null
+    export type ActivityAdminControllerUpdateActivityMutationResult = NonNullable<Awaited<ReturnType<typeof activityAdminControllerUpdateActivity>>>
+    export type ActivityAdminControllerUpdateActivityMutationBody = UpdateActivityRequestDto
+    export type ActivityAdminControllerUpdateActivityMutationError = null
 
     /**
  * @summary Update activity by ID
  */
-export const useActivityControllerUpdateActivity = <TError = null | null,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityControllerUpdateActivity>>, TError,{id: string;data: UpdateActivityRequestDto}, TContext>, }
+export const useActivityAdminControllerUpdateActivity = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityAdminControllerUpdateActivity>>, TError,{id: string;data: UpdateActivityRequestDto}, TContext>, }
  ): UseMutationResult<
-        Awaited<ReturnType<typeof activityControllerUpdateActivity>>,
+        Awaited<ReturnType<typeof activityAdminControllerUpdateActivity>>,
         TError,
         {id: string;data: UpdateActivityRequestDto},
         TContext
       > => {
 
-      const mutationOptions = getActivityControllerUpdateActivityMutationOptions(options);
+      const mutationOptions = getActivityAdminControllerUpdateActivityMutationOptions(options);
 
       return useMutation(mutationOptions );
     }
@@ -1784,24 +1784,24 @@ export const useActivityControllerUpdateActivity = <TError = null | null,
 /**
  * @summary Delete activity by ID
  */
-export const activityControllerDeleteActivity = (
+export const activityAdminControllerDeleteActivity = (
     id: string,
  ) => {
       
       
       return client<DeleteActivityResponseDto>(
-      {url: `/activities/${id}`, method: 'DELETE'
+      {url: `/activities-admin/${id}`, method: 'DELETE'
     },
       );
     }
   
 
 
-export const getActivityControllerDeleteActivityMutationOptions = <TError = null | null,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityControllerDeleteActivity>>, TError,{id: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof activityControllerDeleteActivity>>, TError,{id: string}, TContext> => {
+export const getActivityAdminControllerDeleteActivityMutationOptions = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityAdminControllerDeleteActivity>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof activityAdminControllerDeleteActivity>>, TError,{id: string}, TContext> => {
 
-const mutationKey = ['activityControllerDeleteActivity'];
+const mutationKey = ['activityAdminControllerDeleteActivity'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1811,10 +1811,10 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityControllerDeleteActivity>>, {id: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityAdminControllerDeleteActivity>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
-          return  activityControllerDeleteActivity(id,)
+          return  activityAdminControllerDeleteActivity(id,)
         }
 
         
@@ -1822,23 +1822,23 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type ActivityControllerDeleteActivityMutationResult = NonNullable<Awaited<ReturnType<typeof activityControllerDeleteActivity>>>
+    export type ActivityAdminControllerDeleteActivityMutationResult = NonNullable<Awaited<ReturnType<typeof activityAdminControllerDeleteActivity>>>
     
-    export type ActivityControllerDeleteActivityMutationError = null | null
+    export type ActivityAdminControllerDeleteActivityMutationError = null
 
     /**
  * @summary Delete activity by ID
  */
-export const useActivityControllerDeleteActivity = <TError = null | null,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityControllerDeleteActivity>>, TError,{id: string}, TContext>, }
+export const useActivityAdminControllerDeleteActivity = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityAdminControllerDeleteActivity>>, TError,{id: string}, TContext>, }
  ): UseMutationResult<
-        Awaited<ReturnType<typeof activityControllerDeleteActivity>>,
+        Awaited<ReturnType<typeof activityAdminControllerDeleteActivity>>,
         TError,
         {id: string},
         TContext
       > => {
 
-      const mutationOptions = getActivityControllerDeleteActivityMutationOptions(options);
+      const mutationOptions = getActivityAdminControllerDeleteActivityMutationOptions(options);
 
       return useMutation(mutationOptions );
     }

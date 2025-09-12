@@ -25,7 +25,7 @@ import { RolesGuard } from '@/auth/guards/roles.guard';
 
 @ApiTags('Admin - Profiles')
 @ApiBearerAuth()
-@Controller('profiles/admin')
+@Controller('profiles-admin')
 @UseGuards(SupabaseAuthGuard, RolesGuard)
 export class ProfileAdminController {
   constructor(

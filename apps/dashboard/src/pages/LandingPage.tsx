@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AuthForm } from '@/components/auth/LoginForm';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,9 +21,19 @@ import {
 } from 'lucide-react';
 
 import DotGrid from '@/components/DotGrid';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from '@tanstack/react-router';
 
 export default function LandingPage() {
   const [showAuth, setShowAuth] = useState(false);
+  const navigator = useNavigate();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (user) {
+      navigator({ to: '/' });
+    }
+  }, [user]);
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-background text-foreground dark">

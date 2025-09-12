@@ -15,9 +15,9 @@ export class CreateActivityRequestDto {
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
-  @IsNotEmpty({ message: 'Organizer ID is required' })
+  @IsOptional({ message: 'Organizer ID is required' })
   @IsUUID(4, { message: 'Organizer ID must be a valid UUID' })
-  organizerId: string;
+  organizerId?: string;
 
   @ApiProperty({
     description: 'Category ID',
@@ -27,6 +27,14 @@ export class CreateActivityRequestDto {
   @IsNotEmpty({ message: 'Category ID is required' })
   @IsUUID(4, { message: 'Category ID must be a valid UUID' })
   categoryId: string;
+
+  @ApiProperty({
+    description: 'Activity title',
+    example: 'Maratón de Buenos Aires 2024',
+  })
+  @IsString()
+  @IsNotEmpty({ message: 'Title is required' })
+  title: string;
 
   @ApiProperty({
     description: 'Activity date',
@@ -90,6 +98,22 @@ export class CreateActivityRequestDto {
   @IsBoolean()
   @IsOptional()
   requiresDocumentation?: boolean;
+
+  @ApiProperty({
+    description: 'Required items for the activity',
+    example: ['Passport', 'Medical certificate', 'Sports shoes'],
+    required: false,
+  })
+  @IsOptional()
+  requiredItems?: string[];
+
+  @ApiProperty({
+    description: 'Items included in the activity',
+    example: ['Transportation', 'Meals', 'Equipment rental'],
+    required: false,
+  })
+  @IsOptional()
+  includedItems?: string[];
 
   @ApiProperty({
     description: 'Activity status',

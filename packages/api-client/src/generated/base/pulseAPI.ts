@@ -72,7 +72,7 @@ const profileAdminControllerCreateOrganizer = (
     createProfileDto: CreateProfileDto,
  ) => {
       return client<ProfileSerializer>(
-      {url: `/profiles/admin/organizer`, method: 'POST',
+      {url: `/profiles-admin/organizer`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createProfileDto
     },
@@ -86,7 +86,7 @@ const profileAdminControllerCreateAdmin = (
     createProfileDto: CreateProfileDto,
  ) => {
       return client<ProfileSerializer>(
-      {url: `/profiles/admin/admin`, method: 'POST',
+      {url: `/profiles-admin/admin`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createProfileDto
     },
@@ -100,7 +100,7 @@ const profileAdminControllerGetProfileByUserId = (
     id: string,
  ) => {
       return client<ProfileSerializer>(
-      {url: `/profiles/admin/${id}`, method: 'GET'
+      {url: `/profiles-admin/${id}`, method: 'GET'
     },
       );
     }
@@ -112,7 +112,7 @@ const organizationControllerCreate = (
     createOrganizationDto: CreateOrganizationDto,
  ) => {
       return client<OrganizationSerializer>(
-      {url: `/organizations/admin`, method: 'POST',
+      {url: `/organizations-admin`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createOrganizationDto
     },
@@ -126,7 +126,7 @@ const organizationControllerFindAll = (
     
  ) => {
       return client<OrganizationSerializer[]>(
-      {url: `/organizations/admin`, method: 'GET'
+      {url: `/organizations-admin`, method: 'GET'
     },
       );
     }
@@ -138,7 +138,7 @@ const organizationControllerFindOne = (
     id: string,
  ) => {
       return client<OrganizationSerializer>(
-      {url: `/organizations/admin/${id}`, method: 'GET'
+      {url: `/organizations-admin/${id}`, method: 'GET'
     },
       );
     }
@@ -151,7 +151,7 @@ const organizationControllerUpdate = (
     updateOrganizationDto: UpdateOrganizationDto,
  ) => {
       return client<OrganizationSerializer>(
-      {url: `/organizations/admin/${id}`, method: 'PUT',
+      {url: `/organizations-admin/${id}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateOrganizationDto
     },
@@ -165,7 +165,7 @@ const organizationControllerFindMyOrganization = (
     
  ) => {
       return client<OrganizationSerializer>(
-      {url: `/organizations/admin/my/organization`, method: 'GET'
+      {url: `/organizations-admin/my/organization`, method: 'GET'
     },
       );
     }
@@ -288,20 +288,6 @@ const categoryControllerDeleteCategory = (
     }
   
 /**
- * @summary Create a new activity
- */
-const activityControllerCreateActivity = (
-    createActivityRequestDto: CreateActivityRequestDto,
- ) => {
-      return client<CreateActivityResponseDto>(
-      {url: `/activities`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createActivityRequestDto
-    },
-      );
-    }
-  
-/**
  * @summary Get all activities
  */
 const activityControllerFindActivities = (
@@ -322,18 +308,6 @@ const activityControllerFindUpcomingActivities = (
  ) => {
       return client<ActivityListResponseDto>(
       {url: `/activities/upcoming`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get activities by organizer
- */
-const activityControllerFindActivitiesByOrganizer = (
-    organizerId: string,
- ) => {
-      return client<ActivityListResponseDto>(
-      {url: `/activities/organizer/${organizerId}`, method: 'GET'
     },
       );
     }
@@ -363,14 +337,40 @@ const activityControllerFindActivityById = (
     }
   
 /**
+ * @summary Get activites for user
+ */
+const activityAdminControllerFindActivitiesByOrganizer = (
+    
+ ) => {
+      return client<ActivityListResponseDto>(
+      {url: `/activities-admin`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Create a new activity
+ */
+const activityAdminControllerCreateActivity = (
+    createActivityRequestDto: CreateActivityRequestDto,
+ ) => {
+      return client<CreateActivityResponseDto>(
+      {url: `/activities-admin`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createActivityRequestDto
+    },
+      );
+    }
+  
+/**
  * @summary Update activity by ID
  */
-const activityControllerUpdateActivity = (
+const activityAdminControllerUpdateActivity = (
     id: string,
     updateActivityRequestDto: UpdateActivityRequestDto,
  ) => {
       return client<UpdateActivityResponseDto>(
-      {url: `/activities/${id}`, method: 'PUT',
+      {url: `/activities-admin/${id}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateActivityRequestDto
     },
@@ -380,16 +380,16 @@ const activityControllerUpdateActivity = (
 /**
  * @summary Delete activity by ID
  */
-const activityControllerDeleteActivity = (
+const activityAdminControllerDeleteActivity = (
     id: string,
  ) => {
       return client<DeleteActivityResponseDto>(
-      {url: `/activities/${id}`, method: 'DELETE'
+      {url: `/activities-admin/${id}`, method: 'DELETE'
     },
       );
     }
   
-return {appControllerGetStatus,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetProfileByUserId,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerSignInWithGoogle,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerCreateActivity,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByOrganizer,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityControllerUpdateActivity,activityControllerDeleteActivity}};
+return {appControllerGetStatus,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetProfileByUserId,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerSignInWithGoogle,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity}};
 export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
 export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
 export type ProfileControllerGetMyProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerGetMyProfile']>>>
@@ -410,11 +410,11 @@ export type CategoryControllerFindAllCategoriesResult = NonNullable<Awaited<Retu
 export type CategoryControllerFindCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerFindCategory']>>>
 export type CategoryControllerUpdateCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerUpdateCategory']>>>
 export type CategoryControllerDeleteCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerDeleteCategory']>>>
-export type ActivityControllerCreateActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerCreateActivity']>>>
 export type ActivityControllerFindActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivities']>>>
 export type ActivityControllerFindUpcomingActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindUpcomingActivities']>>>
-export type ActivityControllerFindActivitiesByOrganizerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivitiesByOrganizer']>>>
 export type ActivityControllerFindActivitiesByCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivitiesByCategory']>>>
 export type ActivityControllerFindActivityByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivityById']>>>
-export type ActivityControllerUpdateActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerUpdateActivity']>>>
-export type ActivityControllerDeleteActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerDeleteActivity']>>>
+export type ActivityAdminControllerFindActivitiesByOrganizerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerFindActivitiesByOrganizer']>>>
+export type ActivityAdminControllerCreateActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerCreateActivity']>>>
+export type ActivityAdminControllerUpdateActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerUpdateActivity']>>>
+export type ActivityAdminControllerDeleteActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerDeleteActivity']>>>
