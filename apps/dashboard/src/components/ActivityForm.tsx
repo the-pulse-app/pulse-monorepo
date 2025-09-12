@@ -21,7 +21,7 @@ import {
   type FileWithPreview,
   type CropConstraints,
 } from '@/components/ui/image-crop';
-import { Upload, X, Plus } from 'lucide-react';
+import { Upload, X, Plus, Loader2 } from 'lucide-react';
 
 interface ActivityFormData {
   image: string;
@@ -37,16 +37,6 @@ interface ActivityFormData {
   includedItems: string[];
 }
 
-const categories = [
-  'Triatlón',
-  'Running',
-  'Ciclismo',
-  'Natación',
-  'Montañismo',
-  'Crossfit',
-  'Otros',
-];
-
 const statuses = [
   { value: 'draft', label: 'Borrador' },
   { value: 'active', label: 'Activa' },
@@ -56,7 +46,7 @@ const statuses = [
 ];
 
 interface ActivityFormProps {
-  onSubmit: (data: ActivityFormData) => void;
+  onSubmit: (data: ActivityFormData) => Promise<void>;
   onCancel: () => void;
   initialData?: Partial<ActivityFormData>;
 }
@@ -70,6 +60,7 @@ export function ActivityForm({
     null,
   );
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Get categories from API
   const { data: categoriesData, isLoading: categoriesLoading } =
@@ -183,6 +174,19 @@ export function ActivityForm({
     setValue('image', '');
   };
 
+  const handleFormSubmit = async (data: ActivityFormData) => {
+    if (isSubmitting) return; // Prevent double submission
+
+    try {
+      setIsSubmitting(true);
+      await onSubmit(data);
+    } catch (error) {
+      console.error('Form submission error:', error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <Card className="border-0 shadow-none">
       <CardHeader>
@@ -191,7 +195,7 @@ export function ActivityForm({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
           {/* Image Upload */}
           <div className="space-y-2">
             <Label htmlFor="image">Banner de la Actividad</Label>
@@ -208,6 +212,7 @@ export function ActivityForm({
                   size="sm"
                   className="absolute top-2 right-2"
                   onClick={removeImage}
+                  disabled={isSubmitting}
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -239,6 +244,7 @@ export function ActivityForm({
               accept="image/*"
               onChange={handleImageUpload}
               className="hidden"
+              disabled={isSubmitting}
             />
           </div>
 
@@ -249,6 +255,7 @@ export function ActivityForm({
               id="title"
               {...register('title', { required: 'El título es requerido' })}
               placeholder="Ej. Maratón de Buenos Aires 2024"
+              disabled={isSubmitting}
             />
             {errors.title && (
               <p className="text-sm text-destructive">{errors.title.message}</p>
@@ -265,6 +272,7 @@ export function ActivityForm({
               })}
               placeholder="Describe los detalles de la actividad..."
               rows={4}
+              disabled={isSubmitting}
             />
             {errors.description && (
               <p className="text-sm text-destructive">
@@ -281,7 +289,11 @@ export function ActivityForm({
               control={control}
               rules={{ required: 'La categoría es requerida' }}
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
+                <Select
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  disabled={isSubmitting}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Selecciona una categoría" />
                   </SelectTrigger>
@@ -323,6 +335,7 @@ export function ActivityForm({
                     label="Fecha de Inicio"
                     id="start-date"
                     showTime={true}
+                    disabled={isSubmitting}
                     timeValue={
                       field.value
                         ? field.value.toLocaleTimeString('en-GB')
@@ -361,6 +374,7 @@ export function ActivityForm({
                     label="Fecha de Fin"
                     id="end-date"
                     showTime={true}
+                    disabled={isSubmitting}
                     timeValue={
                       field.value
                         ? field.value.toLocaleTimeString('en-GB')
@@ -400,6 +414,7 @@ export function ActivityForm({
                   onChange={field.onChange}
                   placeholder="Buscar ubicación..."
                   id="location"
+                  disabled={isSubmitting}
                 />
               )}
             />
@@ -429,6 +444,7 @@ export function ActivityForm({
                     }
                   }}
                   className="flex-1"
+                  disabled={isSubmitting}
                 />
                 <Button
                   type="button"
@@ -442,6 +458,7 @@ export function ActivityForm({
                       input.value = '';
                     }
                   }}
+                  disabled={isSubmitting}
                 >
                   <Plus className="h-4 w-4" />
                 </Button>
@@ -469,6 +486,7 @@ export function ActivityForm({
                           size="sm"
                           onClick={() => removeItem('required', index)}
                           className="h-6 w-6 p-0 hover:bg-destructive/10"
+                          disabled={isSubmitting}
                         >
                           <X className="h-3 w-3" />
                         </Button>
@@ -496,6 +514,7 @@ export function ActivityForm({
                     }
                   }}
                   className="flex-1"
+                  disabled={isSubmitting}
                 />
                 <Button
                   type="button"
@@ -509,6 +528,7 @@ export function ActivityForm({
                       input.value = '';
                     }
                   }}
+                  disabled={isSubmitting}
                 >
                   <Plus className="h-4 w-4" />
                 </Button>
@@ -536,6 +556,7 @@ export function ActivityForm({
                           size="sm"
                           onClick={() => removeItem('included', index)}
                           className="h-6 w-6 p-0 hover:bg-destructive/10"
+                          disabled={isSubmitting}
                         >
                           <X className="h-3 w-3" />
                         </Button>
@@ -557,6 +578,7 @@ export function ActivityForm({
                   id="requires-documentation"
                   checked={field.value}
                   onCheckedChange={field.onChange}
+                  disabled={isSubmitting}
                 />
               )}
             />
@@ -573,7 +595,11 @@ export function ActivityForm({
               control={control}
               rules={{ required: 'El estado es requerido' }}
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
+                <Select
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  disabled={isSubmitting}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Selecciona un estado" />
                   </SelectTrigger>
@@ -601,11 +627,19 @@ export function ActivityForm({
               variant="outline"
               onClick={onCancel}
               className="flex-1"
+              disabled={isSubmitting}
             >
               Cancelar
             </Button>
-            <Button type="submit" className="flex-1">
-              {initialData ? 'Actualizar' : 'Crear'} Actividad
+            <Button type="submit" className="flex-1" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  {initialData ? 'Actualizando...' : 'Creando...'}
+                </>
+              ) : (
+                `${initialData ? 'Actualizar' : 'Crear'} Actividad`
+              )}
             </Button>
           </div>
         </form>

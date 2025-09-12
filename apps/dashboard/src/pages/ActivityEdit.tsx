@@ -86,7 +86,7 @@ export function ActivityEdit() {
       });
 
       // Navigate back to activity details after successful update
-      navigate({ to: `/activities/${params.activityId}` });
+      // navigate({ to: `/activities/${params.activityId}` });
     } catch (error) {
       console.error('Error updating activity:', error);
     }

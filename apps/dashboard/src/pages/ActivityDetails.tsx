@@ -2,7 +2,7 @@ import { useParams, useNavigate } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   ArrowLeft,
   Share2,
@@ -17,33 +17,21 @@ import {
   Clock,
 } from 'lucide-react';
 import { useActivityControllerFindActivityById } from '@pulse/api-client/react';
-import { useEffect, useState } from 'react';
 
 export function ActivityDetails() {
   const params = useParams({ from: '/activities/$activityId' });
   const navigate = useNavigate();
-  const [activity, setActivity] = useState<unknown>();
 
   // Get the activity data from API
   const {
     data: activityData,
-    isLoading,
+    isPending,
     error,
   } = useActivityControllerFindActivityById(params.activityId);
 
-  useEffect(() => {
-    if (activityData) {
-      setActivity(activityData);
-    }
-  }, [activityData]);
-
   // Show loading state
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <LoadingSpinner size="lg" text="Cargando actividad..." />
-      </div>
-    );
+  if (isPending) {
+    return <ActivityDetailsSkeleton />;
   }
 
   // Show error state
@@ -62,7 +50,7 @@ export function ActivityDetails() {
   }
 
   // Show not found state (only after loading is complete)
-  if (!isLoading && !activity) {
+  if (!isPending && !activityData) {
     return (
       <div className="text-center p-8">
         <p className="text-gray-500">Actividad no encontrada</p>
@@ -77,7 +65,7 @@ export function ActivityDetails() {
   }
 
   // Format dates for display
-  const formattedDate = new Date(activity.startDate).toLocaleDateString(
+  const formattedDate = new Date(activityData.startDate).toLocaleDateString(
     'es-ES',
     {
       day: 'numeric',
@@ -86,7 +74,7 @@ export function ActivityDetails() {
     },
   );
 
-  const formattedTime = new Date(activity.startDate).toLocaleTimeString(
+  const formattedTime = new Date(activityData.startDate).toLocaleTimeString(
     'es-ES',
     {
       hour: '2-digit',
@@ -144,10 +132,10 @@ export function ActivityDetails() {
             </Button>
             <div>
               <h1 className="font-semibold text-lg leading-tight">
-                {activity.title}
+                {activityData.title || 'Sin título'}
               </h1>
               <p className="text-sm text-muted-foreground">
-                {activity.category?.name || 'Sin categoría'}
+                {activityData.category?.name || 'Sin categoría'}
               </p>
             </div>
           </div>
@@ -210,15 +198,15 @@ export function ActivityDetails() {
                 variant="secondary"
                 className="bg-orange-100 text-orange-800"
               >
-                {activity.status}
+                {activityData.status}
               </Badge>
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Activity Banner */}
-              {activity.banner ? (
+              {activityData.banner ? (
                 <img
-                  src={activity.banner}
-                  alt={activity.title}
+                  src={String(activityData.banner)}
+                  alt={activityData.title || 'Activity image'}
                   className="aspect-video w-full object-cover rounded-lg"
                 />
               ) : (
@@ -232,7 +220,7 @@ export function ActivityDetails() {
               {/* Activity details */}
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">
-                  {activity.description}
+                  {String(activityData.description || 'Sin descripción')}
                 </p>
 
                 <div className="flex items-center gap-2 text-sm">
@@ -247,12 +235,14 @@ export function ActivityDetails() {
 
                 <div className="flex items-center gap-2 text-sm">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span>{activity.location || 'No especificada'}</span>
+                  <span>
+                    {String(activityData.location) || 'No especificada'}
+                  </span>
                 </div>
 
                 <div className="flex items-center gap-2 text-sm">
                   <DollarSign className="h-4 w-4 text-muted-foreground" />
-                  <span>${activity.sellables?.[0]?.price || '0'}</span>
+                  <span>${activityData.sellables?.[0]?.price || '0'}</span>
                 </div>
               </div>
             </CardContent>
@@ -263,7 +253,7 @@ export function ActivityDetails() {
             <CardHeader>
               <CardTitle className="text-base">
                 Participantes (0/
-                {activity.sellables?.reduce(
+                {activityData.sellables?.reduce(
                   (total: number, sellable: any) => total + sellable.quantity,
                   0,
                 ) || 0}
@@ -296,7 +286,7 @@ export function ActivityDetails() {
                 </span>
                 <span className="font-medium">
                   0/
-                  {activity.sellables?.reduce(
+                  {activityData.sellables?.reduce(
                     (total: number, sellable: any) => total + sellable.quantity,
                     0,
                   ) || 0}
@@ -315,7 +305,7 @@ export function ActivityDetails() {
                   Disponibilidad
                 </span>
                 <span className="font-medium">
-                  {activity.status === 'published'
+                  {activityData.status === 'published'
                     ? 'Disponible'
                     : 'No disponible'}
                 </span>
@@ -373,7 +363,7 @@ export function ActivityDetails() {
             </CardHeader>
             <CardContent>
               <ul className="space-y-2">
-                {(activity.requiredItems || []).map(
+                {((activityData.requiredItems as string[]) || []).map(
                   (requirement: string, index: number) => (
                     <li key={index} className="flex items-start gap-2 text-sm">
                       <Circle className="h-3 w-3 mt-1 text-muted-foreground flex-shrink-0" />
@@ -392,7 +382,7 @@ export function ActivityDetails() {
             </CardHeader>
             <CardContent>
               <ul className="space-y-2">
-                {(activity.includedItems || []).map(
+                {((activityData.includedItems as string[]) || []).map(
                   (item: string, index: number) => (
                     <li key={index} className="flex items-start gap-2 text-sm">
                       <CheckCircle className="h-3 w-3 mt-1 text-green-600 flex-shrink-0" />
@@ -401,6 +391,169 @@ export function ActivityDetails() {
                   ),
                 )}
               </ul>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ActivityDetailsSkeleton() {
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header Skeleton */}
+      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
+        <div className="flex items-center justify-between p-4">
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-8 w-8" />
+            <div>
+              <Skeleton className="h-6 w-48 mb-1" />
+              <Skeleton className="h-4 w-32" />
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-8 w-20 hidden sm:block" />
+            <Skeleton className="h-8 w-16 hidden sm:block" />
+            <Skeleton className="h-8 w-8 sm:hidden" />
+            <Skeleton className="h-8 w-8 sm:hidden" />
+            <Skeleton className="h-8 w-8" />
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <div className="flex flex-col lg:flex-row gap-6 p-4">
+        {/* Main Content */}
+        <div className="flex-1 space-y-6">
+          {/* General Information Skeleton */}
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-6 w-16 rounded-full" />
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Activity Banner Skeleton */}
+              <Skeleton className="aspect-video w-full rounded-lg" />
+
+              {/* Activity details skeleton */}
+              <div className="space-y-3">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-3/4" />
+
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-4" />
+                  <Skeleton className="h-4 w-32" />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-4" />
+                  <Skeleton className="h-4 w-20" />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-4" />
+                  <Skeleton className="h-4 w-40" />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-4" />
+                  <Skeleton className="h-4 w-16" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Participants Skeleton */}
+          <Card>
+            <CardHeader>
+              <Skeleton className="h-5 w-32" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8">
+                <Skeleton className="h-4 w-48 mx-auto" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Sidebar */}
+        <div className="w-full lg:w-80 space-y-6">
+          {/* Quick Statistics Skeleton */}
+          <Card>
+            <CardHeader>
+              <Skeleton className="h-5 w-36" />
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-12" />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-4 w-8" />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-4 w-16" />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Quick Actions Skeleton */}
+          <Card>
+            <CardHeader>
+              <Skeleton className="h-5 w-28" />
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </CardContent>
+          </Card>
+
+          {/* Requirements Skeleton */}
+          <Card>
+            <CardHeader>
+              <Skeleton className="h-5 w-20" />
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <div className="flex items-start gap-2">
+                  <Skeleton className="h-3 w-3 mt-1 rounded-full" />
+                  <Skeleton className="h-4 w-32" />
+                </div>
+                <div className="flex items-start gap-2">
+                  <Skeleton className="h-3 w-3 mt-1 rounded-full" />
+                  <Skeleton className="h-4 w-24" />
+                </div>
+                <div className="flex items-start gap-2">
+                  <Skeleton className="h-3 w-3 mt-1 rounded-full" />
+                  <Skeleton className="h-4 w-36" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Included Skeleton */}
+          <Card>
+            <CardHeader>
+              <Skeleton className="h-5 w-16" />
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <div className="flex items-start gap-2">
+                  <Skeleton className="h-3 w-3 mt-1 rounded-full" />
+                  <Skeleton className="h-4 w-28" />
+                </div>
+                <div className="flex items-start gap-2">
+                  <Skeleton className="h-3 w-3 mt-1 rounded-full" />
+                  <Skeleton className="h-4 w-32" />
+                </div>
+              </div>
             </CardContent>
           </Card>
         </div>

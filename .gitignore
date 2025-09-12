@@ -33,3 +33,5 @@ pnpm-lock.yaml
 
 # Orval
 packages/api-client/dist/**
+
+**/.env
