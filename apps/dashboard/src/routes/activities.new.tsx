@@ -8,9 +8,7 @@ export const Route = createFileRoute('/activities/new')({
 function NewActivity() {
   const navigate = useNavigate();
 
-  const handleFormSubmit = (data: any) => {
-    console.log('Activity created:', data);
-    // Here you would typically send the data to your API
+  const handleFormSubmit = () => {
     navigate({ to: '/activities' });
   };
 
@@ -20,10 +18,7 @@ function NewActivity() {
 
   return (
     <div className="container mx-auto max-w-2xl p-4">
-      <ActivityForm
-        onSubmit={handleFormSubmit}
-        onCancel={handleFormCancel}
-      />
+      <ActivityForm onSubmit={handleFormSubmit} onCancel={handleFormCancel} />
     </div>
   );
 }

@@ -10,6 +10,7 @@ interface AuthContextType {
   signIn: (email: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
+  setUser: (user: unknown) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -119,6 +120,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     signInWithGoogle: async () => {
       return;
     },
+    setUser,
     signOut,
   };
 

@@ -18,10 +18,7 @@ import { Plus, Search, Expand } from 'lucide-react';
 import { ActivityForm } from '@/components/ActivityForm';
 import { ActivityCard, ActivityCardSkeleton } from '@/components/ActivityCard';
 
-import {
-  useActivityAdminControllerFindActivitiesByOrganizer,
-  useActivityAdminControllerCreateActivity,
-} from '@pulse/api-client/react';
+import { useActivityAdminControllerFindActivitiesByOrganizer } from '@pulse/api-client/react';
 
 export function Activities() {
   const navigate = useNavigate();
@@ -31,15 +28,10 @@ export function Activities() {
   // Get organizer activities
   const {
     data: activitiesData,
-    isLoading: activitiesLoading,
-    isFetching: activitiesFetching,
     isPending: activitiesPending,
     error: activitiesError,
     refetch: refetchActivities,
   } = useActivityAdminControllerFindActivitiesByOrganizer();
-
-  // Create activity mutation
-  const createActivityMutation = useActivityAdminControllerCreateActivity();
 
   useEffect(() => {
     const checkIfMobile = () => {
@@ -93,28 +85,9 @@ export function Activities() {
     navigate({ to: '/activities/new' });
   };
 
-  const handleFormSubmit = async (data: any) => {
-    await createActivityMutation.mutateAsync({
-      data: {
-        title: data.title,
-        categoryId: data.category,
-        date: data.startDate,
-        startDate: data.startDate,
-        endDate: data.endDate,
-        description: data.description,
-        location: data.location,
-        banner: data.image,
-        requiresDocumentation: data.requiresDocumentation,
-        status: data.status,
-        requiredItems: data.requiredItems,
-        includedItems: data.includedItems,
-        organizerId: '', // This will be overridden by the backend
-      },
-    });
-
+  const handleFormSubmit = async () => {
     // Refresh activities list
     await refetchActivities();
-
     setIsPopoverOpen(false);
   };
 
@@ -202,7 +175,7 @@ export function Activities() {
       <div className="grid grid-cols-1  lg:grid-cols-2 xl:grid-cols-4 gap-4 max-w-[100em] mx-auto">
         {activitiesPending ? (
           // Show skeleton cards while loading
-          Array.from({ length: 8 }).map((_, index) => (
+          Array.from({ length: 3 }).map((_, index) => (
             <ActivityCardSkeleton key={index} />
           ))
         ) : mappedActivities.length === 0 ? (

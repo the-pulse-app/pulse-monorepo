@@ -186,65 +186,145 @@ export function ActivityDetails() {
         </div>
       </div>
 
-      {/* Main Content Area */}
-      <div className="flex flex-col lg:flex-row gap-6 p-4">
-        {/* Main Content */}
-        <div className="flex-1 space-y-6">
-          {/* General Information */}
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-              <CardTitle className="text-base">Información General</CardTitle>
-              <Badge
-                variant="secondary"
-                className="bg-orange-100 text-orange-800"
-              >
-                {activityData.status}
-              </Badge>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Activity Banner */}
-              {activityData.banner ? (
-                <img
-                  src={String(activityData.banner)}
-                  alt={activityData.title || 'Activity image'}
-                  className="aspect-video w-full object-cover rounded-lg"
-                />
-              ) : (
-                <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
-                  <p className="text-muted-foreground text-sm">
-                    Sin imagen disponible
-                  </p>
-                </div>
-              )}
+      {/* Hero Section */}
+      <div className="relative">
+        {/* Activity Banner - Full Width Hero */}
+        {activityData.banner ? (
+          <div className="relative h-64 md:h-80 lg:h-90">
+            <img
+              src={String(activityData.banner)}
+              alt={activityData.title || 'Activity image'}
+              className="w-full h-full object-cover"
+            />
+            {/* Gradient overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
-              {/* Activity details */}
-              <div className="space-y-3">
-                <p className="text-sm text-muted-foreground">
-                  {String(activityData.description || 'Sin descripción')}
-                </p>
-
-                <div className="flex items-center gap-2 text-sm">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
-                  <span>{formattedDate}</span>
+            {/* Activity Title and Info Overlay */}
+            <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+              <div className="max-w-4xl mx-auto">
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <div className="flex-1">
+                    <Badge
+                      variant="secondary"
+                      className="bg-white/20 text-white border-white/30 mb-3"
+                    >
+                      {activityData.category?.name || 'Sin categoría'}
+                    </Badge>
+                    <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-2">
+                      {activityData.title || 'Sin título'}
+                    </h1>
+                  </div>
+                  <Badge
+                    variant="secondary"
+                    className="bg-orange-500/90 text-white border-orange-400/50 text-sm px-3 py-1"
+                  >
+                    {activityData.status}
+                  </Badge>
                 </div>
 
-                <div className="flex items-center gap-2 text-sm">
-                  <Clock className="h-4 w-4 text-muted-foreground" />
-                  <span>{formattedTime}</span>
-                </div>
-
-                <div className="flex items-center gap-2 text-sm">
-                  <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span>
-                    {String(activityData.location) || 'No especificada'}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 text-sm">
-                  <DollarSign className="h-4 w-4 text-muted-foreground" />
-                  <span>${activityData.sellables?.[0]?.price || '0'}</span>
+                {/* Key Info Row */}
+                <div className="flex flex-wrap gap-6 text-sm">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4" />
+                    <span>{formattedDate}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-4 w-4" />
+                    <span>{formattedTime}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4" />
+                    <span>
+                      {String(activityData.location) || 'No especificada'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="h-4 w-4" />
+                    <span className="font-semibold">
+                      ${activityData.sellables?.[0]?.price || '0'}
+                    </span>
+                  </div>
                 </div>
               </div>
+            </div>
+          </div>
+        ) : (
+          /* Fallback for no image */
+          <div className="relative h-64 md:h-80 bg-gradient-to-br from-primary/20 to-primary/5">
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="text-center text-muted-foreground">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
+                  <Calendar className="h-8 w-8" />
+                </div>
+                <p className="text-sm">Sin imagen disponible</p>
+              </div>
+            </div>
+
+            {/* Activity Title and Info Overlay */}
+            <div className="absolute bottom-0 left-0 right-0 p-6">
+              <div className="max-w-4xl mx-auto">
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <div className="flex-1">
+                    <Badge variant="secondary" className="mb-3">
+                      {activityData.category?.name || 'Sin categoría'}
+                    </Badge>
+                    <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-2">
+                      {activityData.title || 'Sin título'}
+                    </h1>
+                  </div>
+                  <Badge
+                    variant="secondary"
+                    className="bg-orange-100 text-orange-800 text-sm px-3 py-1"
+                  >
+                    {activityData.status}
+                  </Badge>
+                </div>
+
+                {/* Key Info Row */}
+                <div className="flex flex-wrap gap-6 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4" />
+                    <span>{formattedDate}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-4 w-4" />
+                    <span>{formattedTime}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4" />
+                    <span>
+                      {String(activityData.location) || 'No especificada'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="h-4 w-4" />
+                    <span className="font-semibold">
+                      ${activityData.sellables?.[0]?.price || '0'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Main Content Area */}
+      <div className="flex flex-col lg:flex-row gap-6 p-6 max-w-7xl mx-auto">
+        {/* Main Content */}
+        <div className="flex-1 space-y-6">
+          {/* Description */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-xl">Descripción</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground leading-relaxed">
+                {String(
+                  activityData.description ||
+                    'Sin descripción disponible para esta actividad.',
+                )}
+              </p>
             </CardContent>
           </Card>
 
@@ -422,44 +502,58 @@ function ActivityDetailsSkeleton() {
         </div>
       </div>
 
+      {/* Hero Section Skeleton */}
+      <div className="relative h-64 md:h-80 lg:h-96">
+        <Skeleton className="w-full h-full" />
+
+        {/* Hero Content Overlay */}
+        <div className="absolute bottom-0 left-0 right-0 p-6">
+          <div className="max-w-4xl mx-auto">
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div className="flex-1">
+                <Skeleton className="h-6 w-24 mb-3 rounded-full" />
+                <Skeleton className="h-12 w-3/4 mb-2" />
+              </div>
+              <Skeleton className="h-7 w-20 rounded-full" />
+            </div>
+
+            {/* Key Info Row Skeleton */}
+            <div className="flex flex-wrap gap-6">
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-4 w-4" />
+                <Skeleton className="h-4 w-20" />
+              </div>
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-4 w-4" />
+                <Skeleton className="h-4 w-16" />
+              </div>
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-4 w-4" />
+                <Skeleton className="h-4 w-28" />
+              </div>
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-4 w-4" />
+                <Skeleton className="h-4 w-12" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Main Content Area */}
-      <div className="flex flex-col lg:flex-row gap-6 p-4">
+      <div className="flex flex-col lg:flex-row gap-6 p-6 max-w-7xl mx-auto">
         {/* Main Content */}
         <div className="flex-1 space-y-6">
-          {/* General Information Skeleton */}
+          {/* Description Skeleton */}
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-              <Skeleton className="h-5 w-40" />
-              <Skeleton className="h-6 w-16 rounded-full" />
+            <CardHeader>
+              <Skeleton className="h-6 w-24" />
             </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Activity Banner Skeleton */}
-              <Skeleton className="aspect-video w-full rounded-lg" />
-
-              {/* Activity details skeleton */}
-              <div className="space-y-3">
+            <CardContent>
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-3/4" />
-
-                <div className="flex items-center gap-2">
-                  <Skeleton className="h-4 w-4" />
-                  <Skeleton className="h-4 w-32" />
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Skeleton className="h-4 w-4" />
-                  <Skeleton className="h-4 w-20" />
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Skeleton className="h-4 w-4" />
-                  <Skeleton className="h-4 w-40" />
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Skeleton className="h-4 w-4" />
-                  <Skeleton className="h-4 w-16" />
-                </div>
               </div>
             </CardContent>
           </Card>

@@ -3,9 +3,11 @@ import { useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { LoadingSpinner } from '../components/ui/loading-spinner';
 
+import { getPulseAPI } from '@pulse/api-client';
+
 function AuthCallback() {
   const navigate = useNavigate();
-  const { loading } = useAuth();
+  const { loading, setUser } = useAuth();
 
   useEffect(() => {
     const handleAuthCallback = async () => {
@@ -35,6 +37,19 @@ function AuthCallback() {
           localStorage.setItem('access_token', access_token);
           localStorage.setItem('refresh_token', refresh_token);
           localStorage.setItem('expires_in', expires_in);
+
+          const user = await getPulseAPI().authControllerGetUser();
+          if (user.error) {
+            console.error('Error getting user:', user.error);
+            navigate({
+              to: '/landing',
+              search: { error: user.error },
+            });
+          }
+
+          if (user) {
+            setUser(user);
+          }
 
           navigate({ to: '/landing' });
           return;

@@ -7,7 +7,7 @@ export function OnboardingPage() {
   const navigate = useNavigate();
   const {
     data: profileData,
-    isLoading: profileLoading,
+    isPending: profilePending,
     refetch: refetchProfile,
   } = useProfileControllerGetMyProfile();
 
@@ -21,7 +21,7 @@ export function OnboardingPage() {
     }, 100);
   };
 
-  if (profileLoading) {
+  if (profilePending) {
     return <LoadingSpinner fullScreen />;
   }
 

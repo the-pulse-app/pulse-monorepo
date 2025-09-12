@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
-import { useCategoryControllerFindAllCategories } from '@pulse/api-client/react';
+import {
+  useActivityAdminControllerCreateActivity,
+  useActivityAdminControllerUpdateActivity,
+  useCategoryControllerFindAllCategories,
+} from '@pulse/api-client/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,11 +28,12 @@ import {
 import { Upload, X, Plus, Loader2 } from 'lucide-react';
 
 interface ActivityFormData {
+  id?: string;
   image: string;
   title: string;
   category: string;
-  startDate: Date | undefined;
-  endDate: Date | undefined;
+  startDate: Date;
+  endDate: Date;
   location: string;
   description: string;
   requiresDocumentation: boolean;
@@ -46,7 +51,7 @@ const statuses = [
 ];
 
 interface ActivityFormProps {
-  onSubmit: (data: ActivityFormData) => Promise<void>;
+  onSubmit: () => Promise<void>;
   onCancel: () => void;
   initialData?: Partial<ActivityFormData>;
 }
@@ -65,6 +70,9 @@ export function ActivityForm({
   // Get categories from API
   const { data: categoriesData, isLoading: categoriesLoading } =
     useCategoryControllerFindAllCategories();
+
+  const createActivityMutation = useActivityAdminControllerCreateActivity();
+  const updateActivityMutation = useActivityAdminControllerUpdateActivity();
 
   // Cleanup preview URLs on unmount
   useEffect(() => {
@@ -175,11 +183,48 @@ export function ActivityForm({
   };
 
   const handleFormSubmit = async (data: ActivityFormData) => {
-    if (isSubmitting) return; // Prevent double submission
+    if (isSubmitting) return;
 
     try {
       setIsSubmitting(true);
-      await onSubmit(data);
+      if (initialData?.id) {
+        await updateActivityMutation.mutateAsync({
+          id: initialData.id,
+          data: {
+            title: data.title,
+            categoryId: data.category,
+            date: data.startDate?.toISOString(),
+            startDate: data.startDate?.toISOString(),
+            endDate: data.endDate?.toISOString(),
+            description: data.description,
+            location: data.location,
+            banner: data.image,
+            requiresDocumentation: data.requiresDocumentation,
+            status: data.status,
+            requiredItems: data.requiredItems,
+            includedItems: data.includedItems,
+          },
+        });
+      } else {
+        await createActivityMutation.mutateAsync({
+          data: {
+            title: data.title,
+            categoryId: data.category,
+            date: data.startDate?.toISOString(),
+            startDate: data.startDate?.toISOString(),
+            endDate: data.endDate?.toISOString(),
+            description: data.description,
+            location: data.location,
+            banner: data.image,
+            requiresDocumentation: data.requiresDocumentation,
+            status: data.status,
+            requiredItems: data.requiredItems,
+            includedItems: data.includedItems,
+            organizerId: '', // This will be overridden by the backend
+          },
+        });
+      }
+      await onSubmit();
     } catch (error) {
       console.error('Form submission error:', error);
     } finally {

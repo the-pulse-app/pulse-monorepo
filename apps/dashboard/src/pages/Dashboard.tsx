@@ -12,7 +12,7 @@ export function Dashboard() {
   const { user, loading } = useAuth();
   const {
     data: profileData,
-    isLoading: profileLoading,
+    isPending: profilePending,
     refetch: refetchProfile,
     error: profileError,
   } = useProfileControllerGetMyProfile();
@@ -39,16 +39,14 @@ export function Dashboard() {
   }, [loading, user, navigate]);
 
   useEffect(() => {
-    if (!profileLoading && (!profileError || !profileData)) {
-      if (!profileData) {
-        if (isMobile) {
-          navigate({ to: '/onboarding' });
-        } else if (!isOnboardingOpen) {
-          setIsOnboardingOpen(true);
-        }
+    if (!profilePending && !profileData) {
+      if (isMobile) {
+        navigate({ to: '/onboarding' });
+      } else if (!isOnboardingOpen) {
+        setIsOnboardingOpen(true);
       }
     }
-  }, [profileError, profileData]);
+  }, [profilePending, profileError, profileData]);
 
   const handleOnboardingComplete = async () => {
     setIsOnboardingOpen(false);
@@ -61,7 +59,7 @@ export function Dashboard() {
     navigate({ to: '/onboarding' });
   };
 
-  if (loading || profileLoading) {
+  if (loading || profilePending) {
     return <LoadingSpinner fullScreen />;
   }
 

@@ -22,6 +22,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Separator } from '../ui/separator';
 import { Badge } from '../ui/badge';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { AlertCircle, CheckCircle } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   useProfileAdminControllerCreateOrganizer,
@@ -87,6 +89,12 @@ export function OnboardingForm({
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasExistingProfile, setHasExistingProfile] = useState(false);
+  const [error, setError] = useState<{
+    type: 'profile' | 'organization' | 'general';
+    title: string;
+    message: string;
+  } | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [formData, setFormData] = useState<OnboardingFormData>({
     userType: 'organizer',
     displayName: 'Santiago Diaz',
@@ -151,80 +159,199 @@ export function OnboardingForm({
     }
   }, [categories, formData.favoriteCategoryId]);
 
+  // Clear errors when navigating between steps
+  const clearAlerts = () => {
+    setError(null);
+    setSuccess(null);
+  };
+
   // Step 1: Handle user type selection and name input
   const handleStep1Submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.displayName.trim()) return;
+    clearAlerts();
+
+    // Validation
+    if (!formData.displayName.trim()) {
+      setError({
+        type: 'general',
+        title: 'Validation Error',
+        message: 'Please enter your display name to continue.',
+      });
+      return;
+    }
+
+    if (formData.displayName.trim().length < 2) {
+      setError({
+        type: 'general',
+        title: 'Validation Error',
+        message: 'Display name must be at least 2 characters long.',
+      });
+      return;
+    }
+
     setCurrentStep(2);
   };
 
   // Step 2A: Handle organizer form submission
   const handleOrganizerSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.organizationName?.trim()) return;
+    clearAlerts();
+
+    // Validation
+    if (!formData.organizationName?.trim()) {
+      setError({
+        type: 'organization',
+        title: 'Validation Error',
+        message: 'Please enter your organization name to continue.',
+      });
+      return;
+    }
+
+    if (formData.organizationName.trim().length < 2) {
+      setError({
+        type: 'organization',
+        title: 'Validation Error',
+        message: 'Organization name must be at least 2 characters long.',
+      });
+      return;
+    }
+
+    // Validate email format if provided
+    if (formData.organizationEmail?.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(formData.organizationEmail.trim())) {
+        setError({
+          type: 'organization',
+          title: 'Validation Error',
+          message: 'Please enter a valid email address.',
+        });
+        return;
+      }
+    }
+
+    // Validate website format if provided
+    if (formData.organizationWebsite?.trim()) {
+      try {
+        new URL(formData.organizationWebsite.trim());
+      } catch {
+        setError({
+          type: 'organization',
+          title: 'Validation Error',
+          message:
+            'Please enter a valid website URL (e.g., https://example.com).',
+        });
+        return;
+      }
+    }
+
     setCurrentStep(3);
   };
 
   // Step 2B: Handle collaborator form submission
   const handleCollaboratorSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    clearAlerts();
     setCurrentStep(3);
+  };
+
+  // Helper function to parse API error messages
+  const parseErrorMessage = (error: any): string => {
+    if (error?.response?.data?.message) {
+      return Array.isArray(error.response.data.message)
+        ? error.response.data.message.join(', ')
+        : error.response.data.message;
+    }
+    if (error?.message) {
+      return error.message;
+    }
+    return 'An unexpected error occurred. Please try again.';
   };
 
   // Step 3: Final submission
   const handleFinalSubmit = async () => {
     setIsSubmitting(true);
+    setError(null);
+    setSuccess(null);
 
     try {
-      // Step 1: Create the profile first (only if user doesn't have one)
       if (!hasExistingProfile) {
-        await createProfile({
-          data: {
-            userId: _user?.id,
-            name: formData.displayName,
-            type:
-              formData.userType === 'collaborator'
-                ? 'customer'
-                : formData.userType,
-            // TODO: Add avatar support once API client is regenerated
-          },
-        });
-      } else {
+        try {
+          await createProfile({
+            data: {
+              userId: _user?.id,
+              name: formData.displayName,
+              type:
+                formData.userType === 'collaborator'
+                  ? 'customer'
+                  : formData.userType,
+              // TODO: Add avatar support once API client is regenerated
+            },
+          });
+        } catch (profileError) {
+          console.error('Profile creation error:', profileError);
+          setError({
+            type: 'profile',
+            title: 'Profile Creation Failed',
+            message: parseErrorMessage(profileError),
+          });
+          return; // Stop execution if profile creation fails
+        }
       }
 
-      // Step 2: If organizer, create organization
       if (formData.userType === 'organizer' && formData.organizationName) {
-        // Prepare social links object, filtering out empty values
-        const socialLinks: Record<string, string> = {};
-        if (formData.organizationSocialLinks?.instagram?.trim()) {
-          socialLinks.instagram = formData.organizationSocialLinks.instagram;
-        }
-        if (formData.organizationSocialLinks?.facebook?.trim()) {
-          socialLinks.facebook = formData.organizationSocialLinks.facebook;
-        }
+        try {
+          // Prepare social links object, filtering out empty values
+          const socialLinks: Record<string, string> = {};
+          if (formData.organizationSocialLinks?.instagram?.trim()) {
+            socialLinks.instagram = formData.organizationSocialLinks.instagram;
+          }
+          if (formData.organizationSocialLinks?.facebook?.trim()) {
+            socialLinks.facebook = formData.organizationSocialLinks.facebook;
+          }
 
-        await createOrganization({
-          data: {
-            name: formData.organizationName,
-            phone: formData.organizationPhone?.trim() || undefined,
-            contactEmail: formData.organizationEmail?.trim() || undefined,
-            website: formData.organizationWebsite?.trim() || undefined,
-            address: formData.organizationAddress?.trim() || undefined,
-            description: formData.organizationDescription?.trim() || undefined,
-            socialLinks:
-              Object.keys(socialLinks).length > 0 ? socialLinks : undefined,
-            favoriteCategoryId: formData.favoriteCategoryId || undefined,
-          },
-        });
+          await createOrganization({
+            data: {
+              name: formData.organizationName,
+              phone: formData.organizationPhone?.trim() || undefined,
+              contactEmail: formData.organizationEmail?.trim() || undefined,
+              website: formData.organizationWebsite?.trim() || undefined,
+              address: formData.organizationAddress?.trim() || undefined,
+              description:
+                formData.organizationDescription?.trim() || undefined,
+              socialLinks:
+                Object.keys(socialLinks).length > 0 ? socialLinks : undefined,
+              favoriteCategoryId: formData.favoriteCategoryId || undefined,
+            },
+          });
+          setSuccess('Organization created successfully!');
+        } catch (orgError) {
+          console.error('Organization creation error:', orgError);
+          setError({
+            type: 'organization',
+            title: 'Organization Creation Failed',
+            message: parseErrorMessage(orgError),
+          });
+          return; // Stop execution if organization creation fails
+        }
       }
 
-      if (onComplete) {
-        onComplete();
-      }
+      // Success - show final success message and complete onboarding
+      setSuccess('Account setup completed successfully!');
+
+      // Small delay to show success message before completing
+      setTimeout(() => {
+        if (onComplete) {
+          onComplete();
+        }
+      }, 1500);
     } catch (error) {
-      console.error('Error during onboarding:', error);
-      // TODO: Add proper error handling with toast notifications
-      alert('There was an error setting up your account. Please try again.');
+      console.error('Unexpected error during onboarding:', error);
+      setError({
+        type: 'general',
+        title: 'Setup Failed',
+        message:
+          'An unexpected error occurred while setting up your account. Please try again.',
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -240,6 +367,24 @@ export function OnboardingForm({
         <Progress value={progress} className="mt-4" />
       </CardHeader>
       <CardContent className="space-y-6">
+        {/* Error Alert */}
+        {error && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>{error.title}</AlertTitle>
+            <AlertDescription>{error.message}</AlertDescription>
+          </Alert>
+        )}
+
+        {/* Success Alert */}
+        {success && (
+          <Alert className="border-green-400 text-green-400">
+            <CheckCircle className="h-4 w-4" />
+            <AlertTitle>Success</AlertTitle>
+            <AlertDescription>{success}</AlertDescription>
+          </Alert>
+        )}
+
         {/* Step 1: User Profile Setup */}
         {currentStep === 1 && (
           <form onSubmit={handleStep1Submit} className="space-y-6">
