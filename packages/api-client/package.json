@@ -20,6 +20,7 @@
   ],
   "scripts": {
     "build": "tsup",
+    "build:cloudflare": "tsup",
     "clean": "rm -rf dist"
   },
   "dependencies": {
