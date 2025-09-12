@@ -20,6 +20,15 @@ export class UpdateActivityRequestDto {
   categoryId?: string;
 
   @ApiProperty({
+    description: 'Activity title',
+    example: 'Maratón de Buenos Aires 2024',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  title?: string;
+
+  @ApiProperty({
     description: 'Activity date',
     example: '2024-06-15T10:00:00.000Z',
     required: false,
@@ -84,6 +93,22 @@ export class UpdateActivityRequestDto {
   @IsBoolean()
   @IsOptional()
   requiresDocumentation?: boolean;
+
+  @ApiProperty({
+    description: 'Required items for the activity',
+    example: ['Passport', 'Medical certificate', 'Sports shoes'],
+    required: false,
+  })
+  @IsOptional()
+  requiredItems?: string[];
+
+  @ApiProperty({
+    description: 'Items included in the activity',
+    example: ['Transportation', 'Meals', 'Equipment rental'],
+    required: false,
+  })
+  @IsOptional()
+  includedItems?: string[];
 
   @ApiProperty({
     description: 'Activity status',

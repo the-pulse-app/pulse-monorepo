@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ActivityController } from '@/activity/presentation/controllers/activity.api.controller';
+import { ActivityAdminController } from '@/activity/presentation/controllers/activity.admin.controller';
 import { CreateActivityUseCase } from '@/activity/application/use-cases/create-activity.use-case';
 import { FindActivityUseCase } from '@/activity/application/use-cases/find-activity.use-case';
 import { UpdateActivityUseCase } from '@/activity/application/use-cases/update-activity.use-case';
@@ -13,7 +14,7 @@ import { SupabaseModule } from '@/supabase/supabase.module';
 
 @Module({
   imports: [PrismaModule, AuthModule, SupabaseModule],
-  controllers: [ActivityController],
+  controllers: [ActivityController, ActivityAdminController],
   providers: [
     // Use Cases
     CreateActivityUseCase,

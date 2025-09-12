@@ -17,6 +17,7 @@ export class CreateActivityUseCase {
     const {
       organizerId,
       categoryId,
+      title,
       date,
       description,
       banner,
@@ -24,6 +25,8 @@ export class CreateActivityUseCase {
       startDate,
       endDate,
       requiresDocumentation,
+      requiredItems,
+      includedItems,
       status,
       badge,
     } = createActivityDto;
@@ -43,6 +46,7 @@ export class CreateActivityUseCase {
     const savedActivity = await this.activityRepository.save({
       organizer: { connect: { id: organizerId } },
       category: { connect: { id: categoryId } },
+      title,
       date,
       description,
       banner,
@@ -50,6 +54,8 @@ export class CreateActivityUseCase {
       startDate,
       endDate,
       requiresDocumentation: requiresDocumentation || false,
+      requiredItems: requiredItems || undefined,
+      includedItems: includedItems || undefined,
       status,
       badge,
     });

@@ -150,6 +150,7 @@ model Activity {
   id                    String   @id @default(uuid()) @db.Uuid
   organizerId           String   @map("organizer_id") @db.Uuid
   categoryId            String   @map("category_id") @db.Uuid
+  title                 String
   date                  DateTime
   description           String?
   banner                String?
@@ -159,6 +160,8 @@ model Activity {
   requiresDocumentation Boolean  @default(false) @map("requires_documentation")
   status                String
   badge                 String?
+  requiredItems         Json?    @map("required_items")
+  includedItems         Json?    @map("included_items")
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
 

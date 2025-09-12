@@ -32,7 +32,7 @@ import { RolesGuard } from '@/auth/guards/roles.guard';
 
 @ApiTags('Admin - Organizations')
 @ApiBearerAuth()
-@Controller('organizations/admin')
+@Controller('organizations-admin')
 @UseGuards(SupabaseAuthGuard)
 export class OrganizationController {
   constructor(

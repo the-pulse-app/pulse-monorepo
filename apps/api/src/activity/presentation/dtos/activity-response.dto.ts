@@ -20,6 +20,12 @@ export class ActivityResponseDto {
   categoryId: string;
 
   @ApiProperty({
+    description: 'Activity title',
+    example: 'Maratón de Buenos Aires 2024',
+  })
+  title: string;
+
+  @ApiProperty({
     description: 'Activity date',
     example: '2024-06-15T10:00:00.000Z',
   })
@@ -63,6 +69,20 @@ export class ActivityResponseDto {
     example: false,
   })
   requiresDocumentation: boolean;
+
+  @ApiProperty({
+    description: 'Required items for the activity',
+    example: ['Passport', 'Medical certificate', 'Sports shoes'],
+    required: false,
+  })
+  requiredItems: string[] | null;
+
+  @ApiProperty({
+    description: 'Items included in the activity',
+    example: ['Transportation', 'Meals', 'Equipment rental'],
+    required: false,
+  })
+  includedItems: string[] | null;
 
   @ApiProperty({
     description: 'Activity status',
