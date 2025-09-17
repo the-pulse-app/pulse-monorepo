@@ -69,9 +69,9 @@ export function MissionSection() {
   return (
     <div className="text-white relative">
       {/* Section content without background */}
-      <div className="relative z-10 flex items-center justify-between px-6 max-w-7xl mx-auto">
+      <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between px-4 lg:px-6 max-w-7xl mx-auto">
         {/* Left Side - Text Content */}
-        <div className="flex-1 max-w-2xl pr-12">
+        <div className="w-full lg:flex-1 lg:max-w-2xl lg:pr-12 text-center lg:text-left mb-8 lg:mb-0">
           <div
             className={`transition-all duration-500 ${isTransitioning ? 'opacity-0 transform translate-x-8' : 'opacity-100 transform translate-x-0'}`}
           >
@@ -79,8 +79,8 @@ export function MissionSection() {
               className="text-6xl font-bold mb-8 uppercase"
               style={{
                 fontFamily: "'Montserrat', 'Futura PT', sans-serif",
-                fontSize: '64px',
-                lineHeight: '82px',
+                fontSize: 'clamp(28px, 7vw, 64px)',
+                lineHeight: 'clamp(32px, 8vw, 82px)',
               }}
             >
               <span className="text-white">{currentData.title} </span>
@@ -100,19 +100,6 @@ export function MissionSection() {
               {currentData.description}
             </p>
           </div>
-
-          {/* Carousel Indicators */}
-          <div className="flex space-x-2 mt-8">
-            {carouselData.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentSlide(index)}
-                className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                  index === currentSlide ? 'bg-[#CDDC2A]' : 'bg-white/30'
-                }`}
-              />
-            ))}
-          </div>
         </div>
 
         {/* Right Side - Phone Mockup Carousel */}
@@ -130,7 +117,7 @@ export function MissionSection() {
                   <img
                     src={slide.image}
                     alt={slide.alt}
-                    className="h-full w-auto object-contain max-h-[800px]"
+                    className="h-full w-auto object-contain max-h-[550px] md:max-h-[800px]"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none';
                       const fallback = document.createElement('div');
@@ -145,6 +132,19 @@ export function MissionSection() {
               ))}
             </div>
           </div>
+        </div>
+
+        {/* Carousel Indicators */}
+        <div className="flex space-x-2 mt-8 md:hidden">
+          {carouselData.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentSlide(index)}
+              className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                index === currentSlide ? 'bg-[#CDDC2A]' : 'bg-white/30'
+              }`}
+            />
+          ))}
         </div>
       </div>
 

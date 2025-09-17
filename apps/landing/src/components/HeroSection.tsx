@@ -1,6 +1,6 @@
 export function HeroSection() {
   return (
-    <div className="min-h-[60vh] text-white relative">
+    <div className="min-h-screen md:min-h-[60vh] text-white relative">
       {/* Navigation */}
       <nav className="relative z-10 flex items-center justify-between px-6 py-16 max-w-7xl mx-auto">
         {/* Logo */}
@@ -8,8 +8,7 @@ export function HeroSection() {
           <img
             src="/logo.svg"
             alt="Pulse Logo"
-            className="w-auto"
-            style={{ height: '32px', width: 'auto' }}
+            className="h-6 sm:h-7 lg:h-8 w-auto"
           />
         </div>
 
@@ -32,10 +31,10 @@ export function HeroSection() {
         </div> */}
 
         {/* Navigation Links */}
-        <div className="flex items-center space-x-8 px-10">
+        <div className="flex items-center space-x-2 lg:space-x-8 px-2 lg:px-10">
           <a
             href="#"
-            className="text-white hover:text-[#CDDC2A] transition-colors"
+            className="hidden lg:block text-white hover:text-[#CDDC2A] transition-colors"
             style={{
               fontFamily: "'Inter', sans-serif",
               fontSize: '16px',
@@ -49,7 +48,7 @@ export function HeroSection() {
             href="https://dashboard.thepulseapp.com.ar"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-white hover:text-[#CDDC2A] transition-colors"
+            className="hidden lg:block text-white hover:text-[#CDDC2A] transition-colors"
             style={{
               fontFamily: "'Inter', sans-serif",
               fontSize: '16px',
@@ -60,7 +59,7 @@ export function HeroSection() {
             Acceso colaborador
           </a>
           <button
-            className="text-black px-6 py-2 rounded-full font-bold hover:opacity-90 transition-all"
+            className="text-black px-4 lg:px-6 py-2 rounded-full font-bold hover:opacity-90 transition-all text-xs lg:text-sm"
             style={{
               background: '#D5FF2C',
               fontFamily: "'Montserrat', 'Futura PT', sans-serif",
@@ -74,38 +73,23 @@ export function HeroSection() {
       </nav>
 
       {/* Hero Content */}
-      <div className="relative z-10 flex items-center justify-between px-6 max-w-7xl mx-auto mt-18">
+      <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between px-6 max-w-7xl mx-auto mt-8 lg:mt-18">
         {/* Left Side - Text Content */}
-        <div className="flex-1 max-w-2xl">
-          <h1
-            className="text-6xl font-bold leading-tight mb-8 uppercase"
-            style={{
-              fontFamily: "'Montserrat', 'Futura PT', sans-serif",
-              fontSize: '64px',
-              lineHeight: '82px',
-            }}
-          >
+        <div className="w-full lg:flex-1 lg:max-w-2xl text-center lg:text-left mb-8 lg:mb-0">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-8 uppercase font-futura">
             <div className="text-white">DESCUBRÍ TU</div>
             <div className="text-white">PRÓXIMA</div>
             <div className="text-[#CDDC2A]">AVENTURA</div>
           </h1>
 
-          <button
-            className="text-black px-8 py-4 rounded-full font-bold text-lg hover:opacity-90 transition-all uppercase"
-            style={{
-              background: '#D5FF2C',
-              fontFamily: "'Montserrat', 'Futura PT', sans-serif",
-              fontSize: '16px',
-              boxShadow: '0px 2px 10px rgba(101, 100, 219, 0.33)',
-            }}
-          >
+          <button className="text-black px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-sm sm:text-base lg:text-lg hover:opacity-90 transition-all uppercase bg-cta font-futura shadow-lg">
             UNITE A LA LISTA DE ESPERA
           </button>
         </div>
 
         {/* Right Side - Image */}
-        <div className="flex-1 flex justify-end">
-          <div className="w-full max-w-2xl h-96 bg-gray-300 rounded-3xl overflow-hidden relative">
+        <div className="w-full lg:flex-1 flex justify-center lg:justify-end z-1">
+          <div className="w-full max-w-sm lg:max-w-2xl h-64 lg:h-96 bg-gray-300 rounded-3xl overflow-hidden relative">
             {/* Hero running blur image */}
             <img
               src="/hero-running-blur.png"
@@ -125,9 +109,6 @@ export function HeroSection() {
           </div>
         </div>
       </div>
-
-      {/* Additional decorative elements */}
-      <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-black/50 to-transparent" />
     </div>
   );
 }
