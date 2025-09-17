@@ -4,9 +4,9 @@ interface HeroSectionProps {
 
 export function HeroSection({ onCtaClick }: HeroSectionProps) {
   return (
-    <div className="min-h-screen md:min-h-[60vh] text-white relative">
+    <div className="min-h-screen md:min-h-[60vh] text-white relative md:mb-40">
       {/* Navigation */}
-      <nav className="relative z-10 flex items-center justify-between px-6 py-16 max-w-7xl mx-auto">
+      <nav className="relative z-10 flex items-center justify-between px-6 py-16 max-w-7xl mx-auto ">
         {/* Logo */}
         <div className="flex items-center">
           <img
