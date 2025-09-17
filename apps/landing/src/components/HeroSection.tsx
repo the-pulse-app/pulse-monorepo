@@ -1,8 +1,8 @@
 export function HeroSection() {
   return (
-    <div className="min-h-[55vh] text-white relative border-b-2 border-red-500">
+    <div className="min-h-[60vh] text-white relative">
       {/* Navigation */}
-      <nav className="relative z-10 flex items-center justify-between px-6 py-20 max-w-7xl mx-auto">
+      <nav className="relative z-10 flex items-center justify-between px-6 py-16 max-w-7xl mx-auto">
         {/* Logo */}
         <div className="flex items-center">
           <img
@@ -46,7 +46,9 @@ export function HeroSection() {
             Explorar eventos
           </a>
           <a
-            href="#"
+            href="https://dashboard.thepulseapp.com.ar"
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-white hover:text-[#CDDC2A] transition-colors"
             style={{
               fontFamily: "'Inter', sans-serif",
@@ -72,7 +74,7 @@ export function HeroSection() {
       </nav>
 
       {/* Hero Content */}
-      <div className="relative z-10 flex items-center justify-between px-6 max-w-7xl mx-auto mt-24">
+      <div className="relative z-10 flex items-center justify-between px-6 max-w-7xl mx-auto mt-18">
         {/* Left Side - Text Content */}
         <div className="flex-1 max-w-2xl">
           <h1
@@ -94,10 +96,10 @@ export function HeroSection() {
               background: '#D5FF2C',
               fontFamily: "'Montserrat', 'Futura PT', sans-serif",
               fontSize: '16px',
-              boxShadow: '0px 2px 10px rgba(101, 100, 219, 0.52)',
+              boxShadow: '0px 2px 10px rgba(101, 100, 219, 0.33)',
             }}
           >
-            DESCARGA LA APP
+            UNITE A LA LISTA DE ESPERA
           </button>
         </div>
 

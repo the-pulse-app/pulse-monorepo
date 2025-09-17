@@ -2,10 +2,33 @@ import { Lightbulb, RotateCcw, TrendingUp } from 'lucide-react';
 
 export function BenefitsSection() {
   return (
-    <div className="min-h-screen text-white relative border-b-2 border-green-500">
+    <div className="text-white relative py-40">
       {/* Section content without background */}
+      <div className="text-center w-[100vw] flex flex-col items-center justify-center mb-20">
+        <h2
+          className="text-5xl font-bold mb-6 uppercase"
+          style={{
+            fontFamily: "'Montserrat', 'Futura PT', sans-serif",
+            fontSize: '48px',
+            lineHeight: '58px',
+          }}
+        >
+          Transforma tus experiencias en valor
+        </h2>
+        <p
+          className="text-xl text-white/90"
+          style={{
+            fontFamily: "'Inter', sans-serif",
+            fontSize: '20px',
+            lineHeight: '24px',
+            fontWeight: '400',
+          }}
+        >
+          Pulse conecta experiencias y comunidad en un solo lugar.
+        </p>
+      </div>
 
-      <div className="relative z-10 flex items-center justify-center px-6 py-20 max-w-7xl mx-auto min-h-screen">
+      <div className="relative z-10 flex items-center justify-center px-6 max-w-7xl mx-auto">
         {/* Benefits Grid - Horizontal Layout */}
         <div className="flex flex-row justify-between items-start gap-16 w-full max-w-6xl">
           {/* FACILIDAD */}
