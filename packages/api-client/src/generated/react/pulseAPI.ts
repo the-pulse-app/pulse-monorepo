@@ -36,6 +36,7 @@ import type {
   ErrorResponseDto,
   OrganizationSerializer,
   ProfileSerializer,
+  SubscribeToWaitlistDto,
   UpdateActivityRequestDto,
   UpdateActivityResponseDto,
   UpdateCategoryRequestDto,
@@ -106,6 +107,65 @@ export function useAppControllerGetStatus<TData = Awaited<ReturnType<typeof appC
 
 
 
+export const appControllerSubscribeToWaitlist = (
+    subscribeToWaitlistDto: SubscribeToWaitlistDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<null>(
+      {url: `/waitlist/subscribe`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: subscribeToWaitlistDto, signal
+    },
+      );
+    }
+  
+
+
+export const getAppControllerSubscribeToWaitlistMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof appControllerSubscribeToWaitlist>>, TError,{data: SubscribeToWaitlistDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof appControllerSubscribeToWaitlist>>, TError,{data: SubscribeToWaitlistDto}, TContext> => {
+
+const mutationKey = ['appControllerSubscribeToWaitlist'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof appControllerSubscribeToWaitlist>>, {data: SubscribeToWaitlistDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  appControllerSubscribeToWaitlist(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AppControllerSubscribeToWaitlistMutationResult = NonNullable<Awaited<ReturnType<typeof appControllerSubscribeToWaitlist>>>
+    export type AppControllerSubscribeToWaitlistMutationBody = SubscribeToWaitlistDto
+    export type AppControllerSubscribeToWaitlistMutationError = unknown
+
+    export const useAppControllerSubscribeToWaitlist = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof appControllerSubscribeToWaitlist>>, TError,{data: SubscribeToWaitlistDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof appControllerSubscribeToWaitlist>>,
+        TError,
+        {data: SubscribeToWaitlistDto},
+        TContext
+      > => {
+
+      const mutationOptions = getAppControllerSubscribeToWaitlistMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
 /**
  * @summary Create a new user profile
  */

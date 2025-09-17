@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import './index.css';
 import App from './App.tsx';
+import { initApi } from '@pulse/api-client';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -12,6 +13,10 @@ const queryClient = new QueryClient({
       gcTime: 10 * 60 * 1000, // 10 minutes
     },
   },
+});
+
+initApi({
+  baseURL: 'https://pulse-monorepo-567909891624.europe-west1.run.app',
 });
 
 createRoot(document.getElementById('root')!).render(

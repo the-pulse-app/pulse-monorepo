@@ -1,4 +1,8 @@
-export function HeroSection() {
+interface HeroSectionProps {
+  onCtaClick: (title: string) => void;
+}
+
+export function HeroSection({ onCtaClick }: HeroSectionProps) {
   return (
     <div className="min-h-screen md:min-h-[60vh] text-white relative">
       {/* Navigation */}
@@ -37,7 +41,6 @@ export function HeroSection() {
             className="hidden lg:block text-white hover:text-[#CDDC2A] transition-colors"
             style={{
               fontFamily: "'Inter', sans-serif",
-              fontSize: '16px',
               lineHeight: '19px',
               fontWeight: '700',
             }}
@@ -48,7 +51,7 @@ export function HeroSection() {
             href="https://dashboard.thepulseapp.com.ar"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden lg:block text-white hover:text-[#CDDC2A] transition-colors"
+            className="text-white hover:text-[#CDDC2A] transition-colors"
             style={{
               fontFamily: "'Inter', sans-serif",
               fontSize: '16px',
@@ -59,7 +62,8 @@ export function HeroSection() {
             Acceso colaborador
           </a>
           <button
-            className="text-black px-4 lg:px-6 py-2 rounded-full font-bold hover:opacity-90 transition-all text-xs lg:text-sm"
+            onClick={() => onCtaClick('Unirse a Pulse')}
+            className="hidden lg:block text-black px-4 lg:px-6 py-2 rounded-full font-bold hover:opacity-90 transition-all text-xs lg:text-sm"
             style={{
               background: '#D5FF2C',
               fontFamily: "'Montserrat', 'Futura PT', sans-serif",
@@ -82,7 +86,10 @@ export function HeroSection() {
             <div className="text-[#CDDC2A]">AVENTURA</div>
           </h1>
 
-          <button className="text-black px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-sm sm:text-base lg:text-lg hover:opacity-90 transition-all uppercase bg-cta font-futura shadow-lg">
+          <button
+            onClick={() => onCtaClick('Lista de Espera')}
+            className="text-black px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-sm sm:text-base lg:text-lg hover:opacity-90 transition-all uppercase bg-cta font-futura shadow-lg"
+          >
             UNITE A LA LISTA DE ESPERA
           </button>
         </div>

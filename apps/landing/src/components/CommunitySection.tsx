@@ -1,4 +1,8 @@
-export function CommunitySection() {
+interface CommunitySectionProps {
+  onCtaClick: (title: string) => void;
+}
+
+export function CommunitySection({ onCtaClick }: CommunitySectionProps) {
   return (
     <div className="text-white relative overflow-hidden">
       {/* Background Image - Mobile only */}
@@ -79,6 +83,7 @@ export function CommunitySection() {
             </p>
 
             <button
+              onClick={() => onCtaClick('Lista de Espera')}
               className="text-black px-6 py-3 md:px-10 md:py-4 rounded-full font-bold text-base md:text-lg hover:opacity-90 transition-all transform hover:scale-105 uppercase"
               style={{
                 background: '#D5FF2C',
@@ -86,7 +91,7 @@ export function CommunitySection() {
                 boxShadow: '0px 2px 10px rgba(101, 100, 219, 0.32)',
               }}
             >
-              UNITE A LA LISTA DE ESPERA{' '}
+              UNITE A LA LISTA DE ESPERA
             </button>
           </div>
         </div>

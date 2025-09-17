@@ -31,7 +31,11 @@ const carouselData = [
   },
 ];
 
-export function MissionSection() {
+interface MissionSectionProps {
+  onCtaClick: (title: string) => void;
+}
+
+export function MissionSection({ onCtaClick }: MissionSectionProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
 

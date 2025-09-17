@@ -21,6 +21,7 @@ import type {
   EmailAuthDto,
   OrganizationSerializer,
   ProfileSerializer,
+  SubscribeToWaitlistDto,
   UpdateActivityRequestDto,
   UpdateActivityResponseDto,
   UpdateCategoryRequestDto,
@@ -35,6 +36,17 @@ const appControllerGetStatus = (
  ) => {
       return client<null>(
       {url: `/health`, method: 'GET'
+    },
+      );
+    }
+  
+const appControllerSubscribeToWaitlist = (
+    subscribeToWaitlistDto: SubscribeToWaitlistDto,
+ ) => {
+      return client<null>(
+      {url: `/waitlist/subscribe`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: subscribeToWaitlistDto
     },
       );
     }
@@ -377,8 +389,9 @@ const activityAdminControllerDeleteActivity = (
       );
     }
   
-return {appControllerGetStatus,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetProfileByUserId,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity}};
+return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetProfileByUserId,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity}};
 export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
+export type AppControllerSubscribeToWaitlistResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerSubscribeToWaitlist']>>>
 export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
 export type ProfileControllerGetMyProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerGetMyProfile']>>>
 export type ProfileAdminControllerCreateOrganizerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerCreateOrganizer']>>>

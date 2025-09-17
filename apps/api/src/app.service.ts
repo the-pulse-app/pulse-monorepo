@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ConflictException } from '@nestjs/common';
 import { PrismaService } from './prisma/prisma.service';
 
 @Injectable()
@@ -9,8 +9,27 @@ export class AppService {
     return {
       date: new Date(),
       status: 'ok',
-      dashboardUrl: process.env.DASHBOARD_URL, 
+      dashboardUrl: process.env.DASHBOARD_URL,
       apiUrl: process.env.API_URL,
     };
+  }
+
+  async subscribeToWaitlist(email: string) {
+    try {
+      const waitlistEntry = await this.prisma.waitlist.create({
+        data: { email },
+      });
+
+      return {
+        message: 'Successfully subscribed to waitlist',
+        email: waitlistEntry.email,
+        subscribedAt: waitlistEntry.createdAt,
+      };
+    } catch (error) {
+      if (error.code === 'P2002') {
+        throw new ConflictException('Email is already subscribed to waitlist');
+      }
+      throw error;
+    }
   }
 }

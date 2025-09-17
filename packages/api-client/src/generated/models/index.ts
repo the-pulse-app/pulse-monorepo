@@ -48,6 +48,7 @@ export * from './organizationSerializerSocialLinks';
 export * from './organizationSerializerStatus';
 export * from './profileSerializer';
 export * from './profileSerializerType';
+export * from './subscribeToWaitlistDto';
 export * from './updateActivityRequestDto';
 export * from './updateActivityRequestDtoStatus';
 export * from './updateActivityResponseDto';
