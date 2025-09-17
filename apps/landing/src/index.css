@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+/* Tailwind v4 Configuration */
+@theme {
+  /* Custom Colors */
+  --color-primary: #cddc2a;
+  --color-cta: #d5ff2c;
+
+  /* Custom Font Families */
+  --font-family-futura: 'Montserrat', 'Futura PT', sans-serif;
+  --font-family-inter: 'Inter', sans-serif;
+  --font-family-jakarta: 'Plus Jakarta Sans', sans-serif;
+}
+
+:root {
+  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #000000;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Legacy CSS variables for compatibility */
+  --primary-color: #cddc2a;
+  --cta-color: #d5ff2c;
+  --primary-rgb: 205, 220, 42;
+  --cta-rgb: 213, 255, 44;
+}
+
+/* Utility classes for brand colors */
+.text-primary {
+  color: var(--primary-color);
+}
+
+.bg-primary {
+  background-color: var(--primary-color);
+}
+
+.text-cta {
+  color: var(--cta-color);
+}
+
+.bg-cta {
+  background-color: var(--cta-color);
+}
+
+a {
+  font-weight: 500;
+  color: inherit;
+  text-decoration: none;
+}
+a:hover {
+  color: inherit;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #000000;
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+}
+
+/* Removed default button styles that override component styles */
+
+/* Force dark theme - no light mode */
+html,
+body,
+#root {
+  background-color: #000000 !important;
+}
