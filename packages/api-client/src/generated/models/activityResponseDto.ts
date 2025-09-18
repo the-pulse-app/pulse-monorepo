@@ -54,6 +54,8 @@ export interface ActivityResponseDto {
   organizer: ActivityResponseDtoOrganizer;
   /** Activity category */
   category: ActivityResponseDtoCategory;
+  /** Whether the activity is highlighted */
+  highlighted: boolean;
   /** Available sellables for this activity */
   sellables: ActivityResponseDtoSellablesItem[];
 }
