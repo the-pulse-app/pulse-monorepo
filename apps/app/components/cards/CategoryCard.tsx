@@ -4,7 +4,7 @@ import { Text } from '../../design-system';
 
 interface CategoryCardProps {
   category: {
-    id: number;
+    id: string;
     title: string;
     image: string;
   };

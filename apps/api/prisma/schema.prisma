@@ -39,6 +39,7 @@ model AuthUser {
   profiles UserProfile[]
 
   @@map("auth_users_view")
+
 }
 
 model UserProfile {
@@ -54,6 +55,7 @@ model UserProfile {
   updatedAt DateTime          @default(now()) @updatedAt @map("updated_at")
 
   user AuthUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
 
   // Relations (userId references auth.users.id but without foreign key constraint)
   memberships      Membership[]
@@ -84,6 +86,7 @@ model Organization {
   owner UserProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
   @@map("organizations")
+  // Activity Activity[]
 }
 
 model Order {
@@ -146,15 +149,30 @@ model Category {
   @@map("categories")
 }
 
+model Location {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String?
+  address   String
+  latitude  Float
+  longitude Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  activities Activity[]
+  @@map("locations")
+}
+
 model Activity {
   id                    String   @id @default(uuid()) @db.Uuid
   organizerId           String   @map("organizer_id") @db.Uuid
+  // organizationId        String   @map("organization_id") @db.Uuid
   categoryId            String   @map("category_id") @db.Uuid
+  locationId            String?  @map("location_id") @db.Uuid
   title                 String
   date                  DateTime
   description           String?
   banner                String?
-  location              String?
   startDate             DateTime @map("start_date")
   endDate               DateTime @map("end_date")
   requiresDocumentation Boolean  @default(false) @map("requires_documentation")
@@ -164,10 +182,13 @@ model Activity {
   includedItems         Json?    @map("included_items")
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
+  highlighted           Boolean  @default(false) @map("highlighted")
 
   // Relations
+  // organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   organizer UserProfile @relation(fields: [organizerId], references: [id], onDelete: Cascade)
   category  Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  location  Location?   @relation(fields: [locationId], references: [id], onDelete: SetNull)
   sellables Sellable[]
 
   @@map("activities")

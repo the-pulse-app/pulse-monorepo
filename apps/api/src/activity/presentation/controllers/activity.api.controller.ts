@@ -79,8 +79,16 @@ export class ActivityController {
     description: 'Upcoming activities retrieved successfully',
     type: ActivityListResponseDto,
   })
-  async findUpcomingActivities(): Promise<ActivityListResponseDto> {
-    const result = await this.findActivityUseCase.findUpcoming();
+  @ApiQuery({
+    name: 'highlighted',
+    required: false,
+    description: 'Filter by highlighted',
+    type: Boolean,
+  })
+  async findUpcomingActivities(
+    @Query('highlighted') highlighted?: boolean,
+  ): Promise<ActivityListResponseDto> {
+    const result = await this.findActivityUseCase.findUpcoming(highlighted);
     return ActivitySerializer.toListResponseDto(result.activities);
   }
 

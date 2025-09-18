@@ -27,6 +27,13 @@ import {
 } from '@/components/ui/image-crop';
 import { Upload, X, Plus, Loader2 } from 'lucide-react';
 
+interface LocationData {
+  name?: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+}
+
 interface ActivityFormData {
   id?: string;
   image: string;
@@ -34,7 +41,7 @@ interface ActivityFormData {
   category: string;
   startDate: Date;
   endDate: Date;
-  location: string;
+  location?: LocationData;
   description: string;
   requiresDocumentation: boolean;
   status: string;
@@ -102,7 +109,7 @@ export function ActivityForm({
       category: initialData?.category || '',
       startDate: initialData?.startDate,
       endDate: initialData?.endDate,
-      location: initialData?.location || '',
+      location: initialData?.location,
       description: initialData?.description || '',
       requiresDocumentation: initialData?.requiresDocumentation || false,
       status: initialData?.status || 'draft',
@@ -455,8 +462,22 @@ export function ActivityForm({
               rules={{ required: 'La ubicación es requerida' }}
               render={({ field }) => (
                 <LocationPicker
-                  value={field.value}
-                  onChange={field.onChange}
+                  value={field.value?.address || ''}
+                  onChange={(address) => {
+                    // This is called when user types, we only update address if we have full location data
+                  }}
+                  onLocationChange={(location) => {
+                    if (location) {
+                      field.onChange({
+                        name: location.display_name.split(',')[0], // Use first part as name
+                        address: location.display_name,
+                        latitude: parseFloat(location.lat),
+                        longitude: parseFloat(location.lon),
+                      });
+                    } else {
+                      field.onChange(undefined);
+                    }
+                  }}
                   placeholder="Buscar ubicación..."
                   id="location"
                   disabled={isSubmitting}

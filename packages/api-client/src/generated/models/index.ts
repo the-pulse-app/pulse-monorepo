@@ -7,6 +7,7 @@
 
 export * from './activityControllerFindActivitiesParams';
 export * from './activityControllerFindActivitiesStatus';
+export * from './activityControllerFindUpcomingActivitiesParams';
 export * from './activityListResponseDto';
 export * from './activityResponseDto';
 export * from './activityResponseDtoBadge';
@@ -43,6 +44,10 @@ export * from './createProfileDtoType';
 export * from './deleteActivityResponseDto';
 export * from './emailAuthDto';
 export * from './errorResponseDto';
+export * from './locationDto';
+export * from './locationDtoName';
+export * from './locationResponseDto';
+export * from './locationResponseDtoName';
 export * from './organizationSerializer';
 export * from './organizationSerializerSocialLinks';
 export * from './organizationSerializerStatus';

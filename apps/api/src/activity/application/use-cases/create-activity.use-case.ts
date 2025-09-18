@@ -46,11 +46,20 @@ export class CreateActivityUseCase {
     const savedActivity = await this.activityRepository.save({
       organizer: { connect: { id: organizerId } },
       category: { connect: { id: categoryId } },
+      location: location
+        ? {
+            create: {
+              name: location.name,
+              address: location.address,
+              latitude: location.latitude,
+              longitude: location.longitude,
+            },
+          }
+        : undefined,
       title,
       date,
       description,
       banner,
-      location,
       startDate,
       endDate,
       requiresDocumentation: requiresDocumentation || false,

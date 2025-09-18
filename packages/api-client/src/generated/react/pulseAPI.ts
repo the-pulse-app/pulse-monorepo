@@ -20,6 +20,7 @@ import type {
 
 import type {
   ActivityControllerFindActivitiesParams,
+  ActivityControllerFindUpcomingActivitiesParams,
   ActivityListResponseDto,
   ActivityResponseDto,
   AuthUserResponseDto,
@@ -1395,33 +1396,34 @@ export function useActivityControllerFindActivities<TData = Awaited<ReturnType<t
  * @summary Get upcoming activities
  */
 export const activityControllerFindUpcomingActivities = (
-    
+    params?: ActivityControllerFindUpcomingActivitiesParams,
  signal?: AbortSignal
 ) => {
       
       
       return client<ActivityListResponseDto>(
-      {url: `/activities/upcoming`, method: 'GET', signal
+      {url: `/activities/upcoming`, method: 'GET',
+        params, signal
     },
       );
     }
   
 
-export const getActivityControllerFindUpcomingActivitiesQueryKey = () => {
-    return [`/activities/upcoming`] as const;
+export const getActivityControllerFindUpcomingActivitiesQueryKey = (params?: ActivityControllerFindUpcomingActivitiesParams,) => {
+    return [`/activities/upcoming`, ...(params ? [params]: [])] as const;
     }
 
     
-export const getActivityControllerFindUpcomingActivitiesQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError, TData>, }
+export const getActivityControllerFindUpcomingActivitiesQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError = unknown>(params?: ActivityControllerFindUpcomingActivitiesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError, TData>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getActivityControllerFindUpcomingActivitiesQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getActivityControllerFindUpcomingActivitiesQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>> = ({ signal }) => activityControllerFindUpcomingActivities(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>> = ({ signal }) => activityControllerFindUpcomingActivities(params, signal);
 
       
 
@@ -1439,11 +1441,11 @@ export type ActivityControllerFindUpcomingActivitiesQueryError = unknown
  */
 
 export function useActivityControllerFindUpcomingActivities<TData = Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError, TData>, }
+ params?: ActivityControllerFindUpcomingActivitiesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindUpcomingActivities>>, TError, TData>, }
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getActivityControllerFindUpcomingActivitiesQueryOptions(options)
+  const queryOptions = getActivityControllerFindUpcomingActivitiesQueryOptions(params,options)
 
   const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

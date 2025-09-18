@@ -6,7 +6,7 @@
  */
 import type { ActivityResponseDtoDescription } from './activityResponseDtoDescription';
 import type { ActivityResponseDtoBanner } from './activityResponseDtoBanner';
-import type { ActivityResponseDtoLocation } from './activityResponseDtoLocation';
+import type { LocationResponseDto } from './locationResponseDto';
 import type { ActivityResponseDtoRequiredItems } from './activityResponseDtoRequiredItems';
 import type { ActivityResponseDtoIncludedItems } from './activityResponseDtoIncludedItems';
 import type { ActivityResponseDtoStatus } from './activityResponseDtoStatus';
@@ -31,7 +31,7 @@ export interface ActivityResponseDto {
   /** Activity banner image URL */
   banner?: ActivityResponseDtoBanner;
   /** Activity location */
-  location?: ActivityResponseDtoLocation;
+  location?: LocationResponseDto;
   /** Activity start date and time */
   startDate: string;
   /** Activity end date and time */

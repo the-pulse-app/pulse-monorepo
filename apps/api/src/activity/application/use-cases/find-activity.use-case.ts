@@ -48,8 +48,8 @@ export class FindActivityUseCase {
     return { activities };
   }
 
-  async findUpcoming(): Promise<FindActivitiesResponse> {
-    const activities = await this.activityRepository.findUpcoming();
+  async findUpcoming(highlighted?: boolean): Promise<FindActivitiesResponse> {
+    const activities = await this.activityRepository.findUpcoming(highlighted);
     return { activities };
   }
 }

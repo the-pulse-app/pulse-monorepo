@@ -6,6 +6,7 @@
  */
 import type {
   ActivityControllerFindActivitiesParams,
+  ActivityControllerFindUpcomingActivitiesParams,
   ActivityListResponseDto,
   ActivityResponseDto,
   AuthUserResponseDto,
@@ -304,10 +305,11 @@ const activityControllerFindActivities = (
  * @summary Get upcoming activities
  */
 const activityControllerFindUpcomingActivities = (
-    
+    params?: ActivityControllerFindUpcomingActivitiesParams,
  ) => {
       return client<ActivityListResponseDto>(
-      {url: `/activities/upcoming`, method: 'GET'
+      {url: `/activities/upcoming`, method: 'GET',
+        params
     },
       );
     }

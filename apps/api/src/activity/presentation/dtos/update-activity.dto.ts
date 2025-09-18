@@ -6,7 +6,10 @@ import {
   IsOptional,
   IsUUID,
   IsEnum,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
+import { LocationDto, LocationResponseDto } from './location.dto';
 
 export class UpdateActivityRequestDto {
   @ApiProperty({
@@ -60,12 +63,13 @@ export class UpdateActivityRequestDto {
 
   @ApiProperty({
     description: 'Activity location',
-    example: 'Central Park, New York',
+    type: LocationDto,
     required: false,
   })
-  @IsString()
+  @ValidateNested()
+  @Type(() => LocationDto)
   @IsOptional()
-  location?: string;
+  location?: LocationDto;
 
   @ApiProperty({
     description: 'Activity start date and time',
@@ -162,7 +166,7 @@ export class UpdateActivityResponseDto {
     date: Date;
     description: string | null;
     banner: string | null;
-    location: string | null;
+    location: LocationResponseDto | null;
     startDate: Date;
     endDate: Date;
     requiresDocumentation: boolean;

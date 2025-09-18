@@ -21,6 +21,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        location: true,
         sellables: true,
       },
     });
@@ -32,6 +33,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        location: true,
         sellables: true,
       },
     });
@@ -43,6 +45,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        location: true,
         sellables: true,
       },
       orderBy: { startDate: 'asc' },
@@ -55,6 +58,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        location: true,
         sellables: true,
       },
       orderBy: { startDate: 'asc' },
@@ -67,6 +71,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        location: true,
         sellables: true,
       },
       orderBy: { startDate: 'asc' },
@@ -78,6 +83,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        location: true,
         sellables: true,
       },
       orderBy: { createdAt: 'desc' },
@@ -97,6 +103,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        location: true,
         sellables: true,
       },
     });
@@ -119,22 +126,25 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        location: true,
         sellables: true,
       },
       orderBy: { startDate: 'asc' },
     });
   }
 
-  async findUpcoming(): Promise<ActivityWithRelations[]> {
+  async findUpcoming(highlighted?: boolean): Promise<ActivityWithRelations[]> {
     const now = new Date();
     const activities = await this.prisma.activity.findMany({
       where: {
         startDate: { gt: now },
         status: ActivityStatus.PUBLISHED,
+        highlighted,
       },
       include: {
         organizer: true,
         category: true,
+        location: true,
         sellables: true,
       },
       orderBy: { startDate: 'asc' },

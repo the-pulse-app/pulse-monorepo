@@ -17,7 +17,9 @@ interface ActivityCardProps {
     category: string;
     status: string;
     price: string;
-    location: string;
+    location: {
+      address: string;
+    };
     date: string;
     participants: string;
     rating: number;
@@ -79,7 +81,7 @@ export function ActivityCard({
           {/* Location */}
           <div className="flex items-center text-muted-foreground">
             <MapPin className="h-4 w-4 mr-2" />
-            <span className="text-sm">{activity.location}</span>
+            <span className="text-sm">{activity.location.address}</span>
           </div>
 
           {/* Date */}

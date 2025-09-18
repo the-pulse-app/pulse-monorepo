@@ -4,6 +4,7 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { LocationDto } from './locationDto';
 import type { CreateActivityRequestDtoStatus } from './createActivityRequestDtoStatus';
 
 export interface CreateActivityRequestDto {
@@ -20,7 +21,7 @@ export interface CreateActivityRequestDto {
   /** Activity banner image URL */
   banner?: string;
   /** Activity location */
-  location?: string;
+  location?: LocationDto;
   /** Activity start date and time */
   startDate: string;
   /** Activity end date and time */

@@ -23,7 +23,17 @@ export class ActivitySerializer {
       date: activity.date,
       description: activity.description,
       banner: activity.banner,
-      location: activity.location,
+      location: activity.location
+        ? {
+            id: activity.location.id,
+            name: activity.location.name,
+            address: activity.location.address,
+            latitude: activity.location.latitude,
+            longitude: activity.location.longitude,
+            createdAt: activity.location.createdAt,
+            updatedAt: activity.location.updatedAt,
+          }
+        : null,
       startDate: activity.startDate,
       endDate: activity.endDate,
       requiresDocumentation: activity.requiresDocumentation,

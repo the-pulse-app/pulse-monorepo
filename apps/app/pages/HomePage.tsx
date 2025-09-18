@@ -2,14 +2,44 @@ import React from 'react';
 import { View, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
+import {
+  useCategoryControllerFindAllCategories,
+  categoryControllerFindAllCategories,
+  useActivityControllerFindUpcomingActivities,
+  getCategoryControllerFindAllCategoriesQueryKey,
+  activityControllerFindUpcomingActivities,
+  getActivityControllerFindUpcomingActivitiesQueryKey,
+} from '@pulse/api-client/react';
 import { colors, Text } from '../design-system';
 import { HeroCard, CategoryCard, EventCard } from '../components/cards';
 import { HomeStackParamList } from '../navigation/types';
+import { useQuery } from '@tanstack/react-query';
 
 type HomeScreenNavigationProp = StackNavigationProp<HomeStackParamList, 'Home'>;
 
 export default function HomePage() {
   const navigation = useNavigation<HomeScreenNavigationProp>();
+
+  //TOOD REVIEW WHYTHE FUCK THIS HAPPENS
+  const { data: categoriesData, isPending: categoriesLoading } = useQuery({
+    queryKey: getCategoryControllerFindAllCategoriesQueryKey(),
+    queryFn: () => categoryControllerFindAllCategories(),
+  });
+
+  const { data: upcomingActivitiesData, isPending: upcomingLoading } = useQuery(
+    {
+      queryKey: getActivityControllerFindUpcomingActivitiesQueryKey(),
+      queryFn: () => activityControllerFindUpcomingActivities(),
+    },
+  );
+  const {
+    data: upcomingActivitiesDataHighlighted,
+    isPending: upcomingLoadingHighlighted,
+  } = useQuery({
+    queryKey: getActivityControllerFindUpcomingActivitiesQueryKey(),
+    queryFn: () =>
+      activityControllerFindUpcomingActivities({ highlighted: true }),
+  });
 
   const handleActivityPress = (activityId: string) => {
     navigation.navigate('ActivityDetails', { activityId });
@@ -143,9 +173,22 @@ export default function HomePage() {
           style={styles.horizontalScroll}
           contentContainerStyle={styles.horizontalContent}
         >
-          {categories.map((category) => (
-            <CategoryCard key={category.id} category={category} />
-          ))}
+          {categoriesLoading ? (
+            <Text variant="body1" color="inverse">
+              Loading categories...
+            </Text>
+          ) : (
+            categoriesData?.categories?.map((category) => (
+              <CategoryCard
+                key={category.id}
+                category={{
+                  id: category.id,
+                  title: category.name,
+                  image: categories[0].image,
+                }}
+              />
+            ))
+          )}
         </ScrollView>
       </View>
 
@@ -155,13 +198,19 @@ export default function HomePage() {
           Eventos proximos
         </Text>
         <View style={styles.verticalEventsContainer}>
-          {upcomingEvents.map((event) => (
-            <EventCard
-              key={event.id}
-              event={event}
-              onPress={() => handleActivityPress(event.id.toString())}
-            />
-          ))}
+          {upcomingLoading ? (
+            <Text variant="body1" color="inverse">
+              Loading upcoming events...
+            </Text>
+          ) : (
+            upcomingActivitiesData?.data?.map((event) => (
+              <EventCard
+                key={event.id}
+                event={event}
+                onPress={() => handleActivityPress(event.id.toString())}
+              />
+            ))
+          )}
         </View>
       </View>
 

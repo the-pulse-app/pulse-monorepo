@@ -41,6 +41,27 @@ export class UpdateActivityUseCase {
       delete updateData.categoryId;
     }
 
+    // Handle location update if provided
+    if (updateActivityDto.location) {
+      updateData.location = {
+        upsert: {
+          create: {
+            name: updateActivityDto.location.name,
+            address: updateActivityDto.location.address,
+            latitude: updateActivityDto.location.latitude,
+            longitude: updateActivityDto.location.longitude,
+          },
+          update: {
+            name: updateActivityDto.location.name,
+            address: updateActivityDto.location.address,
+            latitude: updateActivityDto.location.latitude,
+            longitude: updateActivityDto.location.longitude,
+          },
+        },
+      };
+      delete updateData.location;
+    }
+
     // Update activity
     const updatedActivity = await this.activityRepository.update(
       id,

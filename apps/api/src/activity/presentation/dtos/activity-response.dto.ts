@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { LocationResponseDto } from './location.dto';
 
 export class ActivityResponseDto {
   @ApiProperty({
@@ -47,10 +48,10 @@ export class ActivityResponseDto {
 
   @ApiProperty({
     description: 'Activity location',
-    example: 'Central Park, New York',
+    type: LocationResponseDto,
     required: false,
   })
-  location: string | null;
+  location: LocationResponseDto | null;
 
   @ApiProperty({
     description: 'Activity start date and time',

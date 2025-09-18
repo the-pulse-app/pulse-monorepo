@@ -5,6 +5,7 @@ export type ActivityWithRelations = Prisma.ActivityGetPayload<{
   include: {
     organizer: true;
     category: true;
+    location: true;
     sellables: true;
   };
 }>;
@@ -29,5 +30,7 @@ export abstract class ActivityRepositoryInterface {
     startDate: Date,
     endDate: Date,
   ): Promise<ActivityWithRelations[]>;
-  abstract findUpcoming(): Promise<ActivityWithRelations[]>;
+  abstract findUpcoming(
+    highlighted?: boolean,
+  ): Promise<ActivityWithRelations[]>;
 }
