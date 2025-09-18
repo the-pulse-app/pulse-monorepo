@@ -34,4 +34,6 @@ export interface UpdateActivityRequestDto {
   status?: UpdateActivityRequestDtoStatus;
   /** Activity badge */
   badge?: string;
+  /** Whether the activity is highlighted */
+  highlighted?: boolean;
 }

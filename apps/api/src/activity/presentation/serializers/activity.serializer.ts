@@ -43,6 +43,7 @@ export class ActivitySerializer {
       badge: activity.badge,
       createdAt: activity.createdAt,
       updatedAt: activity.updatedAt,
+      highlighted: activity.highlighted,
       organizer: {
         id: activity.organizer.id,
         userType: activity.organizer.type,

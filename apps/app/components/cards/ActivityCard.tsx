@@ -12,7 +12,7 @@ interface ActivityCardProps {
       month: string;
     };
     fullDate: string;
-    image: string;
+    banner: string; // Changed from 'image' to 'banner'
   };
   onPress?: () => void;
 }
@@ -21,7 +21,7 @@ export default function ActivityCard({ activity, onPress }: ActivityCardProps) {
   return (
     <TouchableOpacity style={styles.card} onPress={onPress}>
       <Image
-        source={{ uri: activity.image }}
+        source={{ uri: activity.banner }}
         style={styles.image}
         resizeMode="cover"
       />

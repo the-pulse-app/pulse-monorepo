@@ -23,7 +23,7 @@ interface ActivityCardProps {
     date: string;
     participants: string;
     rating: number;
-    image: string;
+    banner: string; // Changed from 'image' to 'banner'
   };
   onViewDetails: (activityId: string) => void;
   onManage: (activityId: string) => void;
@@ -42,7 +42,7 @@ export function ActivityCard({
         {/* Image with overlay */}
         <div className="relative h-48 bg-muted">
           <img
-            src={activity.image}
+            src={activity.banner}
             alt={activity.title}
             className="w-full h-full object-cover"
           />

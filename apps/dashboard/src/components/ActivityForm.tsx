@@ -36,9 +36,10 @@ interface LocationData {
 
 interface ActivityFormData {
   id?: string;
-  image: string;
+  banner: string; // Changed from 'image' to 'banner' to match schema
   title: string;
-  category: string;
+  categoryId: string; // Changed from 'category' to 'categoryId' to match schema
+  date: Date; // Added date field to match schema
   startDate: Date;
   endDate: Date;
   location?: LocationData;
@@ -47,6 +48,8 @@ interface ActivityFormData {
   status: string;
   requiredItems: string[];
   includedItems: string[];
+  badge?: string; // Added badge field to match schema
+  highlighted?: boolean; // Added highlighted field to match schema
 }
 
 const statuses = [
@@ -104,9 +107,10 @@ export function ActivityForm({
     formState: { errors },
   } = useForm<ActivityFormData>({
     defaultValues: {
-      image: initialData?.image || mockBannerUrl,
+      banner: initialData?.banner || mockBannerUrl,
       title: initialData?.title || '',
-      category: initialData?.category || '',
+      categoryId: initialData?.categoryId || '',
+      date: initialData?.date || new Date(),
       startDate: initialData?.startDate,
       endDate: initialData?.endDate,
       location: initialData?.location,
@@ -115,10 +119,12 @@ export function ActivityForm({
       status: initialData?.status || 'draft',
       requiredItems: initialData?.requiredItems || [],
       includedItems: initialData?.includedItems || [],
+      badge: initialData?.badge,
+      highlighted: initialData?.highlighted || false,
     },
   });
 
-  const imageValue = watch('image');
+  const bannerValue = watch('banner');
   const requiredItems = watch('requiredItems');
   const includedItems = watch('includedItems');
 
@@ -177,7 +183,7 @@ export function ActivityForm({
   };
 
   const handleImageCrop = (croppedImageUrl: string) => {
-    setValue('image', croppedImageUrl);
+    setValue('banner', croppedImageUrl);
     setDialogOpen(false);
     if (selectedFile) {
       URL.revokeObjectURL(selectedFile.preview);
@@ -186,7 +192,7 @@ export function ActivityForm({
   };
 
   const removeImage = () => {
-    setValue('image', '');
+    setValue('banner', '');
   };
 
   const handleFormSubmit = async (data: ActivityFormData) => {
@@ -199,34 +205,38 @@ export function ActivityForm({
           id: initialData.id,
           data: {
             title: data.title,
-            categoryId: data.category,
-            date: data.startDate?.toISOString(),
+            categoryId: data.categoryId,
+            date: data.date?.toISOString(),
             startDate: data.startDate?.toISOString(),
             endDate: data.endDate?.toISOString(),
             description: data.description,
             location: data.location,
-            banner: data.image,
+            banner: data.banner,
             requiresDocumentation: data.requiresDocumentation,
             status: data.status,
             requiredItems: data.requiredItems,
             includedItems: data.includedItems,
+            badge: data.badge,
+            highlighted: data.highlighted,
           },
         });
       } else {
         await createActivityMutation.mutateAsync({
           data: {
             title: data.title,
-            categoryId: data.category,
-            date: data.startDate?.toISOString(),
+            categoryId: data.categoryId,
+            date: data.date?.toISOString(),
             startDate: data.startDate?.toISOString(),
             endDate: data.endDate?.toISOString(),
             description: data.description,
             location: data.location,
-            banner: data.image,
+            banner: data.banner,
             requiresDocumentation: data.requiresDocumentation,
             status: data.status,
             requiredItems: data.requiredItems,
             includedItems: data.includedItems,
+            badge: data.badge,
+            highlighted: data.highlighted,
             organizerId: '', // This will be overridden by the backend
           },
         });
@@ -251,10 +261,10 @@ export function ActivityForm({
           {/* Image Upload */}
           <div className="space-y-2">
             <Label htmlFor="image">Banner de la Actividad</Label>
-            {imageValue ? (
+            {bannerValue ? (
               <div className="relative">
                 <img
-                  src={imageValue}
+                  src={bannerValue}
                   alt="Preview"
                   className="w-full h-48 object-cover rounded-lg"
                 />
@@ -337,7 +347,7 @@ export function ActivityForm({
           <div className="space-y-2">
             <Label>Categoría</Label>
             <Controller
-              name="category"
+              name="categoryId"
               control={control}
               rules={{ required: 'La categoría es requerida' }}
               render={({ field }) => (

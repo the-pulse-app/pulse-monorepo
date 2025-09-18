@@ -134,6 +134,15 @@ export class UpdateActivityRequestDto {
   @IsString()
   @IsOptional()
   badge?: string;
+
+  @ApiProperty({
+    description: 'Whether the activity is highlighted',
+    example: false,
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  highlighted?: boolean;
 }
 
 export class UpdateActivityResponseDto {

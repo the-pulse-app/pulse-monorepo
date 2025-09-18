@@ -138,6 +138,12 @@ export class ActivityResponseDto {
   };
 
   @ApiProperty({
+    description: 'Whether the activity is highlighted',
+    example: false,
+  })
+  highlighted: boolean;
+
+  @ApiProperty({
     description: 'Available sellables for this activity',
     type: 'array',
     items: {

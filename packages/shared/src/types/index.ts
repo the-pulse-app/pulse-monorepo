@@ -64,20 +64,33 @@ export interface Activity {
   id: string;
   organizerId: string;
   categoryId: string;
+  locationId?: string;
+  title: string;
   date: string;
   description: string | null;
   banner: string | null;
-  location: string | null;
+  location?: {
+    id: string;
+    name: string;
+    address: string;
+    latitude: number;
+    longitude: number;
+  } | null;
   startDate: string;
   endDate: string;
   requiresDocumentation: boolean;
+  requiredItems: string[] | null;
+  includedItems: string[] | null;
   status: 'draft' | 'published' | 'cancelled' | 'completed';
   badge: string | null;
+  highlighted: boolean;
   createdAt: string;
   updatedAt: string;
   organizer?: {
     id: string;
     userType: string;
+    name: string;
+    avatar: string;
   };
   category?: {
     id: string;
@@ -96,30 +109,48 @@ export interface Activity {
 }
 
 export interface CreateActivityRequest {
-  organizerId: string;
+  organizerId?: string;
   categoryId: string;
+  title: string;
   date: string;
   description?: string;
   banner?: string;
-  location?: string;
+  location?: {
+    name?: string;
+    address: string;
+    latitude: number;
+    longitude: number;
+  };
   startDate: string;
   endDate: string;
   requiresDocumentation?: boolean;
+  requiredItems?: string[];
+  includedItems?: string[];
   status: 'draft' | 'published' | 'cancelled' | 'completed';
   badge?: string;
+  highlighted?: boolean;
 }
 
 export interface UpdateActivityRequest {
   categoryId?: string;
+  title?: string;
   date?: string;
   description?: string;
   banner?: string;
-  location?: string;
+  location?: {
+    name?: string;
+    address: string;
+    latitude: number;
+    longitude: number;
+  };
   startDate?: string;
   endDate?: string;
   requiresDocumentation?: boolean;
+  requiredItems?: string[];
+  includedItems?: string[];
   status?: 'draft' | 'published' | 'cancelled' | 'completed';
   badge?: string;
+  highlighted?: boolean;
 }
 
 export interface ActivityFilters {

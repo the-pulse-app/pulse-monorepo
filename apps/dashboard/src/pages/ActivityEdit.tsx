@@ -48,17 +48,20 @@ export function ActivityEdit() {
 
   // Transform the activity data for the form
   const initialData = {
-    image: activity.banner || '',
+    banner: activity.banner || '',
     title: activity.title || '',
-    category: activity.categoryId || '',
+    categoryId: activity.categoryId || '',
+    date: activity.date ? new Date(activity.date) : new Date(),
     startDate: activity.startDate ? new Date(activity.startDate) : undefined,
     endDate: activity.endDate ? new Date(activity.endDate) : undefined,
-    location: activity.location || '',
+    location: activity.location || undefined,
     description: activity.description || '',
     requiresDocumentation: activity.requiresDocumentation || false,
     status: activity.status || 'draft',
     requiredItems: activity.requiredItems || [],
     includedItems: activity.includedItems || [],
+    badge: activity.badge,
+    highlighted: activity.highlighted || false,
   };
 
   const handleBack = () => {
