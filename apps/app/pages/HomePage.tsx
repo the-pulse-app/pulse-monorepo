@@ -11,7 +11,14 @@ import {
   getActivityControllerFindUpcomingActivitiesQueryKey,
 } from '@pulse/api-client/react';
 import { colors, Text } from '../design-system';
-import { HeroCard, CategoryCard, EventCard } from '../components/cards';
+import {
+  HeroCard,
+  CategoryCard,
+  EventCard,
+  HeroCardSkeleton,
+  CategoryCardSkeleton,
+  EventCardSkeleton,
+} from '../components/cards';
 import { HomeStackParamList } from '../navigation/types';
 import { useQuery } from '@tanstack/react-query';
 
@@ -32,13 +39,13 @@ export default function HomePage() {
       queryFn: () => activityControllerFindUpcomingActivities(),
     },
   );
+
   const {
     data: upcomingActivitiesDataHighlighted,
     isPending: upcomingLoadingHighlighted,
   } = useQuery({
     queryKey: getActivityControllerFindUpcomingActivitiesQueryKey(),
-    queryFn: () =>
-      activityControllerFindUpcomingActivities({ highlighted: true }),
+    queryFn: () => activityControllerFindUpcomingActivities(), //todo add { highlighted: true }
   });
 
   const handleActivityPress = (activityId: string) => {
@@ -152,13 +159,21 @@ export default function HomePage() {
           style={styles.heroScroll}
           contentContainerStyle={styles.heroContent}
         >
-          {heroEvents.map((event) => (
-            <HeroCard
-              key={event.id}
-              event={event}
-              onPress={() => handleActivityPress(event.id.toString())}
-            />
-          ))}
+          {upcomingLoadingHighlighted ? (
+            <>
+              <HeroCardSkeleton />
+              <HeroCardSkeleton />
+              <HeroCardSkeleton />
+            </>
+          ) : (
+            upcomingActivitiesDataHighlighted?.activities?.map((event) => (
+              <HeroCard
+                key={event.id}
+                event={event}
+                onPress={() => handleActivityPress(event.id.toString())}
+              />
+            ))
+          )}
         </ScrollView>
       </View>
 
@@ -174,9 +189,11 @@ export default function HomePage() {
           contentContainerStyle={styles.horizontalContent}
         >
           {categoriesLoading ? (
-            <Text variant="body1" color="inverse">
-              Loading categories...
-            </Text>
+            <>
+              <CategoryCardSkeleton />
+              <CategoryCardSkeleton />
+              <CategoryCardSkeleton />
+            </>
           ) : (
             categoriesData?.categories?.map((category) => (
               <CategoryCard
@@ -199,11 +216,13 @@ export default function HomePage() {
         </Text>
         <View style={styles.verticalEventsContainer}>
           {upcomingLoading ? (
-            <Text variant="body1" color="inverse">
-              Loading upcoming events...
-            </Text>
+            <>
+              <EventCardSkeleton />
+              <EventCardSkeleton />
+              <EventCardSkeleton />
+            </>
           ) : (
-            upcomingActivitiesData?.data?.map((event) => (
+            upcomingActivitiesData?.activities?.map((event) => (
               <EventCard
                 key={event.id}
                 event={event}

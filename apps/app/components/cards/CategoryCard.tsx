@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import { Text } from '../../design-system';
+import { Text, colors } from '../../design-system';
 
 interface CategoryCardProps {
   category: {
@@ -28,6 +28,20 @@ export default function CategoryCard({ category, onPress }: CategoryCardProps) {
   );
 }
 
+export function CategoryCardSkeleton() {
+  return (
+    <View style={styles.card}>
+      {/* Image skeleton */}
+      <View style={[styles.image, styles.skeleton]} />
+
+      {/* Overlay skeleton */}
+      <View style={styles.overlay}>
+        <View style={styles.skeletonTitle} />
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   card: {
     width: 120,
@@ -52,5 +66,15 @@ const styles = StyleSheet.create({
   },
   title: {
     fontWeight: '600',
+  },
+  // Skeleton styles
+  skeleton: {
+    backgroundColor: colors.neutral[800],
+  },
+  skeletonTitle: {
+    width: '80%',
+    height: 16,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
   },
 });

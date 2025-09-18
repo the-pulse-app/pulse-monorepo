@@ -138,8 +138,8 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     const activities = await this.prisma.activity.findMany({
       where: {
         startDate: { gt: now },
-        status: ActivityStatus.PUBLISHED,
-        highlighted,
+        // status: ActivityStatus.PUBLISHED, //TODO: UNCOMMENT THIS AND VALIDATE
+        // highlighted,
       },
       include: {
         organizer: true,

@@ -121,6 +121,8 @@ export class ActivityResponseDto {
   organizer: {
     id: string;
     userType: string;
+    name: string;
+    avatar: string;
   };
 
   @ApiProperty({

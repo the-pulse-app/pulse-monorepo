@@ -18,6 +18,11 @@ import {
   HomeStackParamList,
   ActivitiesStackParamList,
 } from '../navigation/types';
+import {
+  activityControllerFindActivityById,
+  getActivityControllerFindActivityByIdQueryKey,
+} from '@pulse/api-client/react';
+import { useQuery } from '@tanstack/react-query';
 
 const { height } = Dimensions.get('window');
 
@@ -34,31 +39,49 @@ type ActivityDetailsScreenRouteProp = RouteProp<
 export default function ActivityDetailsPage() {
   const navigation = useNavigation<ActivityDetailsScreenNavigationProp>();
   const route = useRoute<ActivityDetailsScreenRouteProp>();
+  console.log('🚀 ~ ActivityDetailsPage ~ route:', route);
   const { activityId } = route.params;
   const slideAnim = useRef(new Animated.Value(300)).current; // Start off-screen to the right
   const opacityAnim = useRef(new Animated.Value(0)).current;
 
-  const eventData = {
-    id: '1',
-    title: 'Social Run',
-    time: '10:30 PM',
-    location: 'Palermo, CABA',
-    price: 'Free',
-    host: {
-      name: 'Juana Gomez',
-      profileImage:
-        'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face',
-      publishedDate: '30 Enero, 2025',
-    },
-    description:
-      'Este sábado nos encontramos bien temprano en Palermo para un social run entre amigos. Arrancamos suave desde los Lagos, disfrutando del aire fresco de la mañana y el verde alrededor. No importa el ritmo ni la distancia: la idea es movernos juntos, charlar un poco mientras corremos y después cerrar con unos mates en la plaza.',
-    includes: 'Incluye una remera personalizada',
-    participants: 20,
-    heroImage:
-      'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=600&fit=crop',
-    mapThumbnail:
-      'https://images.unsplash.com/photo-1524661135-423995f22d0b?w=100&h=100&fit=crop',
-  };
+  const {
+    data: activityData,
+    isPending,
+    error,
+  } = useQuery({
+    queryKey: getActivityControllerFindActivityByIdQueryKey(activityId),
+    queryFn: () => activityControllerFindActivityById(activityId),
+  });
+  console.log(
+    '🚀 ~ ActivityDetailsPage ~ activityData:',
+    activityData?.organizer,
+  );
+
+  // const activityData = {
+  //   id: '1',
+  //   title: 'Social Run',
+  //   time: '10:30 PM',
+  //   location: 'Palermo, CABA',
+  //   price: 'Free',
+  //   host: {
+  //     name: 'Juana Gomez',
+  //     profileImage:
+  //       'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face',
+  //     publishedDate: '30 Enero, 2025',
+  //   },
+  //   description:
+  //     'Este sábado nos encontramos bien temprano en Palermo para un social run entre amigos. Arrancamos suave desde los Lagos, disfrutando del aire fresco de la mañana y el verde alrededor. No importa el ritmo ni la distancia: la idea es movernos juntos, charlar un poco mientras corremos y después cerrar con unos mates en la plaza.',
+  //   includes: 'Incluye una remera personalizada',
+  //   participants: 20,
+  //   heroImage:
+  //     'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=600&fit=crop',
+  //   mapThumbnail:
+  //     'https://images.unsplash.com/photo-1524661135-423995f22d0b?w=100&h=100&fit=crop',
+  // };
+
+  if (isPending || !activityData) {
+    return <ActivityDetailsSkeleton />;
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -82,7 +105,7 @@ export default function ActivityDetailsPage() {
         {/* Hero Image */}
         <View style={styles.heroContainer}>
           <Image
-            source={{ uri: eventData.heroImage }}
+            source={{ uri: activityData.banner || '' }}
             style={styles.heroImage}
             resizeMode="cover"
           />
@@ -92,21 +115,25 @@ export default function ActivityDetailsPage() {
             <View style={styles.eventInfo}>
               <View style={styles.eventLeft}>
                 <Text variant="h1" color="inverse">
-                  {eventData.title}
+                  {activityData.title}
                 </Text>
                 <Text variant="label-medium" color="muted">
-                  {eventData.time}, {eventData.location}
+                  {activityData.startDate},{' '}
+                  {activityData?.location?.address?.split(',')[2] +
+                    ',' +
+                    activityData?.location?.address?.split(',')[3] || ''}
                 </Text>
                 <Text variant="h2" color="brand">
-                  {eventData.price}
+                  {/* {activityData.price} */}
+                  Free
                 </Text>
               </View>
               <View style={styles.eventRight}>
-                <Image
-                  source={{ uri: eventData.mapThumbnail }}
+                {/* <Image
+                  source={{ uri: activityData.mapThumbnail }}
                   style={styles.mapThumbnail}
                   resizeMode="cover"
-                />
+                /> */}
               </View>
             </View>
           </View>
@@ -116,17 +143,17 @@ export default function ActivityDetailsPage() {
         <View style={styles.hostSection}>
           <View style={styles.hostInfo}>
             <Image
-              source={{ uri: eventData.host.profileImage }}
+              source={{ uri: (activityData?.organizer.avatar as string) || '' }}
               style={styles.hostProfileImage}
               resizeMode="cover"
             />
             <View style={styles.hostDetails}>
               <Text variant="h2" color="inverse" style={styles.hostName}>
-                {eventData.host.name}
+                {activityData?.organizer.name as string}
               </Text>
-              <Text variant="body2" color="muted" style={styles.publishedDate}>
-                Publicado el {eventData.host.publishedDate}
-              </Text>
+              {/* <Text variant="body2" color="muted" style={styles.publishedDate}>
+                Publicado el {activityData.organizer.publishedDate}
+              </Text> */}
             </View>
           </View>
           <View style={styles.contactIcons}>
@@ -157,10 +184,10 @@ export default function ActivityDetailsPage() {
             color="inverse"
             style={styles.description}
           >
-            {eventData.description}
+            {activityData.description || ''}
           </Text>
           <Text variant="label-large" color="inverse" style={styles.includes}>
-            {eventData.includes}
+            {activityData.includedItems || ''}
           </Text>
         </View>
 
@@ -196,7 +223,7 @@ export default function ActivityDetailsPage() {
             </View>
           </View>
           <Text variant="h2" color="inverse" style={styles.participantCount}>
-            {eventData.participants}+
+            {activityData.participants}+
           </Text>
         </View> */}
 
@@ -213,6 +240,79 @@ export default function ActivityDetailsPage() {
           size="large"
           style={styles.ctaButton}
         />
+      </View>
+    </SafeAreaView>
+  );
+}
+
+function ActivityDetailsSkeleton() {
+  return (
+    <SafeAreaView style={styles.container}>
+      {/* Fixed Header */}
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.headerButton}>
+          <View style={styles.skeletonHeaderIcon} />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.headerButton}>
+          <View style={styles.skeletonHeaderIcon} />
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Hero Image Skeleton */}
+        <View style={styles.heroContainer}>
+          <View style={[styles.heroImage, styles.skeleton]} />
+
+          {/* Event Info Card Overlay Skeleton */}
+          <View style={styles.eventCard}>
+            <View style={styles.eventInfo}>
+              <View style={styles.eventLeft}>
+                <View style={styles.skeletonTitle} />
+                <View style={styles.skeletonSubtitle} />
+                <View style={styles.skeletonPrice} />
+              </View>
+              <View style={styles.eventRight}>
+                <View style={[styles.mapThumbnail, styles.skeleton]} />
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Host Information Skeleton */}
+        <View style={styles.hostSection}>
+          <View style={styles.hostInfo}>
+            <View style={[styles.hostProfileImage, styles.skeleton]} />
+            <View style={styles.hostDetails}>
+              <View style={styles.skeletonHostName} />
+              <View style={styles.skeletonPublishedDate} />
+            </View>
+          </View>
+          <View style={styles.contactIcons}>
+            <View style={styles.skeletonContactButton} />
+            <View style={styles.skeletonContactButton} />
+          </View>
+        </View>
+
+        {/* Event Description Skeleton */}
+        <View style={styles.descriptionSection}>
+          <View style={styles.skeletonSectionTitle} />
+          <View style={styles.skeletonDescriptionLine1} />
+          <View style={styles.skeletonDescriptionLine2} />
+          <View style={styles.skeletonDescriptionLine3} />
+          <View style={styles.skeletonDescriptionLine4} />
+          <View style={styles.skeletonIncludes} />
+        </View>
+
+        {/* Bottom padding for CTA button */}
+        <View style={styles.bottomSpacing} />
+      </ScrollView>
+
+      {/* Call to Action Button Skeleton */}
+      <View style={styles.ctaContainer}>
+        <View style={[styles.ctaButton, styles.skeletonCTAButton]} />
       </View>
     </SafeAreaView>
   );
@@ -388,5 +488,101 @@ const styles = StyleSheet.create({
   },
   ctaButton: {
     width: '100%',
+  },
+  // Skeleton styles
+  skeleton: {
+    backgroundColor: colors.neutral[800],
+  },
+  skeletonHeaderIcon: {
+    width: 24,
+    height: 24,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 12,
+  },
+  skeletonTitle: {
+    width: '80%',
+    height: 32,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+    marginBottom: spacing[2],
+  },
+  skeletonSubtitle: {
+    width: '60%',
+    height: 16,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+    marginBottom: spacing[2],
+  },
+  skeletonPrice: {
+    width: '40%',
+    height: 24,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+  },
+  skeletonHostName: {
+    width: '70%',
+    height: 20,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+    marginBottom: spacing[1],
+  },
+  skeletonPublishedDate: {
+    width: '50%',
+    height: 14,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+  },
+  skeletonContactButton: {
+    width: 24,
+    height: 24,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 12,
+    marginHorizontal: spacing[2],
+  },
+  skeletonSectionTitle: {
+    width: '60%',
+    height: 24,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+    marginBottom: spacing[4],
+  },
+  skeletonDescriptionLine1: {
+    width: '95%',
+    height: 16,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+    marginBottom: spacing[2],
+  },
+  skeletonDescriptionLine2: {
+    width: '90%',
+    height: 16,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+    marginBottom: spacing[2],
+  },
+  skeletonDescriptionLine3: {
+    width: '85%',
+    height: 16,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+    marginBottom: spacing[2],
+  },
+  skeletonDescriptionLine4: {
+    width: '70%',
+    height: 16,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+    marginBottom: spacing[4],
+  },
+  skeletonIncludes: {
+    width: '75%',
+    height: 16,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+  },
+  skeletonCTAButton: {
+    height: 48,
+    backgroundColor: colors.neutral[700],
+    borderRadius: borderRadius.lg,
   },
 });

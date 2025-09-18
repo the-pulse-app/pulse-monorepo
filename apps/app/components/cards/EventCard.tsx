@@ -7,13 +7,17 @@ interface EventCardProps {
   event: {
     id: number;
     title: string;
-    location: string;
+    location: {
+      address: string;
+      latitude: number;
+      longitude: number;
+    };
     price?: string;
     distance?: string;
     duration?: string;
     offer?: string;
     timeLeft: string;
-    image: string;
+    banner: string;
   };
   onPress?: () => void;
 }
@@ -22,16 +26,16 @@ export default function EventCard({ event, onPress }: EventCardProps) {
   return (
     <TouchableOpacity style={styles.card} onPress={onPress}>
       <Image
-        source={{ uri: event.image }}
+        source={{ uri: event.banner }}
         style={styles.image}
         resizeMode="cover"
       />
-      <View style={styles.timeTag}>
+      {/* <View style={styles.timeTag}>
         <Ionicons name="time-outline" size={12} color={colors.primary[500]} />
         <Text variant="caption" color="primary" style={styles.timeText}>
           {event.timeLeft}
         </Text>
-      </View>
+      </View> */}
       <View style={styles.overlay}>
         <View style={styles.info}>
           <View style={styles.left}>
@@ -39,7 +43,9 @@ export default function EventCard({ event, onPress }: EventCardProps) {
               {event.title}
             </Text>
             <Text variant="body2" color="inverse" style={styles.location}>
-              {event.location}
+              {event.location.address?.split(',')[2] +
+                ',' +
+                event.location.address?.split(',')[3] || ''}
             </Text>
           </View>
           <View style={styles.right}>
@@ -53,6 +59,35 @@ export default function EventCard({ event, onPress }: EventCardProps) {
         </View>
       </View>
     </TouchableOpacity>
+  );
+}
+
+export function EventCardSkeleton() {
+  return (
+    <View style={styles.card}>
+      {/* Image skeleton */}
+      <View style={[styles.image, styles.skeleton]} />
+
+      {/* Time tag skeleton */}
+      <View style={[styles.timeTag, styles.skeletonTimeTag]}>
+        <View style={styles.skeletonTimeIcon} />
+        <View style={styles.skeletonTimeText} />
+      </View>
+
+      {/* Overlay skeleton */}
+      <View style={styles.overlay}>
+        <View style={styles.info}>
+          <View style={styles.left}>
+            <View style={styles.skeletonTitle} />
+            <View style={styles.skeletonLocation} />
+          </View>
+          <View style={styles.right}>
+            <View style={styles.skeletonPrice} />
+            <View style={styles.skeletonDuration} />
+          </View>
+        </View>
+      </View>
+    </View>
   );
 }
 
@@ -114,5 +149,51 @@ const styles = StyleSheet.create({
   },
   duration: {
     opacity: 0.8,
+  },
+  // Skeleton styles
+  skeleton: {
+    backgroundColor: colors.neutral[800],
+  },
+  skeletonTimeTag: {
+    backgroundColor: colors.neutral[700],
+  },
+  skeletonTimeIcon: {
+    width: 12,
+    height: 12,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 6,
+  },
+  skeletonTimeText: {
+    width: 35,
+    height: 10,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 5,
+    marginLeft: 4,
+  },
+  skeletonTitle: {
+    width: '85%',
+    height: 20,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+    marginBottom: 4,
+  },
+  skeletonLocation: {
+    width: '65%',
+    height: 14,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+  },
+  skeletonPrice: {
+    width: 70,
+    height: 20,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+    marginBottom: 4,
+  },
+  skeletonDuration: {
+    width: 55,
+    height: 14,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
   },
 });

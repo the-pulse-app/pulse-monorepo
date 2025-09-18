@@ -46,6 +46,8 @@ export class ActivitySerializer {
       organizer: {
         id: activity.organizer.id,
         userType: activity.organizer.type,
+        name: activity.organizer.name as string,
+        avatar: activity.organizer.avatar as string,
       },
       category: {
         id: activity.category.id,
