@@ -57,10 +57,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const resetPassword = async (email: string) => {
     // Get the current URL for web, or use a default for mobile
-    const baseUrl = 'http://localhost:8081';
-    // typeof window !== 'undefined'
-    //   ? window.location.origin
-    // :
+    const baseUrl =
+      typeof window !== 'undefined'
+        ? window.location.origin
+        : 'http://localhost:8081';
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${baseUrl}/password-recovery`,

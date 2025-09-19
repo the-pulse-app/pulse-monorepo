@@ -1,22 +1,16 @@
 import React from 'react';
 import { View, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
+import { useRouter } from 'expo-router';
 import { colors, spacing, Text } from '../design-system';
 import { ActivityCard } from '../components/cards';
-import { ActivitiesStackParamList } from '../navigation/types';
-
-type ActivitiesScreenNavigationProp = StackNavigationProp<
-  ActivitiesStackParamList,
-  'Activities'
->;
 
 export default function MiActivitiesPage() {
-  const navigation = useNavigation<ActivitiesScreenNavigationProp>();
+  const router = useRouter();
 
   const handleActivityPress = (activityId: string) => {
-    navigation.navigate('ActivityDetails', { activityId });
+    router.push(`/activity/${activityId}`);
   };
+
   const myActivities = [
     {
       id: '1',

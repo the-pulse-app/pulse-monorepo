@@ -6,8 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { spacing, useTheme, Text } from '../design-system';
 import Button from '../components/ui/Button';
@@ -31,9 +30,8 @@ type CheckoutScreenRouteProp = RouteProp<
 >;
 
 export default function CheckoutPage() {
-  const navigation = useNavigation<CheckoutScreenNavigationProp>();
-  const route = useRoute<CheckoutScreenRouteProp>();
-  const { activityId } = route.params;
+  const router = useRouter();
+  const { activityId } = useLocalSearchParams();
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const theme = useTheme();
 
@@ -57,7 +55,7 @@ export default function CheckoutPage() {
     setTimeout(() => {
       console.log('Payment complete, navigating to success screen...');
       setIsProcessingPayment(false);
-      navigation.navigate('Success');
+      router.push('/success');
     }, 2000);
   };
 
@@ -75,7 +73,7 @@ export default function CheckoutPage() {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity
-            onPress={() => navigation.goBack()}
+            onPress={() => router.back()}
             style={styles.backButton}
           >
             <Ionicons

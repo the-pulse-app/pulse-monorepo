@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, SafeAreaView, TouchableOpacity } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, Text } from '../design-system';
 import Button from '../components/ui/Button';
@@ -16,7 +15,7 @@ type SuccessScreenNavigationProp = StackNavigationProp<
 >;
 
 export default function SuccessfulPurchasePage() {
-  const navigation = useNavigation<SuccessScreenNavigationProp>();
+  const router = useRouter();
   const theme = useTheme();
 
   return (
@@ -28,7 +27,7 @@ export default function SuccessfulPurchasePage() {
         style={styles.closeButton}
         onPress={() => {
           // Navigate to Activities tab and reset the stack
-          navigation.getParent()?.navigate('ActivitiesStack');
+          router.push('/(tabs)/activities');
           navigation
             .getParent()
             ?.getParent()
@@ -74,7 +73,7 @@ export default function SuccessfulPurchasePage() {
           title="Ir a mis actividades"
           onPress={() => {
             // Navigate to Activities tab
-            navigation.getParent()?.navigate('ActivitiesStack');
+            router.push('/(tabs)/activities');
             // Reset the Activities stack to clear the navigation history
             navigation
               .getParent()

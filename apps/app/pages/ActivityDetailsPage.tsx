@@ -9,15 +9,11 @@ import {
   Dimensions,
   Animated,
 } from 'react-native';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, Text, spacing, shadows, borderRadius } from '../design-system';
 import { Button } from '../components';
-import {
-  HomeStackParamList,
-  ActivitiesStackParamList,
-} from '../navigation/types';
+// Navigation types no longer needed with Expo Router
 import {
   activityControllerFindActivityById,
   getActivityControllerFindActivityByIdQueryKey,
@@ -26,21 +22,11 @@ import { useQuery } from '@tanstack/react-query';
 
 const { height } = Dimensions.get('window');
 
-type ActivityDetailsScreenNavigationProp = StackNavigationProp<
-  HomeStackParamList | ActivitiesStackParamList,
-  'ActivityDetails'
->;
-
-type ActivityDetailsScreenRouteProp = RouteProp<
-  HomeStackParamList | ActivitiesStackParamList,
-  'ActivityDetails'
->;
-
 export default function ActivityDetailsPage() {
-  const navigation = useNavigation<ActivityDetailsScreenNavigationProp>();
-  const route = useRoute<ActivityDetailsScreenRouteProp>();
-  console.log('🚀 ~ ActivityDetailsPage ~ route:', route);
-  const { activityId } = route.params;
+  const router = useRouter();
+  const params = useLocalSearchParams();
+  const activityId = Array.isArray(params.id) ? params.id[0] : params.id;
+  console.log('🚀 ~ ActivityDetailsPage ~ activityId:', activityId);
   const slideAnim = useRef(new Animated.Value(300)).current; // Start off-screen to the right
   const opacityAnim = useRef(new Animated.Value(0)).current;
 
@@ -87,7 +73,7 @@ export default function ActivityDetailsPage() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity
-          onPress={() => navigation.goBack()}
+          onPress={() => router.back()}
           style={styles.headerButton}
         >
           <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
@@ -235,7 +221,7 @@ export default function ActivityDetailsPage() {
       <View style={styles.ctaContainer}>
         <Button
           title="COMPRA AHORA"
-          onPress={() => navigation.navigate('Checkout', { activityId })}
+          onPress={() => router.push(`/checkout?activityId=${activityId}`)}
           variant="primary"
           size="large"
           style={styles.ctaButton}

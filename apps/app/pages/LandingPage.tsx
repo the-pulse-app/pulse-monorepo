@@ -1,26 +1,17 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
 import { Landing } from '../components';
-import { RootStackParamList } from '../navigation/types';
-
-type LandingScreenNavigationProp = StackNavigationProp<
-  RootStackParamList,
-  'Landing'
->;
+import { router } from 'expo-router';
 
 export default function LandingPage() {
-  const navigation = useNavigation<LandingScreenNavigationProp>();
-
   const handleEmpezar = () => {
     console.log('Empezar pressed');
-    navigation.navigate('Main');
+    router.push('/main');
   };
 
   const handleExplorar = () => {
     console.log('Explorar Pulse pressed');
-    navigation.navigate('Main');
+    router.push('/main');
   };
 
   return (

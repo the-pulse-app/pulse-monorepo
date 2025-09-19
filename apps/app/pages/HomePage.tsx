@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
+import { useRouter } from 'expo-router';
 import {
   useCategoryControllerFindAllCategories,
   categoryControllerFindAllCategories,
@@ -21,19 +20,15 @@ import {
   CategoryCardSkeleton,
   EventCardSkeleton,
 } from '../components/cards';
-import { HomeStackParamList } from '../navigation/types';
 import { useQuery } from '@tanstack/react-query';
 
-type HomeScreenNavigationProp = StackNavigationProp<HomeStackParamList, 'Home'>;
-
 export default function HomePage() {
-  const navigation = useNavigation<HomeScreenNavigationProp>();
+  const router = useRouter();
 
   const { data: userProfile } = useQuery({
     queryKey: getProfileControllerGetMyProfileQueryKey(),
     queryFn: () => profileControllerGetMyProfile(),
   });
-  console.log('🚀 ~ HomePage ~ userProfile:', userProfile);
 
   //TOOD REVIEW WHYTHE FUCK THIS HAPPENS
   const { data: categoriesData, isPending: categoriesLoading } = useQuery({
@@ -57,7 +52,7 @@ export default function HomePage() {
   });
 
   const handleActivityPress = (activityId: string) => {
-    navigation.navigate('ActivityDetails', { activityId });
+    router.push(`/activity/${activityId}`);
   };
   const categories = [
     {
