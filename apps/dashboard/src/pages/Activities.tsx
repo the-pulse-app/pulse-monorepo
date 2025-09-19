@@ -67,7 +67,7 @@ export function Activities() {
       }),
       participants: '0/0', // Will be calculated from sellables
       rating: 0, // Will be calculated from reviews later
-      image:
+      banner:
         activity.banner ||
         'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&h=200&fit=crop&crop=center',
     })) || [];

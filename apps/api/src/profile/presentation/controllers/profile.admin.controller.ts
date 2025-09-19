@@ -22,6 +22,8 @@ import { ProfileSerializer } from '@/profile/presentation/serializers/profile.se
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { Roles } from '@/auth/decorators/roles.decorator';
 import { RolesGuard } from '@/auth/guards/roles.guard';
+import { UserProfileType } from '@prisma/client';
+import { RequestUser } from '@/auth/types/request-user.interface';
 
 @ApiTags('Admin - Profiles')
 @ApiBearerAuth()
@@ -102,6 +104,33 @@ export class ProfileAdminController {
     });
   }
 
+  @Get()
+  @ApiOperation({ summary: 'Get my profile' })
+  @ApiResponse({
+    status: 200,
+    description: 'Profile found successfully',
+    type: ProfileSerializer,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Profile not found',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Valid admin token required',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - User is not an admin',
+  })
+  async getMyProfile(@Req() req: Request & { user: RequestUser }) {
+    const user = req.user;
+    return this.findProfileUseCase.execute(user.id, [
+      UserProfileType.organizer,
+      UserProfileType.admin,
+    ]);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a profile by user ID (Admin only)' })
   @ApiResponse({
@@ -123,6 +152,11 @@ export class ProfileAdminController {
   })
   @Roles('admin')
   async getProfileByUserId(@Param('id') userId: string) {
-    return this.findProfileUseCase.execute(userId);
+    return this.findProfileUseCase.execute(userId, [
+      UserProfileType.customer,
+      UserProfileType.ambassador,
+      UserProfileType.organizer,
+      UserProfileType.admin,
+    ]);
   }
 }

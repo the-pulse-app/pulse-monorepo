@@ -63,3 +63,5 @@ export * from './updateCategoryResponseDto';
 export * from './updateCategoryResponseDtoCategory';
 export * from './updateOrganizationDto';
 export * from './updateOrganizationDtoSocialLinks';
+export * from './uploadsControllerUploadImage200';
+export * from './uploadsControllerUploadImageBody';

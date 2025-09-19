@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useAuth } from '../contexts/AuthContext';
-import { useProfileControllerGetMyProfile } from '@pulse/api-client/react';
+import {
+  useProfileAdminControllerGetMyProfile,
+  useProfileControllerGetMyProfile,
+} from '@pulse/api-client/react';
 import { Button } from '../components/ui/button';
 import { LoadingSpinner } from '../components/ui/loading-spinner';
 import { OnboardingForm } from '../components/onboarding';
@@ -15,7 +18,7 @@ export function Dashboard() {
     isPending: profilePending,
     refetch: refetchProfile,
     error: profileError,
-  } = useProfileControllerGetMyProfile();
+  } = useProfileAdminControllerGetMyProfile();
 
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);

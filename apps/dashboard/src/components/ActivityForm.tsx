@@ -4,7 +4,10 @@ import {
   useActivityAdminControllerCreateActivity,
   useActivityAdminControllerUpdateActivity,
   useCategoryControllerFindAllCategories,
+  useUploadsControllerUploadImage,
 } from '@pulse/api-client/react';
+// Status types for API compatibility
+type ActivityStatus = 'draft' | 'published' | 'cancelled' | 'completed';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,7 +31,7 @@ import {
 import { Upload, X, Plus, Loader2 } from 'lucide-react';
 
 interface LocationData {
-  name?: string;
+  name?: { [key: string]: unknown };
   address: string;
   latitude: number;
   longitude: number;
@@ -76,6 +79,8 @@ export function ActivityForm({
   );
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   // Get categories from API
   const { data: categoriesData, isLoading: categoriesLoading } =
@@ -83,6 +88,7 @@ export function ActivityForm({
 
   const createActivityMutation = useActivityAdminControllerCreateActivity();
   const updateActivityMutation = useActivityAdminControllerUpdateActivity();
+  const uploadImageMutation = useUploadsControllerUploadImage();
 
   // Cleanup preview URLs on unmount
   useEffect(() => {
@@ -110,9 +116,11 @@ export function ActivityForm({
       banner: initialData?.banner || mockBannerUrl,
       title: initialData?.title || '',
       categoryId: initialData?.categoryId || '',
-      date: initialData?.date || new Date(),
-      startDate: initialData?.startDate,
-      endDate: initialData?.endDate,
+      date: initialData?.date ? new Date(initialData.date) : new Date(),
+      startDate: initialData?.startDate
+        ? new Date(initialData.startDate)
+        : undefined,
+      endDate: initialData?.endDate ? new Date(initialData.endDate) : undefined,
       location: initialData?.location,
       description: initialData?.description || '',
       requiresDocumentation: initialData?.requiresDocumentation || false,
@@ -127,6 +135,34 @@ export function ActivityForm({
   const bannerValue = watch('banner');
   const requiredItems = watch('requiredItems');
   const includedItems = watch('includedItems');
+
+  // Utility functions
+  const isBlobUrl = (url: string): boolean => url.startsWith('blob:');
+  const isDataUrl = (url: string): boolean => url.startsWith('data:');
+
+  const blobUrlToFile = async (
+    blobUrl: string,
+    fileName: string = 'image.jpg',
+  ): Promise<File> => {
+    const response = await fetch(blobUrl);
+    const blob = await response.blob();
+    return new File([blob], fileName, { type: blob.type });
+  };
+
+  const dataUrlToFile = (
+    dataUrl: string,
+    fileName: string = 'image.jpg',
+  ): File => {
+    const arr = dataUrl.split(',');
+    const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new File([u8arr], fileName, { type: mime });
+  };
 
   // Image crop constraints - set aspect ratio for activity banners
   const cropConstraints: CropConstraints = {
@@ -196,47 +232,69 @@ export function ActivityForm({
   };
 
   const handleFormSubmit = async (data: ActivityFormData) => {
-    if (isSubmitting) return;
+    if (isSubmitting || isUploading) return;
 
     try {
       setIsSubmitting(true);
+      setUploadError(null);
+
+      let bannerUrl = data.banner;
+
+      // Upload image if it's a blob URL or data URL (cropped image)
+      if (data.banner && (isBlobUrl(data.banner) || isDataUrl(data.banner))) {
+        try {
+          setIsUploading(true);
+          let file: File;
+
+          if (isBlobUrl(data.banner)) {
+            file = await blobUrlToFile(data.banner, 'activity-banner.jpg');
+          } else {
+            file = dataUrlToFile(data.banner, 'activity-banner.jpg');
+          }
+
+          const uploadResult = await uploadImageMutation.mutateAsync({
+            data: { file },
+          });
+          bannerUrl = uploadResult.publicUrl || '';
+
+          // Update the form field with the uploaded URL to avoid re-uploading
+          setValue('banner', bannerUrl);
+        } catch (uploadErr) {
+          const errorMessage = 'Error al subir la imagen';
+          setUploadError(errorMessage);
+          throw new Error(errorMessage);
+        } finally {
+          setIsUploading(false);
+        }
+      }
+
+      const activityData = {
+        title: data.title,
+        categoryId: data.categoryId,
+        date: data.date?.toISOString(),
+        startDate: data.startDate?.toISOString(),
+        endDate: data.endDate?.toISOString(),
+        description: data.description,
+        location: data.location,
+        banner: bannerUrl,
+        requiresDocumentation: data.requiresDocumentation,
+        status: data.status as ActivityStatus,
+        requiredItems: data.requiredItems,
+        includedItems: data.includedItems,
+        badge: data.badge,
+        highlighted: data.highlighted,
+      };
+
       if (initialData?.id) {
         await updateActivityMutation.mutateAsync({
           id: initialData.id,
-          data: {
-            title: data.title,
-            categoryId: data.categoryId,
-            date: data.date?.toISOString(),
-            startDate: data.startDate?.toISOString(),
-            endDate: data.endDate?.toISOString(),
-            description: data.description,
-            location: data.location,
-            banner: data.banner,
-            requiresDocumentation: data.requiresDocumentation,
-            status: data.status,
-            requiredItems: data.requiredItems,
-            includedItems: data.includedItems,
-            badge: data.badge,
-            highlighted: data.highlighted,
-          },
+          data: activityData,
         });
       } else {
         await createActivityMutation.mutateAsync({
           data: {
-            title: data.title,
-            categoryId: data.categoryId,
-            date: data.date?.toISOString(),
-            startDate: data.startDate?.toISOString(),
-            endDate: data.endDate?.toISOString(),
-            description: data.description,
-            location: data.location,
-            banner: data.banner,
-            requiresDocumentation: data.requiresDocumentation,
-            status: data.status,
-            requiredItems: data.requiredItems,
-            includedItems: data.includedItems,
-            badge: data.badge,
-            highlighted: data.highlighted,
+            ...activityData,
+            status: data.status as ActivityStatus,
             organizerId: '', // This will be overridden by the backend
           },
         });
@@ -244,8 +302,13 @@ export function ActivityForm({
       await onSubmit();
     } catch (error) {
       console.error('Form submission error:', error);
+      if (!uploadError) {
+        // Only set a generic error if we don't already have an upload error
+        setUploadError('Error al procesar el formulario');
+      }
     } finally {
       setIsSubmitting(false);
+      setIsUploading(false);
     }
   };
 
@@ -258,6 +321,12 @@ export function ActivityForm({
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
+          {/* Upload Error Display */}
+          {uploadError && (
+            <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4">
+              <p className="text-sm text-destructive">{uploadError}</p>
+            </div>
+          )}
           {/* Image Upload */}
           <div className="space-y-2">
             <Label htmlFor="image">Banner de la Actividad</Label>
@@ -375,9 +444,9 @@ export function ActivityForm({
                 </Select>
               )}
             />
-            {errors.category && (
+            {errors.categoryId && (
               <p className="text-sm text-destructive">
-                {errors.category.message}
+                {errors.categoryId.message}
               </p>
             )}
           </div>
@@ -399,16 +468,21 @@ export function ActivityForm({
                     showTime={true}
                     disabled={isSubmitting}
                     timeValue={
-                      field.value
+                      field.value && field.value instanceof Date
                         ? field.value.toLocaleTimeString('en-GB')
                         : '09:00:00'
                     }
                     onTimeChange={(time) => {
-                      if (field.value) {
-                        const [hours, minutes, seconds] = time
-                          .split(':')
-                          .map(Number);
+                      const [hours, minutes, seconds] = time
+                        .split(':')
+                        .map(Number);
+                      if (field.value && field.value instanceof Date) {
                         const newDate = new Date(field.value);
+                        newDate.setHours(hours, minutes, seconds || 0);
+                        field.onChange(newDate);
+                      } else {
+                        // If no date is set, create a new date with the selected time
+                        const newDate = new Date();
                         newDate.setHours(hours, minutes, seconds || 0);
                         field.onChange(newDate);
                       }
@@ -438,16 +512,21 @@ export function ActivityForm({
                     showTime={true}
                     disabled={isSubmitting}
                     timeValue={
-                      field.value
+                      field.value && field.value instanceof Date
                         ? field.value.toLocaleTimeString('en-GB')
                         : '18:00:00'
                     }
                     onTimeChange={(time) => {
-                      if (field.value) {
-                        const [hours, minutes, seconds] = time
-                          .split(':')
-                          .map(Number);
+                      const [hours, minutes, seconds] = time
+                        .split(':')
+                        .map(Number);
+                      if (field.value && field.value instanceof Date) {
                         const newDate = new Date(field.value);
+                        newDate.setHours(hours, minutes, seconds || 0);
+                        field.onChange(newDate);
+                      } else {
+                        // If no date is set, create a new date with the selected time
+                        const newDate = new Date();
                         newDate.setHours(hours, minutes, seconds || 0);
                         field.onChange(newDate);
                       }
@@ -473,13 +552,13 @@ export function ActivityForm({
               render={({ field }) => (
                 <LocationPicker
                   value={field.value?.address || ''}
-                  onChange={(address) => {
+                  onChange={(_address) => {
                     // This is called when user types, we only update address if we have full location data
                   }}
                   onLocationChange={(location) => {
                     if (location) {
                       field.onChange({
-                        name: location.display_name.split(',')[0], // Use first part as name
+                        name: location?.display_name?.split(',')?.[0] || '', // Use first part as name
                         address: location.display_name,
                         latitude: parseFloat(location.lat),
                         longitude: parseFloat(location.lon),
@@ -703,12 +782,21 @@ export function ActivityForm({
               variant="outline"
               onClick={onCancel}
               className="flex-1"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isUploading}
             >
               Cancelar
             </Button>
-            <Button type="submit" className="flex-1" disabled={isSubmitting}>
-              {isSubmitting ? (
+            <Button
+              type="submit"
+              className="flex-1"
+              disabled={isSubmitting || isUploading}
+            >
+              {isUploading ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Subiendo imagen...
+                </>
+              ) : isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   {initialData ? 'Actualizando...' : 'Creando...'}

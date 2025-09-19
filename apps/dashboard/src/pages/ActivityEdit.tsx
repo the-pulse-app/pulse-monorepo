@@ -2,10 +2,7 @@ import { useParams, useNavigate } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { ActivityForm } from '@/components/ActivityForm';
 import { ArrowLeft, Loader2 } from 'lucide-react';
-import {
-  useActivityControllerFindActivityById,
-  useActivityAdminControllerUpdateActivity,
-} from '@pulse/api-client/react';
+import { useActivityControllerFindActivityById } from '@pulse/api-client/react';
 
 export function ActivityEdit() {
   const params = useParams({ from: '/activities/$activityId/edit' });
@@ -17,9 +14,6 @@ export function ActivityEdit() {
     isLoading,
     error,
   } = useActivityControllerFindActivityById(params.activityId);
-
-  // Update activity mutation
-  const updateActivityMutation = useActivityAdminControllerUpdateActivity();
 
   // Show loading state
   if (isLoading) {
@@ -46,53 +40,13 @@ export function ActivityEdit() {
     );
   }
 
-  // Transform the activity data for the form
-  const initialData = {
-    banner: activity.banner || '',
-    title: activity.title || '',
-    categoryId: activity.categoryId || '',
-    date: activity.date ? new Date(activity.date) : new Date(),
-    startDate: activity.startDate ? new Date(activity.startDate) : undefined,
-    endDate: activity.endDate ? new Date(activity.endDate) : undefined,
-    location: activity.location || undefined,
-    description: activity.description || '',
-    requiresDocumentation: activity.requiresDocumentation || false,
-    status: activity.status || 'draft',
-    requiredItems: activity.requiredItems || [],
-    includedItems: activity.includedItems || [],
-    badge: activity.badge,
-    highlighted: activity.highlighted || false,
-  };
-
   const handleBack = () => {
     navigate({ to: `/activities/${params.activityId}` });
   };
 
-  const handleSubmit = async (data: any) => {
-    try {
-      await updateActivityMutation.mutateAsync({
-        id: params.activityId,
-        data: {
-          title: data.title,
-          categoryId: data.category,
-          date: data.startDate,
-          startDate: data.startDate,
-          endDate: data.endDate,
-          description: data.description,
-          location: data.location,
-          banner: data.image,
-          requiresDocumentation: data.requiresDocumentation,
-          status: data.status,
-          requiredItems: data.requiredItems,
-          includedItems: data.includedItems,
-        },
-      });
-
-      // Navigate back to activity details after successful update
-      // navigate({ to: `/activities/${params.activityId}` });
-    } catch (error) {
-      console.error('Error updating activity:', error);
-    }
+  const handleSubmit = async () => {
+    // Navigate back to activity details after successful update
+    navigate({ to: `/activities/${params.activityId}` });
   };
 
   const handleCancel = () => {
@@ -130,7 +84,7 @@ export function ActivityEdit() {
         <ActivityForm
           onSubmit={handleSubmit}
           onCancel={handleCancel}
-          initialData={initialData}
+          initialData={activity}
         />
       </div>
     </div>

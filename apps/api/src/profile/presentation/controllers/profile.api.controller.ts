@@ -12,6 +12,7 @@ import { ProfileSerializer } from '@/profile/presentation/serializers/profile.se
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { RequestUser } from '@/auth/types/request-user.interface';
 import { FindProfileUseCase } from '@/profile/application/use-cases/find-profile.use-case';
+import { UserProfileType } from '@prisma/client';
 
 @ApiTags('Profiles')
 @ApiBearerAuth()
@@ -76,6 +77,9 @@ export class ProfileController {
   })
   @Get()
   getMyProfile(@Req() req: Request & { user: RequestUser }) {
-    return this.findProfileUseCase.execute(req.user.id);
+    return this.findProfileUseCase.execute(req.user.id, [
+      UserProfileType.customer,
+      UserProfileType.ambassador,
+    ]);
   }
 }

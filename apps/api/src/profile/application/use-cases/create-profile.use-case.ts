@@ -1,7 +1,7 @@
 import { Injectable, ConflictException } from '@nestjs/common';
 import { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
 import { CreateProfileDto } from '@/profile/presentation/dtos/create-profile.dto';
-import { UserProfile } from '@prisma/client';
+import { UserProfile, UserProfileStatus } from '@prisma/client';
 
 @Injectable()
 export class CreateProfileUseCase {
@@ -23,7 +23,7 @@ export class CreateProfileUseCase {
       type: data.type,
       name: data.name,
       avatar: data.avatar,
-      status: 'pending',
+      status: UserProfileStatus.active,
     });
   }
 }

@@ -10,11 +10,14 @@ import {
 export class FindProfileUseCase {
   constructor(private readonly profileRepository: ProfileRepositoryInterface) {}
 
-  async execute(userId: string): Promise<UserProfile> {
+  async execute(
+    userId: string,
+    allowedTypes?: UserProfileType[],
+  ): Promise<UserProfile> {
     const profile = await this.profileRepository.find({
       userId,
       status: UserProfileStatus.active,
-      type: { in: [UserProfileType.customer, UserProfileType.ambassador] },
+      ...(allowedTypes && { type: { in: allowedTypes } }),
     });
 
     if (!profile) {

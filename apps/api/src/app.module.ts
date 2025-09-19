@@ -8,6 +8,7 @@ import { CategoryModule } from '@/category/category.module';
 import { ActivityModule } from '@/activity/activity.module';
 import { ProfileModule } from '@/profile/profile.module';
 import { OrganizationModule } from '@/organization/organization.module';
+import { UploadsModule } from '@/uploads/uploads.module';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from '@/logger/logger.module';
 
@@ -17,6 +18,7 @@ import { LoggerModule } from '@/logger/logger.module';
     PrismaModule,
     ProfileModule.forRoot(),
     OrganizationModule,
+    UploadsModule,
     SupabaseModule,
     AuthModule,
     CategoryModule,

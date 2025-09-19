@@ -26,7 +26,6 @@ export default function ActivityDetailsPage() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const activityId = Array.isArray(params.id) ? params.id[0] : params.id;
-  console.log('🚀 ~ ActivityDetailsPage ~ activityId:', activityId);
   const slideAnim = useRef(new Animated.Value(300)).current; // Start off-screen to the right
   const opacityAnim = useRef(new Animated.Value(0)).current;
 
@@ -38,10 +37,6 @@ export default function ActivityDetailsPage() {
     queryKey: getActivityControllerFindActivityByIdQueryKey(activityId),
     queryFn: () => activityControllerFindActivityById(activityId),
   });
-  console.log(
-    '🚀 ~ ActivityDetailsPage ~ activityData:',
-    activityData?.organizer,
-  );
 
   // const activityData = {
   //   id: '1',

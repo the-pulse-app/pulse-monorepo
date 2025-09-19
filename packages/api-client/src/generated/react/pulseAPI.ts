@@ -42,7 +42,9 @@ import type {
   UpdateActivityResponseDto,
   UpdateCategoryRequestDto,
   UpdateCategoryResponseDto,
-  UpdateOrganizationDto
+  UpdateOrganizationDto,
+  UploadsControllerUploadImage200,
+  UploadsControllerUploadImageBody
 } from '../models';
 
 import { client } from '../../mutator';
@@ -426,6 +428,70 @@ export const useProfileAdminControllerCreateAdmin = <TError = null | null | null
       return useMutation(mutationOptions );
     }
     
+/**
+ * @summary Get my profile
+ */
+export const profileAdminControllerGetMyProfile = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ProfileSerializer>(
+      {url: `/profiles-admin`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getProfileAdminControllerGetMyProfileQueryKey = () => {
+    return [`/profiles-admin`] as const;
+    }
+
+    
+export const getProfileAdminControllerGetMyProfileQueryOptions = <TData = Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>, TError = null | null | null>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getProfileAdminControllerGetMyProfileQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>> = ({ signal }) => profileAdminControllerGetMyProfile(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ProfileAdminControllerGetMyProfileQueryResult = NonNullable<Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>>
+export type ProfileAdminControllerGetMyProfileQueryError = null | null | null
+
+
+/**
+ * @summary Get my profile
+ */
+
+export function useProfileAdminControllerGetMyProfile<TData = Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>, TError = null | null | null>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getProfileAdminControllerGetMyProfileQueryOptions(options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
 /**
  * @summary Get a profile by user ID (Admin only)
  */
@@ -1007,6 +1073,75 @@ export function useAuthControllerGetUser<TData = Awaited<ReturnType<typeof authC
 
 
 
+/**
+ * @summary Upload an image file
+ */
+export const uploadsControllerUploadImage = (
+    uploadsControllerUploadImageBody: UploadsControllerUploadImageBody,
+ signal?: AbortSignal
+) => {
+      
+      const formData = new FormData();
+if(uploadsControllerUploadImageBody.file !== undefined) {
+ formData.append(`file`, uploadsControllerUploadImageBody.file)
+ }
+
+      return client<UploadsControllerUploadImage200>(
+      {url: `/uploads/image`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+  
+
+
+export const getUploadsControllerUploadImageMutationOptions = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadsControllerUploadImage>>, TError,{data: UploadsControllerUploadImageBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof uploadsControllerUploadImage>>, TError,{data: UploadsControllerUploadImageBody}, TContext> => {
+
+const mutationKey = ['uploadsControllerUploadImage'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadsControllerUploadImage>>, {data: UploadsControllerUploadImageBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  uploadsControllerUploadImage(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadsControllerUploadImageMutationResult = NonNullable<Awaited<ReturnType<typeof uploadsControllerUploadImage>>>
+    export type UploadsControllerUploadImageMutationBody = UploadsControllerUploadImageBody
+    export type UploadsControllerUploadImageMutationError = null
+
+    /**
+ * @summary Upload an image file
+ */
+export const useUploadsControllerUploadImage = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadsControllerUploadImage>>, TError,{data: UploadsControllerUploadImageBody}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof uploadsControllerUploadImage>>,
+        TError,
+        {data: UploadsControllerUploadImageBody},
+        TContext
+      > => {
+
+      const mutationOptions = getUploadsControllerUploadImageMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
 /**
  * @summary Create a new category
  */

@@ -27,7 +27,9 @@ import type {
   UpdateActivityResponseDto,
   UpdateCategoryRequestDto,
   UpdateCategoryResponseDto,
-  UpdateOrganizationDto
+  UpdateOrganizationDto,
+  UploadsControllerUploadImage200,
+  UploadsControllerUploadImageBody
 } from '../models';
 
 import { client } from '../../mutator';
@@ -102,6 +104,18 @@ const profileAdminControllerCreateAdmin = (
       {url: `/profiles-admin/admin`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createProfileDto
+    },
+      );
+    }
+  
+/**
+ * @summary Get my profile
+ */
+const profileAdminControllerGetMyProfile = (
+    
+ ) => {
+      return client<ProfileSerializer>(
+      {url: `/profiles-admin`, method: 'GET'
     },
       );
     }
@@ -219,6 +233,24 @@ const authControllerGetUser = (
  ) => {
       return client<AuthUserResponseDto>(
       {url: `/auth/user`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Upload an image file
+ */
+const uploadsControllerUploadImage = (
+    uploadsControllerUploadImageBody: UploadsControllerUploadImageBody,
+ ) => {const formData = new FormData();
+if(uploadsControllerUploadImageBody.file !== undefined) {
+ formData.append(`file`, uploadsControllerUploadImageBody.file)
+ }
+
+      return client<UploadsControllerUploadImage200>(
+      {url: `/uploads/image`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData
     },
       );
     }
@@ -391,13 +423,14 @@ const activityAdminControllerDeleteActivity = (
       );
     }
   
-return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetProfileByUserId,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity}};
+return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,uploadsControllerUploadImage,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity}};
 export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
 export type AppControllerSubscribeToWaitlistResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerSubscribeToWaitlist']>>>
 export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
 export type ProfileControllerGetMyProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerGetMyProfile']>>>
 export type ProfileAdminControllerCreateOrganizerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerCreateOrganizer']>>>
 export type ProfileAdminControllerCreateAdminResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerCreateAdmin']>>>
+export type ProfileAdminControllerGetMyProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerGetMyProfile']>>>
 export type ProfileAdminControllerGetProfileByUserIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerGetProfileByUserId']>>>
 export type OrganizationControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerCreate']>>>
 export type OrganizationControllerFindAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerFindAll']>>>
@@ -407,6 +440,7 @@ export type OrganizationControllerFindMyOrganizationResult = NonNullable<Awaited
 export type AuthControllerHandleAuthCallbackResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerHandleAuthCallback']>>>
 export type AuthControllerEmailSignInResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerEmailSignIn']>>>
 export type AuthControllerGetUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerGetUser']>>>
+export type UploadsControllerUploadImageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['uploadsControllerUploadImage']>>>
 export type CategoryControllerCreateCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerCreateCategory']>>>
 export type CategoryControllerFindAllCategoriesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerFindAllCategories']>>>
 export type CategoryControllerFindCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerFindCategory']>>>
