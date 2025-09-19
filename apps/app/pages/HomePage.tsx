@@ -9,6 +9,8 @@ import {
   getCategoryControllerFindAllCategoriesQueryKey,
   activityControllerFindUpcomingActivities,
   getActivityControllerFindUpcomingActivitiesQueryKey,
+  getProfileControllerGetMyProfileQueryKey,
+  profileControllerGetMyProfile,
 } from '@pulse/api-client/react';
 import { colors, Text } from '../design-system';
 import {
@@ -26,6 +28,12 @@ type HomeScreenNavigationProp = StackNavigationProp<HomeStackParamList, 'Home'>;
 
 export default function HomePage() {
   const navigation = useNavigation<HomeScreenNavigationProp>();
+
+  const { data: userProfile } = useQuery({
+    queryKey: getProfileControllerGetMyProfileQueryKey(),
+    queryFn: () => profileControllerGetMyProfile(),
+  });
+  console.log('🚀 ~ HomePage ~ userProfile:', userProfile);
 
   //TOOD REVIEW WHYTHE FUCK THIS HAPPENS
   const { data: categoriesData, isPending: categoriesLoading } = useQuery({
