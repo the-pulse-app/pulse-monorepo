@@ -9,7 +9,11 @@
     "newArchEnabled": true,
     "scheme": "pulse",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.pulse.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -41,6 +45,12 @@
           }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "952d5797-0da5-4fbe-9294-2348d877a7b0"
+      }
+    }
   }
 }
