@@ -1,0 +1,216 @@
+import React from 'react';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  Animated,
+  Dimensions,
+  Modal,
+} from 'react-native';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  Text,
+  colors,
+  spacing,
+  borderRadius,
+  shadows,
+} from '../../design-system';
+import Button from '../ui/Button';
+
+interface AuthPromptSheetProps {
+  visible: boolean;
+  onClose: () => void;
+}
+
+const { height: screenHeight } = Dimensions.get('window');
+
+export default function AuthPromptSheet({
+  visible,
+  onClose,
+}: AuthPromptSheetProps) {
+  const insets = useSafeAreaInsets();
+  const slideAnim = React.useRef(new Animated.Value(screenHeight)).current;
+  const backdropOpacity = React.useRef(new Animated.Value(0)).current;
+
+  React.useEffect(() => {
+    if (visible) {
+      // Animate sheet up and backdrop in
+      Animated.parallel([
+        Animated.spring(slideAnim, {
+          toValue: 0,
+          useNativeDriver: true,
+          tension: 100,
+          friction: 8,
+        }),
+        Animated.timing(backdropOpacity, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    } else {
+      // Animate sheet down and backdrop out
+      Animated.parallel([
+        Animated.timing(slideAnim, {
+          toValue: screenHeight,
+          duration: 250,
+          useNativeDriver: true,
+        }),
+        Animated.timing(backdropOpacity, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [visible]);
+
+  const handleSignIn = () => {
+    onClose();
+    router.push('/sign-in');
+  };
+
+  const handleSignUp = () => {
+    onClose();
+    router.push('/sign-in'); // You might want to create a separate sign-up route
+  };
+
+  const handleBackdropPress = () => {
+    onClose();
+  };
+
+  if (!visible) return null;
+
+  return (
+    <Modal
+      transparent
+      visible={visible}
+      animationType="none"
+      onRequestClose={onClose}
+    >
+      <View style={styles.container}>
+        {/* Backdrop */}
+        <Animated.View
+          style={[
+            styles.backdrop,
+            {
+              opacity: backdropOpacity,
+            },
+          ]}
+        >
+          <TouchableOpacity
+            style={styles.backdropTouchable}
+            onPress={handleBackdropPress}
+            activeOpacity={1}
+          />
+        </Animated.View>
+
+        {/* Sheet */}
+        <Animated.View
+          style={[
+            styles.sheet,
+            {
+              paddingBottom: insets.bottom + spacing[6],
+              transform: [{ translateY: slideAnim }],
+            },
+          ]}
+        >
+          {/* Handle */}
+          <View style={styles.handle} />
+
+          {/* Content */}
+          <View style={styles.content}>
+            <Text variant="h2" color="inverse" style={styles.title}>
+              ¡Únete a Pulse!
+            </Text>
+            <Text variant="body-medium" color="muted" style={styles.subtitle}>
+              Inicia sesión o crea una cuenta para acceder a todas las funciones
+            </Text>
+
+            <View style={styles.buttonContainer}>
+              <Button
+                title="Iniciar Sesión"
+                onPress={handleSignIn}
+                variant="primary"
+                size="large"
+                style={styles.button}
+              />
+              <Button
+                title="Crear Cuenta"
+                onPress={handleSignUp}
+                variant="secondary"
+                size="large"
+                style={styles.button}
+              />
+            </View>
+
+            <TouchableOpacity onPress={onClose} style={styles.cancelButton}>
+              <Text variant="body-medium" color="muted">
+                Cancelar
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  backdropTouchable: {
+    flex: 1,
+  },
+  sheet: {
+    backgroundColor: colors.neutral[1000],
+    borderTopLeftRadius: borderRadius.xl,
+    borderTopRightRadius: borderRadius.xl,
+    paddingHorizontal: spacing[6],
+    paddingTop: spacing[4],
+    ...shadows.xl,
+  },
+  handle: {
+    width: 40,
+    height: 4,
+    backgroundColor: colors.neutral[600],
+    borderRadius: borderRadius.full,
+    alignSelf: 'center',
+    marginBottom: spacing[6],
+  },
+  content: {
+    alignItems: 'center',
+  },
+  title: {
+    textAlign: 'center',
+    marginBottom: spacing[2],
+  },
+  subtitle: {
+    textAlign: 'center',
+    marginBottom: spacing[8],
+    paddingHorizontal: spacing[4],
+  },
+  buttonContainer: {
+    width: '100%',
+    gap: spacing[3],
+  },
+  button: {
+    width: '100%',
+  },
+  cancelButton: {
+    marginTop: spacing[6],
+    paddingVertical: spacing[3],
+    paddingHorizontal: spacing[4],
+  },
+});
