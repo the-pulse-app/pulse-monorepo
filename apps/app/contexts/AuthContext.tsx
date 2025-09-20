@@ -6,6 +6,7 @@ import {
   profileControllerGetMyProfile,
 } from '@pulse/api-client/react';
 import { useQuery } from '@tanstack/react-query';
+import AuthPromptSheet from '../components/auth/AuthPromptSheet';
 
 interface AuthContextType {
   session: Session | null;
@@ -13,6 +14,9 @@ interface AuthContextType {
   userProfile: any | null;
   loading: boolean;
   profileLoading: boolean;
+  showAuthPrompt: () => void;
+  hideAuthPrompt: () => void;
+  isAuthPromptVisible: boolean;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signUp: (email: string, password: string) => Promise<{ error: any }>;
   resetPassword: (email: string) => Promise<{ error: any }>;
@@ -25,6 +29,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isAuthPromptVisible, setIsAuthPromptVisible] = useState(false);
 
   const { data: userProfile, isLoading: profileLoading } = useQuery({
     queryKey: getProfileControllerGetMyProfileQueryKey(),
@@ -85,19 +90,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await supabase.auth.signOut();
   };
 
+  const showAuthPrompt = () => {
+    setIsAuthPromptVisible(true);
+  };
+
+  const hideAuthPrompt = () => {
+    setIsAuthPromptVisible(false);
+  };
+
   const value = {
     session,
     user,
     userProfile,
     loading,
     profileLoading,
+    showAuthPrompt,
+    hideAuthPrompt,
+    isAuthPromptVisible,
     signIn,
     signUp,
     resetPassword,
     signOut,
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      <AuthPromptSheet visible={isAuthPromptVisible} onClose={hideAuthPrompt} />
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

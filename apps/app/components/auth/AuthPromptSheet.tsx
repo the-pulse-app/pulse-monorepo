@@ -35,12 +35,15 @@ export default function AuthPromptSheet({
 
   React.useEffect(() => {
     if (visible) {
-      // Animate sheet up and backdrop in
+      // Reset values to initial state before animating in
+      slideAnim.setValue(screenHeight);
+      backdropOpacity.setValue(0);
+
       Animated.parallel([
         Animated.spring(slideAnim, {
           toValue: 0,
           useNativeDriver: true,
-          tension: 100,
+          tension: 4,
           friction: 8,
         }),
         Animated.timing(backdropOpacity, {
@@ -49,7 +52,7 @@ export default function AuthPromptSheet({
           useNativeDriver: true,
         }),
       ]).start();
-    } else {
+    } else if (!visible) {
       // Animate sheet down and backdrop out
       Animated.parallel([
         Animated.timing(slideAnim, {
@@ -64,7 +67,7 @@ export default function AuthPromptSheet({
         }),
       ]).start();
     }
-  }, [visible]);
+  }, [visible, slideAnim, backdropOpacity, screenHeight]);
 
   const handleSignIn = () => {
     onClose();
@@ -124,7 +127,7 @@ export default function AuthPromptSheet({
             <Text variant="h2" color="inverse" style={styles.title}>
               ¡Únete a Pulse!
             </Text>
-            <Text variant="body-medium" color="muted" style={styles.subtitle}>
+            <Text variant="body1" color="muted" style={styles.subtitle}>
               Inicia sesión o crea una cuenta para acceder a todas las funciones
             </Text>
 
@@ -146,7 +149,7 @@ export default function AuthPromptSheet({
             </View>
 
             <TouchableOpacity onPress={onClose} style={styles.cancelButton}>
-              <Text variant="body-medium" color="muted">
+              <Text variant="body1" color="muted">
                 Cancelar
               </Text>
             </TouchableOpacity>

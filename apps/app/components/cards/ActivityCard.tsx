@@ -33,12 +33,12 @@ export default function ActivityCard({ activity, onPress }: ActivityCardProps) {
       {/* Activity Info Overlay */}
       <View style={styles.overlay}>
         <View style={styles.dateBadge}>
-          <Text variant="h1" color="inverse" style={styles.dateDay}>
+          {/* <Text variant="h1" color="inverse" style={styles.dateDay}>
             {activity.date.day}
           </Text>
           <Text variant="body2" color="inverse" style={styles.dateMonth}>
             {activity.date.month}
-          </Text>
+          </Text> */}
         </View>
 
         <View style={styles.info}>

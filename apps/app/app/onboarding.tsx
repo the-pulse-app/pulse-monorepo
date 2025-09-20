@@ -12,10 +12,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { colors, spacing, Text, TextInput } from '../design-system';
-import {
-  profileControllerCreate,
-  uploadsControllerUploadImage,
-} from '@pulse/api-client/react';
+import { profileControllerCreate } from '@pulse/api-client/react';
 import { useAuth } from '../contexts/AuthContext';
 import { useMutation } from '@tanstack/react-query';
 
@@ -23,6 +20,12 @@ interface OnboardingFormData {
   name: string;
   type: any;
   avatar?: string;
+}
+
+interface OnboardingScreenProps {
+  isEditMode?: boolean;
+  existingProfile?: any;
+  onClose?: () => void;
 }
 
 interface FormErrors {
@@ -44,26 +47,28 @@ const profileTypes = [
   },
 ];
 
-export default function OnboardingScreen() {
-  const { signOut } = useAuth();
+export default function OnboardingScreen({
+  isEditMode = false,
+  existingProfile = null,
+  onClose,
+}: OnboardingScreenProps = {}) {
+  const { signOut, session } = useAuth();
   const insets = useSafeAreaInsets();
 
   const [formData, setFormData] = useState<OnboardingFormData>({
-    name: '',
-    type: 'customer',
-    avatar: '',
+    name: existingProfile?.name || '',
+    type: existingProfile?.type || 'customer',
+    avatar: existingProfile?.avatar || '',
   });
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedImage, setSelectedImage] = useState<string | null>(
+    existingProfile?.avatar || null,
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
 
   const createProfileMutation = useMutation({
     mutationFn: (data: any) => profileControllerCreate(data),
-  });
-
-  const uploadImageMutation = useMutation({
-    mutationFn: (data: { file: File }) => uploadsControllerUploadImage(data),
   });
 
   const handleImagePicker = async () => {
@@ -101,13 +106,36 @@ export default function OnboardingScreen() {
         try {
           setIsUploading(true);
 
-          // Convert URI to File-like object for upload
-          const response = await fetch(asset.uri);
-          console.log('🚀 ~ handleImagePicker ~ response:', response);
-          const blob = await response.blob();
-          const file = new File([blob], 'avatar.jpg', { type: 'image/jpeg' });
+          // Create FormData for React Native
+          const formData = new FormData();
+          formData.append('file', {
+            uri: asset.uri,
+            type: asset.mimeType || 'image/jpeg',
+            name: asset.fileName || 'avatar.jpg',
+          } as any);
 
-          const uploadResult = await uploadImageMutation.mutateAsync({ file });
+          // Use fetch directly instead of the generated client for file uploads
+          const headers: Record<string, string> = {};
+
+          // Add authorization header if we have a session
+          if (session?.access_token) {
+            headers['Authorization'] = `Bearer ${session.access_token}`;
+          }
+
+          const uploadResponse = await fetch(
+            `${process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000'}/uploads/image`,
+            {
+              method: 'POST',
+              body: formData,
+              headers,
+            },
+          );
+
+          if (!uploadResponse.ok) {
+            throw new Error(`Upload failed: ${uploadResponse.status}`);
+          }
+
+          const uploadResult = await uploadResponse.json();
 
           setFormData((prev) => ({
             ...prev,
@@ -157,10 +185,15 @@ export default function OnboardingScreen() {
         avatar: formData.avatar,
       };
 
-      await createProfileMutation.mutateAsync(profileData);
-
-      // Redirect to home after successful profile creation
-      // router.replace('/(tabs)/home');
+      if (isEditMode) {
+        // TODO: Add update profile API call here
+        console.log('Update profile:', profileData);
+        onClose?.();
+      } else {
+        await createProfileMutation.mutateAsync(profileData);
+        // Redirect to home after successful profile creation
+        // router.replace('/(tabs)/home');
+      }
     } catch (error) {
       console.error('Profile creation error:', error);
       Alert.alert(
@@ -192,22 +225,30 @@ export default function OnboardingScreen() {
       >
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.signOutButton}
-            onPress={handleSignOut}
-          >
-            <Ionicons
-              name="log-out-outline"
-              size={24}
-              color={colors.neutral[400]}
-            />
-          </TouchableOpacity>
+          {isEditMode ? (
+            <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+              <Ionicons name="close" size={24} color={colors.neutral[400]} />
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              style={styles.signOutButton}
+              onPress={handleSignOut}
+            >
+              <Ionicons
+                name="log-out-outline"
+                size={24}
+                color={colors.neutral[400]}
+              />
+            </TouchableOpacity>
+          )}
 
           <Text variant="h1" color="inverse" style={styles.title}>
-            ¡Bienvenido a Pulse!
+            {isEditMode ? 'Editar Perfil' : '¡Bienvenido a Pulse!'}
           </Text>
           <Text variant="body1" color="inverse" style={styles.subtitle}>
-            Completa tu perfil para comenzar tu aventura
+            {isEditMode
+              ? 'Actualiza tu información de perfil'
+              : 'Completa tu perfil para comenzar tu aventura'}
           </Text>
         </View>
 
@@ -353,7 +394,7 @@ export default function OnboardingScreen() {
             <ActivityIndicator size="small" color={colors.neutral[900]} />
           ) : (
             <Text variant="button1" color="inverse">
-              Continuar
+              {isEditMode ? 'Guardar Cambios' : 'Continuar'}
             </Text>
           )}
         </TouchableOpacity>
@@ -383,6 +424,12 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   signOutButton: {
+    position: 'absolute',
+    top: spacing[8], // 32px
+    right: 0,
+    padding: spacing[3], // 12px
+  },
+  closeButton: {
     position: 'absolute',
     top: spacing[8], // 32px
     right: 0,

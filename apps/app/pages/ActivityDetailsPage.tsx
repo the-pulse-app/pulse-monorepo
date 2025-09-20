@@ -14,7 +14,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, Text, spacing, shadows, borderRadius } from '../design-system';
 import { Button } from '../components';
 import { useAuth } from '../contexts/AuthContext';
-import { useAuthPrompt } from '../contexts/AuthPromptContext';
 // Navigation types no longer needed with Expo Router
 import {
   activityControllerFindActivityById,
@@ -30,8 +29,7 @@ export default function ActivityDetailsPage() {
   const activityId = Array.isArray(params.id) ? params.id[0] : params.id;
   const slideAnim = useRef(new Animated.Value(300)).current; // Start off-screen to the right
   const opacityAnim = useRef(new Animated.Value(0)).current;
-  const { session } = useAuth();
-  const { showAuthPrompt } = useAuthPrompt();
+  const { session, showAuthPrompt } = useAuth();
 
   const {
     data: activityData,

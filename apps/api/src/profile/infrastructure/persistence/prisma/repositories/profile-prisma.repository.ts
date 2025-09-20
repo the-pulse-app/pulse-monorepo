@@ -26,7 +26,7 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
   }
 
   async findByUserId(userId: string): Promise<UserProfile | null> {
-    return this.prisma.userProfile.findUnique({
+    return this.prisma.userProfile.findFirst({
       where: { userId },
       include: {
         user: true,

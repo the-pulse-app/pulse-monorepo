@@ -3,11 +3,9 @@ import { View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
-import { useAuthPrompt } from '../../contexts/AuthPromptContext';
 
 export default function TabLayout() {
-  const { session } = useAuth();
-  const { showAuthPrompt } = useAuthPrompt();
+  const { session, showAuthPrompt } = useAuth();
 
   return (
     <Tabs
