@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initApi } from '@pulse/api-client';
 import { ThemeProvider } from '../design-system';
 import { AuthProvider } from '../contexts/AuthContext';
+import { AuthPromptProvider } from '../contexts/AuthPromptContext';
 import { supabase } from '../lib/supabase';
 
 // Create a client
@@ -17,7 +18,7 @@ const queryClient = new QueryClient({
 });
 
 export default function RootLayout() {
-  const [currentToken, setCurrentToken] = React.useState<string | null>(null);
+  const [, setCurrentToken] = React.useState<string | null>(null);
 
   // Listen for auth state changes and update API client
   React.useEffect(() => {
@@ -52,18 +53,22 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <ThemeProvider>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-              }}
-            >
-              <Stack.Screen name="index" />
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="sign-in" />
-              <Stack.Screen name="password-recovery" />
-            </Stack>
-          </ThemeProvider>
+          <AuthPromptProvider>
+            <ThemeProvider>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                }}
+              >
+                <Stack.Screen name="index" />
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="landing" />
+                <Stack.Screen name="sign-in" />
+                <Stack.Screen name="onboarding" />
+                <Stack.Screen name="password-recovery" />
+              </Stack>
+            </ThemeProvider>
+          </AuthPromptProvider>
         </AuthProvider>
       </QueryClientProvider>
     </SafeAreaProvider>

@@ -12,11 +12,13 @@ import {
   ActivityListResponseDto,
 } from '@/activity/presentation/dtos/activity-response.dto';
 import { ActivitySerializer } from '@/activity/presentation/serializers/activity.serializer';
-import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
+import {
+  SupabaseAuthGuard,
+  BypassAuth,
+} from '@/auth/guards/supabase-auth.guard';
 
 @ApiTags('activities')
 @Controller('activities')
-@UseGuards(SupabaseAuthGuard)
 export class ActivityController {
   constructor(private readonly findActivityUseCase: FindActivityUseCase) {}
 
@@ -49,6 +51,8 @@ export class ActivityController {
     description: 'Get only upcoming activities',
     type: Boolean,
   })
+  @UseGuards(SupabaseAuthGuard)
+  @BypassAuth(true)
   async findActivities(
     @Query('organizerId') organizerId?: string,
     @Query('categoryId') categoryId?: string,
@@ -85,6 +89,8 @@ export class ActivityController {
     description: 'Filter by highlighted',
     type: Boolean,
   })
+  @UseGuards(SupabaseAuthGuard)
+  @BypassAuth(true)
   async findUpcomingActivities(
     @Query('highlighted') highlighted?: boolean,
   ): Promise<ActivityListResponseDto> {
@@ -104,6 +110,8 @@ export class ActivityController {
     description: 'Activities retrieved successfully',
     type: ActivityListResponseDto,
   })
+  @UseGuards(SupabaseAuthGuard)
+  @BypassAuth(true)
   async findActivitiesByCategory(
     @Param('categoryId') categoryId: string,
   ): Promise<ActivityListResponseDto> {
@@ -127,6 +135,8 @@ export class ActivityController {
     status: 404,
     description: 'Activity not found',
   })
+  @UseGuards(SupabaseAuthGuard)
+  @BypassAuth(true) // This will bypass authentication
   async findActivityById(
     @Param('id') id: string,
   ): Promise<ActivityResponseDto | null> {

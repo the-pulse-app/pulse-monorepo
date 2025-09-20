@@ -3,21 +3,36 @@ import {
   CanActivate,
   ExecutionContext,
   UnauthorizedException,
+  SetMetadata,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { Request, Response } from 'express';
 import { SupabaseService } from '@/supabase/supabase.service';
 import { GetUserProfilesUseCase } from '@/profile/application/use-cases/get-user-profiles.use-case';
 import { UserProfile } from '@prisma/client';
 import { find } from 'lodash';
 
+export const BYPASS_AUTH_KEY = 'bypass_auth';
+export const BypassAuth = (bypass: boolean = true) =>
+  SetMetadata(BYPASS_AUTH_KEY, bypass);
+
 @Injectable()
 export class SupabaseAuthGuard implements CanActivate {
   constructor(
+    private readonly reflector: Reflector,
     private readonly supabaseService: SupabaseService,
     private readonly getUserProfilesUseCase: GetUserProfilesUseCase,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    // Check if bypass is enabled for this route
+    const bypass = this.reflector.getAllAndOverride<boolean>(BYPASS_AUTH_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
+    if (bypass) return true;
+
     const request = context.switchToHttp().getRequest<Request>();
     const response = context.switchToHttp().getResponse<Response>();
 

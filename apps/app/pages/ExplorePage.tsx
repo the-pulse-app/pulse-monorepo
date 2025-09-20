@@ -1,18 +1,56 @@
 import React from 'react';
-import { View, StyleSheet, SafeAreaView } from 'react-native';
-import { Text } from '../design-system';
+import { View, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
+import {
+  activityControllerFindUpcomingActivities,
+  getActivityControllerFindUpcomingActivitiesQueryKey,
+} from '@pulse/api-client/react';
+import { colors, Text } from '../design-system';
+import ActivityCard from '../components/cards/ActivityCard';
+import { EventCardSkeleton } from '@/components';
 
 export default function ExplorePage() {
+  const router = useRouter();
+
+  const { data: upcomingActivitiesData, isPending: upcomingLoading } = useQuery(
+    {
+      queryKey: getActivityControllerFindUpcomingActivitiesQueryKey(),
+      queryFn: () => activityControllerFindUpcomingActivities(),
+    },
+  );
+
+  const handleActivityPress = (activityId: string) => {
+    router.push(`/activity/${activityId}`);
+  };
+
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <Text variant="h1" color="inverse" style={styles.title}>
-          Explore
-        </Text>
-        <Text variant="body1" color="inverse" style={styles.subtitle}>
-          Discover new events and experiences
-        </Text>
-      </View>
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        <View style={styles.activitiesContainer}>
+          {upcomingLoading ? (
+            <>
+              <EventCardSkeleton />
+              <EventCardSkeleton />
+              <EventCardSkeleton />
+              <EventCardSkeleton />
+              <EventCardSkeleton />
+            </>
+          ) : (
+            upcomingActivitiesData?.activities?.map((activity) => (
+              <ActivityCard
+                key={activity.id}
+                activity={activity}
+                onPress={() => handleActivityPress(activity.id.toString())}
+              />
+            ))
+          )}
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -20,19 +58,33 @@ export default function ExplorePage() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: colors.neutral[1000],
   },
-  content: {
+  scrollView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  header: {
     paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 24,
+    alignItems: 'center',
   },
   title: {
-    marginBottom: 16,
+    marginBottom: 8,
   },
   subtitle: {
     textAlign: 'center',
     opacity: 0.8,
+  },
+  activitiesContainer: {
+    paddingHorizontal: 20,
+    paddingBottom: 60,
+  },
+  loading: {
+    textAlign: 'center',
+    opacity: 0.7,
   },
 });

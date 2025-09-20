@@ -1,11 +1,18 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import {
+  getProfileControllerGetMyProfileQueryKey,
+  profileControllerGetMyProfile,
+} from '@pulse/api-client/react';
+import { useQuery } from '@tanstack/react-query';
 
 interface AuthContextType {
   session: Session | null;
   user: User | null;
+  userProfile: any | null;
   loading: boolean;
+  profileLoading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signUp: (email: string, password: string) => Promise<{ error: any }>;
   resetPassword: (email: string) => Promise<{ error: any }>;
@@ -18,6 +25,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const { data: userProfile, isLoading: profileLoading } = useQuery({
+    queryKey: getProfileControllerGetMyProfileQueryKey(),
+    queryFn: () => profileControllerGetMyProfile(),
+    enabled: !!session?.user, // Only fetch when user is authenticated
+  });
 
   useEffect(() => {
     // Get initial session
@@ -37,7 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [userProfile]);
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({
@@ -75,7 +88,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value = {
     session,
     user,
+    userProfile,
     loading,
+    profileLoading,
     signIn,
     signUp,
     resetPassword,

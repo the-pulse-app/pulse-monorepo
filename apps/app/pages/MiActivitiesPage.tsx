@@ -15,26 +15,28 @@ export default function MiActivitiesPage() {
     {
       id: '1',
       title: 'TREKKING X LOS ANDES',
-      location: 'BARILOCHE',
-      date: {
-        day: '17',
-        month: 'SEP',
+      location: {
+        address: 'BARILOCHE, Argentina',
+        latitude: -41.1335,
+        longitude: -71.3103,
       },
-      fullDate: 'SEPTIEMBRE 2025',
-      image:
+      timeLeft: '2 días',
+      banner:
         'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=300&fit=crop',
+      price: 'Gratis',
     },
     {
       id: '2',
       title: '21KM',
-      location: 'BUENOS AIRES',
-      date: {
-        day: '20',
-        month: 'OCT',
+      location: {
+        address: 'BUENOS AIRES, Argentina',
+        latitude: -34.6037,
+        longitude: -58.3816,
       },
-      fullDate: 'OCTUBRE 2025',
-      image:
+      timeLeft: '1 semana',
+      banner:
         'https://plus.unsplash.com/premium_photo-1664304823165-888f56fc101b?q=80&w=1531&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+      price: '$5000',
     },
   ];
 

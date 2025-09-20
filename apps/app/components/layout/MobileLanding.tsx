@@ -1,124 +1,43 @@
 import React from 'react';
-import {
-  View,
-  StyleSheet,
-  SafeAreaView,
-  Dimensions,
-  TouchableOpacity,
-  Image,
-  Animated,
-  Easing,
-} from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { Ionicons } from '@expo/vector-icons';
-import { Video, ResizeMode } from 'expo-av';
+import { View, StyleSheet } from 'react-native';
+import { VideoView, useVideoPlayer } from 'expo-video';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 import Button from '../ui/Button';
 import { useTheme, Text } from '../../design-system';
-import { LinearGradient } from 'expo-linear-gradient';
-
-const { width, height } = Dimensions.get('window');
-
-interface MobileLandingProps {
-  onEmpezar: () => void;
-  onExplorar: () => void;
-  videoUri?: string;
-}
 
 const DEFAULT_BG_VIDEO =
   'https://videos.pexels.com/video-files/3125907/3125907-uhd_2560_1440_25fps.mp4';
-const LOGO_SIZE = 150;
-const TOP_OFFSET = 20;
 
-export default function MobileLanding({
-  onEmpezar,
-  onExplorar,
-  videoUri,
-}: MobileLandingProps) {
+export default function MobileLanding() {
   const theme = useTheme();
-  const [splashVisible, setSplashVisible] = React.useState(true);
-  const gradientOpacity = React.useRef(new Animated.Value(1)).current;
-  const logoScale = React.useRef(new Animated.Value(0.8)).current;
-  const logoOpacity = React.useRef(new Animated.Value(0)).current;
-  const startOffset = React.useMemo(
-    () => Dimensions.get('window').height / 2 - LOGO_SIZE / 2 - TOP_OFFSET,
-    [],
-  );
-  const logoTranslateY = React.useRef(new Animated.Value(startOffset)).current;
+  const insets = useSafeAreaInsets();
 
-  React.useEffect(() => {
-    Animated.parallel([
-      Animated.timing(logoOpacity, {
-        toValue: 1,
-        duration: 500,
-        easing: Easing.out(Easing.ease),
-        useNativeDriver: true,
-      }),
-      Animated.spring(logoScale, {
-        toValue: 1,
-        friction: 6,
-        tension: 60,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      Animated.parallel([
-        Animated.timing(gradientOpacity, {
-          toValue: 0,
-          duration: 700,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(logoTranslateY, {
-          toValue: 0,
-          duration: 700,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-      ]).start(() => setSplashVisible(false));
-    });
-  }, [gradientOpacity, logoOpacity, logoScale, logoTranslateY]);
+  const player = useVideoPlayer(DEFAULT_BG_VIDEO, (player) => {
+    player.loop = true;
+    player.muted = true;
+    player.play();
+  });
+
+  const handleEmpezar = () => {
+    console.log('Empezar pressed - navigating to sign-in');
+    router.push('/sign-in');
+  };
+
+  const handleExplorar = () => {
+    console.log('Explorar Pulse pressed - navigating to sign-in');
+    router.push('/(tabs)/home');
+  };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Video
-        source={{
-          uri: videoUri || DEFAULT_BG_VIDEO,
-        }}
+    <View style={[styles.container, { paddingTop: insets.top }]}>
+      <VideoView
+        player={player}
         style={styles.videoBackground}
-        isLooping
-        isMuted
-        shouldPlay
-        resizeMode={ResizeMode.COVER}
-        onError={(error) => console.log('Video error:', error)}
+        contentFit="cover"
       />
       <View style={styles.overlay} />
 
-      {/* Animated logo that moves to the top and stays visible */}
-      <Animated.View
-        pointerEvents="none"
-        style={[styles.logoFloat, { opacity: logoOpacity }]}
-      >
-        <Animated.Image
-          source={require('../../assets/logo.png')}
-          style={{
-            width: LOGO_SIZE,
-            height: LOGO_SIZE,
-            resizeMode: 'contain',
-            transform: [{ translateY: logoTranslateY }, { scale: logoScale }],
-          }}
-        />
-      </Animated.View>
-      {/* Splash gradient overlay (fades out) */}
-      <Animated.View
-        pointerEvents={splashVisible ? 'auto' : 'none'}
-        style={[styles.splashContainer, { opacity: gradientOpacity }]}
-      >
-        <LinearGradient
-          colors={[theme.colors.primary[500], theme.colors.neutral[900]]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.splashGradient}
-        />
-      </Animated.View>
       <View style={styles.scrollContainer}>
         {/* Hero Section */}
         <View style={[styles.heroSection]}>
@@ -131,7 +50,7 @@ export default function MobileLanding({
               Bienvenido a Pulse
             </Text> */}
             <Text
-              variant="body-large"
+              variant="body1"
               color="inverse"
               style={[
                 styles.heroSubtitle,
@@ -148,7 +67,7 @@ export default function MobileLanding({
             <View style={[styles.buttonContainer, { gap: theme.spacing[2] }]}>
               <Button
                 title="Empezar"
-                onPress={onEmpezar}
+                onPress={handleEmpezar}
                 variant="primary"
                 size="medium"
                 // icon={<Ionicons name="arrow-forward" size={20} color="#fff" />}
@@ -156,7 +75,7 @@ export default function MobileLanding({
               />
               <Button
                 title="Explorar Pulse"
-                onPress={onExplorar}
+                onPress={handleExplorar}
                 variant="ghost"
                 size="medium"
                 // icon={
@@ -168,7 +87,7 @@ export default function MobileLanding({
           </View>
         </View>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 

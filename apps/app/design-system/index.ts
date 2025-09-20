@@ -7,6 +7,7 @@ export { default as theme } from './themes/default';
 
 // Export styled components
 export { default as Text } from './components/Text';
+export { default as TextInput } from './components/TextInput';
 
 // Export all design tokens
 export * from './tokens';

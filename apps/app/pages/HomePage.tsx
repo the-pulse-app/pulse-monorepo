@@ -15,20 +15,15 @@ import { colors, Text } from '../design-system';
 import {
   HeroCard,
   CategoryCard,
-  EventCard,
+  ActivityCard,
   HeroCardSkeleton,
   CategoryCardSkeleton,
-  EventCardSkeleton,
+  ActivityCardSkeleton,
 } from '../components/cards';
 import { useQuery } from '@tanstack/react-query';
 
 export default function HomePage() {
   const router = useRouter();
-
-  const { data: userProfile } = useQuery({
-    queryKey: getProfileControllerGetMyProfileQueryKey(),
-    queryFn: () => profileControllerGetMyProfile(),
-  });
 
   //TOOD REVIEW WHYTHE FUCK THIS HAPPENS
   const { data: categoriesData, isPending: categoriesLoading } = useQuery({
@@ -220,15 +215,25 @@ export default function HomePage() {
         <View style={styles.verticalEventsContainer}>
           {upcomingLoading ? (
             <>
-              <EventCardSkeleton />
-              <EventCardSkeleton />
-              <EventCardSkeleton />
+              <ActivityCardSkeleton />
+              <ActivityCardSkeleton />
+              <ActivityCardSkeleton />
             </>
           ) : (
             upcomingActivitiesData?.activities?.map((event) => (
-              <EventCard
+              <ActivityCard
                 key={event.id}
-                event={event}
+                activity={{
+                  id: event.id.toString(),
+                  title: event.title,
+                  location: event.location?.address || 'Location TBD',
+                  date: {
+                    day: new Date(event.date).getDate().toString(),
+                    month: new Date(event.date).toLocaleDateString('en', { month: 'short' }).toUpperCase(),
+                  },
+                  fullDate: event.date,
+                  banner: event.banner || 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&h=250&fit=crop',
+                }}
                 onPress={() => handleActivityPress(event.id.toString())}
               />
             ))

@@ -1,18 +1,22 @@
 import React from 'react';
 import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import { spacing, Text } from '../../design-system';
+import { spacing, colors, Text } from '../../design-system';
 
 interface ActivityCardProps {
   activity: {
     id: string;
     title: string;
-    location: string;
-    date: {
-      day: string;
-      month: string;
+    location: {
+      address: string;
+      latitude: number;
+      longitude: number;
     };
-    fullDate: string;
-    banner: string; // Changed from 'image' to 'banner'
+    price?: string;
+    distance?: string;
+    duration?: string;
+    offer?: string;
+    timeLeft: string;
+    banner: string;
   };
   onPress?: () => void;
 }
@@ -42,7 +46,7 @@ export default function ActivityCard({ activity, onPress }: ActivityCardProps) {
             {activity.title}
           </Text>
           <Text variant="body2" color="inverse" style={styles.location}>
-            {activity.location}
+            {activity.location.address}
           </Text>
         </View>
       </View>
@@ -97,4 +101,62 @@ const styles = StyleSheet.create({
   location: {
     fontWeight: '600',
   },
+  // Skeleton styles
+  skeleton: {
+    backgroundColor: colors.neutral[800],
+  },
+  skeletonOverlay: {
+    backgroundColor: colors.neutral[700],
+  },
+  skeletonDateBadge: {
+    backgroundColor: colors.neutral[600],
+  },
+  skeletonTitle: {
+    width: '80%',
+    height: 20,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+    marginBottom: 4,
+  },
+  skeletonLocation: {
+    width: '60%',
+    height: 14,
+    backgroundColor: colors.neutral[600],
+    borderRadius: 4,
+  },
 });
+
+export function ActivityCardSkeleton() {
+  return (
+    <View style={styles.card}>
+      <View style={[styles.image, styles.skeleton]} />
+
+      <View style={[styles.overlay, styles.skeletonOverlay]}>
+        <View style={[styles.dateBadge, styles.skeletonDateBadge]}>
+          <View
+            style={{
+              width: 24,
+              height: 28,
+              backgroundColor: colors.neutral[500],
+              borderRadius: 4,
+              marginBottom: 2,
+            }}
+          />
+          <View
+            style={{
+              width: 30,
+              height: 12,
+              backgroundColor: colors.neutral[500],
+              borderRadius: 4,
+            }}
+          />
+        </View>
+
+        <View style={styles.info}>
+          <View style={styles.skeletonTitle} />
+          <View style={styles.skeletonLocation} />
+        </View>
+      </View>
+    </View>
+  );
+}
