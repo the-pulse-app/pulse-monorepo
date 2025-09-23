@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActivityDetailsPage } from '../../pages';
 
-export default function ActivityDetails() {
+export default function ActivityId() {
   return <ActivityDetailsPage />;
 }

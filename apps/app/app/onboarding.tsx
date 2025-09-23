@@ -47,7 +47,7 @@ const profileTypes = [
   },
 ];
 
-export default function OnboardingScreen({
+export default function Onboarding({
   isEditMode = false,
   existingProfile = null,
   onClose,

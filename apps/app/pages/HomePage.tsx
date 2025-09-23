@@ -25,7 +25,7 @@ import { useQuery } from '@tanstack/react-query';
 export default function HomePage() {
   const router = useRouter();
 
-  //TOOD REVIEW WHYTHE FUCK THIS HAPPENS
+  // TODO: Review why this query needs to be called separately
   const { data: categoriesData, isPending: categoriesLoading } = useQuery({
     queryKey: getCategoryControllerFindAllCategoriesQueryKey(),
     queryFn: () => categoryControllerFindAllCategories(),
@@ -220,21 +220,29 @@ export default function HomePage() {
               <ActivityCardSkeleton />
             </>
           ) : (
-            upcomingActivitiesData?.activities?.map((event) => (
+            upcomingActivitiesData?.activities?.map((activity) => (
               <ActivityCard
-                key={event.id}
+                key={activity.id}
                 activity={{
-                  id: event.id.toString(),
-                  title: event.title,
-                  location: event.location?.address || 'Location TBD',
-                  date: {
-                    day: new Date(event.date).getDate().toString(),
-                    month: new Date(event.date).toLocaleDateString('en', { month: 'short' }).toUpperCase(),
+                  id: activity.id.toString(),
+                  title: activity.title,
+                  location: activity.location || {
+                    address: 'Location TBD',
+                    latitude: 0,
+                    longitude: 0,
                   },
-                  fullDate: event.date,
-                  banner: event.banner || 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&h=250&fit=crop',
+                  date: {
+                    day: new Date(activity.date).getDate().toString(),
+                    month: new Date(activity.date)
+                      .toLocaleDateString('en', { month: 'short' })
+                      .toUpperCase(),
+                  },
+                  fullDate: activity.date,
+                  banner:
+                    activity.banner ||
+                    'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&h=250&fit=crop',
                 }}
-                onPress={() => handleActivityPress(event.id.toString())}
+                onPress={() => handleActivityPress(activity.id.toString())}
               />
             ))
           )}

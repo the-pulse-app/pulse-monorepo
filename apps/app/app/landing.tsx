@@ -1,17 +1,6 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import MobileLanding from '../components/layout/MobileLanding';
+import { LandingPage } from '../pages';
 
-export default function LandingScreen() {
-  return (
-    <View style={styles.container}>
-      <MobileLanding />
-    </View>
-  );
+export default function Landing() {
+  return <LandingPage />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});

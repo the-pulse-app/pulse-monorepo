@@ -4,7 +4,7 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 
-export default function TabLayout() {
+export default function TabsLayout() {
   const { session, showAuthPrompt } = useAuth();
 
   return (
