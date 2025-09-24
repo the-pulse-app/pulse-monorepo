@@ -13,6 +13,9 @@ export interface CreateSellableData {
   image?: string | null;
   price: number | Decimal;
   quantity: number;
+  minQuantity?: number;
+  maxQuantity?: number;
+  step?: number;
   transferable?: boolean;
   visible?: boolean;
 }
@@ -37,6 +40,9 @@ export class CreateSellableUseCase {
       image: data.image ?? null,
       price: new Decimal(data.price),
       quantity: data.quantity,
+      minQuantity: data.minQuantity ?? 1,
+      maxQuantity: data.maxQuantity ?? 2,
+      step: data.step ?? 1,
       transferable: data.transferable ?? false,
       visible: data.visible ?? false,
     };

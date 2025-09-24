@@ -94,6 +94,39 @@ export class CreateSellableRequestDto {
   @IsBoolean()
   @IsOptional()
   visible?: boolean;
+
+  @ApiProperty({
+    description: 'Minimum quantity per purchase',
+    example: 1,
+    minimum: 1,
+    required: false,
+  })
+  @IsNumber()
+  @Min(1, { message: 'Minimum quantity cannot be less than 1' })
+  @IsOptional()
+  minQuantity?: number;
+
+  @ApiProperty({
+    description: 'Maximum quantity per purchase',
+    example: 2,
+    minimum: 1,
+    required: false,
+  })
+  @IsNumber()
+  @Min(1, { message: 'Maximum quantity cannot be less than 1' })
+  @IsOptional()
+  maxQuantity?: number;
+
+  @ApiProperty({
+    description: 'Step increment for quantity selection',
+    example: 1,
+    minimum: 1,
+    required: false,
+  })
+  @IsNumber()
+  @Min(1, { message: 'Step cannot be less than 1' })
+  @IsOptional()
+  step?: number;
 }
 
 export class CreateSellableResponseDto {
@@ -111,6 +144,9 @@ export class CreateSellableResponseDto {
       image: 'https://example.com/ticket-image.jpg',
       price: 50.0,
       quantity: 100,
+      minQuantity: 1,
+      maxQuantity: 2,
+      step: 1,
       transferable: false,
       visible: true,
       createdAt: '2023-12-01T10:00:00.000Z',
@@ -126,6 +162,9 @@ export class CreateSellableResponseDto {
     image: string | null;
     price: number;
     quantity: number;
+    minQuantity: number;
+    maxQuantity: number;
+    step: number;
     transferable: boolean;
     visible: boolean;
     createdAt: Date;

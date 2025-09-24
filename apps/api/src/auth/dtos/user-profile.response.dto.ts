@@ -106,6 +106,6 @@ export class AuthUserResponseDto {
     this.last_sign_in_at = user.last_sign_in_at ?? null;
     this.email_confirmed_at = user.email_confirmed_at ?? null;
     this.phone_confirmed_at = user.phone_confirmed_at ?? null;
-    this.phone = user.phone ?? null
+    this.phone = user.phone ?? null;
   }
 }

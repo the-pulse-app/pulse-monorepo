@@ -54,6 +54,24 @@ export class SellableResponseDto {
   quantity: number;
 
   @ApiProperty({
+    description: 'Minimum quantity per purchase',
+    example: 1,
+  })
+  minQuantity: number;
+
+  @ApiProperty({
+    description: 'Maximum quantity per purchase',
+    example: 2,
+  })
+  maxQuantity: number;
+
+  @ApiProperty({
+    description: 'Step increment for quantity selection',
+    example: 1,
+  })
+  step: number;
+
+  @ApiProperty({
     description: 'Whether the sellable is transferable',
     example: false,
   })

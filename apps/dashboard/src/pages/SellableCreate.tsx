@@ -1,0 +1,63 @@
+import { useNavigate, useParams } from '@tanstack/react-router';
+import { SellableForm } from '@/components/forms/SellableForm';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft } from 'lucide-react';
+
+export function SellableCreate() {
+  const navigate = useNavigate();
+  const params = useParams({
+    from: '/activities/$activityId/sellables/create',
+  });
+
+  const handleSuccess = () => {
+    // Navigate back to activity details
+    navigate({
+      to: '/activities/$activityId',
+      params: { activityId: params.activityId },
+    });
+  };
+
+  const handleCancel = () => {
+    navigate({
+      to: '/activities/$activityId',
+      params: { activityId: params.activityId },
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
+        <div className="flex items-center justify-between p-4 max-w-7xl mx-auto">
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleCancel}
+              className="h-8 w-8 p-0"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+            <div>
+              <h1 className="font-semibold text-lg leading-tight">
+                Crear Item de Acceso
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Añade un nuevo item para la actividad
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="p-6">
+        <SellableForm
+          activityId={params.activityId}
+          onSuccess={handleSuccess}
+          onCancel={handleCancel}
+        />
+      </div>
+    </div>
+  );
+}

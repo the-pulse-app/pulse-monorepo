@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import React, { useState, useCallback } from 'react';
+import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   categoryControllerFindAllCategories,
@@ -20,23 +20,31 @@ import { useQuery } from '@tanstack/react-query';
 
 export default function Home() {
   const router = useRouter();
+  const [refreshing, setRefreshing] = useState(false);
 
   // TODO: Review why this query needs to be called separately
-  const { data: categoriesData, isPending: categoriesLoading } = useQuery({
+  const {
+    data: categoriesData,
+    isPending: categoriesLoading,
+    refetch: refetchCategories,
+  } = useQuery({
     queryKey: getCategoryControllerFindAllCategoriesQueryKey(),
     queryFn: () => categoryControllerFindAllCategories(),
   });
 
-  const { data: upcomingActivitiesData, isPending: upcomingLoading } = useQuery(
-    {
-      queryKey: getActivityControllerFindUpcomingActivitiesQueryKey(),
-      queryFn: () => activityControllerFindUpcomingActivities(),
-    },
-  );
+  const {
+    data: upcomingActivitiesData,
+    isPending: upcomingLoading,
+    refetch: refetchUpcoming,
+  } = useQuery({
+    queryKey: getActivityControllerFindUpcomingActivitiesQueryKey(),
+    queryFn: () => activityControllerFindUpcomingActivities(),
+  });
 
   const {
     data: upcomingActivitiesDataHighlighted,
     isPending: upcomingLoadingHighlighted,
+    refetch: refetchUpcomingHighlighted,
   } = useQuery({
     queryKey: getActivityControllerFindUpcomingActivitiesQueryKey(),
     queryFn: () => activityControllerFindUpcomingActivities(), //todo add { highlighted: true }
@@ -45,6 +53,25 @@ export default function Home() {
   const handleActivityPress = (activityId: string) => {
     router.push(`/activity/${activityId}`);
   };
+
+  const onRefresh = useCallback(async () => {
+    console.log('Pull-to-refresh triggered'); // Debug log
+    setRefreshing(true);
+    try {
+      // Refetch all queries
+      await Promise.all([
+        refetchCategories(),
+        refetchUpcoming(),
+        refetchUpcomingHighlighted(),
+      ]);
+      console.log('Refresh completed'); // Debug log
+    } catch (error) {
+      console.error('Error refreshing data:', error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refetchCategories, refetchUpcoming, refetchUpcomingHighlighted]);
+
   const categories = [
     {
       id: 1,
@@ -77,6 +104,9 @@ export default function Home() {
       style={styles.container}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.scrollContent}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
     >
       {/* Header Section */}
       <View style={styles.header}>
@@ -220,7 +250,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.neutral[1000],
   },
   scrollContent: {
-    flexGrow: 1,
+    paddingBottom: 100, // Ensure enough content for pull-to-refresh
   },
   header: {
     paddingHorizontal: 20,

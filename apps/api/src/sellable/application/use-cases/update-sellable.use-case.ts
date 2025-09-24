@@ -12,6 +12,9 @@ export interface UpdateSellableData {
   image?: string | null;
   price?: number;
   quantity?: number;
+  minQuantity?: number;
+  maxQuantity?: number;
+  step?: number;
   transferable?: boolean;
   visible?: boolean;
 }

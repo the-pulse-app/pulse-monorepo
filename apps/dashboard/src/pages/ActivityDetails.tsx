@@ -1,8 +1,15 @@
+import { useState } from 'react';
 import { useParams, useNavigate } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import {
   ArrowLeft,
   Share2,
@@ -17,10 +24,15 @@ import {
   Clock,
 } from 'lucide-react';
 import { useActivityControllerFindActivityById } from '@pulse/api-client/react';
+import { SellableForm } from '@/components/forms/SellableForm';
+import { SellableCard } from '@/components/SellableCard';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export function ActivityDetails() {
   const params = useParams({ from: '/activities/$activityId' });
   const navigate = useNavigate();
+  const [isCreateSellableOpen, setIsCreateSellableOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   // Get the activity data from API
   const {
@@ -329,6 +341,51 @@ export function ActivityDetails() {
             </CardContent>
           </Card>
 
+          {/* Sellables */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-xl">Items disponibles</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {activityData.sellables?.map((sellable: any) => (
+                  <SellableCard
+                    key={sellable.id}
+                    sellable={sellable}
+                    onEdit={(sellableId) => {
+                      // TODO: Implement edit functionality
+                      console.log('Edit sellable:', sellableId);
+                    }}
+                  />
+                ))}
+
+                {/* Add Item Button */}
+                <div
+                  className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-4 flex flex-col items-center justify-center min-h-[200px] hover:border-primary/50 transition-colors cursor-pointer group"
+                  onClick={() => {
+                    if (isMobile) {
+                      // Redirect to mobile create page
+                      navigate({
+                        to: '/activities/$activityId/sellables/create',
+                        params: { activityId: params.activityId },
+                      });
+                    } else {
+                      // Open desktop dialog
+                      setIsCreateSellableOpen(true);
+                    }
+                  }}
+                >
+                  <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-3 group-hover:bg-primary/10 transition-colors">
+                    <DollarSign className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                  <span className="text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors">
+                    Agregar item
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Participants */}
           <Card>
             <CardHeader>
@@ -476,6 +533,27 @@ export function ActivityDetails() {
           </Card>
         </div>
       </div>
+
+      {/* Create Sellable Dialog */}
+      <Dialog
+        open={isCreateSellableOpen}
+        onOpenChange={setIsCreateSellableOpen}
+      >
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Crear Item de Acceso</DialogTitle>
+          </DialogHeader>
+          <SellableForm
+            activityId={params.activityId}
+            onSuccess={() => {
+              setIsCreateSellableOpen(false);
+              // Optionally refetch activity data to update the UI
+              window.location.reload(); // Simple refresh for now
+            }}
+            onCancel={() => setIsCreateSellableOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

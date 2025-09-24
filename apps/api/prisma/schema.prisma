@@ -38,7 +38,6 @@ model AuthUser {
   profiles UserProfile[]
 
   @@map("auth_users_view")
-
 }
 
 model UserProfile {
@@ -211,7 +210,10 @@ model Sellable {
   description  String?
   price        Decimal      @db.Decimal(10, 2)
   quantity     Int
-  soldQuantity Int?          @default(0)
+  soldQuantity Int?         @default(0) @map("sold_quantity")
+  minQuantity  Int          @default(1) @map("min_quantity")
+  maxQuantity  Int          @default(2) @map("max_quantity")
+  step         Int          @default(1)
   transferable Boolean      @default(false)
   visible      Boolean      @default(false)
   createdAt    DateTime     @default(now())

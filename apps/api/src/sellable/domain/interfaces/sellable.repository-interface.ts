@@ -5,7 +5,7 @@ export abstract class SellableRepositoryInterface {
   abstract findAll(): Promise<Sellable[]>;
   abstract findByActivityId(activityId: string): Promise<Sellable[]>;
   abstract create(
-    data: Omit<Sellable, 'id' | 'createdAt' | 'updatedAt'>,
+    data: Omit<Sellable, 'id' | 'createdAt' | 'updatedAt' | 'soldQuantity'>,
   ): Promise<Sellable>;
   abstract update(
     id: string,
