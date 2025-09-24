@@ -8,7 +8,7 @@ import {
 } from '@pulse/api-client/react';
 import { colors } from '../../design-system';
 import ActivityCard from '../../components/cards/ActivityCard';
-import { EventCardSkeleton } from '../../components';
+import { ActivityCardSkeleton } from '../../components/cards';
 
 export default function Explore() {
   const router = useRouter();
@@ -34,17 +34,35 @@ export default function Explore() {
         <View style={styles.activitiesContainer}>
           {upcomingLoading ? (
             <>
-              <EventCardSkeleton />
-              <EventCardSkeleton />
-              <EventCardSkeleton />
-              <EventCardSkeleton />
-              <EventCardSkeleton />
+              <ActivityCardSkeleton />
+              <ActivityCardSkeleton />
+              <ActivityCardSkeleton />
+              <ActivityCardSkeleton />
+              <ActivityCardSkeleton />
             </>
           ) : (
             upcomingActivitiesData?.activities?.map((activity) => (
               <ActivityCard
                 key={activity.id}
-                activity={activity}
+                activity={{
+                  id: activity.id.toString(),
+                  title: activity.title,
+                  location: activity.location || {
+                    address: 'Location TBD',
+                    latitude: 0,
+                    longitude: 0,
+                  },
+                  timeLeft:
+                    new Date(activity.date) > new Date()
+                      ? `${Math.ceil((new Date(activity.date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} días`
+                      : 'Event started',
+                  banner:
+                    (typeof activity.banner === 'string'
+                      ? activity.banner
+                      : (activity.banner as any)?.url) ||
+                    'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&h=250&fit=crop',
+                  price: 'Free',
+                }}
                 onPress={() => handleActivityPress(activity.id.toString())}
               />
             ))

@@ -104,11 +104,30 @@ export default function Home() {
               <HeroCardSkeleton />
             </>
           ) : (
-            upcomingActivitiesDataHighlighted?.activities?.map((event) => (
+            upcomingActivitiesDataHighlighted?.activities?.map((activity) => (
               <HeroCard
-                key={event.id}
-                event={event}
-                onPress={() => handleActivityPress(event.id.toString())}
+                key={activity.id}
+                event={{
+                  id: Number(activity.id),
+                  title: activity.title,
+                  location: activity.location || {
+                    address: 'Location TBD',
+                    latitude: 0,
+                    longitude: 0,
+                  },
+                  price: 'Free',
+                  duration: '1 día',
+                  timeLeft:
+                    new Date(activity.date) > new Date()
+                      ? `${Math.ceil((new Date(activity.date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} días`
+                      : 'Event started',
+                  banner:
+                    (typeof activity.banner === 'string'
+                      ? activity.banner
+                      : (activity.banner as any)?.url) ||
+                    'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=400&fit=crop',
+                }}
+                onPress={() => handleActivityPress(activity.id.toString())}
               />
             ))
           )}
@@ -171,16 +190,16 @@ export default function Home() {
                     latitude: 0,
                     longitude: 0,
                   },
-                  date: {
-                    day: new Date(activity.date).getDate().toString(),
-                    month: new Date(activity.date)
-                      .toLocaleDateString('en', { month: 'short' })
-                      .toUpperCase(),
-                  },
-                  fullDate: activity.date,
+                  timeLeft:
+                    new Date(activity.date) > new Date()
+                      ? `${Math.ceil((new Date(activity.date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} días`
+                      : 'Event started',
                   banner:
-                    activity.banner ||
+                    (typeof activity.banner === 'string'
+                      ? activity.banner
+                      : (activity.banner as any)?.url) ||
                     'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&h=250&fit=crop',
+                  price: 'Free',
                 }}
                 onPress={() => handleActivityPress(activity.id.toString())}
               />
