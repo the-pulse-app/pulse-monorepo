@@ -26,7 +26,6 @@ enum UserProfileStatus {
   pending
 }
 
-// View of auth.users table for safe querying
 model AuthUser {
   id               String    @id @db.Uuid
   email            String    @unique
@@ -212,6 +211,7 @@ model Sellable {
   description  String?
   price        Decimal      @db.Decimal(10, 2)
   quantity     Int
+  soldQuantity Int?          @default(0)
   transferable Boolean      @default(false)
   visible      Boolean      @default(false)
   createdAt    DateTime     @default(now())

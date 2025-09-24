@@ -1,0 +1,50 @@
+import { Injectable } from '@nestjs/common';
+import { SellableRepositoryInterface } from '@/sellable/domain/interfaces/sellable.repository-interface';
+import { SellableDomainService } from '@/sellable/domain/services/sellable.domain-service';
+import { CreateSellableResponse } from '@/sellable/application/types/sellable.types';
+import { SellableType } from '@prisma/client';
+import { Decimal } from '@prisma/client/runtime/library';
+
+export interface CreateSellableData {
+  activityId: string;
+  type: SellableType;
+  name: string;
+  description?: string | null;
+  image?: string | null;
+  price: number | Decimal;
+  quantity: number;
+  transferable?: boolean;
+  visible?: boolean;
+}
+
+@Injectable()
+export class CreateSellableUseCase {
+  constructor(
+    private readonly sellableRepository: SellableRepositoryInterface,
+    private readonly sellableDomainService: SellableDomainService,
+  ) {}
+
+  async execute(data: CreateSellableData): Promise<CreateSellableResponse> {
+    // Validate access type only for now
+    this.sellableDomainService.validateAccessType(data.type);
+
+    // Convert to repository format
+    const repositoryData = {
+      activityId: data.activityId,
+      type: data.type,
+      name: data.name,
+      description: data.description ?? null,
+      image: data.image ?? null,
+      price: new Decimal(data.price),
+      quantity: data.quantity,
+      transferable: data.transferable ?? false,
+      visible: data.visible ?? false,
+    };
+
+    // Validate sellable data
+    this.sellableDomainService.validateSellableData(repositoryData);
+
+    const sellable = await this.sellableRepository.create(repositoryData);
+    return { sellable };
+  }
+}
