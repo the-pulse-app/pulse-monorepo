@@ -18,16 +18,24 @@ import type {
   CreateCategoryResponseDto,
   CreateOrganizationDto,
   CreateProfileDto,
+  CreateSellableRequestDto,
+  CreateSellableResponseDto,
   DeleteActivityResponseDto,
   EmailAuthDto,
   OrganizationSerializer,
   ProfileSerializer,
+  SellableAdminControllerDeleteSellable200,
+  SellableAdminControllerFindAllSellablesParams,
+  SellableListResponseDto,
+  SellableResponseDto,
   SubscribeToWaitlistDto,
   UpdateActivityRequestDto,
   UpdateActivityResponseDto,
   UpdateCategoryRequestDto,
   UpdateCategoryResponseDto,
   UpdateOrganizationDto,
+  UpdateSellableRequestDto,
+  UpdateSellableResponseDto,
   UploadsControllerUploadImage200,
   UploadsControllerUploadImageBody
 } from '../models';
@@ -423,7 +431,73 @@ const activityAdminControllerDeleteActivity = (
       );
     }
   
-return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,uploadsControllerUploadImage,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity}};
+/**
+ * @summary Create a new sellable
+ */
+const sellableAdminControllerCreateSellable = (
+    createSellableRequestDto: CreateSellableRequestDto,
+ ) => {
+      return client<CreateSellableResponseDto>(
+      {url: `/sellables-admin`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createSellableRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Get all sellables
+ */
+const sellableAdminControllerFindAllSellables = (
+    params?: SellableAdminControllerFindAllSellablesParams,
+ ) => {
+      return client<SellableListResponseDto>(
+      {url: `/sellables-admin`, method: 'GET',
+        params
+    },
+      );
+    }
+  
+/**
+ * @summary Get sellable by ID
+ */
+const sellableAdminControllerFindSellableById = (
+    id: string,
+ ) => {
+      return client<SellableResponseDto>(
+      {url: `/sellables-admin/${id}`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Update sellable by ID
+ */
+const sellableAdminControllerUpdateSellable = (
+    id: string,
+    updateSellableRequestDto: UpdateSellableRequestDto,
+ ) => {
+      return client<UpdateSellableResponseDto>(
+      {url: `/sellables-admin/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateSellableRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Delete sellable by ID
+ */
+const sellableAdminControllerDeleteSellable = (
+    id: string,
+ ) => {
+      return client<SellableAdminControllerDeleteSellable200>(
+      {url: `/sellables-admin/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,uploadsControllerUploadImage,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable}};
 export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
 export type AppControllerSubscribeToWaitlistResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerSubscribeToWaitlist']>>>
 export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
@@ -454,3 +528,8 @@ export type ActivityAdminControllerFindActivitiesByOrganizerResult = NonNullable
 export type ActivityAdminControllerCreateActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerCreateActivity']>>>
 export type ActivityAdminControllerUpdateActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerUpdateActivity']>>>
 export type ActivityAdminControllerDeleteActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerDeleteActivity']>>>
+export type SellableAdminControllerCreateSellableResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerCreateSellable']>>>
+export type SellableAdminControllerFindAllSellablesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerFindAllSellables']>>>
+export type SellableAdminControllerFindSellableByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerFindSellableById']>>>
+export type SellableAdminControllerUpdateSellableResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerUpdateSellable']>>>
+export type SellableAdminControllerDeleteSellableResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerDeleteSellable']>>>

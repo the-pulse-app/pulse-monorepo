@@ -32,17 +32,25 @@ import type {
   CreateCategoryResponseDto,
   CreateOrganizationDto,
   CreateProfileDto,
+  CreateSellableRequestDto,
+  CreateSellableResponseDto,
   DeleteActivityResponseDto,
   EmailAuthDto,
   ErrorResponseDto,
   OrganizationSerializer,
   ProfileSerializer,
+  SellableAdminControllerDeleteSellable200,
+  SellableAdminControllerFindAllSellablesParams,
+  SellableListResponseDto,
+  SellableResponseDto,
   SubscribeToWaitlistDto,
   UpdateActivityRequestDto,
   UpdateActivityResponseDto,
   UpdateCategoryRequestDto,
   UpdateCategoryResponseDto,
   UpdateOrganizationDto,
+  UpdateSellableRequestDto,
+  UpdateSellableResponseDto,
   UploadsControllerUploadImage200,
   UploadsControllerUploadImageBody
 } from '../models';
@@ -1972,6 +1980,327 @@ export const useActivityAdminControllerDeleteActivity = <TError = null,
       > => {
 
       const mutationOptions = getActivityAdminControllerDeleteActivityMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Create a new sellable
+ */
+export const sellableAdminControllerCreateSellable = (
+    createSellableRequestDto: CreateSellableRequestDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<CreateSellableResponseDto>(
+      {url: `/sellables-admin`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createSellableRequestDto, signal
+    },
+      );
+    }
+  
+
+
+export const getSellableAdminControllerCreateSellableMutationOptions = <TError = null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sellableAdminControllerCreateSellable>>, TError,{data: CreateSellableRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof sellableAdminControllerCreateSellable>>, TError,{data: CreateSellableRequestDto}, TContext> => {
+
+const mutationKey = ['sellableAdminControllerCreateSellable'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sellableAdminControllerCreateSellable>>, {data: CreateSellableRequestDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  sellableAdminControllerCreateSellable(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SellableAdminControllerCreateSellableMutationResult = NonNullable<Awaited<ReturnType<typeof sellableAdminControllerCreateSellable>>>
+    export type SellableAdminControllerCreateSellableMutationBody = CreateSellableRequestDto
+    export type SellableAdminControllerCreateSellableMutationError = null | null | null
+
+    /**
+ * @summary Create a new sellable
+ */
+export const useSellableAdminControllerCreateSellable = <TError = null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sellableAdminControllerCreateSellable>>, TError,{data: CreateSellableRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sellableAdminControllerCreateSellable>>,
+        TError,
+        {data: CreateSellableRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getSellableAdminControllerCreateSellableMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Get all sellables
+ */
+export const sellableAdminControllerFindAllSellables = (
+    params?: SellableAdminControllerFindAllSellablesParams,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<SellableListResponseDto>(
+      {url: `/sellables-admin`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+  
+
+export const getSellableAdminControllerFindAllSellablesQueryKey = (params?: SellableAdminControllerFindAllSellablesParams,) => {
+    return [`/sellables-admin`, ...(params ? [params]: [])] as const;
+    }
+
+    
+export const getSellableAdminControllerFindAllSellablesQueryOptions = <TData = Awaited<ReturnType<typeof sellableAdminControllerFindAllSellables>>, TError = null | null>(params?: SellableAdminControllerFindAllSellablesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof sellableAdminControllerFindAllSellables>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellableAdminControllerFindAllSellablesQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellableAdminControllerFindAllSellables>>> = ({ signal }) => sellableAdminControllerFindAllSellables(params, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellableAdminControllerFindAllSellables>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type SellableAdminControllerFindAllSellablesQueryResult = NonNullable<Awaited<ReturnType<typeof sellableAdminControllerFindAllSellables>>>
+export type SellableAdminControllerFindAllSellablesQueryError = null | null
+
+
+/**
+ * @summary Get all sellables
+ */
+
+export function useSellableAdminControllerFindAllSellables<TData = Awaited<ReturnType<typeof sellableAdminControllerFindAllSellables>>, TError = null | null>(
+ params?: SellableAdminControllerFindAllSellablesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof sellableAdminControllerFindAllSellables>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getSellableAdminControllerFindAllSellablesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Get sellable by ID
+ */
+export const sellableAdminControllerFindSellableById = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<SellableResponseDto>(
+      {url: `/sellables-admin/${id}`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getSellableAdminControllerFindSellableByIdQueryKey = (id?: string,) => {
+    return [`/sellables-admin/${id}`] as const;
+    }
+
+    
+export const getSellableAdminControllerFindSellableByIdQueryOptions = <TData = Awaited<ReturnType<typeof sellableAdminControllerFindSellableById>>, TError = null | null | null>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof sellableAdminControllerFindSellableById>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSellableAdminControllerFindSellableByIdQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sellableAdminControllerFindSellableById>>> = ({ signal }) => sellableAdminControllerFindSellableById(id, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sellableAdminControllerFindSellableById>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type SellableAdminControllerFindSellableByIdQueryResult = NonNullable<Awaited<ReturnType<typeof sellableAdminControllerFindSellableById>>>
+export type SellableAdminControllerFindSellableByIdQueryError = null | null | null
+
+
+/**
+ * @summary Get sellable by ID
+ */
+
+export function useSellableAdminControllerFindSellableById<TData = Awaited<ReturnType<typeof sellableAdminControllerFindSellableById>>, TError = null | null | null>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof sellableAdminControllerFindSellableById>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getSellableAdminControllerFindSellableByIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Update sellable by ID
+ */
+export const sellableAdminControllerUpdateSellable = (
+    id: string,
+    updateSellableRequestDto: UpdateSellableRequestDto,
+ ) => {
+      
+      
+      return client<UpdateSellableResponseDto>(
+      {url: `/sellables-admin/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateSellableRequestDto
+    },
+      );
+    }
+  
+
+
+export const getSellableAdminControllerUpdateSellableMutationOptions = <TError = null | null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sellableAdminControllerUpdateSellable>>, TError,{id: string;data: UpdateSellableRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof sellableAdminControllerUpdateSellable>>, TError,{id: string;data: UpdateSellableRequestDto}, TContext> => {
+
+const mutationKey = ['sellableAdminControllerUpdateSellable'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sellableAdminControllerUpdateSellable>>, {id: string;data: UpdateSellableRequestDto}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  sellableAdminControllerUpdateSellable(id,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SellableAdminControllerUpdateSellableMutationResult = NonNullable<Awaited<ReturnType<typeof sellableAdminControllerUpdateSellable>>>
+    export type SellableAdminControllerUpdateSellableMutationBody = UpdateSellableRequestDto
+    export type SellableAdminControllerUpdateSellableMutationError = null | null | null | null
+
+    /**
+ * @summary Update sellable by ID
+ */
+export const useSellableAdminControllerUpdateSellable = <TError = null | null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sellableAdminControllerUpdateSellable>>, TError,{id: string;data: UpdateSellableRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sellableAdminControllerUpdateSellable>>,
+        TError,
+        {id: string;data: UpdateSellableRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getSellableAdminControllerUpdateSellableMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Delete sellable by ID
+ */
+export const sellableAdminControllerDeleteSellable = (
+    id: string,
+ ) => {
+      
+      
+      return client<SellableAdminControllerDeleteSellable200>(
+      {url: `/sellables-admin/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+
+
+export const getSellableAdminControllerDeleteSellableMutationOptions = <TError = null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sellableAdminControllerDeleteSellable>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof sellableAdminControllerDeleteSellable>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['sellableAdminControllerDeleteSellable'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sellableAdminControllerDeleteSellable>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  sellableAdminControllerDeleteSellable(id,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SellableAdminControllerDeleteSellableMutationResult = NonNullable<Awaited<ReturnType<typeof sellableAdminControllerDeleteSellable>>>
+    
+    export type SellableAdminControllerDeleteSellableMutationError = null | null | null
+
+    /**
+ * @summary Delete sellable by ID
+ */
+export const useSellableAdminControllerDeleteSellable = <TError = null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sellableAdminControllerDeleteSellable>>, TError,{id: string}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sellableAdminControllerDeleteSellable>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getSellableAdminControllerDeleteSellableMutationOptions(options);
 
       return useMutation(mutationOptions );
     }

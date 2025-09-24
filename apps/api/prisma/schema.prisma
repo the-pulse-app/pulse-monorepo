@@ -207,12 +207,13 @@ model Sellable {
   id           String       @id @default(uuid()) @db.Uuid
   activityId   String       @map("activity_id") @db.Uuid
   type         SellableType
+  image        String?
   name         String
   description  String?
   price        Decimal      @db.Decimal(10, 2)
   quantity     Int
   transferable Boolean      @default(false)
-  visible      Boolean      @default(true)
+  visible      Boolean      @default(false)
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 

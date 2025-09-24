@@ -54,16 +54,18 @@ export class ActivitySerializer {
         id: activity.category.id,
         name: activity.category.name,
       },
-      sellables: activity.sellables.map((sellable) => ({
-        id: sellable.id,
-        type: sellable.type,
-        name: sellable.name,
-        description: sellable.description,
-        price: Number(sellable.price),
-        quantity: sellable.quantity,
-        transferable: sellable.transferable,
-        visible: sellable.visible,
-      })),
+      sellables: activity.sellables
+        .filter((sellable) => sellable.visible)
+        .map((sellable) => ({
+          id: sellable.id,
+          type: sellable.type,
+          name: sellable.name,
+          description: sellable.description,
+          price: Number(sellable.price),
+          quantity: sellable.quantity,
+          transferable: sellable.transferable,
+          visible: sellable.visible,
+        })),
     };
   }
 
