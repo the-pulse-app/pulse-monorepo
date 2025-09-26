@@ -31,4 +31,19 @@ export interface CreateSellableRequestDto {
   transferable?: boolean;
   /** Whether the sellable is visible to public */
   visible?: boolean;
+  /**
+   * Minimum quantity per purchase
+   * @minimum 1
+   */
+  minQuantity?: number;
+  /**
+   * Maximum quantity per purchase
+   * @minimum 1
+   */
+  maxQuantity?: number;
+  /**
+   * Step increment for quantity selection
+   * @minimum 1
+   */
+  step?: number;
 }

@@ -14,6 +14,12 @@ export class CategoryResponseDto {
   name: string;
 
   @ApiProperty({
+    description: 'Category banner',
+    example: 'https://example.com/banner.jpg',
+  })
+  banner?: string;
+
+  @ApiProperty({
     description: 'Creation date',
     example: '2023-12-01T10:00:00.000Z',
   })

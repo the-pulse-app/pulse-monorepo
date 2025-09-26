@@ -31,6 +31,12 @@ export interface SellableResponseDto {
   price: number;
   /** Available quantity */
   quantity: number;
+  /** Minimum quantity per purchase */
+  minQuantity: number;
+  /** Maximum quantity per purchase */
+  maxQuantity: number;
+  /** Step increment for quantity selection */
+  step: number;
   /** Whether the sellable is transferable */
   transferable: boolean;
   /** Whether the sellable is visible to public */

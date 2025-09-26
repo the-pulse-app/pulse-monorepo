@@ -12,6 +12,7 @@ interface CategoryCardProps {
 }
 
 export default function CategoryCard({ category, onPress }: CategoryCardProps) {
+  console.log('category', category);
   return (
     <TouchableOpacity style={styles.card} onPress={onPress}>
       <Image

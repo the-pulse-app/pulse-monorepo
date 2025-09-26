@@ -132,6 +132,44 @@ export function ActivityDetails() {
     console.log('Cancel experience');
   };
 
+  const handlePurchase = () => {
+    // Navigate to checkout with activity data and default sellable
+    if (
+      activityData &&
+      activityData.sellables &&
+      activityData.sellables.length > 0
+    ) {
+      // For now, we'll use window.location to navigate to the mobile app checkout
+      // In a real implementation, you might want to use a proper navigation solution
+      const checkoutData = {
+        activityId: activityData.id,
+        activityTitle: activityData.title,
+        activityBanner: activityData.banner,
+        activityLocation: activityData.location?.address,
+        activityDate: formattedDate,
+        activityTime: formattedTime,
+        sellableId: activityData.sellables[0].id,
+        sellableName: activityData.sellables[0].name,
+        sellableDescription: activityData.sellables[0].description,
+        sellablePrice: activityData.sellables[0].price,
+        quantity: 1,
+        // Include all sellables for selection
+        allSellables: activityData.sellables.map((sellable: any) => ({
+          id: sellable.id,
+          name: sellable.name,
+          description: sellable.description,
+          price: sellable.price,
+        })),
+      };
+
+      // Store checkout data in sessionStorage for the mobile app to access
+      sessionStorage.setItem('checkoutData', JSON.stringify(checkoutData));
+
+      // Navigate to mobile app checkout (adjust URL as needed)
+      window.open('/checkout', '_blank');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -458,6 +496,25 @@ export function ActivityDetails() {
                     : 'No disponible'}
                 </span>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Purchase Section */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Comprar Entrada</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {activityData.sellables && activityData.sellables.length > 0 ? (
+                <Button className="w-full" onClick={() => handlePurchase()}>
+                  <DollarSign className="h-4 w-4 mr-2" />
+                  Comprar - ${activityData.sellables[0]?.price || 0}
+                </Button>
+              ) : (
+                <p className="text-sm text-muted-foreground text-center py-2">
+                  No hay entradas disponibles
+                </p>
+              )}
             </CardContent>
           </Card>
 

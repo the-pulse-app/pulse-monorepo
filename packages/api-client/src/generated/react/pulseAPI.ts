@@ -1153,14 +1153,14 @@ export const useUploadsControllerUploadImage = <TError = null,
 /**
  * @summary Create a new category
  */
-export const categoryControllerCreateCategory = (
+export const categoryAdminControllerCreateCategory = (
     createCategoryRequestDto: CreateCategoryRequestDto,
  signal?: AbortSignal
 ) => {
       
       
       return client<CreateCategoryResponseDto>(
-      {url: `/categories`, method: 'POST',
+      {url: `/categories-admin`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCategoryRequestDto, signal
     },
@@ -1169,11 +1169,11 @@ export const categoryControllerCreateCategory = (
   
 
 
-export const getCategoryControllerCreateCategoryMutationOptions = <TError = null,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryControllerCreateCategory>>, TError,{data: CreateCategoryRequestDto}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof categoryControllerCreateCategory>>, TError,{data: CreateCategoryRequestDto}, TContext> => {
+export const getCategoryAdminControllerCreateCategoryMutationOptions = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAdminControllerCreateCategory>>, TError,{data: CreateCategoryRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof categoryAdminControllerCreateCategory>>, TError,{data: CreateCategoryRequestDto}, TContext> => {
 
-const mutationKey = ['categoryControllerCreateCategory'];
+const mutationKey = ['categoryAdminControllerCreateCategory'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1183,10 +1183,10 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryControllerCreateCategory>>, {data: CreateCategoryRequestDto}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryAdminControllerCreateCategory>>, {data: CreateCategoryRequestDto}> = (props) => {
           const {data} = props ?? {};
 
-          return  categoryControllerCreateCategory(data,)
+          return  categoryAdminControllerCreateCategory(data,)
         }
 
         
@@ -1194,23 +1194,278 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type CategoryControllerCreateCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof categoryControllerCreateCategory>>>
-    export type CategoryControllerCreateCategoryMutationBody = CreateCategoryRequestDto
-    export type CategoryControllerCreateCategoryMutationError = null
+    export type CategoryAdminControllerCreateCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof categoryAdminControllerCreateCategory>>>
+    export type CategoryAdminControllerCreateCategoryMutationBody = CreateCategoryRequestDto
+    export type CategoryAdminControllerCreateCategoryMutationError = null
 
     /**
  * @summary Create a new category
  */
-export const useCategoryControllerCreateCategory = <TError = null,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryControllerCreateCategory>>, TError,{data: CreateCategoryRequestDto}, TContext>, }
+export const useCategoryAdminControllerCreateCategory = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAdminControllerCreateCategory>>, TError,{data: CreateCategoryRequestDto}, TContext>, }
  ): UseMutationResult<
-        Awaited<ReturnType<typeof categoryControllerCreateCategory>>,
+        Awaited<ReturnType<typeof categoryAdminControllerCreateCategory>>,
         TError,
         {data: CreateCategoryRequestDto},
         TContext
       > => {
 
-      const mutationOptions = getCategoryControllerCreateCategoryMutationOptions(options);
+      const mutationOptions = getCategoryAdminControllerCreateCategoryMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Get all categories
+ */
+export const categoryAdminControllerFindAllCategories = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<CategoryListResponseDto>(
+      {url: `/categories-admin`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getCategoryAdminControllerFindAllCategoriesQueryKey = () => {
+    return [`/categories-admin`] as const;
+    }
+
+    
+export const getCategoryAdminControllerFindAllCategoriesQueryOptions = <TData = Awaited<ReturnType<typeof categoryAdminControllerFindAllCategories>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof categoryAdminControllerFindAllCategories>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCategoryAdminControllerFindAllCategoriesQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof categoryAdminControllerFindAllCategories>>> = ({ signal }) => categoryAdminControllerFindAllCategories(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof categoryAdminControllerFindAllCategories>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type CategoryAdminControllerFindAllCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof categoryAdminControllerFindAllCategories>>>
+export type CategoryAdminControllerFindAllCategoriesQueryError = unknown
+
+
+/**
+ * @summary Get all categories
+ */
+
+export function useCategoryAdminControllerFindAllCategories<TData = Awaited<ReturnType<typeof categoryAdminControllerFindAllCategories>>, TError = unknown>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof categoryAdminControllerFindAllCategories>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getCategoryAdminControllerFindAllCategoriesQueryOptions(options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Get category by ID
+ */
+export const categoryAdminControllerFindCategory = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<CategoryResponseDto>(
+      {url: `/categories-admin/${id}`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getCategoryAdminControllerFindCategoryQueryKey = (id?: string,) => {
+    return [`/categories-admin/${id}`] as const;
+    }
+
+    
+export const getCategoryAdminControllerFindCategoryQueryOptions = <TData = Awaited<ReturnType<typeof categoryAdminControllerFindCategory>>, TError = null>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof categoryAdminControllerFindCategory>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCategoryAdminControllerFindCategoryQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof categoryAdminControllerFindCategory>>> = ({ signal }) => categoryAdminControllerFindCategory(id, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof categoryAdminControllerFindCategory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type CategoryAdminControllerFindCategoryQueryResult = NonNullable<Awaited<ReturnType<typeof categoryAdminControllerFindCategory>>>
+export type CategoryAdminControllerFindCategoryQueryError = null
+
+
+/**
+ * @summary Get category by ID
+ */
+
+export function useCategoryAdminControllerFindCategory<TData = Awaited<ReturnType<typeof categoryAdminControllerFindCategory>>, TError = null>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof categoryAdminControllerFindCategory>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getCategoryAdminControllerFindCategoryQueryOptions(id,options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Update category
+ */
+export const categoryAdminControllerUpdateCategory = (
+    id: string,
+    updateCategoryRequestDto: UpdateCategoryRequestDto,
+ ) => {
+      
+      
+      return client<UpdateCategoryResponseDto>(
+      {url: `/categories-admin/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateCategoryRequestDto
+    },
+      );
+    }
+  
+
+
+export const getCategoryAdminControllerUpdateCategoryMutationOptions = <TError = null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAdminControllerUpdateCategory>>, TError,{id: string;data: UpdateCategoryRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof categoryAdminControllerUpdateCategory>>, TError,{id: string;data: UpdateCategoryRequestDto}, TContext> => {
+
+const mutationKey = ['categoryAdminControllerUpdateCategory'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryAdminControllerUpdateCategory>>, {id: string;data: UpdateCategoryRequestDto}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  categoryAdminControllerUpdateCategory(id,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CategoryAdminControllerUpdateCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof categoryAdminControllerUpdateCategory>>>
+    export type CategoryAdminControllerUpdateCategoryMutationBody = UpdateCategoryRequestDto
+    export type CategoryAdminControllerUpdateCategoryMutationError = null | null
+
+    /**
+ * @summary Update category
+ */
+export const useCategoryAdminControllerUpdateCategory = <TError = null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAdminControllerUpdateCategory>>, TError,{id: string;data: UpdateCategoryRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof categoryAdminControllerUpdateCategory>>,
+        TError,
+        {id: string;data: UpdateCategoryRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getCategoryAdminControllerUpdateCategoryMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Delete category
+ */
+export const categoryAdminControllerDeleteCategory = (
+    id: string,
+ ) => {
+      
+      
+      return client<null>(
+      {url: `/categories-admin/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+
+
+export const getCategoryAdminControllerDeleteCategoryMutationOptions = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAdminControllerDeleteCategory>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof categoryAdminControllerDeleteCategory>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['categoryAdminControllerDeleteCategory'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryAdminControllerDeleteCategory>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  categoryAdminControllerDeleteCategory(id,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CategoryAdminControllerDeleteCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof categoryAdminControllerDeleteCategory>>>
+    
+    export type CategoryAdminControllerDeleteCategoryMutationError = null
+
+    /**
+ * @summary Delete category
+ */
+export const useCategoryAdminControllerDeleteCategory = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryAdminControllerDeleteCategory>>, TError,{id: string}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof categoryAdminControllerDeleteCategory>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getCategoryAdminControllerDeleteCategoryMutationOptions(options);
 
       return useMutation(mutationOptions );
     }
@@ -1279,197 +1534,6 @@ export function useCategoryControllerFindAllCategories<TData = Awaited<ReturnTyp
 
 
 
-/**
- * @summary Get category by ID
- */
-export const categoryControllerFindCategory = (
-    id: string,
- signal?: AbortSignal
-) => {
-      
-      
-      return client<CategoryResponseDto>(
-      {url: `/categories/${id}`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-export const getCategoryControllerFindCategoryQueryKey = (id?: string,) => {
-    return [`/categories/${id}`] as const;
-    }
-
-    
-export const getCategoryControllerFindCategoryQueryOptions = <TData = Awaited<ReturnType<typeof categoryControllerFindCategory>>, TError = null>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindCategory>>, TError, TData>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getCategoryControllerFindCategoryQueryKey(id);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof categoryControllerFindCategory>>> = ({ signal }) => categoryControllerFindCategory(id, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindCategory>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type CategoryControllerFindCategoryQueryResult = NonNullable<Awaited<ReturnType<typeof categoryControllerFindCategory>>>
-export type CategoryControllerFindCategoryQueryError = null
-
-
-/**
- * @summary Get category by ID
- */
-
-export function useCategoryControllerFindCategory<TData = Awaited<ReturnType<typeof categoryControllerFindCategory>>, TError = null>(
- id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof categoryControllerFindCategory>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getCategoryControllerFindCategoryQueryOptions(id,options)
-
-  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-/**
- * @summary Update category
- */
-export const categoryControllerUpdateCategory = (
-    id: string,
-    updateCategoryRequestDto: UpdateCategoryRequestDto,
- ) => {
-      
-      
-      return client<UpdateCategoryResponseDto>(
-      {url: `/categories/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateCategoryRequestDto
-    },
-      );
-    }
-  
-
-
-export const getCategoryControllerUpdateCategoryMutationOptions = <TError = null | null,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>, TError,{id: string;data: UpdateCategoryRequestDto}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>, TError,{id: string;data: UpdateCategoryRequestDto}, TContext> => {
-
-const mutationKey = ['categoryControllerUpdateCategory'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>, {id: string;data: UpdateCategoryRequestDto}> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  categoryControllerUpdateCategory(id,data,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CategoryControllerUpdateCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>>
-    export type CategoryControllerUpdateCategoryMutationBody = UpdateCategoryRequestDto
-    export type CategoryControllerUpdateCategoryMutationError = null | null
-
-    /**
- * @summary Update category
- */
-export const useCategoryControllerUpdateCategory = <TError = null | null,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryControllerUpdateCategory>>, TError,{id: string;data: UpdateCategoryRequestDto}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof categoryControllerUpdateCategory>>,
-        TError,
-        {id: string;data: UpdateCategoryRequestDto},
-        TContext
-      > => {
-
-      const mutationOptions = getCategoryControllerUpdateCategoryMutationOptions(options);
-
-      return useMutation(mutationOptions );
-    }
-    
-/**
- * @summary Delete category
- */
-export const categoryControllerDeleteCategory = (
-    id: string,
- ) => {
-      
-      
-      return client<null>(
-      {url: `/categories/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  
-
-
-export const getCategoryControllerDeleteCategoryMutationOptions = <TError = null,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>, TError,{id: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>, TError,{id: string}, TContext> => {
-
-const mutationKey = ['categoryControllerDeleteCategory'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>, {id: string}> = (props) => {
-          const {id} = props ?? {};
-
-          return  categoryControllerDeleteCategory(id,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CategoryControllerDeleteCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>>
-    
-    export type CategoryControllerDeleteCategoryMutationError = null
-
-    /**
- * @summary Delete category
- */
-export const useCategoryControllerDeleteCategory = <TError = null,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof categoryControllerDeleteCategory>>, TError,{id: string}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof categoryControllerDeleteCategory>>,
-        TError,
-        {id: string},
-        TContext
-      > => {
-
-      const mutationOptions = getCategoryControllerDeleteCategoryMutationOptions(options);
-
-      return useMutation(mutationOptions );
-    }
-    
 /**
  * @summary Get all activities
  */

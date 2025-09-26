@@ -188,7 +188,7 @@ export default function Home() {
                 category={{
                   id: category.id,
                   title: category.name,
-                  image: categories[0].image,
+                  image: category.banner || categories[0].image,
                 }}
               />
             ))

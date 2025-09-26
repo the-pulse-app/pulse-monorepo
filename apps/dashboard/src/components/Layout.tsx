@@ -13,6 +13,7 @@ import {
   Moon,
   Sun,
   LogOut,
+  Tag,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -80,10 +81,24 @@ const navigation = [
   },
 ];
 
+const adminNavigation = [
+  {
+    title: 'Categorías',
+    url: '/categories',
+    icon: Tag,
+  },
+];
+
 export function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const [isDark, setIsDark] = useState(true);
   const { user, signOut } = useAuth();
+
+  // Check if user is admin or specific allowed emails
+  const isAdmin = user?.email === 'santiagoalejadiaz@gmail.com' || user?.email === 'alfredobosch00@gmail.com';
+
+  // Combine navigation items based on admin status
+  const allNavigation = [...navigation, ...(isAdmin ? adminNavigation : [])];
 
   useEffect(() => {
     // Check for saved theme preference or default to dark
@@ -115,7 +130,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </SidebarHeader>
         <SidebarContent className="p-2">
           <SidebarMenu>
-            {navigation.map((item) => (
+            {allNavigation.map((item) => (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton
                   asChild

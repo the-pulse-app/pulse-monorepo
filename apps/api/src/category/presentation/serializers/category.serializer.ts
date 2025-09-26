@@ -15,6 +15,7 @@ export class CategorySerializer {
     return {
       id: category.id,
       name: category.name,
+      banner: category.banner || undefined,
       createdAt: category.createdAt,
       updatedAt: category.updatedAt,
     };

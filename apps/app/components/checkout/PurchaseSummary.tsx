@@ -6,12 +6,16 @@ interface PurchaseSummaryProps {
   quantity: number;
   price: number;
   currency: string;
+  sellableName?: string;
+  sellableDescription?: string;
 }
 
 export default function PurchaseSummary({
   quantity,
   price,
   currency,
+  sellableName,
+  sellableDescription,
 }: PurchaseSummaryProps) {
   const theme = useTheme();
 
@@ -39,8 +43,17 @@ export default function PurchaseSummary({
         </View>
         <View style={styles.summaryDetails}>
           <Text variant="body1" color="inverse" style={styles.ticketLabel}>
-            Entrada
+            {sellableName || 'Entrada'}
           </Text>
+          {sellableDescription && (
+            <Text
+              variant="body2"
+              color="inverse"
+              style={styles.ticketDescription}
+            >
+              {sellableDescription}
+            </Text>
+          )}
         </View>
         <Text variant="h2" color="brand" style={styles.itemPrice}>
           {currency} {price}
@@ -82,6 +95,11 @@ const styles = StyleSheet.create({
   },
   ticketLabel: {
     opacity: 0.9,
+  },
+  ticketDescription: {
+    opacity: 0.7,
+    fontSize: 12,
+    marginTop: 2,
   },
   itemPrice: {
     fontWeight: '700',

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { CategoryAdminController } from './presentation/controllers/category.admin.controller';
 import { CategoryController } from './presentation/controllers/category.api.controller';
 import { CreateCategoryUseCase } from './application/use-cases/create-category.use-case';
 import { FindCategoryUseCase } from './application/use-cases/find-category.use-case';
@@ -8,11 +9,13 @@ import { CategoryDomainService } from './domain/services/category.domain-service
 import { CategoryRepositoryInterface } from './domain/interfaces/category.repository-interface';
 import { CategoryPrismaRepository } from './infrastructure/persistence/prisma/repositories/category-prisma.repository';
 import { PrismaModule } from '../prisma/prisma.module';
+import { SupabaseService } from '@/supabase/supabase.service';
 
 @Module({
   imports: [PrismaModule],
-  controllers: [CategoryController],
+  controllers: [CategoryAdminController, CategoryController],
   providers: [
+    SupabaseService,
     // Use Cases
     CreateCategoryUseCase,
     FindCategoryUseCase,

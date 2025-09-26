@@ -266,13 +266,64 @@ if(uploadsControllerUploadImageBody.file !== undefined) {
 /**
  * @summary Create a new category
  */
-const categoryControllerCreateCategory = (
+const categoryAdminControllerCreateCategory = (
     createCategoryRequestDto: CreateCategoryRequestDto,
  ) => {
       return client<CreateCategoryResponseDto>(
-      {url: `/categories`, method: 'POST',
+      {url: `/categories-admin`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCategoryRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Get all categories
+ */
+const categoryAdminControllerFindAllCategories = (
+    
+ ) => {
+      return client<CategoryListResponseDto>(
+      {url: `/categories-admin`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Get category by ID
+ */
+const categoryAdminControllerFindCategory = (
+    id: string,
+ ) => {
+      return client<CategoryResponseDto>(
+      {url: `/categories-admin/${id}`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Update category
+ */
+const categoryAdminControllerUpdateCategory = (
+    id: string,
+    updateCategoryRequestDto: UpdateCategoryRequestDto,
+ ) => {
+      return client<UpdateCategoryResponseDto>(
+      {url: `/categories-admin/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateCategoryRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Delete category
+ */
+const categoryAdminControllerDeleteCategory = (
+    id: string,
+ ) => {
+      return client<null>(
+      {url: `/categories-admin/${id}`, method: 'DELETE'
     },
       );
     }
@@ -285,45 +336,6 @@ const categoryControllerFindAllCategories = (
  ) => {
       return client<CategoryListResponseDto>(
       {url: `/categories`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get category by ID
- */
-const categoryControllerFindCategory = (
-    id: string,
- ) => {
-      return client<CategoryResponseDto>(
-      {url: `/categories/${id}`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Update category
- */
-const categoryControllerUpdateCategory = (
-    id: string,
-    updateCategoryRequestDto: UpdateCategoryRequestDto,
- ) => {
-      return client<UpdateCategoryResponseDto>(
-      {url: `/categories/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateCategoryRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Delete category
- */
-const categoryControllerDeleteCategory = (
-    id: string,
- ) => {
-      return client<null>(
-      {url: `/categories/${id}`, method: 'DELETE'
     },
       );
     }
@@ -497,7 +509,7 @@ const sellableAdminControllerDeleteSellable = (
       );
     }
   
-return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,uploadsControllerUploadImage,categoryControllerCreateCategory,categoryControllerFindAllCategories,categoryControllerFindCategory,categoryControllerUpdateCategory,categoryControllerDeleteCategory,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable}};
+return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable}};
 export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
 export type AppControllerSubscribeToWaitlistResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerSubscribeToWaitlist']>>>
 export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
@@ -515,11 +527,12 @@ export type AuthControllerHandleAuthCallbackResult = NonNullable<Awaited<ReturnT
 export type AuthControllerEmailSignInResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerEmailSignIn']>>>
 export type AuthControllerGetUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerGetUser']>>>
 export type UploadsControllerUploadImageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['uploadsControllerUploadImage']>>>
-export type CategoryControllerCreateCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerCreateCategory']>>>
+export type CategoryAdminControllerCreateCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryAdminControllerCreateCategory']>>>
+export type CategoryAdminControllerFindAllCategoriesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryAdminControllerFindAllCategories']>>>
+export type CategoryAdminControllerFindCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryAdminControllerFindCategory']>>>
+export type CategoryAdminControllerUpdateCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryAdminControllerUpdateCategory']>>>
+export type CategoryAdminControllerDeleteCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryAdminControllerDeleteCategory']>>>
 export type CategoryControllerFindAllCategoriesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerFindAllCategories']>>>
-export type CategoryControllerFindCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerFindCategory']>>>
-export type CategoryControllerUpdateCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerUpdateCategory']>>>
-export type CategoryControllerDeleteCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerDeleteCategory']>>>
 export type ActivityControllerFindActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivities']>>>
 export type ActivityControllerFindUpcomingActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindUpcomingActivities']>>>
 export type ActivityControllerFindActivitiesByCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivitiesByCategory']>>>
