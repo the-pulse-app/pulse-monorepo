@@ -23,14 +23,16 @@ import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Separator } from '../ui/separator';
 import { Badge } from '../ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { AlertCircle, CheckCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle, Upload, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   useProfileAdminControllerCreateOrganizer,
   useCategoryControllerFindAllCategories,
   useOrganizationControllerCreate,
+  useUploadsControllerUploadImage,
   type ProfileControllerGetMyProfileQueryResult,
 } from '@pulse/api-client/react';
+import { ImageCropper, type FileWithPreview } from '../ui/image-crop';
 
 type UserType = 'organizer' | 'collaborator';
 
@@ -66,20 +68,6 @@ interface OnboardingFormProps {
   existingProfile?: ProfileControllerGetMyProfileQueryResult;
 }
 
-// Helper function to generate Unsplash avatar URLs
-const getRandomAvatarUrl = () => {
-  const avatarIds = [
-    'photo-1472099645785-5658abf4ff4e', // man
-    'photo-1494790108755-2616c4e0b8b8', // woman
-    'photo-1507003211169-0a1dd7228f2d', // man
-    'photo-1438761681033-6461ffad8d80', // woman
-    'photo-1500648767791-00dcc994a43e', // man
-    'photo-1544005313-94ddf0286df2', // woman
-  ];
-  const randomId = avatarIds[Math.floor(Math.random() * avatarIds.length)];
-  return `https://images.unsplash.com/${randomId}?w=150&h=150&fit=crop&crop=face`;
-};
-
 export function OnboardingForm({
   onComplete,
   onCancel,
@@ -89,6 +77,11 @@ export function OnboardingForm({
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasExistingProfile, setHasExistingProfile] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<FileWithPreview | null>(
+    null,
+  );
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<{
     type: 'profile' | 'organization' | 'general';
     title: string;
@@ -97,21 +90,22 @@ export function OnboardingForm({
   const [success, setSuccess] = useState<string | null>(null);
   const [formData, setFormData] = useState<OnboardingFormData>({
     userType: 'organizer',
-    displayName: 'Santiago Diaz',
-    avatar: getRandomAvatarUrl(),
-    organizationName: 'Adventure Seekers Co.',
-    organizationPhone: '+1 (555) 123-4567',
-    organizationEmail: 'hello@adventureseekers.co',
-    organizationWebsite: 'https://adventureseekers.co',
-    organizationAddress: '123 Mountain View Ave, Boulder, CO 80301',
-    organizationDescription:
-      'We organize outdoor adventures and mountain activities for all skill levels. From beginner-friendly hikes to advanced rock climbing expeditions, we help people connect with nature and push their limits safely.',
+    displayName: '',
+    avatar: '',
+    organizationName: '',
+    organizationPhone: '',
+    organizationEmail: '',
+    organizationWebsite: '',
+    organizationAddress: '',
+    organizationDescription: '',
     organizationSocialLinks: {
-      instagram: 'https://instagram.com/adventureseekers',
-      facebook: 'https://facebook.com/adventureseekers',
+      instagram: '',
+      facebook: '',
+      twitter: '',
+      linkedin: '',
     },
     favoriteCategoryId: '', // Will be set when categories load
-    searchQuery: 'Adventure Seekers',
+    searchQuery: '',
     skipSearch: false,
   });
 
@@ -119,6 +113,7 @@ export function OnboardingForm({
     useProfileAdminControllerCreateOrganizer();
   const { mutateAsync: createOrganization } = useOrganizationControllerCreate();
   const { data: categories } = useCategoryControllerFindAllCategories();
+  const uploadImageMutation = useUploadsControllerUploadImage();
 
   // Calculate total steps and progress based on whether user has existing profile
   const totalSteps = hasExistingProfile ? 2 : 3;
@@ -163,6 +158,70 @@ export function OnboardingForm({
   const clearAlerts = () => {
     setError(null);
     setSuccess(null);
+  };
+
+  // Image upload handling functions
+  const handleImageUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Check file size (5MB = 5 * 1024 * 1024 bytes)
+      if (file.size > 5 * 1024 * 1024) {
+        setError({
+          type: 'general',
+          title: 'File Too Large',
+          message: 'El archivo es demasiado grande. El tamaño máximo es 5MB.',
+        });
+        return;
+      }
+
+      // Create FileWithPreview
+      const preview = URL.createObjectURL(file);
+      const fileWithPreview = Object.assign(file, {
+        preview,
+      }) as FileWithPreview;
+
+      setSelectedFile(fileWithPreview);
+      setDialogOpen(true);
+    }
+  };
+
+  const handleImageCrop = async (croppedImageUrl: string) => {
+    try {
+      setIsUploading(true);
+      setDialogOpen(false);
+
+      // Convert cropped image to file and upload
+      const response = await fetch(croppedImageUrl);
+      const blob = await response.blob();
+      const file = new File([blob], 'avatar.jpg', { type: blob.type });
+
+      const uploadResult = await uploadImageMutation.mutateAsync({
+        data: { file },
+      });
+
+      // Update form data with uploaded URL
+      setFormData((prev) => ({
+        ...prev,
+        avatar: uploadResult.publicUrl || croppedImageUrl,
+      }));
+
+      // Cleanup
+      if (selectedFile) {
+        URL.revokeObjectURL(selectedFile.preview);
+      }
+      setSelectedFile(null);
+    } catch (error) {
+      console.error('Error uploading avatar:', error);
+      setError({
+        type: 'general',
+        title: 'Upload Failed',
+        message: 'Error al subir la imagen. Inténtalo de nuevo.',
+      });
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   // Step 1: Handle user type selection and name input
@@ -390,33 +449,41 @@ export function OnboardingForm({
           <form onSubmit={handleStep1Submit} className="space-y-6">
             <h2 className="text-xl font-semibold">Set up your profile</h2>
 
-            {/* Avatar Display */}
+            {/* Avatar Upload */}
             <div className="flex justify-center">
               <div className="relative">
-                <Avatar className="w-24 h-24 ring-2 ring-border">
-                  <AvatarImage src={formData.avatar} alt="Profile Avatar" />
-                  <AvatarFallback>
-                    {formData.displayName
-                      .split(' ')
-                      .map((n) => n[0])
-                      .join('')
-                      .toUpperCase() || 'U'}
-                  </AvatarFallback>
-                </Avatar>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 text-xs"
-                  onClick={() =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      avatar: getRandomAvatarUrl(),
-                    }))
-                  }
+                <div
+                  className="w-24 h-24 rounded-full cursor-pointer border-2 border-dashed border-muted-foreground/25 hover:border-primary/50 transition-colors flex items-center justify-center overflow-hidden"
+                  onClick={() => {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = 'image/*';
+                    input.onchange = handleImageUpload;
+                    input.click();
+                  }}
                 >
-                  Change
-                </Button>
+                  {isUploading ? (
+                    <div className="flex flex-col items-center">
+                      <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mb-1" />
+                      <span className="text-xs text-muted-foreground">
+                        Subiendo...
+                      </span>
+                    </div>
+                  ) : formData.avatar ? (
+                    <img
+                      src={formData.avatar}
+                      alt="Profile Avatar"
+                      className="w-full h-full object-cover rounded-full"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center">
+                      <Upload className="w-6 h-6 text-muted-foreground mb-1" />
+                      <span className="text-xs text-muted-foreground text-center">
+                        Toca para agregar foto
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -832,6 +899,18 @@ export function OnboardingForm({
           </div>
         )}
       </CardContent>
+
+      {/* Image Crop Modal */}
+      {selectedFile && (
+        <ImageCropper
+          selectedFile={selectedFile}
+          dialogOpen={dialogOpen}
+          setDialogOpen={setDialogOpen}
+          setSelectedFile={setSelectedFile}
+          onCrop={handleImageCrop}
+          aspect={1} // Square aspect ratio for avatars
+        />
+      )}
     </Card>
   );
 }

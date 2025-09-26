@@ -10,7 +10,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { spacing, useTheme } from '../design-system';
 import Button from '../components/ui/Button';
-import EventCard from '../components/checkout/EventCard';
+import { ActivityCard } from '../components/cards';
 import PurchaseSummary from '../components/checkout/PurchaseSummary';
 import PaymentMethod from '../components/checkout/PaymentMethod';
 import TotalSection from '../components/checkout/TotalSection';
@@ -72,12 +72,23 @@ export default function Checkout() {
 
         {/* Event Details */}
         <View style={styles.eventSection}>
-          <EventCard
-            title={eventData.title}
-            date={eventData.date}
-            time={eventData.time}
-            location={eventData.location}
-            imageUri={eventData.image}
+          <ActivityCard
+            activity={{
+              id: eventData.id || '1',
+              title: eventData.title,
+              location: {
+                address: eventData.location,
+                latitude: 0,
+                longitude: 0,
+              },
+              timeLeft: `${eventData.date} - ${eventData.time}`,
+              banner: eventData.image,
+              price: 'Free', // You can adjust this based on your data
+            }}
+            onPress={() => {
+              // Handle activity press if needed
+              console.log('Activity pressed in checkout');
+            }}
           />
         </View>
 

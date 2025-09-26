@@ -17,12 +17,20 @@ import {
 import { Plus, Search, Expand } from 'lucide-react';
 import { ActivityForm } from '@/components/ActivityForm';
 import { ActivityCard, ActivityCardSkeleton } from '@/components/ActivityCard';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 import { useActivityAdminControllerFindActivitiesByOrganizer } from '@pulse/api-client/react';
 
 export function Activities() {
   const navigate = useNavigate();
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editingActivity, setEditingActivity] = useState<any>(null);
   const [isMobile, setIsMobile] = useState(false);
 
   // Get organizer activities
@@ -207,8 +215,22 @@ export function Activities() {
                 navigate({ to: `/activities/${activityId}` })
               }
               onManage={(activityId) => {
-                // TODO: Implement manage functionality
-                console.log('Manage activity:', activityId);
+                const activityToEdit = mappedActivities.find(
+                  (a) => a.id === activityId,
+                );
+                if (activityToEdit) {
+                  setEditingActivity(activityToEdit);
+                  setIsEditDialogOpen(true);
+                }
+              }}
+              onEdit={(activityId) => {
+                const activityToEdit = mappedActivities.find(
+                  (a) => a.id === activityId,
+                );
+                if (activityToEdit) {
+                  setEditingActivity(activityToEdit);
+                  setIsEditDialogOpen(true);
+                }
               }}
               onMenuClick={(activityId) => {
                 // TODO: Implement menu functionality
@@ -218,6 +240,46 @@ export function Activities() {
           ))
         )}
       </div>
+
+      {/* Edit Activity Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Editar Actividad</DialogTitle>
+          </DialogHeader>
+          {editingActivity && (
+            <ActivityForm
+              initialData={{
+                id: editingActivity.id,
+                title: editingActivity.title,
+                categoryId: editingActivity.category, // Assuming this maps to categoryId
+                description: editingActivity.description || '',
+                banner: editingActivity.banner,
+                date: new Date(editingActivity.date),
+                startDate: new Date(editingActivity.date), // You may need to adjust this
+                endDate: new Date(editingActivity.date), // You may need to adjust this
+                location: editingActivity.location,
+                status: editingActivity.status,
+                requiresDocumentation: false, // Default value, adjust as needed
+                requiredItems: [], // Default value, adjust as needed
+                includedItems: [], // Default value, adjust as needed
+                badge: editingActivity.badge,
+                highlighted: false, // Default value, adjust as needed
+              }}
+              onSubmit={async () => {
+                setIsEditDialogOpen(false);
+                setEditingActivity(null);
+                // Optionally refetch activities data
+                window.location.reload(); // Simple refresh for now
+              }}
+              onCancel={() => {
+                setIsEditDialogOpen(false);
+                setEditingActivity(null);
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -69,6 +69,8 @@ export function DatePicker({
                 onSelect?.(selectedDate);
                 setOpen(false);
               }}
+              fromYear={2020}
+              toYear={2030}
             />
           </PopoverContent>
         </Popover>

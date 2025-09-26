@@ -14,7 +14,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import Onboarding from '../onboarding';
 
 export default function Profile() {
-  const { session, userProfile } = useAuth();
+  const { session, userProfile, signOut } = useAuth();
   const insets = useSafeAreaInsets();
   const [showEditModal, setShowEditModal] = useState(false);
 
@@ -93,6 +93,28 @@ export default function Profile() {
                   : userProfile.type}
             </Text>
           </View>
+
+          {/* Logout Button */}
+          <TouchableOpacity
+            style={styles.logoutButton}
+            onPress={async () => {
+              try {
+                await signOut();
+                console.log('User logged out successfully');
+              } catch (error) {
+                console.error('Error logging out:', error);
+              }
+            }}
+          >
+            <Ionicons
+              name="log-out-outline"
+              size={20}
+              color={colors.error[500]}
+            />
+            <Text variant="body1" color="error" style={styles.logoutText}>
+              Cerrar Sesión
+            </Text>
+          </TouchableOpacity>
         </View>
       </View>
 
@@ -194,5 +216,23 @@ const styles = StyleSheet.create({
   typeValue: {
     textAlign: 'center',
     fontWeight: '500',
+  },
+  logoutButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing[2],
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: colors.error[500],
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: spacing[6],
+    paddingVertical: spacing[3],
+    marginTop: spacing[6],
+    minWidth: 140,
+  },
+  logoutText: {
+    fontWeight: '600',
+    color: colors.error[500],
   },
 });

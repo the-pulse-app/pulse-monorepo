@@ -88,7 +88,9 @@ export default function ActivityId() {
                     activityData?.location?.address?.split(',')[3] || ''}
                 </Text>
                 <Text variant="h2" color="brand">
-                  Free
+                  {activityData.sellables && activityData.sellables.length > 0
+                    ? `$${activityData.sellables[0].price}`
+                    : 'N/A'}
                 </Text>
               </View>
               <View style={styles.eventRight}></View>

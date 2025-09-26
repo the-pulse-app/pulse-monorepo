@@ -32,6 +32,10 @@ export function ActivityDetails() {
   const params = useParams({ from: '/activities/$activityId' });
   const navigate = useNavigate();
   const [isCreateSellableOpen, setIsCreateSellableOpen] = useState(false);
+  const [isEditSellableOpen, setIsEditSellableOpen] = useState(false);
+  const [editingSellableId, setEditingSellableId] = useState<string | null>(
+    null,
+  );
   const isMobile = useIsMobile();
 
   // Get the activity data from API
@@ -353,8 +357,14 @@ export function ActivityDetails() {
                     key={sellable.id}
                     sellable={sellable}
                     onEdit={(sellableId) => {
-                      // TODO: Implement edit functionality
-                      console.log('Edit sellable:', sellableId);
+                      if (isMobile) {
+                        // TODO: Navigate to mobile edit page when implemented
+                        console.log('Mobile edit sellable:', sellableId);
+                      } else {
+                        // Open desktop edit dialog
+                        setEditingSellableId(sellableId);
+                        setIsEditSellableOpen(true);
+                      }
                     }}
                   />
                 ))}
@@ -552,6 +562,31 @@ export function ActivityDetails() {
             }}
             onCancel={() => setIsCreateSellableOpen(false)}
           />
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Sellable Dialog */}
+      <Dialog open={isEditSellableOpen} onOpenChange={setIsEditSellableOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Editar Item de Acceso</DialogTitle>
+          </DialogHeader>
+          {editingSellableId && (
+            <SellableForm
+              activityId={params.activityId}
+              sellableId={editingSellableId}
+              onSuccess={() => {
+                setIsEditSellableOpen(false);
+                setEditingSellableId(null);
+                // Optionally refetch activity data to update the UI
+                window.location.reload(); // Simple refresh for now
+              }}
+              onCancel={() => {
+                setIsEditSellableOpen(false);
+                setEditingSellableId(null);
+              }}
+            />
+          )}
         </DialogContent>
       </Dialog>
     </div>
