@@ -108,7 +108,6 @@ export function SellableForm({
           description:
             'Ha ocurrido un error al crear el item. Inténtalo de nuevo.',
         });
-        console.error('Create sellable error:', error);
       },
     },
   });
@@ -126,7 +125,6 @@ export function SellableForm({
           description:
             'Ha ocurrido un error al actualizar el item. Inténtalo de nuevo.',
         });
-        console.error('Update sellable error:', error);
       },
     },
   });
@@ -205,7 +203,6 @@ export function SellableForm({
         await createSellableMutation.mutateAsync({ data: createData });
       }
     } catch (error) {
-      console.error('Error submitting sellable:', error);
     } finally {
       setIsSubmitting(false);
     }

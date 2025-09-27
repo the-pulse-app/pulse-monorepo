@@ -213,7 +213,6 @@ export function OnboardingForm({
       }
       setSelectedFile(null);
     } catch (error) {
-      console.error('Error uploading avatar:', error);
       setError({
         type: 'general',
         title: 'Upload Failed',
@@ -347,7 +346,6 @@ export function OnboardingForm({
             },
           });
         } catch (profileError) {
-          console.error('Profile creation error:', profileError);
           setError({
             type: 'profile',
             title: 'Profile Creation Failed',
@@ -384,7 +382,6 @@ export function OnboardingForm({
           });
           setSuccess('Organization created successfully!');
         } catch (orgError) {
-          console.error('Organization creation error:', orgError);
           setError({
             type: 'organization',
             title: 'Organization Creation Failed',
@@ -404,7 +401,6 @@ export function OnboardingForm({
         }
       }, 1500);
     } catch (error) {
-      console.error('Unexpected error during onboarding:', error);
       setError({
         type: 'general',
         title: 'Setup Failed',

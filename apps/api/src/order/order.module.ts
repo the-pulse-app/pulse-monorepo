@@ -1,0 +1,41 @@
+import { Module } from '@nestjs/common';
+import { OrderAdminController } from '@/order/presentation/controllers/order.admin.controller';
+import { OrderController } from '@/order/presentation/controllers/order.api.controller';
+import { CreateOrderUseCase } from '@/order/application/use-cases/create-order.use-case';
+import { FindOrderUseCase } from '@/order/application/use-cases/find-order.use-case';
+import { UpdateOrderUseCase } from '@/order/application/use-cases/update-order.use-case';
+import { DeleteOrderUseCase } from '@/order/application/use-cases/delete-order.use-case';
+import { OrderDomainService } from '@/order/domain/services/order.domain-service';
+import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
+import { OrderPrismaRepository } from '@/order/infrastructure/persistence/prisma/repositories/order-prisma.repository';
+import { PrismaModule } from '@/prisma/prisma.module';
+import { AuthModule } from '@/auth/auth.module';
+import { SupabaseModule } from '@/supabase/supabase.module';
+
+@Module({
+  imports: [PrismaModule, AuthModule, SupabaseModule],
+  controllers: [OrderAdminController, OrderController],
+  providers: [
+    // Use Cases
+    CreateOrderUseCase,
+    FindOrderUseCase,
+    UpdateOrderUseCase,
+    DeleteOrderUseCase,
+    // Domain Services
+    OrderDomainService,
+    // Infrastructure
+    {
+      provide: OrderRepositoryInterface,
+      useClass: OrderPrismaRepository,
+    },
+  ],
+  exports: [
+    OrderDomainService,
+    OrderRepositoryInterface,
+    CreateOrderUseCase,
+    FindOrderUseCase,
+    UpdateOrderUseCase,
+    DeleteOrderUseCase,
+  ],
+})
+export class OrderModule {}

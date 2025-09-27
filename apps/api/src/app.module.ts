@@ -10,6 +10,7 @@ import { ProfileModule } from '@/profile/profile.module';
 import { OrganizationModule } from '@/organization/organization.module';
 import { UploadsModule } from '@/uploads/uploads.module';
 import { SellableModule } from '@/sellable/sellable.module';
+import { OrderModule } from '@/order/order.module';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from '@/logger/logger.module';
 
@@ -25,6 +26,7 @@ import { LoggerModule } from '@/logger/logger.module';
     CategoryModule,
     ActivityModule,
     SellableModule,
+    OrderModule,
     ConfigModule.forRoot({
       isGlobal: true,
     }),

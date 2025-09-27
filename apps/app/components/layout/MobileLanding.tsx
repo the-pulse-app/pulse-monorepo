@@ -20,12 +20,10 @@ export default function MobileLanding() {
   });
 
   const handleEmpezar = () => {
-    console.log('Empezar pressed - navigating to sign-in');
     router.push('/sign-in');
   };
 
   const handleExplorar = () => {
-    console.log('Explorar Pulse pressed - navigating to sign-in');
     router.push('/(tabs)/home');
   };
 

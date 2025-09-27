@@ -55,7 +55,6 @@ export default function Home() {
   };
 
   const onRefresh = useCallback(async () => {
-    console.log('Pull-to-refresh triggered'); // Debug log
     setRefreshing(true);
     try {
       // Refetch all queries
@@ -64,9 +63,7 @@ export default function Home() {
         refetchUpcoming(),
         refetchUpcomingHighlighted(),
       ]);
-      console.log('Refresh completed'); // Debug log
     } catch (error) {
-      console.error('Error refreshing data:', error);
     } finally {
       setRefreshing(false);
     }

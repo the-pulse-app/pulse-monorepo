@@ -3,7 +3,6 @@ import { SellableRepositoryInterface } from '@/sellable/domain/interfaces/sellab
 import { SellableDomainService } from '@/sellable/domain/services/sellable.domain-service';
 import { CreateSellableResponse } from '@/sellable/application/types/sellable.types';
 import { SellableType } from '@prisma/client';
-import { Decimal } from '@prisma/client/runtime/library';
 
 export interface CreateSellableData {
   activityId: string;
@@ -11,7 +10,7 @@ export interface CreateSellableData {
   name: string;
   description?: string | null;
   image?: string | null;
-  price: number | Decimal;
+  price: number;
   quantity: number;
   minQuantity?: number;
   maxQuantity?: number;
@@ -38,7 +37,7 @@ export class CreateSellableUseCase {
       name: data.name,
       description: data.description ?? null,
       image: data.image ?? null,
-      price: new Decimal(data.price),
+      price: data.price,
       quantity: data.quantity,
       minQuantity: data.minQuantity ?? 1,
       maxQuantity: data.maxQuantity ?? 2,

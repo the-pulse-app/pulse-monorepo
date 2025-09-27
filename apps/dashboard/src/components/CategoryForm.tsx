@@ -201,7 +201,6 @@ export function CategoryForm({
       }
       await onSubmit();
     } catch (error) {
-      console.error('Form submission error:', error);
       if (!uploadError) {
         // Only set a generic error if we don't already have an upload error
         setUploadError('Error al procesar el formulario');

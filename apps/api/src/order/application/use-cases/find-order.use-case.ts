@@ -1,0 +1,29 @@
+import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
+import {
+  OrderWithItems,
+  FindOrdersOptions,
+} from '@/order/application/types/order.types';
+
+@Injectable()
+export class FindOrderUseCase {
+  constructor(private readonly orderRepository: OrderRepositoryInterface) {}
+
+  async execute(id: string): Promise<OrderWithItems> {
+    const order = await this.orderRepository.findById(id);
+
+    if (!order) {
+      throw new HttpException('Order not found', HttpStatus.NOT_FOUND);
+    }
+
+    return order;
+  }
+
+  async findAll(options?: FindOrdersOptions): Promise<OrderWithItems[]> {
+    return this.orderRepository.findAll(options);
+  }
+
+  async findByUserId(userId: string): Promise<OrderWithItems[]> {
+    return this.orderRepository.findByUserId(userId);
+  }
+}

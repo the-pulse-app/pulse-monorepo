@@ -12,11 +12,6 @@ function AuthCallback() {
   useEffect(() => {
     const handleAuthCallback = async () => {
       try {
-        console.debug(
-          'AuthCallback: window.location.href:',
-          window.location.href,
-        );
-
         const urlParams = new URLSearchParams(window.location.search);
         const access_token = urlParams.get('access_token');
         const refresh_token = urlParams.get('refresh_token');
@@ -25,7 +20,6 @@ function AuthCallback() {
         const errorDescription = urlParams.get('error_description');
 
         if (error) {
-          console.error('Auth error:', error, errorDescription);
           navigate({
             to: '/landing',
             search: { error: errorDescription || error },
@@ -40,7 +34,6 @@ function AuthCallback() {
 
           const user = await getPulseAPI().authControllerGetUser();
           if (user.error) {
-            console.error('Error getting user:', user.error);
             navigate({
               to: '/landing',
               search: { error: user.error },
@@ -55,7 +48,6 @@ function AuthCallback() {
           return;
         }
       } catch (error) {
-        console.error('Error handling auth callback:', error);
         navigate({
           to: '/landing',
           search: { error: 'Authentication failed' },

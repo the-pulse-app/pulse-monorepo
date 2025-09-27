@@ -43,9 +43,6 @@ async function main() {
       },
     }),
   ]);
-
-  console.log('Categories created successfully!');
-  console.log(`Created ${categories.length} categories`);
 }
 
 //   // Create users
@@ -503,7 +500,6 @@ async function main() {
 
 main()
   .catch((e) => {
-    console.error(e);
     process.exit(1);
   })
   .finally(async () => {

@@ -92,13 +92,8 @@ export default function Onboarding({
         quality: 0.8,
         base64: false,
       });
-      console.log('🚀 ~ handleImagePicker ~ result:', result);
 
       if (!result.canceled && result.assets[0]) {
-        console.log(
-          '🚀 ~ handleImagePicker ~ result.assets[0]:',
-          result.assets[0],
-        );
         const asset = result.assets[0];
         setSelectedImage(asset.uri);
 
@@ -142,7 +137,6 @@ export default function Onboarding({
             avatar: uploadResult.publicUrl || '',
           }));
         } catch (error) {
-          console.error('Image upload error:', error);
           Alert.alert(
             'Error',
             'No se pudo subir la imagen. Inténtalo de nuevo.',
@@ -153,7 +147,6 @@ export default function Onboarding({
         }
       }
     } catch (error) {
-      console.error('Image picker error:', error);
       Alert.alert('Error', 'No se pudo abrir el selector de imágenes.');
     }
   };
@@ -187,7 +180,6 @@ export default function Onboarding({
 
       if (isEditMode) {
         // TODO: Add update profile API call here
-        console.log('Update profile:', profileData);
         onClose?.();
       } else {
         await createProfileMutation.mutateAsync(profileData);
@@ -195,7 +187,6 @@ export default function Onboarding({
         // router.replace('/(tabs)/home');
       }
     } catch (error) {
-      console.error('Profile creation error:', error);
       Alert.alert(
         'Error',
         'No se pudo crear tu perfil. Por favor inténtalo de nuevo.',

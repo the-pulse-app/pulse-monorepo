@@ -59,8 +59,10 @@ export function LocationPicker({
   const [searchQuery, setSearchQuery] = useState(value);
   const [locations, setLocations] = useState<Location[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
-  
+  const [selectedLocation, setSelectedLocation] = useState<Location | null>(
+    null,
+  );
+
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
   const searchLocations = useCallback(async (query: string) => {
@@ -73,13 +75,12 @@ export function LocationPicker({
     try {
       const response = await fetch(
         `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-          query
-        )}&format=json&limit=5&countrycodes=ar&addressdetails=1`
+          query,
+        )}&format=json&limit=5&countrycodes=ar&addressdetails=1`,
       );
       const data = await response.json();
       setLocations(data);
     } catch (error) {
-      console.error('Error searching locations:', error);
       setLocations([]);
     } finally {
       setIsLoading(false);
@@ -103,7 +104,7 @@ export function LocationPicker({
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;
     setSearchQuery(newValue);
-    
+
     // Only open popover if we have meaningful input and it's not already open
     if (newValue.length >= 2 && !open) {
       setOpen(true);
@@ -136,9 +137,9 @@ export function LocationPicker({
             />
           </div>
         </PopoverTrigger>
-        <PopoverContent 
-          className="w-[400px] p-0" 
-          side="bottom" 
+        <PopoverContent
+          className="w-[400px] p-0"
+          side="bottom"
           align="start"
           onOpenAutoFocus={(e) => e.preventDefault()}
         >

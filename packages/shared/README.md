@@ -22,7 +22,10 @@ const { data: tokens } = await api.auth.login({ email, password });
 api.client.setAccessToken(tokens.accessToken);
 
 // Pulse data
-const { data: pulseData } = await api.pulse.getPulseData({ page: 1, limit: 10 });
+const { data: pulseData } = await api.pulse.getPulseData({
+  page: 1,
+  limit: 10,
+});
 
 // Users
 const { data: user } = await api.user.getUserById('user-id');
@@ -40,7 +43,7 @@ import type { User, PulseData, ApiResponse } from '@pulse/shared';
 import { formatDate, debounce, generateId } from '@pulse/shared';
 
 const formatted = formatDate(new Date());
-const debouncedFn = debounce(() => console.log('debounced'), 300);
+const debouncedFn = debounce(() => {}, 300);
 const id = generateId();
 ```
 

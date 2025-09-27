@@ -179,6 +179,9 @@ export class ActivityResponseDto {
     quantity: number;
     transferable: boolean;
     visible: boolean;
+    minQuantity: number;
+    maxQuantity: number;
+    step: number;
   }>;
 }
 

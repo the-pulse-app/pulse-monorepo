@@ -55,7 +55,6 @@ export default function Button({
     return `button-${size}` as const;
   };
 
-  console.log(getButtonStyle());
   return (
     <TouchableOpacity
       style={getButtonStyle()}

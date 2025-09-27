@@ -104,7 +104,6 @@ export function ActivityDetails() {
 
   const handleShare = () => {
     // Implement share functionality
-    console.log('Share activity');
   };
 
   const handleEdit = () => {
@@ -113,24 +112,15 @@ export function ActivityDetails() {
 
   const handleSettings = () => {
     // Open settings
-    console.log('Open settings');
   };
 
-  const handleSendGroupMessage = () => {
-    console.log('Send group message');
-  };
+  const handleSendGroupMessage = () => {};
 
-  const handleChangeDate = () => {
-    console.log('Change date');
-  };
+  const handleChangeDate = () => {};
 
-  const handleUpdateLocation = () => {
-    console.log('Update location');
-  };
+  const handleUpdateLocation = () => {};
 
-  const handleCancelExperience = () => {
-    console.log('Cancel experience');
-  };
+  const handleCancelExperience = () => {};
 
   return (
     <div className="min-h-screen bg-background">
@@ -359,7 +349,6 @@ export function ActivityDetails() {
                     onEdit={(sellableId) => {
                       if (isMobile) {
                         // TODO: Navigate to mobile edit page when implemented
-                        console.log('Mobile edit sellable:', sellableId);
                       } else {
                         // Open desktop edit dialog
                         setEditingSellableId(sellableId);

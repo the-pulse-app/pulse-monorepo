@@ -90,9 +90,9 @@ model Organization {
 model Order {
   id           String   @id @default(uuid()) @db.Uuid
   userId       String   @map("user_id") @db.Uuid
-  amount       Decimal  @db.Decimal(10, 2)
+  amount       Int      // Amount in cents (e.g., 1050 = $10.50)
   service      String
-  total        Decimal  @db.Decimal(10, 2)
+  total        Int      // Total in cents (e.g., 1050 = $10.50)
   date         DateTime
   ambassadorId String?  @map("ambassador_id") @db.Uuid
   createdAt    DateTime @default(now())
@@ -102,6 +102,7 @@ model Order {
   user       UserProfile  @relation(fields: [userId], references: [id], onDelete: Cascade)
   ambassador UserProfile? @relation("AmbassadorOrders", fields: [ambassadorId], references: [id])
   payments   Payment[]
+  items      OrderItem[]
 
   @@map("orders")
 }
@@ -109,7 +110,7 @@ model Order {
 model Payment {
   id        String   @id @default(uuid()) @db.Uuid
   orderId   String   @map("order_id") @db.Uuid
-  amount    Decimal  @db.Decimal(10, 2)
+  amount    Int      // Amount in cents (e.g., 1050 = $10.50)
   platform  String
   date      DateTime
   status    String
@@ -120,6 +121,23 @@ model Payment {
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@map("payments")
+}
+
+model OrderItem {
+  id         String  @id @default(uuid()) @db.Uuid
+  orderId    String  @map("order_id") @db.Uuid
+  sellableId String  @map("sellable_id") @db.Uuid
+  quantity   Int
+  unitPrice  Int     @map("unit_price")  // Unit price in cents (e.g., 1050 = $10.50)
+  totalPrice Int     @map("total_price") // Total price in cents (e.g., 2100 = $21.00)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  // Relations
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  sellable Sellable @relation(fields: [sellableId], references: [id], onDelete: Cascade)
+
+  @@map("order_items")
 }
 
 model Membership {
@@ -208,7 +226,7 @@ model Sellable {
   image        String?
   name         String
   description  String?
-  price        Decimal      @db.Decimal(10, 2)
+  price        Int          // Price in cents (e.g., 1050 = $10.50)
   quantity     Int
   soldQuantity Int?         @default(0) @map("sold_quantity")
   minQuantity  Int          @default(1) @map("min_quantity")
@@ -220,7 +238,8 @@ model Sellable {
   updatedAt    DateTime     @updatedAt
 
   // Relations
-  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  activity   Activity    @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
 
   @@map("sellables")
 }

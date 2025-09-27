@@ -78,7 +78,7 @@ export function Categories() {
 
   // Filter categories based on search term
   const filteredCategories = mappedCategories.filter((category) =>
-    category.name.toLowerCase().includes(searchTerm.toLowerCase())
+    category.name.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   const handleCreateClick = () => {
@@ -115,7 +115,6 @@ export function Categories() {
         await deleteCategoryMutation.mutateAsync({ id: categoryId });
         await refetchCategories();
       } catch (error) {
-        console.error('Error deleting category:', error);
         alert('Error al eliminar la categoría');
       }
     }
@@ -220,10 +219,14 @@ export function Categories() {
               </div>
               <div>
                 <h3 className="text-lg font-semibold">
-                  {searchTerm ? 'No se encontraron categorías' : 'No hay categorías aún'}
+                  {searchTerm
+                    ? 'No se encontraron categorías'
+                    : 'No hay categorías aún'}
                 </h3>
                 <p className="text-muted-foreground">
-                  {searchTerm ? 'Intenta con otro término de búsqueda' : 'Crea tu primera categoría para comenzar'}
+                  {searchTerm
+                    ? 'Intenta con otro término de búsqueda'
+                    : 'Crea tu primera categoría para comenzar'}
                 </p>
               </div>
               {!searchTerm && (
@@ -236,7 +239,10 @@ export function Categories() {
           </div>
         ) : (
           filteredCategories.map((category) => (
-            <Card key={category.id} className="hover:shadow-md transition-shadow">
+            <Card
+              key={category.id}
+              className="hover:shadow-md transition-shadow"
+            >
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -260,7 +266,9 @@ export function Categories() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => handleEditCategory(category)}>
+                      <DropdownMenuItem
+                        onClick={() => handleEditCategory(category)}
+                      >
                         <Edit className="mr-2 h-4 w-4" />
                         Editar
                       </DropdownMenuItem>

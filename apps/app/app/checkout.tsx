@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
   Modal,
@@ -20,6 +19,7 @@ import { spacing, useTheme, Text } from '../design-system';
 import Button from '../components/ui/Button';
 import PaymentMethod from '../components/checkout/PaymentMethod';
 import TotalSection from '../components/checkout/TotalSection';
+import SellableItem from '../components/SellableItem';
 
 // Define types
 interface CheckoutData {
@@ -125,9 +125,7 @@ export default function Checkout() {
               'checkoutData',
               JSON.stringify(dataToUse),
             );
-          } catch (error) {
-            console.warn('Error parsing URL data:', error);
-          }
+          } catch (error) {}
         }
         // Priority 3: Try to get data from AsyncStorage
         else {
@@ -139,71 +137,8 @@ export default function Checkout() {
 
         if (dataToUse) {
           setCheckoutData(dataToUse);
-        } else if (!activityData || isLoadingActivity) {
-          // Fallback to hardcoded data if no stored data
-          const fallbackSellables = [
-            {
-              id: '1',
-              name: 'Entrada General',
-              description: 'Acceso completo al evento',
-              price: 2000,
-            },
-            {
-              id: '2',
-              name: 'Entrada VIP',
-              description: 'Acceso VIP con beneficios adicionales',
-              price: 3500,
-            },
-            {
-              id: '3',
-              name: 'Pase de Día',
-              description: 'Acceso solo para el día del evento',
-              price: 1500,
-            },
-          ];
-
-          const fallbackData = {
-            activityId: Array.isArray(activityId)
-              ? activityId[0]
-              : activityId || '1',
-            activityTitle: 'EL CRUCE',
-            activityDate: '5 de Marzo, 2025',
-            activityTime: '10:00 PM',
-            activityLocation: 'San Martin de los Andes, NQ',
-            activityBanner:
-              'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&h=300&fit=crop',
-          };
-          setCheckoutData(fallbackData);
-          setAllSellables(fallbackSellables);
-          setCartItems([{ ...fallbackSellables[0], quantity: 1 }]);
         }
-      } catch (error) {
-        console.error('Error loading checkout data:', error);
-        // If there's an error, fall back to hardcoded data
-        const fallbackSellables = [
-          {
-            id: '1',
-            name: 'Entrada General',
-            description: 'Acceso completo al evento',
-            price: 2000,
-          },
-        ];
-
-        const fallbackData = {
-          activityId: Array.isArray(activityId)
-            ? activityId[0]
-            : activityId || '1',
-          activityTitle: 'EL CRUCE',
-          activityDate: '5 de Marzo, 2025',
-          activityTime: '10:00 PM',
-          activityLocation: 'San Martin de los Andes, NQ',
-          activityBanner:
-            'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&h=300&fit=crop',
-        };
-        setCheckoutData(fallbackData);
-        setAllSellables(fallbackSellables);
-        setCartItems([{ ...fallbackSellables[0], quantity: 1 }]);
-      }
+      } catch (error) {}
     };
 
     loadCheckoutData();
@@ -212,7 +147,7 @@ export default function Checkout() {
   // Show loading state while fetching activity data or if no checkout data
   if (isLoadingActivity || !checkoutData || cartItems.length === 0) {
     return (
-      <SafeAreaView
+      <View
         style={[
           styles.container,
           { backgroundColor: theme.colors.neutral[1000] },
@@ -223,14 +158,14 @@ export default function Checkout() {
             Cargando...
           </Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   // Show error state if activity failed to load
   if (activityError && activityId) {
     return (
-      <SafeAreaView
+      <View
         style={[
           styles.container,
           { backgroundColor: theme.colors.neutral[1000] },
@@ -247,42 +182,36 @@ export default function Checkout() {
             style={styles.errorButton}
           />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
-  // Cart management functions
-  const addToCart = (sellable: Sellable) => {
-    const existingItem = cartItems.find((item) => item.id === sellable.id);
-    if (existingItem) {
-      updateQuantity(sellable.id, existingItem.quantity + 1);
-    } else {
-      setCartItems([...cartItems, { ...sellable, quantity: 1 }]);
-    }
-  };
-
-  const updateQuantity = (sellableId: string, newQuantity: number) => {
+  // Cart management function
+  const handleQuantityChange = (sellableId: string, newQuantity: number) => {
     if (newQuantity <= 0) {
       // Don't allow removing the last item if it would make cart empty
       if (cartItems.length === 1) {
         return; // Keep at least 1 item in cart
       }
-      removeFromCart(sellableId);
+      // Remove from cart
+      setCartItems(cartItems.filter((item) => item.id !== sellableId));
     } else {
-      setCartItems(
-        cartItems.map((item) =>
-          item.id === sellableId ? { ...item, quantity: newQuantity } : item,
-        ),
-      );
+      const existingItem = cartItems.find((item) => item.id === sellableId);
+      if (existingItem) {
+        // Update existing item
+        setCartItems(
+          cartItems.map((item) =>
+            item.id === sellableId ? { ...item, quantity: newQuantity } : item,
+          ),
+        );
+      } else {
+        // Add new item to cart
+        const sellable = allSellables.find((s) => s.id === sellableId);
+        if (sellable) {
+          setCartItems([...cartItems, { ...sellable, quantity: newQuantity }]);
+        }
+      }
     }
-  };
-
-  const removeFromCart = (sellableId: string) => {
-    // Don't allow removing the last item if it would make cart empty
-    if (cartItems.length <= 1) {
-      return;
-    }
-    setCartItems(cartItems.filter((item) => item.id !== sellableId));
   };
 
   // Calculate total
@@ -298,21 +227,17 @@ export default function Checkout() {
   };
 
   const handlePayment = () => {
-    console.log('Starting payment...');
-    console.log('Cart items:', cartItems);
-    console.log('Total:', getTotalPrice());
     setIsProcessingPayment(true);
 
     // Simulate payment processing
     setTimeout(() => {
-      console.log('Payment complete, navigating to success screen...');
       setIsProcessingPayment(false);
       router.push('/success');
     }, 2000);
   };
 
   return (
-    <SafeAreaView
+    <View
       style={[
         styles.container,
         { backgroundColor: theme.colors.neutral[1000] },
@@ -353,7 +278,6 @@ export default function Checkout() {
             }}
             onPress={() => {
               // Handle activity press if needed
-              console.log('Activity pressed in checkout');
             }}
           />
         </View> */}
@@ -366,75 +290,14 @@ export default function Checkout() {
 
           {/* Cart Items */}
           {cartItems.map((item) => (
-            <View
+            <SellableItem
               key={item.id}
-              style={[
-                styles.selectedItem,
-                { borderColor: theme.colors.neutral[700] },
-              ]}
-            >
-              <View style={styles.itemDetails}>
-                <Text variant="body1" color="inverse" style={styles.itemName}>
-                  {item.name}
-                </Text>
-                {item.description && (
-                  <Text
-                    variant="body2"
-                    color="inverse"
-                    style={styles.itemDescription}
-                  >
-                    {item.description}
-                  </Text>
-                )}
-              </View>
-
-              <View style={styles.itemPriceSection}>
-                <Text variant="h2" color="brand" style={styles.itemPrice}>
-                  ${item.price * item.quantity}
-                </Text>
-
-                {/* Quantity Controls */}
-                <View style={styles.quantityControls}>
-                  <TouchableOpacity
-                    style={[
-                      styles.quantityButton,
-                      { backgroundColor: theme.colors.neutral[800] },
-                      // Disable button if it's the last item and quantity is 1
-                      cartItems.length === 1 &&
-                        item.quantity === 1 && { opacity: 0.5 },
-                    ]}
-                    onPress={() => updateQuantity(item.id, item.quantity - 1)}
-                    disabled={cartItems.length === 1 && item.quantity === 1}
-                  >
-                    <Ionicons
-                      name="remove"
-                      size={16}
-                      color={theme.colors.neutral[0]}
-                    />
-                  </TouchableOpacity>
-                  <Text
-                    variant="body1"
-                    color="inverse"
-                    style={styles.quantityText}
-                  >
-                    {item.quantity}
-                  </Text>
-                  <TouchableOpacity
-                    style={[
-                      styles.quantityButton,
-                      { backgroundColor: theme.colors.neutral[800] },
-                    ]}
-                    onPress={() => updateQuantity(item.id, item.quantity + 1)}
-                  >
-                    <Ionicons
-                      name="add"
-                      size={16}
-                      color={theme.colors.neutral[0]}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
+              sellable={item}
+              quantity={item.quantity}
+              onQuantityChange={handleQuantityChange}
+              variant="cart"
+              disabled={cartItems.length === 1 && item.quantity === 1}
+            />
           ))}
 
           {/* Add More Items Cell */}
@@ -514,7 +377,7 @@ export default function Checkout() {
         presentationStyle="pageSheet"
         onRequestClose={() => setIsSellableModalVisible(false)}
       >
-        <SafeAreaView
+        <View
           style={[
             styles.modalContainer,
             { backgroundColor: theme.colors.neutral[1000] },
@@ -542,55 +405,35 @@ export default function Checkout() {
             data={allSellables}
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.sellablesList}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={[
-                  styles.sellableItem,
-                  {
-                    borderColor: theme.colors.neutral[700],
-                    backgroundColor: 'transparent',
-                  },
-                ]}
-                onPress={() => {
-                  addToCart(item);
-                  setIsSellableModalVisible(false);
-                }}
-              >
-                <View style={styles.sellableInfo}>
-                  <Text
-                    variant="body1"
-                    color="inverse"
-                    style={styles.sellableName}
-                  >
-                    {item.name}
-                  </Text>
-                  {item.description && (
-                    <Text
-                      variant="body2"
-                      color="inverse"
-                      style={styles.sellableDescription}
-                    >
-                      {item.description}
-                    </Text>
-                  )}
-                </View>
-                <View style={styles.sellablePrice}>
-                  <Text variant="h2" color="brand" style={styles.priceText}>
-                    ${item.price}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            )}
+            renderItem={({ item }) => {
+              const currentQuantity =
+                cartItems.find((cartItem) => cartItem.id === item.id)
+                  ?.quantity || 0;
+              return (
+                <SellableItem
+                  sellable={item}
+                  quantity={currentQuantity}
+                  onQuantityChange={(sellableId, newQuantity) => {
+                    handleQuantityChange(sellableId, newQuantity);
+                    if (newQuantity > 0) {
+                      setIsSellableModalVisible(false);
+                    }
+                  }}
+                  variant="modal"
+                />
+              );
+            }}
           />
-        </SafeAreaView>
+        </View>
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    paddingTop: spacing[14],
   },
   scrollView: {
     flex: 1,
@@ -623,64 +466,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     marginBottom: 16,
     fontSize: 18,
-    fontWeight: '600',
-  },
-  selectedItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-  },
-  itemIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  itemQuantity: {
-    fontWeight: '700',
-  },
-  itemDetails: {
-    flex: 1,
-  },
-  itemName: {
-    fontWeight: '600',
-    marginBottom: 2,
-  },
-  itemDescription: {
-    opacity: 0.7,
-    fontSize: 12,
-  },
-  itemPrice: {
-    fontWeight: '700',
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  itemPriceSection: {
-    alignItems: 'center',
-  },
-  quantityControls: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  quantityButton: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  quantityText: {
-    marginHorizontal: 12,
-    minWidth: 20,
-    textAlign: 'center',
     fontWeight: '600',
   },
   addMoreItem: {
@@ -733,35 +518,6 @@ const styles = StyleSheet.create({
   },
   sellablesList: {
     padding: 20,
-  },
-  sellableItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderRadius: 12,
-  },
-  sellableInfo: {
-    flex: 1,
-  },
-  sellableName: {
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  sellableDescription: {
-    opacity: 0.7,
-    fontSize: 12,
-  },
-  sellablePrice: {
-    alignItems: 'flex-end',
-  },
-  priceText: {
-    fontWeight: '700',
-  },
-  checkmark: {
-    marginTop: 4,
   },
   // Loading and Error States
   loadingContainer: {

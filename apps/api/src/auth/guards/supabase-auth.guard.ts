@@ -93,7 +93,6 @@ export class SupabaseAuthGuard implements CanActivate {
           },
         };
       } catch (profileError) {
-        console.warn('Failed to fetch user profiles:', profileError);
         // Continue with empty profiles if database fetch fails
       }
 
@@ -112,7 +111,6 @@ export class SupabaseAuthGuard implements CanActivate {
 
       return true;
     } catch (error) {
-      console.error('Authentication failed:', error);
       throw new UnauthorizedException('Authentication failed');
     }
   }

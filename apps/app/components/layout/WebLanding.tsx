@@ -1,23 +1,23 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 import {
   View,
   TouchableOpacity,
   StyleSheet,
   Dimensions,
   Platform,
-} from "react-native";
-import { ResizeMode, Video } from "expo-av";
-import SearchBar from "../ui/SearchBar";
-import { useTheme, Text } from "../../design-system";
+} from 'react-native';
+import { ResizeMode, Video } from 'expo-av';
+import SearchBar from '../ui/SearchBar';
+import { useTheme, Text } from '../../design-system';
 
-const { width, height } = Dimensions.get("window");
+const { width, height } = Dimensions.get('window');
 
 interface WebLandingProps {
   // No action handlers needed for web version
 }
 
 export default function WebLanding({}: WebLandingProps) {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
   const theme = useTheme();
 
   return (
@@ -25,15 +25,15 @@ export default function WebLanding({}: WebLandingProps) {
       {/* Video Background */}
       <Video
         source={{
-          uri: "https://videos.pexels.com/video-files/3125907/3125907-uhd_2560_1440_25fps.mp4",
+          uri: 'https://videos.pexels.com/video-files/3125907/3125907-uhd_2560_1440_25fps.mp4',
         }}
         style={styles.videoBackground}
         isLooping
         isMuted
         shouldPlay
         resizeMode={ResizeMode.CONTAIN}
-        onError={(error) => console.log("Video error:", error)}
-        onLoad={() => console.log("Video loaded successfully")}
+        onError={() => {}}
+        onLoad={() => {}}
       />
 
       {/* Overlay for better text visibility */}
@@ -48,7 +48,7 @@ export default function WebLanding({}: WebLandingProps) {
           },
         ]}
       >
-        <Text variant="h3" color="inverse" style={{ fontWeight: "bold" }}>
+        <Text variant="h3" color="inverse" style={{ fontWeight: 'bold' }}>
           Pulse
         </Text>
         <View style={styles.navLinks}>
@@ -77,7 +77,7 @@ export default function WebLanding({}: WebLandingProps) {
             variant="display-medium"
             color="inverse"
             style={{
-              textAlign: "center",
+              textAlign: 'center',
               marginBottom: theme.spacing[4],
             }}
           >
@@ -87,7 +87,7 @@ export default function WebLanding({}: WebLandingProps) {
             variant="body-large"
             color="inverse"
             style={{
-              textAlign: "center",
+              textAlign: 'center',
               marginBottom: theme.spacing[10],
               opacity: 0.9,
             }}
@@ -99,7 +99,7 @@ export default function WebLanding({}: WebLandingProps) {
           <SearchBar
             value={searchQuery}
             onChangeText={setSearchQuery}
-            onSearch={() => console.log("Search:", searchQuery)}
+            onSearch={() => {}}
           />
         </View>
       </View>
@@ -110,45 +110,45 @@ export default function WebLanding({}: WebLandingProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    position: "relative",
+    position: 'relative',
   },
   videoBackground: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
-    width: "100%",
-    height: "100%",
+    width: '100%',
+    height: '100%',
     zIndex: -2,
   },
   overlay: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
-    width: "100%",
-    height: "100%",
-    backgroundColor: "rgba(0, 0, 0, 0.4)",
+    width: '100%',
+    height: '100%',
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
     zIndex: -1,
   },
   navbar: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     height: 80,
-    backdropFilter: "blur(10px)",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    backdropFilter: 'blur(10px)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 40,
     zIndex: 10,
     ...Platform.select({
       web: {
-        backdropFilter: "blur(10px)",
+        backdropFilter: 'blur(10px)',
       },
     }),
   },
   navLinks: {
-    flexDirection: "row",
+    flexDirection: 'row',
     gap: 30,
   },
   navButton: {
@@ -157,12 +157,12 @@ const styles = StyleSheet.create({
   },
   mainContent: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: 40,
   },
   heroSection: {
-    alignItems: "center",
+    alignItems: 'center',
     maxWidth: 800,
   },
 });

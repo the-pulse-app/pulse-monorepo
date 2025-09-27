@@ -88,7 +88,6 @@ export class AuthController {
     try {
       await this.authService.handleAuthCallback(req.url, req, res);
     } catch (error) {
-      console.error('Error en el callback de autenticación:', error);
       const errorDescription = encodeURIComponent(
         error.message || 'Invalid authentication code.',
       );
@@ -132,7 +131,6 @@ export class AuthController {
       await this.authService.sendMagicLink(emailAuthDto.email);
       return { message: 'Magic link sent to your email' };
     } catch (error) {
-      console.error('Error en el signup con email:', error);
       throw new InternalServerErrorException('Failed to send magic link');
     }
   }
@@ -183,7 +181,6 @@ export class AuthController {
       const user = await this.authService.getUser(token);
       return res.json(user);
     } catch (error) {
-      console.error('Error en el getUser:', error);
       const statusCode = error instanceof UnauthorizedException ? 401 : 500;
       const errorMessage =
         error instanceof Error ? error.message : 'Failed to get user';

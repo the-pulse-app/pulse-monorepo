@@ -100,10 +100,7 @@ export default function Profile() {
             onPress={async () => {
               try {
                 await signOut();
-                console.log('User logged out successfully');
-              } catch (error) {
-                console.error('Error logging out:', error);
-              }
+              } catch (error) {}
             }}
           >
             <Ionicons

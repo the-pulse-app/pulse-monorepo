@@ -65,6 +65,9 @@ export class ActivitySerializer {
           quantity: sellable.quantity,
           transferable: sellable.transferable,
           visible: sellable.visible,
+          minQuantity: sellable.minQuantity,
+          maxQuantity: sellable.maxQuantity,
+          step: sellable.step,
         })),
     };
   }

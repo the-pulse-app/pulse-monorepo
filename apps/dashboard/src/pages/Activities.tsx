@@ -234,7 +234,6 @@ export function Activities() {
               }}
               onMenuClick={(activityId) => {
                 // TODO: Implement menu functionality
-                console.log('Menu clicked for activity:', activityId);
               }}
             />
           ))
