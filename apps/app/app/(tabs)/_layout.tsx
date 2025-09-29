@@ -23,11 +23,11 @@ export default function TabsLayout() {
           marginLeft: '11%',
           marginRight: '11%',
           position: 'absolute',
-          bottom: 20,
+          bottom: 25,
           backgroundColor: 'rgba(0, 0, 0, 0.7)',
           borderTopWidth: 0,
-          height: 68,
-          borderRadius: 38,
+          height: 60,
+          borderRadius: 30,
           shadowColor: '#000',
           shadowOffset: {
             width: 0,
@@ -35,6 +35,8 @@ export default function TabsLayout() {
           },
           shadowOpacity: 0.3,
           shadowRadius: 8,
+          paddingBottom: 12,
+          paddingTop: 10,
         },
       }}
     >
@@ -42,15 +44,7 @@ export default function TabsLayout() {
         name="home"
         options={{
           tabBarIcon: ({ color, size }) => (
-            <View
-              style={{
-                justifyContent: 'center',
-                alignItems: 'center',
-                height: 68,
-              }}
-            >
-              <Ionicons name="home" size={size} color={color} />
-            </View>
+            <Ionicons name="home" size={size} color={color} />
           ),
         }}
       />
@@ -58,15 +52,7 @@ export default function TabsLayout() {
         name="explore"
         options={{
           tabBarIcon: ({ color, size }) => (
-            <View
-              style={{
-                justifyContent: 'center',
-                alignItems: 'center',
-                height: 68,
-              }}
-            >
-              <Ionicons name="search" size={size} color={color} />
-            </View>
+            <Ionicons name="search" size={size} color={color} />
           ),
         }}
       />
@@ -74,15 +60,7 @@ export default function TabsLayout() {
         name="activities"
         options={{
           tabBarIcon: ({ color, size }) => (
-            <View
-              style={{
-                justifyContent: 'center',
-                alignItems: 'center',
-                height: 68,
-              }}
-            >
-              <Ionicons name="calendar" size={size} color={color} />
-            </View>
+            <Ionicons name="calendar" size={size} color={color} />
           ),
         }}
         listeners={{
@@ -98,15 +76,7 @@ export default function TabsLayout() {
         name="profile"
         options={{
           tabBarIcon: ({ color, size }) => (
-            <View
-              style={{
-                justifyContent: 'center',
-                alignItems: 'center',
-                height: 68,
-              }}
-            >
-              <Ionicons name="person" size={size} color={color} />
-            </View>
+            <Ionicons name="person" size={size} color={color} />
           ),
         }}
         listeners={{

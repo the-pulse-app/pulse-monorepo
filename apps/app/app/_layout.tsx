@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initApi } from '@pulse/api-client';
-import { ThemeProvider } from '../design-system';
+import { ThemeProvider, SnackbarProvider } from '../design-system';
 import { AuthProvider } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 
@@ -53,18 +53,20 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <ThemeProvider>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-              }}
-            >
-              <Stack.Screen name="index" />
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="landing" />
-              <Stack.Screen name="sign-in" />
-              <Stack.Screen name="onboarding" />
-              <Stack.Screen name="password-recovery" />
-            </Stack>
+            <SnackbarProvider>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                }}
+              >
+                <Stack.Screen name="index" />
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="landing" />
+                <Stack.Screen name="sign-in" />
+                <Stack.Screen name="onboarding" />
+                <Stack.Screen name="password-recovery" />
+              </Stack>
+            </SnackbarProvider>
           </ThemeProvider>
         </AuthProvider>
       </QueryClientProvider>

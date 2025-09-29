@@ -1,44 +1,66 @@
-import React from 'react';
-import { View, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  StyleSheet,
+  SafeAreaView,
+  ScrollView,
+  ActivityIndicator,
+} from 'react-native';
 import { useRouter } from 'expo-router';
-import { colors, spacing, Text } from '../../design-system';
+import { useQuery } from '@tanstack/react-query';
+import { colors, spacing, Text, useTheme } from '../../design-system';
 import { ActivityCard } from '../../components/cards';
+
+import {
+  getOrderControllerGetMyActivitiesQueryKey,
+  orderControllerGetMyActivities,
+} from '@pulse/api-client/react';
 
 export default function Activities() {
   const router = useRouter();
+  const theme = useTheme();
 
   const handleActivityPress = (activityId: string) => {
     router.push(`/activity/${activityId}`);
   };
 
-  const myActivities = [
-    {
-      id: '1',
-      title: 'TREKKING X LOS ANDES',
-      location: {
-        address: 'BARILOCHE, Argentina',
-        latitude: -41.1335,
-        longitude: -71.3103,
-      },
-      timeLeft: '2 días',
-      banner:
-        'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=300&fit=crop',
-      price: 'Gratis',
-    },
-    {
-      id: '2',
-      title: '21KM',
-      location: {
-        address: 'BUENOS AIRES, Argentina',
-        latitude: -34.6037,
-        longitude: -58.3816,
-      },
-      timeLeft: '1 semana',
-      banner:
-        'https://plus.unsplash.com/premium_photo-1664304823165-888f56fc101b?q=80&w=1531&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-      price: '$5000',
-    },
-  ];
+  const {
+    // data: myActivities = [],
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: getOrderControllerGetMyActivitiesQueryKey(),
+    queryFn: () => orderControllerGetMyActivities(),
+  });
+
+  const myActivites = [];
+  if (isLoading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={theme.colors.primary[400]} />
+          <Text variant="body1" color="inverse" style={styles.loadingText}>
+            Cargando tus aventuras...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.errorContainer}>
+          <Text variant="h2" color="inverse" style={styles.errorTitle}>
+            Error al cargar actividades
+          </Text>
+          <Text variant="body1" color="inverse" style={styles.errorText}>
+            No se pudieron cargar tus actividades. Por favor intenta de nuevo.
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -53,15 +75,26 @@ export default function Activities() {
           </Text>
         </View>
 
-        {/* Activities List */}
+        {/* Activities List*/}
         <View style={styles.activitiesContainer}>
-          {myActivities.map((activity) => (
-            <ActivityCard
-              key={activity.id}
-              activity={activity}
-              onPress={() => handleActivityPress(activity.id)}
-            />
-          ))}
+          {myActivities?.length === 0 ? (
+            <View style={styles.emptyState}>
+              <Text variant="h2" color="inverse" style={styles.emptyTitle}>
+                No tienes aventuras registradas
+              </Text>
+              <Text variant="body1" color="inverse" style={styles.emptyText}>
+                Explora nuevas actividades y reserva tu próxima aventura
+              </Text>
+            </View>
+          ) : (
+            myActivities?.map((order: any) => (
+              <ActivityCard
+                key={order.activity.id}
+                activity={order.activity}
+                onPress={() => handleActivityPress(order.activity.id)}
+              />
+            ))
+          )}
         </View>
 
         {/* Bottom padding for tab bar */}
@@ -91,5 +124,44 @@ const styles = StyleSheet.create({
   },
   bottomPadding: {
     height: 100, // Space for tab bar
+  },
+  // Loading State
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing[4],
+  },
+  loadingText: {
+    marginTop: spacing[3],
+    textAlign: 'center',
+  },
+  // Error State
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing[4],
+  },
+  errorTitle: {
+    textAlign: 'center',
+    marginBottom: spacing[2],
+  },
+  errorText: {
+    textAlign: 'center',
+    opacity: 0.8,
+  },
+  // Empty State
+  emptyState: {
+    paddingVertical: spacing[8],
+    alignItems: 'center',
+  },
+  emptyTitle: {
+    textAlign: 'center',
+    marginBottom: spacing[2],
+  },
+  emptyText: {
+    textAlign: 'center',
+    opacity: 0.8,
   },
 });

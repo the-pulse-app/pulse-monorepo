@@ -6,16 +6,18 @@ import {
   TouchableOpacity,
   Modal,
   FlatList,
+  Linking,
 } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
-  activityControllerFindActivityById,
-  getActivityControllerFindActivityByIdQueryKey,
+  orderControllerCreateOrder,
+  profileControllerGetMyProfile,
+  getProfileControllerGetMyProfileQueryKey,
 } from '@pulse/api-client/react';
-import { spacing, useTheme, Text } from '../design-system';
+import { spacing, useTheme, Text, useSnackbar } from '../design-system';
 import Button from '../components/ui/Button';
 import PaymentMethod from '../components/checkout/PaymentMethod';
 import TotalSection from '../components/checkout/TotalSection';
@@ -29,6 +31,7 @@ interface CheckoutData {
   activityLocation: string;
   activityDate: string;
   activityTime: string;
+  sellables: Sellable[];
 }
 
 interface Sellable {
@@ -44,108 +47,142 @@ interface CartItem extends Sellable {
 
 export default function Checkout() {
   const router = useRouter();
-  const { activityId, data: urlData } = useLocalSearchParams();
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [checkoutData, setCheckoutData] = useState<CheckoutData | null>(null);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [allSellables, setAllSellables] = useState<Sellable[]>([]);
   const [isSellableModalVisible, setIsSellableModalVisible] = useState(false);
+  const [userProfile, setUserProfile] = useState<any>(null);
+  const [isLoadingProfile, setIsLoadingProfile] = useState(true);
+  const [shouldLoadFromAPI, setShouldLoadFromAPI] = useState(false);
   const theme = useTheme();
+  const { showError, showSuccess } = useSnackbar();
 
-  // Get activity data from API if activityId is provided
+  // Fallback API call for user profile if not cached
   const {
-    data: activityData,
-    isPending: isLoadingActivity,
-    error: activityError,
+    data: apiUserProfile,
+    isPending: isApiProfileLoading,
+    error: apiProfileError,
   } = useQuery({
-    queryKey: getActivityControllerFindActivityByIdQueryKey(
-      Array.isArray(activityId) ? activityId[0] : activityId || '',
-    ),
-    queryFn: () =>
-      activityControllerFindActivityById(
-        Array.isArray(activityId) ? activityId[0] : activityId || '',
-      ),
-    enabled: !!activityId, // Only run query if activityId exists
+    queryKey: getProfileControllerGetMyProfileQueryKey(),
+    queryFn: () => profileControllerGetMyProfile(),
+    enabled: shouldLoadFromAPI, // Only run if we need to fallback to API
   });
 
-  // Load checkout data from API, AsyncStorage or URL params
+  // Create order mutation
+  const createOrderMutation = useMutation({
+    mutationFn: (orderRequest: any) => orderControllerCreateOrder(orderRequest),
+    onSuccess: (response: any) => {
+      setIsProcessingPayment(false);
+
+      // Check if this is actually an error response (4xx)
+      if (response.isError) {
+        const errorMessage =
+          response.error?.message || 'Error al procesar la orden';
+        showError(errorMessage, {
+          action: {
+            label: 'Reintentar',
+            onPress: () => {
+              // Allow user to retry the payment
+            },
+          },
+        });
+        return;
+      }
+
+      // Success case - handle external URL if provided
+      if (response.url) {
+        Linking.openURL(response.url);
+      }
+
+      showSuccess('¡Orden creada exitosamente!');
+      // Navigate to feedback page with order ID for polling
+      router.push(`/feedback?orderId=${response.order.id}`);
+    },
+    onError: (error) => {
+      setIsProcessingPayment(false);
+
+      // This will only be called for 5xx errors or network errors
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        'Error del servidor. Por favor intenta de nuevo.';
+
+      showError(errorMessage, {
+        action: {
+          label: 'Reintentar',
+          onPress: () => {
+            // Allow user to retry the payment
+          },
+        },
+      });
+    },
+  });
+
+  // Load checkout data and user profile from AsyncStorage
   useEffect(() => {
-    const loadCheckoutData = async () => {
+    const loadData = async () => {
       try {
-        let dataToUse = null;
-
-        // Priority 1: Use activity data from API if available
-        if (activityData && !isLoadingActivity) {
-          const formattedDate = new Date(
-            activityData.startDate,
-          ).toLocaleDateString('es-ES', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          });
-
-          const formattedTime = new Date(
-            activityData.startDate,
-          ).toLocaleTimeString('es-ES', {
-            hour: '2-digit',
-            minute: '2-digit',
-          });
-
-          dataToUse = {
-            activityId: activityData.id,
-            activityTitle: activityData.title || 'Sin título',
-            activityBanner: activityData.banner || '',
-            activityLocation: activityData.location?.address || 'Sin ubicación',
-            activityDate: formattedDate,
-            activityTime: formattedTime,
-          };
-
-          // Set all sellables
-          const sellables: Sellable[] =
-            activityData.sellables?.map((sellable: any) => ({
-              id: sellable.id,
-              name: sellable.name,
-              description: sellable.description || '',
-              price: sellable.price,
-            })) || [];
-
-          setAllSellables(sellables);
+        // Load checkout data
+        const storedCheckoutData = await AsyncStorage.getItem('checkoutData');
+        if (storedCheckoutData) {
+          const data: CheckoutData = JSON.parse(storedCheckoutData);
+          setCheckoutData(data);
 
           // Initialize cart with first sellable if available
-          if (sellables.length > 0) {
-            setCartItems([{ ...sellables[0], quantity: 1 }]);
+          if (data.sellables && data.sellables.length > 0) {
+            setCartItems([{ ...data.sellables[0], quantity: 1 }]);
           }
-        }
-        // Priority 2: Check if there's data in URL parameters
-        else if (urlData && typeof urlData === 'string') {
-          try {
-            dataToUse = JSON.parse(decodeURIComponent(urlData));
-            // Store in AsyncStorage for future use
-            await AsyncStorage.setItem(
-              'checkoutData',
-              JSON.stringify(dataToUse),
-            );
-          } catch (error) {}
-        }
-        // Priority 3: Try to get data from AsyncStorage
-        else {
-          const storedData = await AsyncStorage.getItem('checkoutData');
-          if (storedData) {
-            dataToUse = JSON.parse(storedData);
-          }
+        } else {
+          // If no checkout data, redirect back
+          router.back();
+          return;
         }
 
-        if (dataToUse) {
-          setCheckoutData(dataToUse);
+        // Load cached user profile
+        const storedProfile = await AsyncStorage.getItem('userProfile');
+        if (storedProfile) {
+          const profile = JSON.parse(storedProfile);
+          setUserProfile(profile);
+          setIsLoadingProfile(false);
+        } else {
+          // Trigger API fallback
+          setShouldLoadFromAPI(true);
         }
-      } catch (error) {}
+      } catch (error) {
+        showError('Error al cargar los datos. Por favor intenta de nuevo.');
+        router.back();
+      }
     };
 
-    loadCheckoutData();
-  }, [activityId, urlData, activityData, isLoadingActivity]);
+    loadData();
+  }, []);
 
-  // Show loading state while fetching activity data or if no checkout data
-  if (isLoadingActivity || !checkoutData || cartItems.length === 0) {
+  // Handle API fallback response
+  useEffect(() => {
+    if (shouldLoadFromAPI) {
+      if (apiUserProfile) {
+        setUserProfile(apiUserProfile);
+        // Cache it for next time
+        AsyncStorage.setItem('userProfile', JSON.stringify(apiUserProfile));
+        setIsLoadingProfile(false);
+        setShouldLoadFromAPI(false);
+      } else if (apiProfileError) {
+        showError(
+          'No se pudo cargar el perfil de usuario. Por favor inicia sesión nuevamente.',
+        );
+        router.back();
+      }
+    }
+  }, [apiUserProfile, apiProfileError, shouldLoadFromAPI]);
+
+  // Show loading state while fetching user profile or if no checkout data
+  if (
+    isLoadingProfile ||
+    isApiProfileLoading ||
+    !checkoutData ||
+    cartItems.length === 0 ||
+    !userProfile
+  ) {
     return (
       <View
         style={[
@@ -157,30 +194,6 @@ export default function Checkout() {
           <Text variant="h2" color="inverse">
             Cargando...
           </Text>
-        </View>
-      </View>
-    );
-  }
-
-  // Show error state if activity failed to load
-  if (activityError && activityId) {
-    return (
-      <View
-        style={[
-          styles.container,
-          { backgroundColor: theme.colors.neutral[1000] },
-        ]}
-      >
-        <View style={styles.errorContainer}>
-          <Text variant="h2" color="inverse">
-            Error al cargar la actividad
-          </Text>
-          <Button
-            title="Volver"
-            onPress={() => router.back()}
-            variant="primary"
-            style={styles.errorButton}
-          />
         </View>
       </View>
     );
@@ -206,7 +219,9 @@ export default function Checkout() {
         );
       } else {
         // Add new item to cart
-        const sellable = allSellables.find((s) => s.id === sellableId);
+        const sellable = checkoutData.sellables.find(
+          (s) => s.id === sellableId,
+        );
         if (sellable) {
           setCartItems([...cartItems, { ...sellable, quantity: newQuantity }]);
         }
@@ -227,13 +242,39 @@ export default function Checkout() {
   };
 
   const handlePayment = () => {
+    if (!userProfile) {
+      showError(
+        'No se pudo cargar el perfil de usuario. Por favor inicia sesión nuevamente.',
+      );
+      return;
+    }
+
     setIsProcessingPayment(true);
 
-    // Simulate payment processing
-    setTimeout(() => {
-      setIsProcessingPayment(false);
-      router.push('/success');
-    }, 2000);
+    // Calculate totals based on correct structure:
+    // subtotal = total price before service fee
+    // service = service fee charged by us (15%)
+    // total = subtotal + service
+    const subtotal = getTotalPrice();
+    const service = Math.round(subtotal * 0.15); // 15% service fee
+    const total = subtotal + service;
+
+    // Prepare order items
+    const orderItems = cartItems.map((item) => ({
+      sellableId: item.id,
+      quantity: item.quantity,
+    }));
+
+    // Create order request matching API expectations
+    // Note: API expects 'amount' field, but our business logic uses 'subtotal'
+    const orderRequest = {
+      subtotal, // API expects 'amount' for subtotal
+      service,
+      total,
+      items: orderItems,
+    };
+
+    createOrderMutation.mutate(orderRequest);
   };
 
   return (
@@ -301,7 +342,7 @@ export default function Checkout() {
           ))}
 
           {/* Add More Items Cell */}
-          {allSellables.length > 1 && (
+          {checkoutData.sellables.length > 1 && (
             <TouchableOpacity
               style={[
                 styles.addMoreItem,
@@ -356,7 +397,12 @@ export default function Checkout() {
       >
         <PaymentMethod />
 
-        <TotalSection total={getTotalPrice()} currency="$" />
+        <TotalSection
+          subtotal={getTotalPrice()}
+          service={Math.round(getTotalPrice() * 0.15)}
+          total={getTotalPrice() + Math.round(getTotalPrice() * 0.15)}
+          currency="$"
+        />
 
         <Button
           title={isProcessingPayment ? 'PROCESANDO...' : 'PAGAR'}
@@ -402,7 +448,7 @@ export default function Checkout() {
 
           {/* Sellables List */}
           <FlatList
-            data={allSellables}
+            data={checkoutData.sellables}
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.sellablesList}
             renderItem={({ item }) => {
@@ -519,21 +565,11 @@ const styles = StyleSheet.create({
   sellablesList: {
     padding: 20,
   },
-  // Loading and Error States
+  // Loading State
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
-  },
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-  },
-  errorButton: {
-    marginTop: 20,
-    minWidth: 120,
   },
 });

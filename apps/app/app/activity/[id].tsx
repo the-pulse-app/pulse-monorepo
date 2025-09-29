@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   colors,
   Text,
@@ -154,12 +155,44 @@ export default function ActivityId() {
       <View style={styles.ctaContainer}>
         <Button
           title="COMPRA AHORA"
-          onPress={() => {
+          onPress={async () => {
             if (!session) {
               showAuthPrompt();
               return;
             }
-            router.push(`/checkout?activityId=${activityId}`);
+
+            // Prepare checkout data
+            const formattedDate = new Date(activityData.startDate).toLocaleDateString('es-ES', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            });
+
+            const formattedTime = new Date(activityData.startDate).toLocaleTimeString('es-ES', {
+              hour: '2-digit',
+              minute: '2-digit',
+            });
+
+            const checkoutData = {
+              activityId: activityData.id,
+              activityTitle: activityData.title || 'Sin título',
+              activityBanner: activityData.banner || '',
+              activityLocation: activityData.location?.address || 'Sin ubicación',
+              activityDate: formattedDate,
+              activityTime: formattedTime,
+              sellables: activityData.sellables?.map((sellable: any) => ({
+                id: sellable.id,
+                name: sellable.name,
+                description: sellable.description || '',
+                price: sellable.price,
+              })) || [],
+            };
+
+            // Store checkout data
+            await AsyncStorage.setItem('checkoutData', JSON.stringify(checkoutData));
+
+            // Navigate to checkout without URL params
+            router.push('/checkout');
           }}
           variant="primary"
           size="large"

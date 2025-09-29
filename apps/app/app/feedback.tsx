@@ -1,0 +1,373 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  StyleSheet,
+  SafeAreaView,
+  TouchableOpacity,
+  ScrollView,
+  ActivityIndicator,
+} from 'react-native';
+import { useRouter, useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { useQuery } from '@tanstack/react-query';
+import { orderControllerFindOrder } from '@pulse/api-client/react';
+import { useTheme, Text, spacing } from '../design-system';
+import Button from '../components/ui/Button';
+
+export default function Feedback() {
+  const router = useRouter();
+  const theme = useTheme();
+  const { orderId } = useLocalSearchParams<{ orderId: string }>();
+  const [isPolling, setIsPolling] = useState(true);
+
+  // Poll for order status until approved
+  const {
+    data: orderData,
+    isLoading,
+    isPending,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['order', orderId],
+    queryFn: () => orderControllerFindOrder(orderId!),
+    enabled: !!orderId && isPolling,
+    refetchInterval: isPolling ? 3000 : false, // Poll every 3 seconds
+    refetchOnWindowFocus: false,
+  });
+
+  // Check if order is approved and stop polling
+  useEffect(() => {
+    if (orderData?.status === 'approved' || orderData?.status === 'rejected') {
+      setIsPolling(false);
+    }
+  }, [orderData]);
+
+  // If no order ID, redirect back
+  useEffect(() => {
+    if (!orderId) {
+      router.push('/(tabs)/home');
+    }
+  }, [orderId]);
+
+  const isOrderApproved =
+    orderData?.status === 'approved' || orderData?.status === 'completed';
+  const isOrderPending = !isOrderApproved && !error;
+
+  const renderLoadingState = () => (
+    <View style={styles.content}>
+      <View style={styles.loadingIcon}>
+        <ActivityIndicator size="large" color={theme.colors.primary[400]} />
+      </View>
+      <Text variant="h2" color="inverse" style={styles.loadingTitle}>
+        PROCESANDO ORDEN
+      </Text>
+      <Text variant="body1" color="inverse" style={styles.loadingSubtitle}>
+        Estamos confirmando tu pago, esto puede tomar unos momentos...
+      </Text>
+    </View>
+  );
+
+  const renderSuccessState = () => (
+    <View style={styles.content}>
+      <View style={[styles.successIcon]}>
+        <Ionicons name="flash" size={40} color="#D5FF2C" />
+      </View>
+      <Text variant="h2" color="inverse" style={styles.successTitle}>
+        COMPRA EXITOSA
+      </Text>
+      <Text variant="body1" color="inverse" style={styles.successSubtitle}>
+        Tu próxima aventura te espera
+      </Text>
+
+      {/* Order Summary */}
+      {orderData && (
+        <View style={styles.orderSummary}>
+          <Text variant="h2" color="inverse" style={styles.summaryTitle}>
+            Resumen de tu compra
+          </Text>
+
+          {/* Order Items */}
+          <View style={styles.itemsContainer}>
+            {orderData.items?.map((item, index) => (
+              <View key={index} style={styles.orderItem}>
+                <View style={styles.itemInfo}>
+                  <Text variant="body1" color="inverse" style={styles.itemName}>
+                    {item.sellableName || 'Item'}
+                  </Text>
+                  <Text
+                    variant="body2"
+                    color="inverse"
+                    style={styles.itemQuantity}
+                  >
+                    Cantidad: {item.quantity}
+                  </Text>
+                </View>
+                <Text variant="body1" color="inverse" style={styles.itemPrice}>
+                  ${item.totalPrice?.toFixed(2) || '0.00'}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          {/* Total Section */}
+          <View style={styles.totalsContainer}>
+            <View style={styles.totalRow}>
+              <Text variant="body2" color="inverse">
+                Subtotal:
+              </Text>
+              <Text variant="body2" color="inverse">
+                ${orderData.subtotal?.toFixed(2) || '0.00'}
+              </Text>
+            </View>
+            <View style={styles.totalRow}>
+              <Text variant="body2" color="inverse">
+                Tarifa de servicio:
+              </Text>
+              <Text variant="body2" color="inverse">
+                ${(orderData.service || 0).toFixed(2)}
+              </Text>
+            </View>
+            <View style={[styles.totalRow, styles.finalTotal]}>
+              <Text variant="h2" color="inverse">
+                Total pagado:
+              </Text>
+              <Text variant="h2" color="inverse">
+                ${orderData.total?.toFixed(2) || '0.00'}
+              </Text>
+            </View>
+          </View>
+        </View>
+      )}
+    </View>
+  );
+
+  const renderErrorState = () => (
+    <View style={styles.content}>
+      <View style={styles.errorIcon}>
+        <Ionicons name="close-circle" size={40} color="#FF6B6B" />
+      </View>
+      <Text variant="h2" color="inverse" style={styles.errorTitle}>
+        ERROR EN EL PAGO
+      </Text>
+      <Text variant="body1" color="inverse" style={styles.errorSubtitle}>
+        Hubo un problema procesando tu orden. Por favor intenta de nuevo.
+      </Text>
+    </View>
+  );
+
+  return (
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: 'rgba(0, 0, 0, 0.95)' }]}
+    >
+      {/* Close button */}
+      <TouchableOpacity
+        style={styles.closeButton}
+        onPress={() => {
+          router.push('/(tabs)/home');
+        }}
+      >
+        <Ionicons name="close" size={24} color={theme.colors.neutral[0]} />
+      </TouchableOpacity>
+
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Main content based on order status */}
+        {isLoading || isPending || isOrderPending
+          ? renderLoadingState()
+          : error
+            ? renderErrorState()
+            : renderSuccessState()}
+      </ScrollView>
+
+      {/* Bottom actions */}
+      <View style={styles.actions}>
+        <Button
+          title="Ir a mis aventuras"
+          onPress={() => {
+            router.push('/(tabs)/activities');
+          }}
+          variant="primary"
+          size="medium"
+          fullWidth={true}
+          style={styles.primaryButton}
+        />
+
+        {error && (
+          <Button
+            title="Reintentar"
+            onPress={() => refetch()}
+            variant="ghost"
+            size="medium"
+            fullWidth={true}
+            style={styles.primaryButton}
+          />
+        )}
+        {!error && (
+          <Button
+            title="Ir a pantalla principal"
+            onPress={() => {
+              router.push('/(tabs)/home');
+            }}
+            variant="ghost"
+            size="medium"
+            fullWidth={true}
+            style={styles.primaryButton}
+          />
+        )}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  closeButton: {
+    position: 'absolute',
+    top: 60,
+    left: 20,
+    padding: 8,
+    zIndex: 1,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  content: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 40,
+    paddingTop: 60,
+    paddingBottom: 40,
+  },
+  // Loading State
+  loadingIcon: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+  },
+  loadingTitle: {
+    fontSize: 22,
+    fontWeight: '700',
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  loadingSubtitle: {
+    textAlign: 'center',
+    opacity: 0.9,
+    lineHeight: 20,
+    marginBottom: 32,
+  },
+  // Success State
+  successIcon: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+  },
+  successTitle: {
+    fontSize: 22,
+    fontWeight: '700',
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  successSubtitle: {
+    textAlign: 'center',
+    opacity: 0.9,
+    lineHeight: 20,
+    marginBottom: 32,
+  },
+  // Error State
+  errorIcon: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+  },
+  errorTitle: {
+    fontSize: 22,
+    fontWeight: '700',
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  errorSubtitle: {
+    textAlign: 'center',
+    opacity: 0.9,
+    lineHeight: 20,
+    marginBottom: 32,
+  },
+  // Order Summary
+  orderSummary: {
+    width: '100%',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: 16,
+    padding: spacing[5],
+    marginTop: spacing[6],
+  },
+  summaryTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: spacing[4],
+    textAlign: 'center',
+  },
+  itemsContainer: {
+    marginBottom: spacing[4],
+  },
+  orderItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    paddingVertical: spacing[3],
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  itemInfo: {
+    flex: 1,
+    marginRight: spacing[3],
+  },
+  itemName: {
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  itemQuantity: {
+    opacity: 0.8,
+    fontSize: 12,
+  },
+  itemPrice: {
+    fontWeight: '600',
+  },
+  totalsContainer: {
+    // borderTopWidth: 1,
+    // borderTopColor: 'rgba(255, 255, 255, 0.2)',
+    // paddingTop: spacing[1],
+  },
+  totalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: spacing[2],
+  },
+  finalTotal: {
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.2)',
+    marginTop: spacing[2],
+    paddingTop: spacing[3],
+  },
+  actions: {
+    paddingHorizontal: 40,
+    paddingBottom: 30,
+  },
+  primaryButton: {
+    marginBottom: spacing[3],
+  },
+});

@@ -1,11 +1,14 @@
 import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   categoryControllerFindAllCategories,
   getCategoryControllerFindAllCategoriesQueryKey,
   activityControllerFindUpcomingActivities,
   getActivityControllerFindUpcomingActivitiesQueryKey,
+  profileControllerGetMyProfile,
+  getProfileControllerGetMyProfileQueryKey,
 } from '@pulse/api-client/react';
 import { colors, Text } from '../../design-system';
 import {
@@ -50,6 +53,18 @@ export default function Home() {
     queryFn: () => activityControllerFindUpcomingActivities(), //todo add { highlighted: true }
   });
 
+  // Get and cache user profile
+  const { data: userProfile, refetch: refetchProfile } = useQuery({
+    queryKey: getProfileControllerGetMyProfileQueryKey(),
+    queryFn: () => profileControllerGetMyProfile(),
+  });
+
+  // Cache user profile when it loads
+  React.useEffect(() => {
+    if (!userProfile) return;
+    AsyncStorage.setItem('userProfile', JSON.stringify(userProfile));
+  }, [userProfile]);
+
   const handleActivityPress = (activityId: string) => {
     router.push(`/activity/${activityId}`);
   };
@@ -62,12 +77,18 @@ export default function Home() {
         refetchCategories(),
         refetchUpcoming(),
         refetchUpcomingHighlighted(),
+        refetchProfile(),
       ]);
     } catch (error) {
     } finally {
       setRefreshing(false);
     }
-  }, [refetchCategories, refetchUpcoming, refetchUpcomingHighlighted]);
+  }, [
+    refetchCategories,
+    refetchUpcoming,
+    refetchUpcomingHighlighted,
+    refetchProfile,
+  ]);
 
   const categories = [
     {
@@ -75,24 +96,6 @@ export default function Home() {
       title: 'Running',
       image:
         'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=300&h=300&fit=crop',
-    },
-    {
-      id: 2,
-      title: 'Trail',
-      image:
-        'https://images.unsplash.com/photo-1551632811-561732d1e306?w=300&h=300&fit=crop',
-    },
-    {
-      id: 3,
-      title: 'Triatlon',
-      image:
-        'https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=300&h=300&fit=crop',
-    },
-    {
-      id: 4,
-      title: 'Kite',
-      image:
-        'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=300&h=300&fit=crop',
     },
   ];
 
