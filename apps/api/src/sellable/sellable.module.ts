@@ -5,6 +5,7 @@ import { FindSellableUseCase } from './application/use-cases/find-sellable.use-c
 import { UpdateSellableUseCase } from './application/use-cases/update-sellable.use-case';
 import { DeleteSellableUseCase } from './application/use-cases/delete-sellable.use-case';
 import { SellableDomainService } from './domain/services/sellable.domain-service';
+import { SellableStockService } from './application/services/sellable-stock.service';
 import { SellableRepositoryInterface } from './domain/interfaces/sellable.repository-interface';
 import { SellablePrismaRepository } from './infrastructure/persistence/prisma/repositories/sellable-prisma.repository';
 import { PrismaModule } from '../prisma/prisma.module';
@@ -20,6 +21,8 @@ import { SupabaseService } from '@/supabase/supabase.service';
     FindSellableUseCase,
     UpdateSellableUseCase,
     DeleteSellableUseCase,
+    // Application Services
+    SellableStockService,
     // Domain Services
     SellableDomainService,
     SupabaseService,
@@ -31,6 +34,7 @@ import { SupabaseService } from '@/supabase/supabase.service';
   ],
   exports: [
     SellableDomainService,
+    SellableStockService,
     SellableRepositoryInterface,
     FindSellableUseCase,
   ],

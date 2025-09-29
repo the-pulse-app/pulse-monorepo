@@ -5,11 +5,12 @@ export abstract class SellableRepositoryInterface {
   abstract findAll(): Promise<Sellable[]>;
   abstract findByActivityId(activityId: string): Promise<Sellable[]>;
   abstract create(
-    data: Omit<Sellable, 'id' | 'createdAt' | 'updatedAt' | 'soldQuantity'>,
+    data: Omit<Sellable, 'id' | 'createdAt' | 'updatedAt'>,
   ): Promise<Sellable>;
   abstract update(
     id: string,
     data: Partial<Omit<Sellable, 'id' | 'createdAt' | 'updatedAt'>>,
   ): Promise<Sellable>;
   abstract delete(id: string): Promise<void>;
+  abstract findByIds(ids: string[]): Promise<Sellable[]>;
 }

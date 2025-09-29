@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { Sellable, SellableType } from '@prisma/client';
+import { OrderItemDto } from '@/order/presentation/dtos/create-order.dto';
+
+export interface SellableValidationResult {
+  isValid: boolean;
+  reason?: string;
+}
 
 @Injectable()
 export class SellableDomainService {
@@ -29,5 +35,71 @@ export class SellableDomainService {
 
   hasStock(sellable: Sellable): boolean {
     return sellable.quantity > 0;
+  }
+
+  validateSellableAvailability(
+    sellable: Sellable,
+    requestedQuantity: number,
+  ): SellableValidationResult {
+    if (sellable.availableAmount < requestedQuantity) {
+      return {
+        isValid: false,
+        reason: `Insufficient quantity for sellable "${sellable.name}". Available: ${sellable.availableAmount}, Requested: ${requestedQuantity}`,
+      };
+    }
+
+    if (!sellable.visible) {
+      return {
+        isValid: false,
+        reason: `Sellable "${sellable.name}" is not visible`,
+      };
+    }
+
+    if (requestedQuantity < sellable.minQuantity) {
+      return {
+        isValid: false,
+        reason: `Minimum quantity for "${sellable.name}" is ${sellable.minQuantity}`,
+      };
+    }
+
+    if (requestedQuantity > sellable.maxQuantity) {
+      return {
+        isValid: false,
+        reason: `Maximum quantity for "${sellable.name}" is ${sellable.maxQuantity}`,
+      };
+    }
+
+    return {
+      isValid: true,
+    };
+  }
+
+  validateOrderItems(
+    items: OrderItemDto[],
+    sellables: Sellable[],
+  ): SellableValidationResult {
+    for (const item of items) {
+      const sellable = sellables.find((s) => s.id === item.sellableId);
+
+      if (!sellable) {
+        return {
+          isValid: false,
+          reason: `Sellable with ID ${item.sellableId} not found`,
+        };
+      }
+
+      const availabilityCheck = this.validateSellableAvailability(
+        sellable,
+        item.quantity,
+      );
+
+      if (!availabilityCheck.isValid) {
+        return availabilityCheck;
+      }
+    }
+
+    return {
+      isValid: true,
+    };
   }
 }

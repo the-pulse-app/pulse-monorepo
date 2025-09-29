@@ -47,6 +47,18 @@ export class UpdateSellableUseCase {
       repositoryData.price = new Decimal(data.price);
     }
 
+    // If quantity is being updated, update availableAmount accordingly
+    // Calculate the difference and adjust availableAmount
+    if (data.quantity !== undefined) {
+      const quantityDifference = data.quantity - existingSellable.quantity;
+      repositoryData.availableAmount = existingSellable.availableAmount + quantityDifference;
+
+      // Ensure availableAmount doesn't go below 0
+      if (repositoryData.availableAmount < 0) {
+        repositoryData.availableAmount = 0;
+      }
+    }
+
     // Validate sellable data
     this.sellableDomainService.validateSellableData(repositoryData);
 

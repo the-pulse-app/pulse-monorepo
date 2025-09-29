@@ -49,4 +49,14 @@ export class SellablePrismaRepository implements SellableRepositoryInterface {
       where: { id },
     });
   }
+
+  async findByIds(ids: string[]): Promise<Sellable[]> {
+    return this.prisma.sellable.findMany({
+      where: {
+        id: {
+          in: ids,
+        },
+      },
+    });
+  }
 }

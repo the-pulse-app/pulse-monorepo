@@ -39,6 +39,7 @@ export class CreateSellableUseCase {
       image: data.image ?? null,
       price: data.price,
       quantity: data.quantity,
+      availableAmount: data.quantity, // Initialize availableAmount to equal quantity
       minQuantity: data.minQuantity ?? 1,
       maxQuantity: data.maxQuantity ?? 2,
       step: data.step ?? 1,
