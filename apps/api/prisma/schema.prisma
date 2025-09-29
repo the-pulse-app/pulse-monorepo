@@ -20,6 +20,13 @@ enum UserProfileType {
   admin
 }
 
+enum OrderStatus {
+  pending
+  approved
+  cancelled
+  rejected
+}
+
 enum UserProfileStatus {
   active
   inactive
@@ -53,7 +60,6 @@ model UserProfile {
   updatedAt DateTime          @default(now()) @updatedAt @map("updated_at")
 
   user AuthUser @relation(fields: [userId], references: [id], onDelete: Cascade)
-
 
   // Relations (userId references auth.users.id but without foreign key constraint)
   memberships      Membership[]
@@ -90,22 +96,26 @@ model Organization {
 model Order {
   id           String   @id @default(uuid()) @db.Uuid
   userId       String   @map("user_id") @db.Uuid
-  amount       Int      // Amount in cents (e.g., 1050 = $10.50)
-  service      String
-  total        Int      // Total in cents (e.g., 1050 = $10.50)
-  date         DateTime
+  activityId   String   @map("activity_id") @db.Uuid
+  status       OrderStatus @default(pending)
+  subtotal     Int      // Amount in cents (subtotal before service fee)
+  service      Int      // Service fee in cents
+  total        Int      // Total in cents (amount + service fee)
+  date         DateTime @default(now())
   ambassadorId String?  @map("ambassador_id") @db.Uuid
   createdAt    DateTime @default(now())
   updatedAt    DateTime @default(now()) @updatedAt
 
   // Relations
   user       UserProfile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activity   Activity     @relation(fields: [activityId], references: [id], onDelete: Cascade)
   ambassador UserProfile? @relation("AmbassadorOrders", fields: [ambassadorId], references: [id])
   payments   Payment[]
   items      OrderItem[]
 
   @@map("orders")
 }
+
 
 model Payment {
   id        String   @id @default(uuid()) @db.Uuid
@@ -126,6 +136,7 @@ model Payment {
 model OrderItem {
   id         String  @id @default(uuid()) @db.Uuid
   orderId    String  @map("order_id") @db.Uuid
+  activityId String  @map("activity_id") @db.Uuid
   sellableId String  @map("sellable_id") @db.Uuid
   quantity   Int
   unitPrice  Int     @map("unit_price")  // Unit price in cents (e.g., 1050 = $10.50)
@@ -135,6 +146,7 @@ model OrderItem {
 
   // Relations
   order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
   sellable Sellable @relation(fields: [sellableId], references: [id], onDelete: Cascade)
 
   @@map("order_items")
@@ -206,6 +218,8 @@ model Activity {
   category  Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   location  Location?   @relation(fields: [locationId], references: [id], onDelete: SetNull)
   sellables Sellable[]
+  orders    Order[]
+  orderItems OrderItem[]
 
   @@map("activities")
 }
@@ -220,22 +234,22 @@ enum SellableType {
 }
 
 model Sellable {
-  id           String       @id @default(uuid()) @db.Uuid
-  activityId   String       @map("activity_id") @db.Uuid
-  type         SellableType
-  image        String?
-  name         String
-  description  String?
-  price        Int          // Price in cents (e.g., 1050 = $10.50)
-  quantity     Int
-  soldQuantity Int?         @default(0) @map("sold_quantity")
-  minQuantity  Int          @default(1) @map("min_quantity")
-  maxQuantity  Int          @default(2) @map("max_quantity")
-  step         Int          @default(1)
-  transferable Boolean      @default(false)
-  visible      Boolean      @default(false)
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  id              String       @id @default(uuid()) @db.Uuid
+  activityId      String       @map("activity_id") @db.Uuid
+  type            SellableType
+  image           String?
+  name            String
+  description     String?
+  price           Int          // Price in cents (e.g., 1050 = $10.50)
+  quantity        Int
+  availableAmount Int          @default(0) @map("available_amount") 
+  minQuantity     Int          @default(1) @map("min_quantity")
+  maxQuantity     Int          @default(2) @map("max_quantity")
+  step            Int          @default(1)
+  transferable    Boolean      @default(false)
+  visible         Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 
   // Relations
   activity   Activity    @relation(fields: [activityId], references: [id], onDelete: Cascade)
