@@ -16,12 +16,17 @@ import type {
   CreateActivityResponseDto,
   CreateCategoryRequestDto,
   CreateCategoryResponseDto,
+  CreateOrderRequestDto,
+  CreateOrderResponseDto,
   CreateOrganizationDto,
   CreateProfileDto,
   CreateSellableRequestDto,
   CreateSellableResponseDto,
   DeleteActivityResponseDto,
   EmailAuthDto,
+  OrderAdminControllerFindAllOrdersParams,
+  OrderListResponseDto,
+  OrderResponseDto,
   OrganizationSerializer,
   ProfileSerializer,
   SellableAdminControllerDeleteSellable200,
@@ -33,6 +38,8 @@ import type {
   UpdateActivityResponseDto,
   UpdateCategoryRequestDto,
   UpdateCategoryResponseDto,
+  UpdateOrderRequestDto,
+  UpdateOrderResponseDto,
   UpdateOrganizationDto,
   UpdateSellableRequestDto,
   UpdateSellableResponseDto,
@@ -509,7 +516,133 @@ const sellableAdminControllerDeleteSellable = (
       );
     }
   
-return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable}};
+/**
+ * @summary Create a new order
+ */
+const orderAdminControllerCreateOrder = (
+    
+ ) => {
+      return client<CreateOrderResponseDto>(
+      {url: `/orders-admin`, method: 'POST'
+    },
+      );
+    }
+  
+/**
+ * @summary Get all orders
+ */
+const orderAdminControllerFindAllOrders = (
+    params?: OrderAdminControllerFindAllOrdersParams,
+ ) => {
+      return client<OrderListResponseDto>(
+      {url: `/orders-admin`, method: 'GET',
+        params
+    },
+      );
+    }
+  
+/**
+ * @summary Get order by ID
+ */
+const orderAdminControllerFindOrder = (
+    id: string,
+ ) => {
+      return client<OrderResponseDto>(
+      {url: `/orders-admin/${id}`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Update order
+ */
+const orderAdminControllerUpdateOrder = (
+    id: string,
+    updateOrderRequestDto: UpdateOrderRequestDto,
+ ) => {
+      return client<UpdateOrderResponseDto>(
+      {url: `/orders-admin/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateOrderRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Delete order
+ */
+const orderAdminControllerDeleteOrder = (
+    id: string,
+ ) => {
+      return client<null>(
+      {url: `/orders-admin/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+/**
+ * @summary Get orders by user ID
+ */
+const orderAdminControllerFindOrdersByUserId = (
+    userId: string,
+ ) => {
+      return client<OrderListResponseDto>(
+      {url: `/orders-admin/user/${userId}`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Create a new order
+ */
+const orderControllerCreateOrder = (
+    createOrderRequestDto: CreateOrderRequestDto,
+ ) => {
+      return client<CreateOrderResponseDto>(
+      {url: `/orders`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createOrderRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Get current user orders
+ */
+const orderControllerGetMyOrders = (
+    
+ ) => {
+      return client<OrderListResponseDto>(
+      {url: `/orders/my-orders`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Get current user activities from orders
+ */
+const orderControllerGetMyActivities = (
+    
+ ) => {
+      return client<OrderResponseDto[]>(
+      {url: `/orders/my-activities`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Get order by ID
+ */
+const orderControllerFindOrder = (
+    id: string,
+ ) => {
+      return client<OrderResponseDto>(
+      {url: `/orders/${id}`, method: 'GET'
+    },
+      );
+    }
+  
+return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable,orderAdminControllerCreateOrder,orderAdminControllerFindAllOrders,orderAdminControllerFindOrder,orderAdminControllerUpdateOrder,orderAdminControllerDeleteOrder,orderAdminControllerFindOrdersByUserId,orderControllerCreateOrder,orderControllerGetMyOrders,orderControllerGetMyActivities,orderControllerFindOrder}};
 export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
 export type AppControllerSubscribeToWaitlistResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerSubscribeToWaitlist']>>>
 export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
@@ -546,3 +679,13 @@ export type SellableAdminControllerFindAllSellablesResult = NonNullable<Awaited<
 export type SellableAdminControllerFindSellableByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerFindSellableById']>>>
 export type SellableAdminControllerUpdateSellableResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerUpdateSellable']>>>
 export type SellableAdminControllerDeleteSellableResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerDeleteSellable']>>>
+export type OrderAdminControllerCreateOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerCreateOrder']>>>
+export type OrderAdminControllerFindAllOrdersResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerFindAllOrders']>>>
+export type OrderAdminControllerFindOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerFindOrder']>>>
+export type OrderAdminControllerUpdateOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerUpdateOrder']>>>
+export type OrderAdminControllerDeleteOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerDeleteOrder']>>>
+export type OrderAdminControllerFindOrdersByUserIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerFindOrdersByUserId']>>>
+export type OrderControllerCreateOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerCreateOrder']>>>
+export type OrderControllerGetMyOrdersResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerGetMyOrders']>>>
+export type OrderControllerGetMyActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerGetMyActivities']>>>
+export type OrderControllerFindOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerFindOrder']>>>

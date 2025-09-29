@@ -31,6 +31,34 @@ export function initApi(options: {
     http.defaults.headers[key] = true;
   }
 
+  // Response interceptor to handle errors - only throw on 5xx
+  const responseKey = 'pulse-response-interceptor';
+  if (!http.defaults.headers[responseKey]) {
+    http.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        // Only reject (throw) for 5xx server errors or network errors
+        if (!error.response || error.response.status >= 500) {
+          return Promise.reject(error);
+        }
+
+        // For 4xx client errors, return the error response instead of throwing
+        // This allows the application to handle these errors gracefully
+        return Promise.resolve({
+          ...error.response,
+          isError: true,
+          error: {
+            status: error.response.status,
+            statusText: error.response.statusText,
+            data: error.response.data,
+            message: error.response.data?.message || error.message
+          }
+        });
+      }
+    );
+    http.defaults.headers[responseKey] = true;
+  }
+
   // Force update all existing instances that might exist
   if (typeof window !== 'undefined') {
     (window as any).__PULSE_API_CONFIG__ = options;

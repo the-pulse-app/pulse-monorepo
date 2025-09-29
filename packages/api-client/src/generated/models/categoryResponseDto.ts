@@ -10,6 +10,8 @@ export interface CategoryResponseDto {
   id: string;
   /** Category name */
   name: string;
+  /** Category banner */
+  banner: string;
   /** Creation date */
   createdAt: string;
   /** Last update date */

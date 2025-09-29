@@ -30,6 +30,8 @@ import type {
   CreateActivityResponseDto,
   CreateCategoryRequestDto,
   CreateCategoryResponseDto,
+  CreateOrderRequestDto,
+  CreateOrderResponseDto,
   CreateOrganizationDto,
   CreateProfileDto,
   CreateSellableRequestDto,
@@ -37,6 +39,9 @@ import type {
   DeleteActivityResponseDto,
   EmailAuthDto,
   ErrorResponseDto,
+  OrderAdminControllerFindAllOrdersParams,
+  OrderListResponseDto,
+  OrderResponseDto,
   OrganizationSerializer,
   ProfileSerializer,
   SellableAdminControllerDeleteSellable200,
@@ -48,6 +53,8 @@ import type {
   UpdateActivityResponseDto,
   UpdateCategoryRequestDto,
   UpdateCategoryResponseDto,
+  UpdateOrderRequestDto,
+  UpdateOrderResponseDto,
   UpdateOrganizationDto,
   UpdateSellableRequestDto,
   UpdateSellableResponseDto,
@@ -2369,3 +2376,643 @@ export const useSellableAdminControllerDeleteSellable = <TError = null | null | 
       return useMutation(mutationOptions );
     }
     
+/**
+ * @summary Create a new order
+ */
+export const orderAdminControllerCreateOrder = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<CreateOrderResponseDto>(
+      {url: `/orders-admin`, method: 'POST', signal
+    },
+      );
+    }
+  
+
+
+export const getOrderAdminControllerCreateOrderMutationOptions = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerCreateOrder>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerCreateOrder>>, TError,void, TContext> => {
+
+const mutationKey = ['orderAdminControllerCreateOrder'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof orderAdminControllerCreateOrder>>, void> = () => {
+          
+
+          return  orderAdminControllerCreateOrder()
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OrderAdminControllerCreateOrderMutationResult = NonNullable<Awaited<ReturnType<typeof orderAdminControllerCreateOrder>>>
+    
+    export type OrderAdminControllerCreateOrderMutationError = null
+
+    /**
+ * @summary Create a new order
+ */
+export const useOrderAdminControllerCreateOrder = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerCreateOrder>>, TError,void, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof orderAdminControllerCreateOrder>>,
+        TError,
+        void,
+        TContext
+      > => {
+
+      const mutationOptions = getOrderAdminControllerCreateOrderMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Get all orders
+ */
+export const orderAdminControllerFindAllOrders = (
+    params?: OrderAdminControllerFindAllOrdersParams,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<OrderListResponseDto>(
+      {url: `/orders-admin`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+  
+
+export const getOrderAdminControllerFindAllOrdersQueryKey = (params?: OrderAdminControllerFindAllOrdersParams,) => {
+    return [`/orders-admin`, ...(params ? [params]: [])] as const;
+    }
+
+    
+export const getOrderAdminControllerFindAllOrdersQueryOptions = <TData = Awaited<ReturnType<typeof orderAdminControllerFindAllOrders>>, TError = unknown>(params?: OrderAdminControllerFindAllOrdersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindAllOrders>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrderAdminControllerFindAllOrdersQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderAdminControllerFindAllOrders>>> = ({ signal }) => orderAdminControllerFindAllOrders(params, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindAllOrders>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type OrderAdminControllerFindAllOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof orderAdminControllerFindAllOrders>>>
+export type OrderAdminControllerFindAllOrdersQueryError = unknown
+
+
+/**
+ * @summary Get all orders
+ */
+
+export function useOrderAdminControllerFindAllOrders<TData = Awaited<ReturnType<typeof orderAdminControllerFindAllOrders>>, TError = unknown>(
+ params?: OrderAdminControllerFindAllOrdersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindAllOrders>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getOrderAdminControllerFindAllOrdersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Get order by ID
+ */
+export const orderAdminControllerFindOrder = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<OrderResponseDto>(
+      {url: `/orders-admin/${id}`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getOrderAdminControllerFindOrderQueryKey = (id?: string,) => {
+    return [`/orders-admin/${id}`] as const;
+    }
+
+    
+export const getOrderAdminControllerFindOrderQueryOptions = <TData = Awaited<ReturnType<typeof orderAdminControllerFindOrder>>, TError = null>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindOrder>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrderAdminControllerFindOrderQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderAdminControllerFindOrder>>> = ({ signal }) => orderAdminControllerFindOrder(id, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindOrder>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type OrderAdminControllerFindOrderQueryResult = NonNullable<Awaited<ReturnType<typeof orderAdminControllerFindOrder>>>
+export type OrderAdminControllerFindOrderQueryError = null
+
+
+/**
+ * @summary Get order by ID
+ */
+
+export function useOrderAdminControllerFindOrder<TData = Awaited<ReturnType<typeof orderAdminControllerFindOrder>>, TError = null>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindOrder>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getOrderAdminControllerFindOrderQueryOptions(id,options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Update order
+ */
+export const orderAdminControllerUpdateOrder = (
+    id: string,
+    updateOrderRequestDto: UpdateOrderRequestDto,
+ ) => {
+      
+      
+      return client<UpdateOrderResponseDto>(
+      {url: `/orders-admin/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateOrderRequestDto
+    },
+      );
+    }
+  
+
+
+export const getOrderAdminControllerUpdateOrderMutationOptions = <TError = null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerUpdateOrder>>, TError,{id: string;data: UpdateOrderRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerUpdateOrder>>, TError,{id: string;data: UpdateOrderRequestDto}, TContext> => {
+
+const mutationKey = ['orderAdminControllerUpdateOrder'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof orderAdminControllerUpdateOrder>>, {id: string;data: UpdateOrderRequestDto}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  orderAdminControllerUpdateOrder(id,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OrderAdminControllerUpdateOrderMutationResult = NonNullable<Awaited<ReturnType<typeof orderAdminControllerUpdateOrder>>>
+    export type OrderAdminControllerUpdateOrderMutationBody = UpdateOrderRequestDto
+    export type OrderAdminControllerUpdateOrderMutationError = null | null
+
+    /**
+ * @summary Update order
+ */
+export const useOrderAdminControllerUpdateOrder = <TError = null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerUpdateOrder>>, TError,{id: string;data: UpdateOrderRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof orderAdminControllerUpdateOrder>>,
+        TError,
+        {id: string;data: UpdateOrderRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getOrderAdminControllerUpdateOrderMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Delete order
+ */
+export const orderAdminControllerDeleteOrder = (
+    id: string,
+ ) => {
+      
+      
+      return client<null>(
+      {url: `/orders-admin/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+
+
+export const getOrderAdminControllerDeleteOrderMutationOptions = <TError = null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerDeleteOrder>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerDeleteOrder>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['orderAdminControllerDeleteOrder'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof orderAdminControllerDeleteOrder>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  orderAdminControllerDeleteOrder(id,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OrderAdminControllerDeleteOrderMutationResult = NonNullable<Awaited<ReturnType<typeof orderAdminControllerDeleteOrder>>>
+    
+    export type OrderAdminControllerDeleteOrderMutationError = null | null
+
+    /**
+ * @summary Delete order
+ */
+export const useOrderAdminControllerDeleteOrder = <TError = null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerDeleteOrder>>, TError,{id: string}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof orderAdminControllerDeleteOrder>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getOrderAdminControllerDeleteOrderMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Get orders by user ID
+ */
+export const orderAdminControllerFindOrdersByUserId = (
+    userId: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<OrderListResponseDto>(
+      {url: `/orders-admin/user/${userId}`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getOrderAdminControllerFindOrdersByUserIdQueryKey = (userId?: string,) => {
+    return [`/orders-admin/user/${userId}`] as const;
+    }
+
+    
+export const getOrderAdminControllerFindOrdersByUserIdQueryOptions = <TData = Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError = unknown>(userId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrderAdminControllerFindOrdersByUserIdQueryKey(userId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>> = ({ signal }) => orderAdminControllerFindOrdersByUserId(userId, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(userId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type OrderAdminControllerFindOrdersByUserIdQueryResult = NonNullable<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>>
+export type OrderAdminControllerFindOrdersByUserIdQueryError = unknown
+
+
+/**
+ * @summary Get orders by user ID
+ */
+
+export function useOrderAdminControllerFindOrdersByUserId<TData = Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError = unknown>(
+ userId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getOrderAdminControllerFindOrdersByUserIdQueryOptions(userId,options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Create a new order
+ */
+export const orderControllerCreateOrder = (
+    createOrderRequestDto: CreateOrderRequestDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<CreateOrderResponseDto>(
+      {url: `/orders`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createOrderRequestDto, signal
+    },
+      );
+    }
+  
+
+
+export const getOrderControllerCreateOrderMutationOptions = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderControllerCreateOrder>>, TError,{data: CreateOrderRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof orderControllerCreateOrder>>, TError,{data: CreateOrderRequestDto}, TContext> => {
+
+const mutationKey = ['orderControllerCreateOrder'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof orderControllerCreateOrder>>, {data: CreateOrderRequestDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  orderControllerCreateOrder(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OrderControllerCreateOrderMutationResult = NonNullable<Awaited<ReturnType<typeof orderControllerCreateOrder>>>
+    export type OrderControllerCreateOrderMutationBody = CreateOrderRequestDto
+    export type OrderControllerCreateOrderMutationError = null
+
+    /**
+ * @summary Create a new order
+ */
+export const useOrderControllerCreateOrder = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderControllerCreateOrder>>, TError,{data: CreateOrderRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof orderControllerCreateOrder>>,
+        TError,
+        {data: CreateOrderRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getOrderControllerCreateOrderMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Get current user orders
+ */
+export const orderControllerGetMyOrders = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<OrderListResponseDto>(
+      {url: `/orders/my-orders`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getOrderControllerGetMyOrdersQueryKey = () => {
+    return [`/orders/my-orders`] as const;
+    }
+
+    
+export const getOrderControllerGetMyOrdersQueryOptions = <TData = Awaited<ReturnType<typeof orderControllerGetMyOrders>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderControllerGetMyOrders>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrderControllerGetMyOrdersQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderControllerGetMyOrders>>> = ({ signal }) => orderControllerGetMyOrders(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderControllerGetMyOrders>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type OrderControllerGetMyOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof orderControllerGetMyOrders>>>
+export type OrderControllerGetMyOrdersQueryError = unknown
+
+
+/**
+ * @summary Get current user orders
+ */
+
+export function useOrderControllerGetMyOrders<TData = Awaited<ReturnType<typeof orderControllerGetMyOrders>>, TError = unknown>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderControllerGetMyOrders>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getOrderControllerGetMyOrdersQueryOptions(options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Get current user activities from orders
+ */
+export const orderControllerGetMyActivities = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<OrderResponseDto[]>(
+      {url: `/orders/my-activities`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getOrderControllerGetMyActivitiesQueryKey = () => {
+    return [`/orders/my-activities`] as const;
+    }
+
+    
+export const getOrderControllerGetMyActivitiesQueryOptions = <TData = Awaited<ReturnType<typeof orderControllerGetMyActivities>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderControllerGetMyActivities>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrderControllerGetMyActivitiesQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderControllerGetMyActivities>>> = ({ signal }) => orderControllerGetMyActivities(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderControllerGetMyActivities>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type OrderControllerGetMyActivitiesQueryResult = NonNullable<Awaited<ReturnType<typeof orderControllerGetMyActivities>>>
+export type OrderControllerGetMyActivitiesQueryError = unknown
+
+
+/**
+ * @summary Get current user activities from orders
+ */
+
+export function useOrderControllerGetMyActivities<TData = Awaited<ReturnType<typeof orderControllerGetMyActivities>>, TError = unknown>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderControllerGetMyActivities>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getOrderControllerGetMyActivitiesQueryOptions(options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Get order by ID
+ */
+export const orderControllerFindOrder = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<OrderResponseDto>(
+      {url: `/orders/${id}`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getOrderControllerFindOrderQueryKey = (id?: string,) => {
+    return [`/orders/${id}`] as const;
+    }
+
+    
+export const getOrderControllerFindOrderQueryOptions = <TData = Awaited<ReturnType<typeof orderControllerFindOrder>>, TError = null>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderControllerFindOrder>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrderControllerFindOrderQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderControllerFindOrder>>> = ({ signal }) => orderControllerFindOrder(id, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderControllerFindOrder>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type OrderControllerFindOrderQueryResult = NonNullable<Awaited<ReturnType<typeof orderControllerFindOrder>>>
+export type OrderControllerFindOrderQueryError = null
+
+
+/**
+ * @summary Get order by ID
+ */
+
+export function useOrderControllerFindOrder<TData = Awaited<ReturnType<typeof orderControllerFindOrder>>, TError = null>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderControllerFindOrder>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getOrderControllerFindOrderQueryOptions(id,options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
