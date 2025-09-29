@@ -1,4 +1,12 @@
-import { Controller, Post, Body, Get, Param, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  Param,
+  UseGuards,
+  BadRequestException,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { CreateOrderUseCase } from '@/order/application/use-cases/create-order.use-case';
 import { FindOrderUseCase } from '@/order/application/use-cases/find-order.use-case';
@@ -13,6 +21,7 @@ import {
 import { OrderSerializer } from '@/order/presentation/serializers/order.serializer';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
+import type { RequestUser } from '@/auth/types/request-user.interface';
 
 @ApiTags('Orders')
 @Controller('orders')
@@ -36,12 +45,13 @@ export class OrderController {
   })
   async createOrder(
     @Body() createOrderDto: CreateOrderRequestDto,
-    @CurrentUser() user: any,
+    @CurrentUser() user: RequestUser,
   ): Promise<CreateOrderResponseDto> {
     // Ensure the order is created for the authenticated user
-    const orderData = {
+    const id = user.profiles.customer.id;
+    const orderData: CreateOrderRequestDto & { userId: string } = {
       ...createOrderDto,
-      userId: user.id,
+      userId: id,
     };
 
     const result = await this.createOrderUseCase.execute(orderData);
@@ -55,9 +65,27 @@ export class OrderController {
     description: 'Orders retrieved successfully',
     type: OrderListResponseDto,
   })
-  async getMyOrders(@CurrentUser() user: any): Promise<OrderListResponseDto> {
+  async getMyOrders(
+    @CurrentUser() user: RequestUser,
+  ): Promise<OrderListResponseDto> {
     const orders = await this.findOrderUseCase.findByUserId(user.id);
     return OrderSerializer.toListResponseDto(orders);
+  }
+
+  @Get('my-activities')
+  @ApiOperation({ summary: 'Get current user activities from orders' })
+  @ApiResponse({
+    status: 200,
+    description: 'Activities retrieved successfully',
+    type: [OrderResponseDto],
+  })
+  async getMyActivities(
+    @CurrentUser() user: RequestUser,
+  ): Promise<OrderResponseDto[]> {
+    const orders = await this.findOrderUseCase.findActivitiesByUserId(
+      user.profiles.customer.id,
+    );
+    return orders.map((order) => OrderSerializer.toResponseDto(order));
   }
 
   @Get(':id')
@@ -75,13 +103,13 @@ export class OrderController {
   @ApiResponse({ status: 404, description: 'Order not found' })
   async findOrder(
     @Param('id') id: string,
-    @CurrentUser() user: any,
+    @CurrentUser() user: RequestUser,
   ): Promise<OrderResponseDto> {
     const order = await this.findOrderUseCase.execute(id);
 
     // Ensure user can only access their own orders
-    if (order.userId !== user.id) {
-      throw new Error('Access denied');
+    if (order.userId !== user.profiles.customer.id) {
+      throw new BadRequestException('Access denied');
     }
 
     return OrderSerializer.toResponseDto(order);

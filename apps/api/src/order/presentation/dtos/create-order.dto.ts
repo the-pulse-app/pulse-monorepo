@@ -1,39 +1,63 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, IsNumber, IsOptional, IsUUID, IsDateString } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsString,
+  IsNumber,
+  IsOptional,
+  IsUUID,
+  IsArray,
+  ValidateNested,
+  Min,
+} from 'class-validator';
+import { Type } from 'class-transformer';
 import type { Order } from '@prisma/client';
 
-export class CreateOrderRequestDto {
+export class OrderItemDto {
   @ApiProperty({
-    description: 'User ID who is placing the order',
+    description: 'Sellable ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsNotEmpty()
   @IsUUID()
-  userId: string;
+  sellableId: string;
 
   @ApiProperty({
-    description: 'Order amount',
-    example: 100.50,
+    description: 'Quantity of the sellable item',
+    example: 2,
+    minimum: 1,
   })
   @IsNotEmpty()
   @IsNumber()
-  amount: number;
+  @Min(1)
+  quantity: number;
+}
 
+export class CreateOrderRequestDto {
   @ApiProperty({
-    description: 'Service description',
-    example: 'Activity registration',
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  service?: string;
-
-  @ApiProperty({
-    description: 'Total order amount',
-    example: 105.50,
+    description: 'Order amount in cents',
+    example: 2000,
   })
   @IsNotEmpty()
   @IsNumber()
+  @Min(1)
+  subtotal: number;
+
+  @ApiProperty({
+    description: 'Service fee amount in cents',
+    example: 300,
+  })
+  @IsNotEmpty()
+  @IsNumber()
+  @Min(0)
+  service: number;
+
+  @ApiProperty({
+    description: 'Total order amount in cents',
+    example: 2300,
+  })
+  @IsNotEmpty()
+  @IsNumber()
+  @Min(1)
   total: number;
 
   @ApiProperty({
@@ -42,8 +66,26 @@ export class CreateOrderRequestDto {
     required: false,
   })
   @IsOptional()
-  @IsDateString()
-  date?: Date;
+  date?: string;
+
+  @ApiProperty({
+    description: 'Array of sellable items with quantities',
+    type: [OrderItemDto],
+    example: [
+      {
+        sellableId: '123e4567-e89b-12d3-a456-426614174000',
+        quantity: 2,
+      },
+      {
+        sellableId: '456e7890-e89b-12d3-a456-426614174001',
+        quantity: 1,
+      },
+    ],
+  })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => OrderItemDto)
+  items: OrderItemDto[];
 
   @ApiProperty({
     description: 'Ambassador ID (optional)',

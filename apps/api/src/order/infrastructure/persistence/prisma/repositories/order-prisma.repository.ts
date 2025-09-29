@@ -1,15 +1,21 @@
 import { Injectable } from '@nestjs/common';
-import { Order, OrderItem } from '@prisma/client';
+import { Order, OrderItem, Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import {
   OrderWithItems,
   FindOrdersOptions,
 } from '@/order/application/types/order.types';
+import { OrderItemDto } from '@/order/presentation/dtos/create-order.dto';
+import { CurrencyService } from '@/infrastructure/shared/currency.service';
+import { SellableStockService } from '@/sellable/application/services/sellable-stock.service';
 
 @Injectable()
 export class OrderPrismaRepository extends OrderRepositoryInterface {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly sellableStockService: SellableStockService,
+  ) {
     super();
   }
 
@@ -17,12 +23,66 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     return this.prisma.order.create({
       data: {
         userId: order.userId!,
-        amount: order.amount!,
-        service: order.service || '',
+        activityId: order.activityId!,
+        subtotal: order.subtotal!,
+        status: order.status!,
+        service: order.service!,
         total: order.total!,
-        date: order.date || new Date(),
         ambassadorId: order.ambassadorId,
       },
+    });
+  }
+
+  async saveWithItems(
+    order: Partial<Order>,
+    items: OrderItemDto[],
+  ): Promise<OrderWithItems> {
+    return this.prisma.$transaction(async (tx) => {
+      // Reserve stock for all sellables atomically
+      // This will fail if there's insufficient stock or concurrent updates
+      const stockUpdates = await this.sellableStockService.reserveStock(
+        items,
+        tx,
+      );
+
+      // Create the order only after successful stock updates
+      const createdOrder = await tx.order.create({
+        data: {
+          userId: order.userId!,
+          activityId: order.activityId!,
+          subtotal: order.subtotal!,
+          service: order.service!,
+          total: order.total!,
+          ambassadorId: order.ambassadorId,
+        },
+      });
+
+      // Create order items
+      const orderItems = await Promise.all(
+        stockUpdates.map(async (update) => {
+          const totalPrice = CurrencyService.multiplyCents(
+            update.unitPrice,
+            update.quantity,
+          );
+
+          return tx.orderItem.create({
+            data: {
+              orderId: createdOrder.id,
+              activityId: order.activityId!,
+              sellableId: update.sellableId,
+              quantity: update.quantity,
+              unitPrice: update.unitPrice,
+              totalPrice,
+            },
+          });
+        }),
+      );
+
+      // Return order with items
+      return {
+        ...createdOrder,
+        items: orderItems,
+      };
     });
   }
 
@@ -45,14 +105,14 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
   async findAll(options: FindOrdersOptions = {}): Promise<OrderWithItems[]> {
     const {
       userId,
-      status,
+
       startDate,
       endDate,
       page = 1,
       limit = 50,
     } = options;
 
-    const where: any = {};
+    const where: Prisma.OrderWhereInput = {};
 
     if (userId) {
       where.userId = userId;
@@ -107,6 +167,31 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
+  async findActivitiesByUserId(userId: string): Promise<OrderWithItems[]> {
+    return this.prisma.order.findMany({
+      where: { userId },
+      include: {
+        items: {
+          include: {
+            sellable: true,
+          },
+        },
+        activity: {
+          include: {
+            category: true,
+            location: true,
+          },
+        },
+        user: true,
+        ambassador: true,
+        payments: true,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
   async update(id: string, order: Partial<Order>): Promise<Order> {
     return this.prisma.order.update({
       where: { id },
@@ -121,9 +206,10 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
   }
 
   async addOrderItem(orderItem: Partial<OrderItem>): Promise<OrderItem> {
-    return this.prisma.orderItem.create({
+    return await this.prisma.orderItem.create({
       data: {
         orderId: orderItem.orderId!,
+        activityId: orderItem.activityId!,
         sellableId: orderItem.sellableId!,
         quantity: orderItem.quantity!,
         unitPrice: orderItem.unitPrice!,
@@ -142,14 +228,14 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     id: string,
     orderItem: Partial<OrderItem>,
   ): Promise<OrderItem> {
-    return this.prisma.orderItem.update({
+    return await this.prisma.orderItem.update({
       where: { id },
       data: orderItem,
     });
   }
 
   async findOrderItems(orderId: string): Promise<OrderItem[]> {
-    return this.prisma.orderItem.findMany({
+    return await this.prisma.orderItem.findMany({
       where: { orderId },
       include: {
         sellable: true,

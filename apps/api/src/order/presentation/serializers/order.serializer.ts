@@ -1,3 +1,4 @@
+import { get } from 'lodash';
 import {
   CreateOrderResponseDto,
   UpdateOrderResponseDto,
@@ -5,7 +6,7 @@ import {
   OrderListResponseDto,
   OrderItemResponseDto,
 } from '@/order/presentation/dtos/order-response.dto';
-import { Order, OrderItem } from '@prisma/client';
+import { OrderItem } from '@prisma/client';
 import {
   OrderWithItems,
   CreateOrderResponse,
@@ -35,34 +36,38 @@ export class OrderSerializer {
     return {
       id: order.id,
       userId: order.userId,
-      amount: Number(order.amount),
-      service: order.service,
+      subtotal: Number(order.subtotal),
+      service: Number(order.service),
       total: Number(order.total),
+      status: order.status,
       date: order.date,
       ambassadorId: order.ambassadorId || undefined,
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
+      activity: order.activity,
       items: order.items
-        ? order.items.map(this.toOrderItemResponseDto)
+        ? order.items.map((item) => this.toOrderItemResponseDto(item))
         : undefined,
+      activityId: order.activityId,
     };
   }
 
   static toListResponseDto(orders: OrderWithItems[]): OrderListResponseDto {
     return {
-      orders: orders.map(this.toResponseDto),
+      orders: orders.map((order) => this.toResponseDto(order)),
       total: orders.length,
     };
   }
 
   static toOrderItemResponseDto(item: OrderItem): OrderItemResponseDto {
+    const sellableName = get(item, 'sellable.name', '');
     return {
       id: item.id,
       sellableId: item.sellableId,
       quantity: item.quantity,
       unitPrice: Number(item.unitPrice),
       totalPrice: Number(item.totalPrice),
-      createdAt: item.createdAt,
+      sellableName,
     };
   }
 }

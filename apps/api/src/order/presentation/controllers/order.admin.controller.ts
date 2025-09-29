@@ -64,7 +64,7 @@ export class OrderAdminController {
     description: 'Invalid order data',
   })
   async createOrder(
-    @Body() createOrderDto: CreateOrderRequestDto,
+    @Body() createOrderDto: CreateOrderRequestDto & { userId: string },
   ): Promise<CreateOrderResponseDto> {
     const result = await this.createOrderUseCase.execute(createOrderDto);
     return OrderSerializer.toCreateResponseDto(result);

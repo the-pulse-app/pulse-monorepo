@@ -1,11 +1,17 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString, IsNumber, IsUUID, IsDateString } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsNumber,
+  IsUUID,
+  IsDateString,
+} from 'class-validator';
 import type { Order } from '@prisma/client';
 
 export class UpdateOrderRequestDto {
   @ApiProperty({
     description: 'Order amount',
-    example: 100.50,
+    example: 100.5,
     required: false,
   })
   @IsOptional()
@@ -14,16 +20,16 @@ export class UpdateOrderRequestDto {
 
   @ApiProperty({
     description: 'Service description',
-    example: 'Activity registration',
+    example: 100.5,
     required: false,
   })
   @IsOptional()
   @IsString()
-  service?: string;
+  service?: number;
 
   @ApiProperty({
     description: 'Total order amount',
-    example: 105.50,
+    example: 105.5,
     required: false,
   })
   @IsOptional()

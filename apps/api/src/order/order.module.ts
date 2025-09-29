@@ -8,12 +8,14 @@ import { DeleteOrderUseCase } from '@/order/application/use-cases/delete-order.u
 import { OrderDomainService } from '@/order/domain/services/order.domain-service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import { OrderPrismaRepository } from '@/order/infrastructure/persistence/prisma/repositories/order-prisma.repository';
+import { SellableDomainService } from '@/sellable/domain/services/sellable.domain-service';
+import { SellableModule } from '@/sellable/sellable.module';
 import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, SupabaseModule],
+  imports: [PrismaModule, AuthModule, SupabaseModule, SellableModule],
   controllers: [OrderAdminController, OrderController],
   providers: [
     // Use Cases
@@ -23,6 +25,7 @@ import { SupabaseModule } from '@/supabase/supabase.module';
     DeleteOrderUseCase,
     // Domain Services
     OrderDomainService,
+    SellableDomainService,
     // Infrastructure
     {
       provide: OrderRepositoryInterface,

@@ -1,4 +1,4 @@
-import { Order, OrderItem } from '@prisma/client';
+import { Activity, Order, OrderItem } from '@prisma/client';
 
 export interface CreateOrderResponse {
   message: string;
@@ -12,6 +12,7 @@ export interface UpdateOrderResponse {
 
 export interface OrderWithItems extends Order {
   items?: OrderItem[];
+  activity?: Activity;
 }
 
 export interface FindOrdersOptions {

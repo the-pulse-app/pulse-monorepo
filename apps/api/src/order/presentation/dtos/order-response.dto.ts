@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type { Order, OrderItem } from '@prisma/client';
+import type { Order, OrderItem, OrderStatus } from '@prisma/client';
 
 export class CreateOrderResponseDto {
   @ApiProperty({
@@ -61,10 +61,10 @@ export class OrderItemResponseDto {
   totalPrice: number;
 
   @ApiProperty({
-    description: 'Creation date',
-    example: '2024-01-01T00:00:00Z',
+    description: 'Sellable name',
+    example: 'General Access Ticket',
   })
-  createdAt: Date;
+  sellableName: string;
 }
 
 export class OrderResponseDto {
@@ -81,16 +81,22 @@ export class OrderResponseDto {
   userId: string;
 
   @ApiProperty({
+    description: 'Activity ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  activityId: string;
+
+  @ApiProperty({
     description: 'Order amount',
     example: 100.5,
   })
-  amount: number;
+  subtotal: number;
 
   @ApiProperty({
     description: 'Service description',
-    example: 'Activity registration',
+    example: 100.5,
   })
-  service: string;
+  service: number;
 
   @ApiProperty({
     description: 'Total order amount',
@@ -103,6 +109,12 @@ export class OrderResponseDto {
     example: '2024-01-01T00:00:00Z',
   })
   date: Date;
+
+  @ApiProperty({
+    description: 'Order status',
+    example: 'pending',
+  })
+  status: OrderStatus;
 
   @ApiProperty({
     description: 'Ambassador ID',
@@ -129,6 +141,11 @@ export class OrderResponseDto {
     required: false,
   })
   items?: OrderItemResponseDto[];
+
+  @ApiProperty({
+    description: 'Activity',
+  })
+  activity?: any; //TODO REMOVE
 }
 
 export class OrderListResponseDto {
