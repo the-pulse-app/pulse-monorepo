@@ -8,22 +8,11 @@ import {
   CardTitle,
 } from '../ui/card';
 import { Progress } from '../ui/progress';
-import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
-import { Label } from '../ui/label';
-import { Input } from '../ui/input';
-import { Textarea } from '../ui/textarea';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Separator } from '../ui/separator';
 import { Badge } from '../ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { AlertCircle, CheckCircle, Upload, X } from 'lucide-react';
+import { AlertCircle, CheckCircle } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   useProfileAdminControllerCreateOrganizer,
@@ -33,34 +22,10 @@ import {
   type ProfileControllerGetMyProfileQueryResult,
 } from '@pulse/api-client/react';
 import { ImageCropper, type FileWithPreview } from '../ui/image-crop';
-
-type UserType = 'organizer' | 'collaborator';
-
-interface OnboardingFormData {
-  // Step 1: User Profile Setup
-  userType: UserType;
-  displayName: string;
-  avatar: string;
-
-  // Step 2A: Organizer Data
-  organizationName?: string;
-  organizationPhone?: string;
-  organizationEmail?: string;
-  organizationWebsite?: string;
-  organizationAddress?: string;
-  organizationDescription?: string;
-  organizationSocialLinks?: {
-    instagram?: string;
-    facebook?: string;
-    twitter?: string;
-    linkedin?: string;
-  };
-  favoriteCategoryId?: string;
-
-  // Step 2B: Collaborator Data (stubbed for now)
-  searchQuery?: string;
-  skipSearch?: boolean;
-}
+import { ProfileSetupStep } from './ProfileSetupStep';
+import { OrganizerSetupStep } from './OrganizerSetupStep';
+import { CollaboratorSetupStep } from './CollaboratorSetupStep';
+import type { OnboardingFormData, UserType } from './types';
 
 interface OnboardingFormProps {
   onComplete?: () => void;
@@ -114,6 +79,12 @@ export function OnboardingForm({
   const { mutateAsync: createOrganization } = useOrganizationControllerCreate();
   const { data: categories } = useCategoryControllerFindAllCategories();
   const uploadImageMutation = useUploadsControllerUploadImage();
+
+  const categoryOptions =
+    categories?.categories?.map((category) => ({
+      id: category.id,
+      name: category.name,
+    })) ?? [];
 
   // Calculate total steps and progress based on whether user has existing profile
   const totalSteps = hasExistingProfile ? 2 : 3;
@@ -442,356 +413,52 @@ export function OnboardingForm({
 
         {/* Step 1: User Profile Setup */}
         {currentStep === 1 && (
-          <form onSubmit={handleStep1Submit} className="space-y-6">
-            <h2 className="text-xl font-semibold">Set up your profile</h2>
-
-            {/* Avatar Upload */}
-            <div className="flex justify-center">
-              <div className="relative">
-                <div
-                  className="w-24 h-24 rounded-full cursor-pointer border-2 border-dashed border-muted-foreground/25 hover:border-primary/50 transition-colors flex items-center justify-center overflow-hidden"
-                  onClick={() => {
-                    const input = document.createElement('input');
-                    input.type = 'file';
-                    input.accept = 'image/*';
-                    input.onchange = handleImageUpload;
-                    input.click();
-                  }}
-                >
-                  {isUploading ? (
-                    <div className="flex flex-col items-center">
-                      <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mb-1" />
-                      <span className="text-xs text-muted-foreground">
-                        Subiendo...
-                      </span>
-                    </div>
-                  ) : formData.avatar ? (
-                    <img
-                      src={formData.avatar}
-                      alt="Profile Avatar"
-                      className="w-full h-full object-cover rounded-full"
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center">
-                      <Upload className="w-6 h-6 text-muted-foreground mb-1" />
-                      <span className="text-xs text-muted-foreground text-center">
-                        Toca para agregar foto
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Name Input */}
-            <div className="space-y-2">
-              <Label htmlFor="displayName">Your Name</Label>
-              <Input
-                id="displayName"
-                value={formData.displayName}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    displayName: e.target.value,
-                  }))
-                }
-                placeholder="Enter your full name"
-                required
-              />
-            </div>
-
-            {/* User Type Selection */}
-            <div className="space-y-4">
-              <Label>How will you use Pulse?</Label>
-              <RadioGroup
-                value={formData.userType}
-                onValueChange={(value) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    userType: value as UserType,
-                  }))
-                }
-                className="space-y-4"
-              >
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="organizer" id="organizer" />
-                  <Label htmlFor="organizer" className="cursor-pointer">
-                    <div className="font-medium">Organizer</div>
-                    <p className="text-sm text-muted-foreground">
-                      I want to create and manage activities
-                    </p>
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="collaborator" id="collaborator" />
-                  <Label htmlFor="collaborator" className="cursor-pointer">
-                    <div className="font-medium">Collaborator</div>
-                    <p className="text-sm text-muted-foreground">
-                      I want to help promote and support activities
-                    </p>
-                  </Label>
-                </div>
-              </RadioGroup>
-            </div>
-
-            <div className="flex justify-between">
-              {onCancel && (
-                <Button type="button" variant="outline" onClick={onCancel}>
-                  Cancel
-                </Button>
-              )}
-              <Button type="submit" className={onCancel ? '' : 'w-full'}>
-                Continue
-              </Button>
-            </div>
-          </form>
+          <ProfileSetupStep
+            formData={formData}
+            isUploading={isUploading}
+            onSubmit={handleStep1Submit}
+            onDisplayNameChange={(value) =>
+              setFormData((prev) => ({
+                ...prev,
+                displayName: value,
+              }))
+            }
+            onUserTypeChange={(value) =>
+              setFormData((prev) => ({
+                ...prev,
+                userType: value,
+              }))
+            }
+            onAvatarChange={handleImageUpload}
+            onCancel={onCancel}
+          />
         )}
 
         {/* Step 2A: Organizer Flow */}
         {currentStep === 2 && formData.userType === 'organizer' && (
-          <form onSubmit={handleOrganizerSubmit} className="space-y-6">
-            <div className="space-y-2">
-              <h2 className="text-xl font-semibold">
-                Tell us about your organization
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Provide details about your organization to help people discover
-                and connect with your activities.
-              </p>
-            </div>
-
-            <Separator />
-
-            <div className="space-y-6">
-              {/* Basic Information */}
-              <div className="space-y-4">
-                <h3 className="text-lg font-medium">Basic Information</h3>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="orgName">Organization Name *</Label>
-                    <Input
-                      id="orgName"
-                      value={formData.organizationName || ''}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          organizationName: e.target.value,
-                        }))
-                      }
-                      placeholder="e.g., Mountain Adventures Club"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="orgDescription">Description</Label>
-                    <Textarea
-                      id="orgDescription"
-                      value={formData.organizationDescription || ''}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          organizationDescription: e.target.value,
-                        }))
-                      }
-                      placeholder="Tell us about your organization..."
-                      rows={3}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="favoriteCategory">
-                      Favorite Activity Category
-                    </Label>
-                    <Select
-                      value={formData.favoriteCategoryId || ''}
-                      onValueChange={(value) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          favoriteCategoryId: value,
-                        }))
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a category" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categories?.categories?.map((category) => (
-                          <SelectItem key={category.id} value={category.id}>
-                            {category.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* Contact Information */}
-              <div className="space-y-4">
-                <h3 className="text-lg font-medium">Contact Information</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="orgPhone">Phone</Label>
-                    <Input
-                      id="orgPhone"
-                      value={formData.organizationPhone || ''}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          organizationPhone: e.target.value,
-                        }))
-                      }
-                      placeholder="+1234567890"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="orgEmail">Contact Email</Label>
-                    <Input
-                      id="orgEmail"
-                      type="email"
-                      value={formData.organizationEmail || ''}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          organizationEmail: e.target.value,
-                        }))
-                      }
-                      placeholder="contact@example.com"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="orgWebsite">Website</Label>
-                  <Input
-                    id="orgWebsite"
-                    value={formData.organizationWebsite || ''}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        organizationWebsite: e.target.value,
-                      }))
-                    }
-                    placeholder="https://example.com"
-                  />
-                </div>
-              </div>
-
-              <Separator />
-
-              {/* Social Media */}
-              <div className="space-y-4">
-                <h3 className="text-lg font-medium">Social Media</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="instagram">Instagram</Label>
-                    <Input
-                      id="instagram"
-                      value={formData.organizationSocialLinks?.instagram || ''}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          organizationSocialLinks: {
-                            ...prev.organizationSocialLinks,
-                            instagram: e.target.value,
-                          },
-                        }))
-                      }
-                      placeholder="https://instagram.com/yourorg"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="facebook">Facebook</Label>
-                    <Input
-                      id="facebook"
-                      value={formData.organizationSocialLinks?.facebook || ''}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          organizationSocialLinks: {
-                            ...prev.organizationSocialLinks,
-                            facebook: e.target.value,
-                          },
-                        }))
-                      }
-                      placeholder="https://facebook.com/yourorg"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex justify-between">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setCurrentStep(hasExistingProfile ? 2 : 1)}
-              >
-                Back
-              </Button>
-              <Button type="submit">Continue</Button>
-            </div>
-          </form>
+          <OrganizerSetupStep
+            formData={formData}
+            categories={categoryOptions}
+            onSubmit={handleOrganizerSubmit}
+            onBack={() => setCurrentStep(hasExistingProfile ? 2 : 1)}
+            onFormDataChange={setFormData}
+          />
         )}
-
         {/* Step 2B: Collaborator Flow */}
         {currentStep === 2 && formData.userType === 'collaborator' && (
-          <form onSubmit={handleCollaboratorSubmit} className="space-y-6">
-            <h2 className="text-xl font-semibold">
-              Find organizations to collaborate with
-            </h2>
-
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="searchOrg">Search for organizations</Label>
-                <Input
-                  id="searchOrg"
-                  value={formData.searchQuery || ''}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      searchQuery: e.target.value,
-                    }))
-                  }
-                  placeholder="Search by organization name or activity type..."
-                />
-                <p className="text-sm text-muted-foreground">
-                  This feature is coming soon! You can skip for now and explore
-                  organizations later.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex justify-between">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setCurrentStep(hasExistingProfile ? 2 : 1)}
-              >
-                Back
-              </Button>
-              <div className="space-x-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    setFormData((prev) => ({ ...prev, skipSearch: true }));
-                    setCurrentStep(3);
-                  }}
-                >
-                  Skip for now
-                </Button>
-                <Button type="submit">Continue</Button>
-              </div>
-            </div>
-          </form>
+          <CollaboratorSetupStep
+            formData={formData}
+            onSubmit={handleCollaboratorSubmit}
+            onBack={() => setCurrentStep(hasExistingProfile ? 2 : 1)}
+            onSkip={() => {
+              setFormData((prev) => ({ ...prev, skipSearch: true }));
+              setCurrentStep(3);
+            }}
+            onSearchChange={(value) =>
+              setFormData((prev) => ({ ...prev, searchQuery: value }))
+            }
+          />
         )}
-
         {/* Step 3: Completion */}
         {currentStep === 3 && (
           <div className="space-y-6">

@@ -4,6 +4,7 @@ import { ProfileController } from './presentation/controllers/profile.api.contro
 import { ProfileAdminController } from './presentation/controllers/profile.admin.controller';
 import { CreateProfileUseCase } from './application/use-cases/create-profile.use-case';
 import { FindProfileUseCase } from './application/use-cases/find-profile.use-case';
+import { UpdateProfileUseCase } from './application/use-cases/update-profile.use-case';
 import { GetUserProfilesUseCase } from './application/use-cases/get-user-profiles.use-case';
 import { ProfileRepositoryInterface } from './domain/interfaces/profile.repository-interface';
 import { ProfilePrismaRepository } from './infrastructure/persistence/prisma/repositories/profile-prisma.repository';
@@ -21,6 +22,7 @@ export class ProfileModule {
       providers: [
         CreateProfileUseCase,
         FindProfileUseCase,
+        UpdateProfileUseCase,
         GetUserProfilesUseCase,
         {
           provide: ProfileRepositoryInterface,
@@ -31,6 +33,7 @@ export class ProfileModule {
       ],
       exports: [
         FindProfileUseCase,
+        UpdateProfileUseCase,
         GetUserProfilesUseCase,
         ProfileRepositoryInterface,
         CreateProfileUseCase,

@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Put,
   Body,
   UseGuards,
   BadRequestException,
@@ -17,7 +18,9 @@ import {
 } from '@nestjs/swagger';
 import { CreateProfileUseCase } from '@/profile/application/use-cases/create-profile.use-case';
 import { FindProfileUseCase } from '@/profile/application/use-cases/find-profile.use-case';
+import { UpdateProfileUseCase } from '@/profile/application/use-cases/update-profile.use-case';
 import { CreateProfileDto } from '@/profile/presentation/dtos/create-profile.dto';
+import { UpdateProfileDto } from '@/profile/presentation/dtos/update-profile.dto';
 import { ProfileSerializer } from '@/profile/presentation/serializers/profile.serializer';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { Roles } from '@/auth/decorators/roles.decorator';
@@ -33,6 +36,7 @@ export class ProfileAdminController {
   constructor(
     private readonly createProfileUseCase: CreateProfileUseCase,
     private readonly findProfileUseCase: FindProfileUseCase,
+    private readonly updateProfileUseCase: UpdateProfileUseCase,
   ) {}
 
   @Post('organizer')
@@ -158,5 +162,49 @@ export class ProfileAdminController {
       UserProfileType.organizer,
       UserProfileType.admin,
     ]);
+  }
+
+  @Put(':id')
+  @ApiOperation({ summary: 'Update a profile by ID (Admin only)' })
+  @ApiBody({
+    type: UpdateProfileDto,
+    description: 'Profile update data',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Profile updated successfully',
+    type: ProfileSerializer,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Profile not found',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Valid admin token required',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - User is not an admin',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad Request - Invalid profile data',
+  })
+  async updateProfile(
+    @Param('id') profileId: string,
+    @Body() updateProfileDto: UpdateProfileDto,
+    @Req() req: Request & { user: RequestUser },
+  ) {
+    const user = req.user;
+
+    if (user.hasAdmin) {
+      return this.updateProfileUseCase.execute(profileId, updateProfileDto);
+    }
+
+    return this.updateProfileUseCase.execute(
+      user.profiles.organizer.id,
+      updateProfileDto,
+    );
   }
 }

@@ -16,6 +16,19 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
     });
   }
 
+  async update(
+    id: string,
+    data: Prisma.UserProfileUpdateInput,
+  ): Promise<UserProfile> {
+    return this.prisma.userProfile.update({
+      where: { id },
+      data,
+      include: {
+        user: true,
+      },
+    });
+  }
+
   async findById(id: string): Promise<UserProfile | null> {
     return this.prisma.userProfile.findUnique({
       where: { id },

@@ -133,7 +133,9 @@ export class OrganizationController {
   })
   async findMyOrganization(@Req() req) {
     const user = req.user as RequestUser;
-    return this.findOrganizationUseCase.findByOwnerId(user.id);
+    return this.findOrganizationUseCase.findByOwnerId(
+      user.profiles.organizer.id,
+    );
   }
 
   @Put(':id')
