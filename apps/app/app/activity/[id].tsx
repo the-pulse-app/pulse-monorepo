@@ -1,13 +1,11 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import {
   View,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   Image,
   TouchableOpacity,
   Dimensions,
-  Animated,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -33,15 +31,9 @@ export default function ActivityId() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const activityId = Array.isArray(params.id) ? params.id[0] : params.id;
-  const slideAnim = useRef(new Animated.Value(300)).current;
-  const opacityAnim = useRef(new Animated.Value(0)).current;
   const { session, showAuthPrompt } = useAuth();
 
-  const {
-    data: activityData,
-    isPending,
-    error,
-  } = useQuery({
+  const { data: activityData, isPending } = useQuery({
     queryKey: getActivityControllerFindActivityByIdQueryKey(activityId),
     queryFn: () => activityControllerFindActivityById(activityId),
   });
@@ -51,7 +43,7 @@ export default function ActivityId() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity
           onPress={() => router.back()}
@@ -84,9 +76,9 @@ export default function ActivityId() {
                 </Text>
                 <Text variant="label-medium" color="muted">
                   {activityData.startDate},{' '}
-                  {activityData?.location?.address?.split(',')[2] +
+                  {activityData?.location?.address?.split(',')[0] +
                     ',' +
-                    activityData?.location?.address?.split(',')[3] || ''}
+                    activityData?.location?.address?.split(',')[1] || ''}
                 </Text>
                 <Text variant="h2" color="brand">
                   {activityData.sellables && activityData.sellables.length > 0
@@ -162,13 +154,17 @@ export default function ActivityId() {
             }
 
             // Prepare checkout data
-            const formattedDate = new Date(activityData.startDate).toLocaleDateString('es-ES', {
+            const formattedDate = new Date(
+              activityData.startDate,
+            ).toLocaleDateString('es-ES', {
               day: 'numeric',
               month: 'long',
               year: 'numeric',
             });
 
-            const formattedTime = new Date(activityData.startDate).toLocaleTimeString('es-ES', {
+            const formattedTime = new Date(
+              activityData.startDate,
+            ).toLocaleTimeString('es-ES', {
               hour: '2-digit',
               minute: '2-digit',
             });
@@ -177,19 +173,24 @@ export default function ActivityId() {
               activityId: activityData.id,
               activityTitle: activityData.title || 'Sin título',
               activityBanner: activityData.banner || '',
-              activityLocation: activityData.location?.address || 'Sin ubicación',
+              activityLocation:
+                activityData.location?.address || 'Sin ubicación',
               activityDate: formattedDate,
               activityTime: formattedTime,
-              sellables: activityData.sellables?.map((sellable: any) => ({
-                id: sellable.id,
-                name: sellable.name,
-                description: sellable.description || '',
-                price: sellable.price,
-              })) || [],
+              sellables:
+                activityData.sellables?.map((sellable: any) => ({
+                  id: sellable.id,
+                  name: sellable.name,
+                  description: sellable.description || '',
+                  price: sellable.price,
+                })) || [],
             };
 
             // Store checkout data
-            await AsyncStorage.setItem('checkoutData', JSON.stringify(checkoutData));
+            await AsyncStorage.setItem(
+              'checkoutData',
+              JSON.stringify(checkoutData),
+            );
 
             // Navigate to checkout without URL params
             router.push('/checkout');
@@ -199,13 +200,13 @@ export default function ActivityId() {
           style={styles.ctaButton}
         />
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 function ActivityDetailsSkeleton() {
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.headerButton}>
           <View style={styles.skeletonHeaderIcon} />
@@ -249,7 +250,7 @@ function ActivityDetailsSkeleton() {
       <View style={styles.ctaContainer}>
         <View style={[styles.ctaButton, styles.skeletonCTAButton]} />
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -257,6 +258,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.neutral[1000],
+    paddingTop: spacing[14],
   },
   scrollView: {
     flex: 1,

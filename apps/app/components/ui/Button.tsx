@@ -63,7 +63,7 @@ export default function Button({
       activeOpacity={0.7}
     >
       <Text
-        variant={getTextVariant()}
+        variant={'button1'}
         color={variant === 'primary' ? 'primary' : 'inverse'}
         style={textStyle}
       >

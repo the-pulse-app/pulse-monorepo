@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   View,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -25,31 +25,32 @@ export default function Activities() {
   };
 
   const {
-    // data: myActivities = [],
+    data: myActivities = [],
     isLoading,
     error,
+    refetch,
+    isRefetching,
   } = useQuery({
     queryKey: getOrderControllerGetMyActivitiesQueryKey(),
     queryFn: () => orderControllerGetMyActivities(),
   });
 
-  const myActivites = [];
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.container}>
+      <View style={[styles.container, styles.centerContent]}>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={theme.colors.primary[400]} />
           <Text variant="body1" color="inverse" style={styles.loadingText}>
             Cargando tus aventuras...
           </Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (error) {
     return (
-      <SafeAreaView style={styles.container}>
+      <View style={[styles.container, styles.centerContent]}>
         <View style={styles.errorContainer}>
           <Text variant="h2" color="inverse" style={styles.errorTitle}>
             Error al cargar actividades
@@ -58,49 +59,53 @@ export default function Activities() {
             No se pudieron cargar tus actividades. Por favor intenta de nuevo.
           </Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Header */}
-        <View style={styles.header}>
-          <Text variant="h1" color="inverse" style={styles.title}>
-            Mis proximas aventuras
-          </Text>
-        </View>
+    <ScrollView
+      style={[styles.scrollView, styles.container]}
+      showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} />
+      }
+    >
+      {/* Header */}
+      <View style={styles.header}>
+        <Text variant="h1" color="inverse" style={styles.title}>
+          Mis proximas aventuras
+        </Text>
+      </View>
 
-        {/* Activities List*/}
-        <View style={styles.activitiesContainer}>
-          {myActivities?.length === 0 ? (
-            <View style={styles.emptyState}>
-              <Text variant="h2" color="inverse" style={styles.emptyTitle}>
-                No tienes aventuras registradas
-              </Text>
-              <Text variant="body1" color="inverse" style={styles.emptyText}>
-                Explora nuevas actividades y reserva tu próxima aventura
-              </Text>
-            </View>
-          ) : (
-            myActivities?.map((order: any) => (
-              <ActivityCard
-                key={order.activity.id}
-                activity={order.activity}
-                onPress={() => handleActivityPress(order.activity.id)}
-              />
-            ))
-          )}
-        </View>
+      {/* Activities List*/}
+      <View style={styles.activitiesContainer}>
+        {myActivities?.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Text variant="h2" color="inverse" style={styles.emptyTitle}>
+              No tienes aventuras registradas
+            </Text>
+            <Text variant="body1" color="inverse" style={styles.emptyText}>
+              Explora nuevas actividades y reserva tu próxima aventura
+            </Text>
+          </View>
+        ) : (
+          myActivities?.map((order: any) => (
+            <ActivityCard
+              key={order.activity.id}
+              activity={{
+                ...order.activity,
+                date: order.activity.startDate,
+              }}
+              onPress={() => handleActivityPress(order.activity.id)}
+            />
+          ))
+        )}
+      </View>
 
-        {/* Bottom padding for tab bar */}
-        <View style={styles.bottomPadding} />
-      </ScrollView>
-    </SafeAreaView>
+      {/* Bottom padding for tab bar */}
+      <View style={styles.bottomPadding} />
+    </ScrollView>
   );
 }
 
@@ -108,6 +113,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.neutral[1000],
+    paddingTop: spacing[14],
+  },
+  centerContent: {
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   scrollView: {
     flex: 1,

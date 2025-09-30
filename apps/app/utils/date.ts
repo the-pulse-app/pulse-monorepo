@@ -1,0 +1,81 @@
+const GMT3_TIMEZONE = 'America/Argentina/Buenos_Aires';
+
+export type DateInput = Date | string | number;
+
+const FORMAT_LOCALE = 'es-AR';
+
+function ensureDate(input: DateInput): Date {
+  const date = input instanceof Date ? new Date(input.getTime()) : new Date(input);
+  if (Number.isNaN(date.getTime())) {
+    throw new Error('Invalid date input provided to date util.');
+  }
+  return date;
+}
+
+function buildParts(date: Date) {
+  const formatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: GMT3_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+
+  const parts = formatter.formatToParts(date);
+  return parts.reduce<Record<string, string>>((acc, part) => {
+    if (part.type !== 'literal') {
+      acc[part.type] = part.value;
+    }
+    return acc;
+  }, {});
+}
+
+export function parseToGmt3(input: DateInput): Date {
+  const date = ensureDate(input);
+  const parts = buildParts(date);
+  const isoWithOffset = `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}-03:00`;
+  return new Date(isoWithOffset);
+}
+
+function formatWithOptions(input: DateInput, options: Intl.DateTimeFormatOptions): string {
+  const date = ensureDate(input);
+  return new Intl.DateTimeFormat(FORMAT_LOCALE, {
+    timeZone: GMT3_TIMEZONE,
+    ...options,
+  }).format(date);
+}
+
+export function formatDayNumber(input: DateInput): string {
+  return formatWithOptions(input, { day: 'numeric' });
+}
+
+export function formatMonthShort(input: DateInput): string {
+  return formatWithOptions(input, { month: 'short' });
+}
+
+export function formatDayMonthTime(input: DateInput): string {
+  return formatWithOptions(input, {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function formatISODateGmt3(input: DateInput): string {
+  const date = parseToGmt3(input);
+  return date.toISOString();
+}
+
+export const dateUtil = {
+  parseToGmt3,
+  formatDayNumber,
+  formatMonthShort,
+  formatDayMonthTime,
+  formatISODateGmt3,
+};
+
+export default dateUtil;

@@ -1,6 +1,11 @@
 import React from 'react';
 import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { spacing, colors, Text } from '../../design-system';
+import {
+  formatDayNumber,
+  formatMonthShort,
+  type DateInput,
+} from '../../utils/date';
 
 interface ActivityCardProps {
   activity: {
@@ -17,6 +22,7 @@ interface ActivityCardProps {
     offer?: string;
     timeLeft: string;
     banner: string;
+    date: DateInput;
   };
   onPress?: () => void;
 }
@@ -33,12 +39,12 @@ export default function ActivityCard({ activity, onPress }: ActivityCardProps) {
       {/* Activity Info Overlay */}
       <View style={styles.overlay}>
         <View style={styles.dateBadge}>
-          {/* <Text variant="h1" color="inverse" style={styles.dateDay}>
-            {activity.date.day}
+          <Text variant="h1" color="inverse" style={styles.dateDay}>
+            {formatDayNumber(activity.date)}
           </Text>
-          <Text variant="body2" color="inverse" style={styles.dateMonth}>
-            {activity.date.month}
-          </Text> */}
+          <Text variant="h2" color="inverse" style={styles.dateMonth}>
+            {formatMonthShort(activity.date)}
+          </Text>
         </View>
 
         <View style={styles.info}>
@@ -83,14 +89,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minWidth: 60,
   },
-  dateDay: {
-    fontSize: 24,
-    fontWeight: '700',
-    lineHeight: 28,
-  },
+  dateDay: {},
   dateMonth: {
-    fontSize: 12,
-    fontWeight: '600',
     opacity: 0.9,
     marginTop: -2,
   },
