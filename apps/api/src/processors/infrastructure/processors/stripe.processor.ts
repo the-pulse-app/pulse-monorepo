@@ -24,7 +24,11 @@ export class StripeProcessor implements PaymentProcessorInterface {
   private parsePayload(payload: PaymentPayload): OrderPaymentPayload {
     const candidate = payload as OrderPaymentPayload;
 
-    if (!candidate || !Array.isArray(candidate.items) || !candidate.items.length) {
+    if (
+      !candidate ||
+      !Array.isArray(candidate.items) ||
+      !candidate.items.length
+    ) {
       throw new Error('Stripe payment payload requires at least one item.');
     }
 

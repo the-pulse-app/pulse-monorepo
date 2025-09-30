@@ -12,6 +12,7 @@ import {
   UpdateActivityResponse,
   DeleteActivityResponse,
 } from '@/activity/application/types/activity.types';
+import { ActivityDuration } from '@/activity/domain/types/activity-duration.type';
 
 export class ActivitySerializer {
   static toResponseDto(activity: ActivityWithRelations): ActivityResponseDto {
@@ -36,6 +37,7 @@ export class ActivitySerializer {
         : null,
       startDate: activity.startDate,
       endDate: activity.endDate,
+      duration: activity.duration as ActivityDuration | null,
       requiresDocumentation: activity.requiresDocumentation,
       requiredItems: activity.requiredItems as string[] | null,
       includedItems: activity.includedItems as string[] | null,

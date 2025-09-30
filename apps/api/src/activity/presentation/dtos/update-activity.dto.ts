@@ -10,6 +10,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { LocationDto, LocationResponseDto } from './location.dto';
+import { ActivityDuration } from '@/activity/domain/types/activity-duration.type';
 
 export class UpdateActivityRequestDto {
   @ApiProperty({
@@ -161,6 +162,7 @@ export class UpdateActivityResponseDto {
       location: 'Central Park, New York',
       startDate: '2024-06-15T10:00:00.000Z',
       endDate: '2024-06-15T18:00:00.000Z',
+      duration: { value: 8, unit: 'hours' },
       requiresDocumentation: false,
       status: 'published',
       badge: 'featured',
@@ -178,6 +180,7 @@ export class UpdateActivityResponseDto {
     location: LocationResponseDto | null;
     startDate: Date;
     endDate: Date;
+    duration: ActivityDuration | null;
     requiresDocumentation: boolean;
     status: string;
     badge: string | null;

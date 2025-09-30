@@ -51,7 +51,8 @@ export class UpdateSellableUseCase {
     // Calculate the difference and adjust availableAmount
     if (data.quantity !== undefined) {
       const quantityDifference = data.quantity - existingSellable.quantity;
-      repositoryData.availableAmount = existingSellable.availableAmount + quantityDifference;
+      repositoryData.availableAmount =
+        existingSellable.availableAmount + quantityDifference;
 
       // Ensure availableAmount doesn't go below 0
       if (repositoryData.availableAmount < 0) {

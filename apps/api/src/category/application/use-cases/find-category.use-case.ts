@@ -6,7 +6,7 @@ import { CategoryRepositoryInterface } from '../../domain/interfaces/category.re
 export class FindCategoryUseCase {
   constructor(
     private readonly categoryRepository: CategoryRepositoryInterface,
-  ) { }
+  ) {}
 
   async execute(id: string): Promise<Category> {
     const category = await this.categoryRepository.findById(id);

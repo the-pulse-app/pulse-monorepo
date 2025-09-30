@@ -33,11 +33,3 @@ export interface ActivityUpdateValidationResult {
   canUpdate: boolean;
   reason?: string;
 }
-
-// Activity status enum for type safety
-export enum ActivityStatus {
-  DRAFT = 'draft',
-  PUBLISHED = 'published',
-  CANCELLED = 'cancelled',
-  COMPLETED = 'completed',
-}

@@ -10,7 +10,9 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { ActivityStatus } from '@prisma/client';
 import { LocationDto, LocationResponseDto } from './location.dto';
+import { ActivityDuration } from '@/activity/domain/types/activity-duration.type';
 
 export class CreateActivityRequestDto {
   @ApiProperty({
@@ -122,10 +124,10 @@ export class CreateActivityRequestDto {
   @ApiProperty({
     description: 'Activity status',
     example: 'draft',
-    enum: ['draft', 'published', 'cancelled', 'completed'],
+    enum: ['draft', 'paused', 'cancelled', 'active'],
   })
-  @IsEnum(['draft', 'published', 'cancelled', 'completed'], {
-    message: 'Status must be one of: draft, published, cancelled, completed',
+  @IsEnum(ActivityStatus, {
+    message: 'Status must be one of: draft, paused, cancelled, active',
   })
   @IsNotEmpty({ message: 'Status is required' })
   status: string;
@@ -165,6 +167,7 @@ export class CreateActivityResponseDto {
       location: 'Central Park, New York',
       startDate: '2024-06-15T10:00:00.000Z',
       endDate: '2024-06-15T18:00:00.000Z',
+      duration: { value: 8, unit: 'hours' },
       requiresDocumentation: false,
       status: 'draft',
       badge: 'featured',
@@ -182,6 +185,7 @@ export class CreateActivityResponseDto {
     location: LocationResponseDto | null;
     startDate: Date;
     endDate: Date;
+    duration: ActivityDuration | null;
     requiresDocumentation: boolean;
     status: string;
     badge: string | null;

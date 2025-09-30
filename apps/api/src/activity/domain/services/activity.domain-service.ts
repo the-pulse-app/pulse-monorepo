@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { Activity } from '@prisma/client';
+import { Activity, ActivityStatus } from '@prisma/client';
 import {
   ActivityValidationResult,
   ActivityUpdateValidationResult,
-  ActivityStatus,
 } from '@/activity/application/types/activity.types';
+import { ActivityDuration } from '@/activity/domain/types/activity-duration.type';
 
 @Injectable()
 export class ActivityDomainService {
@@ -63,10 +63,10 @@ export class ActivityDomainService {
     }
 
     // Cannot update completed activities
-    if (existingActivity.status === ActivityStatus.COMPLETED) {
+    if (existingActivity.status === ActivityStatus.cancelled) {
       return {
         canUpdate: false,
-        reason: 'Cannot update completed activities',
+        reason: 'Cannot update cancelled activities',
       };
     }
 
@@ -87,10 +87,10 @@ export class ActivityDomainService {
     }
 
     // Cannot delete completed activities
-    if (activity.status === ActivityStatus.COMPLETED) {
+    if (activity.status === ActivityStatus.active) {
       return {
         canCreate: false,
-        reason: 'Cannot delete completed activities',
+        reason: 'Cannot delete active activities',
       };
     }
 
@@ -112,7 +112,7 @@ export class ActivityDomainService {
   isUpcoming(activity: Activity): boolean {
     const now = new Date();
     return (
-      activity.startDate > now && activity.status === ActivityStatus.PUBLISHED
+      activity.startDate > now && activity.status === ActivityStatus.active
     );
   }
 
@@ -124,15 +124,32 @@ export class ActivityDomainService {
     return (
       activity.startDate <= now &&
       activity.endDate >= now &&
-      activity.status === ActivityStatus.PUBLISHED
+      activity.status === ActivityStatus.active
     );
   }
 
   /**
-   * Calculates activity duration in minutes
+   * Calculates a rounded duration between two dates using hours or days.
+   * Falls back to hours when the timespan is not an exact number of days.
    */
-  calculateDuration(activity: Activity): number {
-    const diffMs = activity.endDate.getTime() - activity.startDate.getTime();
-    return Math.floor(diffMs / (1000 * 60)); // Convert to minutes
+  calculateRoundedDuration(startDate: Date, endDate: Date): ActivityDuration {
+    const diffMs = endDate.getTime() - startDate.getTime();
+
+    if (diffMs <= 0) {
+      return { value: 0, unit: 'hours' };
+    }
+
+    const DAY_IN_MS = 1000 * 60 * 60 * 24;
+    if (diffMs % DAY_IN_MS === 0) {
+      return { value: diffMs / DAY_IN_MS, unit: 'days' };
+    }
+
+    const HOUR_IN_MS = 1000 * 60 * 60;
+    const roundedHours = Math.max(1, Math.round(diffMs / HOUR_IN_MS));
+
+    return {
+      value: roundedHours,
+      unit: 'hours',
+    };
   }
 }

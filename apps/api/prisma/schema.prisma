@@ -33,6 +33,13 @@ enum UserProfileStatus {
   pending
 }
 
+enum ActivityStatus {
+  draft
+  active
+  paused
+  cancelled
+}
+
 model AuthUser {
   id               String    @id @db.Uuid
   email            String    @unique
@@ -204,8 +211,9 @@ model Activity {
   banner                String?
   startDate             DateTime @map("start_date")
   endDate               DateTime @map("end_date")
+  duration              Json?
   requiresDocumentation Boolean  @default(false) @map("requires_documentation")
-  status                String
+  status                ActivityStatus @default(draft)
   badge                 String?
   requiredItems         Json?    @map("required_items")
   includedItems         Json?    @map("included_items")
@@ -224,6 +232,7 @@ model Activity {
 
   @@map("activities")
 }
+
 
 enum SellableType {
   access

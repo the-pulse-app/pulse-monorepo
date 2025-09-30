@@ -4,9 +4,8 @@ import {
   ActivityRepositoryInterface,
   ActivityWithRelations,
 } from '@/activity/domain/interfaces/activity.repository-interface';
-import { Prisma } from '@prisma/client';
+import { ActivityStatus, Prisma } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
-import { ActivityStatus } from '@/activity/application/types/activity.types';
 
 @Injectable()
 export class ActivityPrismaRepository implements ActivityRepositoryInterface {
@@ -67,7 +66,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
 
   findByStatus(status: string): Promise<ActivityWithRelations[]> {
     return this.prisma.activity.findMany({
-      where: { status },
+      where: { status: status as ActivityStatus },
       include: {
         organizer: true,
         category: true,

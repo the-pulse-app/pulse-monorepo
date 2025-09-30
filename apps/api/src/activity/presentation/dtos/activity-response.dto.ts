@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { LocationResponseDto } from './location.dto';
+import { ActivityDuration } from '@/activity/domain/types/activity-duration.type';
 
 export class ActivityResponseDto {
   @ApiProperty({
@@ -64,6 +65,13 @@ export class ActivityResponseDto {
     example: '2024-06-15T18:00:00.000Z',
   })
   endDate: Date;
+
+  @ApiProperty({
+    description: 'Rounded activity duration',
+    example: { value: 2, unit: 'days' },
+    required: false,
+  })
+  duration: ActivityDuration | null;
 
   @ApiProperty({
     description: 'Whether the activity requires documentation',

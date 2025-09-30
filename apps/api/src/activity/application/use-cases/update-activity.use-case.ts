@@ -18,11 +18,23 @@ export class UpdateActivityUseCase {
     // Check if activity exists
     const existingActivity = await this.activityRepository.findById(id);
 
+    const normalizedUpdatePayload: UpdateActivityRequestDto = {
+      ...updateActivityDto,
+    };
+
+    if (updateActivityDto.startDate) {
+      normalizedUpdatePayload.startDate = new Date(updateActivityDto.startDate);
+    }
+
+    if (updateActivityDto.endDate) {
+      normalizedUpdatePayload.endDate = new Date(updateActivityDto.endDate);
+    }
+
     // Validate activity update using domain service
     const { canUpdate, reason } =
       this.activityDomainService.validateActivityUpdate(
         existingActivity,
-        updateActivityDto,
+        normalizedUpdatePayload,
       );
 
     if (!canUpdate) {
@@ -33,33 +45,47 @@ export class UpdateActivityUseCase {
     }
 
     // Prepare update data
-    const updateData: any = { ...updateActivityDto };
+    const updateData: any = { ...normalizedUpdatePayload };
 
     // Handle category connection if provided
-    if (updateActivityDto.categoryId) {
-      updateData.category = { connect: { id: updateActivityDto.categoryId } };
+    if (normalizedUpdatePayload.categoryId) {
+      updateData.category = {
+        connect: { id: normalizedUpdatePayload.categoryId },
+      };
       delete updateData.categoryId;
     }
 
     // Handle location update if provided
-    if (updateActivityDto.location) {
+    if (normalizedUpdatePayload.location) {
       updateData.location = {
         upsert: {
           create: {
-            name: updateActivityDto.location.name,
-            address: updateActivityDto.location.address,
-            latitude: updateActivityDto.location.latitude,
-            longitude: updateActivityDto.location.longitude,
+            name: normalizedUpdatePayload.location.name,
+            address: normalizedUpdatePayload.location.address,
+            latitude: normalizedUpdatePayload.location.latitude,
+            longitude: normalizedUpdatePayload.location.longitude,
           },
           update: {
-            name: updateActivityDto.location.name,
-            address: updateActivityDto.location.address,
-            latitude: updateActivityDto.location.latitude,
-            longitude: updateActivityDto.location.longitude,
+            name: normalizedUpdatePayload.location.name,
+            address: normalizedUpdatePayload.location.address,
+            latitude: normalizedUpdatePayload.location.latitude,
+            longitude: normalizedUpdatePayload.location.longitude,
           },
         },
       };
       delete updateData.location;
+    }
+
+    const nextStartDate =
+      normalizedUpdatePayload.startDate ?? existingActivity?.startDate;
+    const nextEndDate =
+      normalizedUpdatePayload.endDate ?? existingActivity?.endDate;
+
+    if (nextStartDate && nextEndDate) {
+      updateData.duration = this.activityDomainService.calculateRoundedDuration(
+        nextStartDate,
+        nextEndDate,
+      );
     }
 
     // Update activity
