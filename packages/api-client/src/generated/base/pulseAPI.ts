@@ -41,6 +41,7 @@ import type {
   UpdateOrderRequestDto,
   UpdateOrderResponseDto,
   UpdateOrganizationDto,
+  UpdateProfileDto,
   UpdateSellableRequestDto,
   UpdateSellableResponseDto,
   UploadsControllerUploadImage200,
@@ -143,6 +144,21 @@ const profileAdminControllerGetProfileByUserId = (
  ) => {
       return client<ProfileSerializer>(
       {url: `/profiles-admin/${id}`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Update a profile by ID (Admin only)
+ */
+const profileAdminControllerUpdateProfile = (
+    id: string,
+    updateProfileDto: UpdateProfileDto,
+ ) => {
+      return client<ProfileSerializer>(
+      {url: `/profiles-admin/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateProfileDto
     },
       );
     }
@@ -642,7 +658,7 @@ const orderControllerFindOrder = (
       );
     }
   
-return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable,orderAdminControllerCreateOrder,orderAdminControllerFindAllOrders,orderAdminControllerFindOrder,orderAdminControllerUpdateOrder,orderAdminControllerDeleteOrder,orderAdminControllerFindOrdersByUserId,orderControllerCreateOrder,orderControllerGetMyOrders,orderControllerGetMyActivities,orderControllerFindOrder}};
+return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,profileAdminControllerUpdateProfile,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable,orderAdminControllerCreateOrder,orderAdminControllerFindAllOrders,orderAdminControllerFindOrder,orderAdminControllerUpdateOrder,orderAdminControllerDeleteOrder,orderAdminControllerFindOrdersByUserId,orderControllerCreateOrder,orderControllerGetMyOrders,orderControllerGetMyActivities,orderControllerFindOrder}};
 export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
 export type AppControllerSubscribeToWaitlistResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerSubscribeToWaitlist']>>>
 export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
@@ -651,6 +667,7 @@ export type ProfileAdminControllerCreateOrganizerResult = NonNullable<Awaited<Re
 export type ProfileAdminControllerCreateAdminResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerCreateAdmin']>>>
 export type ProfileAdminControllerGetMyProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerGetMyProfile']>>>
 export type ProfileAdminControllerGetProfileByUserIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerGetProfileByUserId']>>>
+export type ProfileAdminControllerUpdateProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerUpdateProfile']>>>
 export type OrganizationControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerCreate']>>>
 export type OrganizationControllerFindAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerFindAll']>>>
 export type OrganizationControllerFindOneResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerFindOne']>>>

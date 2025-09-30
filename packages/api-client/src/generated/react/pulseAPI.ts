@@ -56,6 +56,7 @@ import type {
   UpdateOrderRequestDto,
   UpdateOrderResponseDto,
   UpdateOrganizationDto,
+  UpdateProfileDto,
   UpdateSellableRequestDto,
   UpdateSellableResponseDto,
   UploadsControllerUploadImage200,
@@ -571,6 +572,71 @@ export function useProfileAdminControllerGetProfileByUserId<TData = Awaited<Retu
 
 
 
+/**
+ * @summary Update a profile by ID (Admin only)
+ */
+export const profileAdminControllerUpdateProfile = (
+    id: string,
+    updateProfileDto: UpdateProfileDto,
+ ) => {
+      
+      
+      return client<ProfileSerializer>(
+      {url: `/profiles-admin/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateProfileDto
+    },
+      );
+    }
+  
+
+
+export const getProfileAdminControllerUpdateProfileMutationOptions = <TError = null | null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileAdminControllerUpdateProfile>>, TError,{id: string;data: UpdateProfileDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof profileAdminControllerUpdateProfile>>, TError,{id: string;data: UpdateProfileDto}, TContext> => {
+
+const mutationKey = ['profileAdminControllerUpdateProfile'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof profileAdminControllerUpdateProfile>>, {id: string;data: UpdateProfileDto}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  profileAdminControllerUpdateProfile(id,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProfileAdminControllerUpdateProfileMutationResult = NonNullable<Awaited<ReturnType<typeof profileAdminControllerUpdateProfile>>>
+    export type ProfileAdminControllerUpdateProfileMutationBody = UpdateProfileDto
+    export type ProfileAdminControllerUpdateProfileMutationError = null | null | null | null
+
+    /**
+ * @summary Update a profile by ID (Admin only)
+ */
+export const useProfileAdminControllerUpdateProfile = <TError = null | null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileAdminControllerUpdateProfile>>, TError,{id: string;data: UpdateProfileDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof profileAdminControllerUpdateProfile>>,
+        TError,
+        {id: string;data: UpdateProfileDto},
+        TContext
+      > => {
+
+      const mutationOptions = getProfileAdminControllerUpdateProfileMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
 /**
  * @summary Create a new organization
  */

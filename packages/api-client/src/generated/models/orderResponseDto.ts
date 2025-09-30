@@ -4,7 +4,9 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { OrderResponseDtoPaymentUrl } from './orderResponseDtoPaymentUrl';
 import type { OrderItemResponseDto } from './orderItemResponseDto';
+import type { OrderResponseDtoActivity } from './orderResponseDtoActivity';
 
 export interface OrderResponseDto {
   /** Order ID */
@@ -25,10 +27,17 @@ export interface OrderResponseDto {
   status: string;
   /** Ambassador ID */
   ambassadorId?: string;
+  /**
+   * Checkout URL returned by the payment processor
+   * @nullable
+   */
+  paymentUrl?: OrderResponseDtoPaymentUrl;
   /** Creation date */
   createdAt: string;
   /** Update date */
   updatedAt: string;
   /** Order items */
   items?: OrderItemResponseDto[];
+  /** Activity */
+  activity: OrderResponseDtoActivity;
 }

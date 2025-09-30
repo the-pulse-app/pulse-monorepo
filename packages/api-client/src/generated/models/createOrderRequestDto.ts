@@ -4,6 +4,7 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { CreateOrderRequestDtoPaymentMethod } from './createOrderRequestDtoPaymentMethod';
 import type { OrderItemDto } from './orderItemDto';
 
 export interface CreateOrderRequestDto {
@@ -13,6 +14,8 @@ export interface CreateOrderRequestDto {
   service: number;
   /** Total order amount in cents */
   total: number;
+  /** Payment method to initiate the checkout flow */
+  paymentMethod?: CreateOrderRequestDtoPaymentMethod;
   /** Order date */
   date?: string;
   /** Array of sellable items with quantities */
