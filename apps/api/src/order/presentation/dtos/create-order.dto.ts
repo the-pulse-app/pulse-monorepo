@@ -8,9 +8,11 @@ import {
   IsArray,
   ValidateNested,
   Min,
+  IsEnum,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import type { Order } from '@prisma/client';
+import { PaymentMethod } from '@/processors/domain/types/payment-method.type';
 
 export class OrderItemDto {
   @ApiProperty({
@@ -59,6 +61,17 @@ export class CreateOrderRequestDto {
   @IsNumber()
   @Min(1)
   total: number;
+
+  @ApiProperty({
+    description: 'Payment method to initiate the checkout flow',
+    example: PaymentMethod.MERCADOPAGO,
+    enum: PaymentMethod,
+    required: false,
+    default: PaymentMethod.MERCADOPAGO,
+  })
+  @IsOptional()
+  @IsEnum(PaymentMethod)
+  paymentMethod?: PaymentMethod;
 
   @ApiProperty({
     description: 'Order date',

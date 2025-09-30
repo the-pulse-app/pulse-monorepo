@@ -124,6 +124,14 @@ export class OrderResponseDto {
   ambassadorId?: string;
 
   @ApiProperty({
+    description: 'Checkout URL returned by the payment processor',
+    example: 'https://checkout.mercadopago.com/123',
+    required: false,
+    nullable: true,
+  })
+  paymentUrl?: string | null;
+
+  @ApiProperty({
     description: 'Creation date',
     example: '2024-01-01T00:00:00Z',
   })

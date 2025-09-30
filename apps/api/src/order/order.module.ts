@@ -13,9 +13,16 @@ import { SellableModule } from '@/sellable/sellable.module';
 import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
+import { ProcessorsModule } from '@/processors/processors.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, SupabaseModule, SellableModule],
+  imports: [
+    PrismaModule,
+    AuthModule,
+    SupabaseModule,
+    SellableModule,
+    ProcessorsModule,
+  ],
   controllers: [OrderAdminController, OrderController],
   providers: [
     // Use Cases

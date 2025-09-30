@@ -42,6 +42,7 @@ export class OrderSerializer {
       status: order.status,
       date: order.date,
       ambassadorId: order.ambassadorId || undefined,
+      paymentUrl: order.paymentUrl || undefined,
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
       activity: order.activity,

@@ -29,6 +29,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         service: order.service!,
         total: order.total!,
         ambassadorId: order.ambassadorId,
+        paymentUrl: order.paymentUrl ?? null,
       },
     });
   }
@@ -54,6 +55,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
           service: order.service!,
           total: order.total!,
           ambassadorId: order.ambassadorId,
+          paymentUrl: order.paymentUrl ?? null,
         },
       });
 

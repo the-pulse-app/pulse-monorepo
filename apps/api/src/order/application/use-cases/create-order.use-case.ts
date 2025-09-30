@@ -6,6 +6,14 @@ import { SellableDomainService } from '@/sellable/domain/services/sellable.domai
 import { SellableRepositoryInterface } from '@/sellable/domain/interfaces/sellable.repository-interface';
 import { CreateOrderRequestDto } from '@/order/presentation/dtos/create-order.dto';
 import { CreateOrderResponse } from '@/order/application/types/order.types';
+import { PaymentProcessorsService } from '@/processors/application/services/payment-processors.service';
+import { PaymentMethod } from '@/processors/domain/types/payment-method.type';
+import {
+  OrderPaymentPayload,
+  PaymentItemPayload,
+} from '@/processors/domain/types/payment.types';
+import { CurrencyService } from '@/infrastructure/shared/currency.service';
+import { v4 as uuid } from 'uuid';
 
 @Injectable()
 export class CreateOrderUseCase {
@@ -14,13 +22,23 @@ export class CreateOrderUseCase {
     private readonly sellableDomainService: SellableDomainService,
     private readonly orderRepository: OrderRepositoryInterface,
     private readonly sellableRepository: SellableRepositoryInterface,
+    private readonly paymentProcessorsService: PaymentProcessorsService,
   ) {}
 
   async execute(
     createOrderDto: CreateOrderRequestDto & { userId: string },
   ): Promise<CreateOrderResponse> {
-    const { userId, subtotal, service, total, ambassadorId, items } =
-      createOrderDto;
+    const {
+      userId,
+      subtotal,
+      service,
+      total,
+      ambassadorId,
+      items,
+      paymentMethod,
+    } = createOrderDto;
+
+    const selectedMethod = paymentMethod ?? PaymentMethod.MERCADOPAGO;
 
     // Fetch sellables for validation
     const sellableIds = items.map((item) => item.sellableId);
@@ -36,13 +54,11 @@ export class CreateOrderUseCase {
       throw new BadRequestException(reason);
     }
 
-    // Verify the provided totals match the calculated totals for validation
     const calculation = this.orderDomainService.calculateOrderFromItems(
       items,
       sellables,
     );
 
-    // Validate that frontend calculations match backend calculations
     if (
       Math.abs(calculation.subtotal - subtotal) > 1 ||
       Math.abs(calculation.total - total) > 1
@@ -71,12 +87,55 @@ export class CreateOrderUseCase {
       throw new BadRequestException(orderReason || 'Order cannot be created');
     }
 
+    let checkoutUrl: string | undefined;
+    try {
+      const paymentItems: PaymentItemPayload[] = items.map((item) => {
+        const sellable = sellables.find((s) => s.id === item.sellableId);
+
+        return {
+          id: sellable!.id,
+          title: sellable!.name,
+          quantity: item.quantity,
+          unitPrice: CurrencyService.centsToDollars(Number(sellable!.price)),
+          currency: 'ARS',
+        };
+      });
+
+      const paymentPayload: OrderPaymentPayload = {
+        userId,
+        activityId,
+        subtotal,
+        service,
+        total,
+        ambassadorId,
+        items: paymentItems,
+        externalReference: uuid(),
+        currency: 'ARS',
+      };
+
+      const paymentResult = await this.paymentProcessorsService.payWith(
+        paymentPayload,
+        selectedMethod,
+      );
+      checkoutUrl = paymentResult.checkoutUrl;
+    } catch (error) {
+      console.error('Error initiating payment checkout:', error);
+      throw new BadRequestException('Unable to initiate payment checkout');
+    }
+
     // Save order with items (includes atomic stock updates)
     try {
       const savedOrder = await this.orderRepository.saveWithItems(
-        orderData,
+        {
+          ...orderData,
+          paymentUrl: checkoutUrl,
+        },
         items,
       );
+
+      if (checkoutUrl) {
+        savedOrder.paymentUrl = checkoutUrl;
+      }
 
       return {
         message: 'Order created successfully',
