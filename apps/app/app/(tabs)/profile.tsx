@@ -10,11 +10,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { Text, colors, spacing, borderRadius } from '../../design-system';
+import { useRouter } from 'expo-router';
 import { useAuth } from '../../contexts/AuthContext';
 import Onboarding from '../onboarding';
 
 export default function Profile() {
   const { session, userProfile, signOut } = useAuth();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const [showEditModal, setShowEditModal] = useState(false);
 
@@ -100,7 +102,10 @@ export default function Profile() {
             onPress={async () => {
               try {
                 await signOut();
-              } catch (error) {}
+                router.replace('/');
+              } catch {
+                /* ignore */
+              }
             }}
           >
             <Ionicons

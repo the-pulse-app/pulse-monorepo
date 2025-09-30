@@ -1,6 +1,6 @@
 import React from 'react';
-import { Auth } from '../components';
+import { EmailAuthScreen } from '../components';
 
 export default function SignIn() {
-  return <Auth />;
+  return <EmailAuthScreen />;
 }

@@ -13,5 +13,5 @@ export { default as WebLanding } from './layout/WebLanding';
 export { default as MobileLanding } from './layout/MobileLanding';
 
 // Auth components
-export { default as Auth } from './auth/Auth';
+export { default as EmailAuthScreen } from './auth/EmailAuthScreen';
 export { default as Account } from './auth/Account';

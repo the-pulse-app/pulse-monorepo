@@ -71,7 +71,7 @@ export default function Checkout() {
   // Create order mutation
   const createOrderMutation = useMutation({
     mutationFn: (orderRequest: any) => orderControllerCreateOrder(orderRequest),
-    onSuccess: (response: any) => {
+    onSuccess: async (response: any) => {
       setIsProcessingPayment(false);
 
       // Check if this is actually an error response (4xx)
@@ -89,13 +89,14 @@ export default function Checkout() {
         return;
       }
 
-      // Success case - handle external URL if provided
-      if (response.url) {
-        Linking.openURL(response.url);
+      if (response.order.paymentUrl) {
+        await Linking.openURL(response.order.paymentUrl).catch((err) => {
+          console.error('Failed to open payment URL:', err);
+          showError('No se pudo abrir el enlace de pago');
+        });
       }
 
       showSuccess('¡Orden creada exitosamente!');
-      // Navigate to feedback page with order ID for polling
       router.push(`/feedback?orderId=${response.order.id}`);
     },
     onError: (error) => {
@@ -301,27 +302,6 @@ export default function Checkout() {
             />
           </TouchableOpacity>
         </View>
-
-        {/* Event Details */}
-        {/* <View style={styles.eventSection}>
-          <ActivityCard
-            activity={{
-              id: checkoutData.activityId,
-              title: checkoutData.activityTitle,
-              location: {
-                address: checkoutData.activityLocation,
-                latitude: 0,
-                longitude: 0,
-              },
-              timeLeft: `${checkoutData.activityDate} - ${checkoutData.activityTime}`,
-              banner: checkoutData.activityBanner,
-              price: `$${selectedSellable.price}`,
-            }}
-            onPress={() => {
-              // Handle activity press if needed
-            }}
-          />
-        </View> */}
 
         {/* Selected Items Section */}
         <View style={styles.selectedItemsSection}>

@@ -1,0 +1,347 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  AppState,
+  StyleSheet,
+  View,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { colors, spacing, borderRadius, Text } from '../../design-system';
+import Button from '../ui/Button';
+import { Input } from '../ui/Input';
+import { supabase } from '../../lib/supabase';
+import { useAuth } from '../../contexts/AuthContext';
+
+const AUTH_MODES = {
+  signIn: 'sign-in',
+  signUp: 'sign-up',
+  reset: 'reset',
+} as const;
+
+type AuthMode = (typeof AUTH_MODES)[keyof typeof AUTH_MODES];
+
+interface FeedbackMessage {
+  tone: 'success' | 'error';
+  text: string;
+}
+
+const titles: Record<AuthMode, string> = {
+  'sign-in': 'Bienvenido de nuevo',
+  'sign-up': 'Crea tu cuenta',
+  reset: 'Restablece tu contraseña',
+};
+
+const subtitles: Record<AuthMode, string> = {
+  'sign-in': 'Accede a Pulse con tus credenciales',
+  'sign-up': 'Únete a Pulse en segundos',
+  reset: 'Te enviaremos un enlace para restablecerla',
+};
+
+export default function EmailAuthScreen() {
+  const router = useRouter();
+  const { signIn, signUp, resetPassword } = useAuth();
+
+  const [mode, setMode] = useState<AuthMode>(AUTH_MODES.signIn);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState<FeedbackMessage | null>(null);
+  const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(
+    null,
+  );
+
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        supabase.auth.startAutoRefresh();
+      } else {
+        supabase.auth.stopAutoRefresh();
+      }
+    });
+
+    supabase.auth.startAutoRefresh();
+
+    return () => {
+      supabase.auth.stopAutoRefresh();
+      listener.remove();
+    };
+  }, []);
+
+  const primaryActionLabel = useMemo(() => {
+    if (loading) {
+      if (mode === AUTH_MODES.reset) {
+        return 'Enviando enlace...';
+      }
+      return mode === AUTH_MODES.signUp ? 'Creando cuenta...' : 'Ingresando...';
+    }
+
+    if (mode === AUTH_MODES.reset) {
+      return 'Enviar enlace';
+    }
+
+    return mode === AUTH_MODES.signUp ? 'Crear cuenta' : 'Ingresar';
+  }, [loading, mode]);
+
+  const canSubmit = useMemo(() => {
+    if (!email.trim()) {
+      return false;
+    }
+
+    if (mode === AUTH_MODES.reset) {
+      return true;
+    }
+
+    return Boolean(password.trim());
+  }, [email, password, mode]);
+
+  const handleSuccessNavigation = () => {
+    setPassword('');
+    setFeedback(null);
+    router.replace('/');
+  };
+
+  const handleSubmit = async () => {
+    if (!canSubmit || loading) {
+      return;
+    }
+
+    setLoading(true);
+    setFeedback(null);
+
+    try {
+      if (mode === AUTH_MODES.reset) {
+        const { error } = await resetPassword(email.trim());
+        if (error) {
+          setFeedback({ tone: 'error', text: error.message });
+        } else {
+          setFeedback({
+            tone: 'success',
+            text: 'Te enviamos un enlace. Revisa tu correo para continuar.',
+          });
+          setMode(AUTH_MODES.signIn);
+        }
+        return;
+      }
+
+      const action = mode === AUTH_MODES.signUp ? signUp : signIn;
+      const { error } = await action(email.trim(), password.trim());
+
+      if (error) {
+        setFeedback({ tone: 'error', text: error.message });
+        return;
+      }
+
+      setFeedback({
+        tone: 'success',
+        text:
+          mode === AUTH_MODES.signUp
+            ? 'Cuenta creada con éxito. ¡Bienvenido a Pulse!'
+            : '¡Bienvenido de vuelta!',
+      });
+
+      handleSuccessNavigation();
+    } catch (error: any) {
+      const message =
+        error?.message ?? 'Ocurrió un problema inesperado. Intenta de nuevo.';
+      setFeedback({ tone: 'error', text: message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggleMode = (nextMode: AuthMode) => {
+    setMode(nextMode);
+    setFeedback(null);
+    if (nextMode !== AUTH_MODES.reset) {
+      setPassword('');
+    }
+  };
+
+  return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={styles.safeArea}
+    >
+      <View style={styles.inner}>
+        <View style={styles.header}>
+          <Text variant="h1" color="inverse" style={styles.title}>
+            {titles[mode]}
+          </Text>
+          <Text variant="body1" color="muted" style={styles.subtitle}>
+            {subtitles[mode]}
+          </Text>
+        </View>
+
+        <View style={styles.card}>
+          <View style={styles.fields}>
+            <Input
+              label="Correo electrónico"
+              value={email}
+              onChangeText={setEmail}
+              placeholder="nombre@ejemplo.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              onFocus={() => setFocusedField('email')}
+              onBlur={() => setFocusedField((current) =>
+                current === 'email' ? null : current,
+              )}
+              style={[
+                styles.input,
+                focusedField === 'email' && styles.inputFocused,
+              ]}
+              labelColor={colors.neutral[0]}
+              placeholderTextColor={colors.neutral[500]}
+            />
+
+            {mode !== AUTH_MODES.reset && (
+              <Input
+                label="Contraseña"
+                value={password}
+                onChangeText={setPassword}
+                placeholder="••••••••"
+                secureTextEntry
+                autoCapitalize="none"
+                onFocus={() => setFocusedField('password')}
+                onBlur={() => setFocusedField((current) =>
+                  current === 'password' ? null : current,
+                )}
+                style={[
+                  styles.input,
+                  focusedField === 'password' && styles.inputFocused,
+                ]}
+                labelColor={colors.neutral[0]}
+                placeholderTextColor={colors.neutral[500]}
+              />
+            )}
+          </View>
+
+          {feedback && (
+            <View
+              style={[
+                styles.feedback,
+                feedback.tone === 'error' && styles.error,
+              ]}
+            >
+              <Text
+                variant="body2"
+                color={feedback.tone === 'error' ? 'inverse' : 'success'}
+              >
+                {feedback.text}
+              </Text>
+            </View>
+          )}
+
+          <Button
+            title={primaryActionLabel}
+            disabled={!canSubmit || loading}
+            onPress={handleSubmit}
+            fullWidth
+            style={styles.primaryButton}
+          />
+
+          {mode !== AUTH_MODES.reset && (
+            <View style={styles.switchRow}>
+              <Text variant="body2" color="muted">
+                {mode === AUTH_MODES.signUp
+                  ? '¿Ya tienes una cuenta?'
+                  : '¿No tienes cuenta?'}
+              </Text>
+              <Button
+                title={mode === AUTH_MODES.signUp ? 'Ingresar' : 'Crear cuenta'}
+                variant="ghost"
+                onPress={() =>
+                  toggleMode(
+                    mode === AUTH_MODES.signUp
+                      ? AUTH_MODES.signIn
+                      : AUTH_MODES.signUp,
+                  )
+                }
+                disabled={loading}
+              />
+            </View>
+          )}
+
+          {mode !== AUTH_MODES.reset && (
+            <Button
+              title="¿Olvidaste tu contraseña?"
+              variant="ghost"
+              onPress={() => toggleMode(AUTH_MODES.reset)}
+              disabled={loading}
+              fullWidth
+            />
+          )}
+
+          {mode === AUTH_MODES.reset && (
+            <Button
+              title="Volver a iniciar sesión"
+              variant="ghost"
+              onPress={() => toggleMode(AUTH_MODES.signIn)}
+              disabled={loading}
+              style={styles.inlineButton}
+            />
+          )}
+        </View>
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.neutral[1000],
+  },
+  inner: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: spacing[6],
+  },
+  header: {
+    marginBottom: spacing[6],
+    gap: spacing[2],
+  },
+  title: {
+    textAlign: 'center',
+  },
+  subtitle: {
+    textAlign: 'center',
+  },
+  card: {
+    gap: spacing[5],
+  },
+  fields: {
+    gap: spacing[4],
+  },
+  input: {
+    backgroundColor: colors.neutral[1000],
+    borderColor: colors.neutral[1000],
+    borderWidth: 1,
+    color: colors.neutral[0],
+  },
+  inputFocused: {
+    borderColor: colors.primary[500],
+  },
+  feedback: {
+    backgroundColor: colors.success[900],
+    borderRadius: borderRadius.lg,
+    paddingVertical: spacing[3],
+    paddingHorizontal: spacing[4],
+  },
+  error: {
+    backgroundColor: colors.error[900],
+  },
+  primaryButton: {
+    marginTop: spacing[1],
+  },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing[2],
+  },
+  inlineButton: {
+    alignSelf: 'center',
+  },
+});

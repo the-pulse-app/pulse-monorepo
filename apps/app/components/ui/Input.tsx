@@ -6,13 +6,17 @@ import { colors, brandColors } from '../../design-system/tokens';
 interface InputProps extends TextInputProps {
   label?: string;
   error?: string;
+  labelColor?: string;
 }
 
-export function Input({ label, error, style, ...props }: InputProps) {
+export function Input({ label, error, style, labelColor, ...props }: InputProps) {
   return (
     <View style={styles.container}>
       {label && (
-        <Text variant="body" style={styles.label}>
+        <Text
+          variant="body"
+          style={[styles.label, labelColor ? { color: labelColor } : null]}
+        >
           {label}
         </Text>
       )}

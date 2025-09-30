@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 40,
-    paddingTop: 60,
+    paddingTop: 100,
     paddingBottom: 40,
   },
   // Loading State
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderRadius: 16,
     padding: spacing[5],
-    marginTop: spacing[6],
+    marginTop: spacing[2],
   },
   summaryTitle: {
     fontSize: 18,
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
   },
   actions: {
     paddingHorizontal: 40,
-    paddingBottom: 30,
+    paddingBottom: 10,
   },
   primaryButton: {
     marginBottom: spacing[3],
