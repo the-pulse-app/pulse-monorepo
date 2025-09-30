@@ -18,6 +18,8 @@ import {
   OrderResponseDto,
   OrderListResponseDto,
 } from '@/order/presentation/dtos/order-response.dto';
+import { ActivityOrdersResponseDto } from '@/order/presentation/dtos/order-activity-response.dto';
+import { OrderActivitySerializer } from '@/order/presentation/serializers/order-activity.serializer';
 import { OrderSerializer } from '@/order/presentation/serializers/order.serializer';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
@@ -77,15 +79,15 @@ export class OrderController {
   @ApiResponse({
     status: 200,
     description: 'Activities retrieved successfully',
-    type: [OrderResponseDto],
+    type: [ActivityOrdersResponseDto],
   })
   async getMyActivities(
     @CurrentUser() user: RequestUser,
-  ): Promise<OrderResponseDto[]> {
+  ): Promise<ActivityOrdersResponseDto[]> {
     const orders = await this.findOrderUseCase.findActivitiesByUserId(
       user.profiles.customer.id,
     );
-    return orders.map((order) => OrderSerializer.toResponseDto(order));
+    return OrderActivitySerializer.toActivityOrdersResponse(orders);
   }
 
   @Get(':id')

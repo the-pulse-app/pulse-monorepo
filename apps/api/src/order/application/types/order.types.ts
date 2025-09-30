@@ -1,4 +1,11 @@
-import { Activity, Order, OrderItem } from '@prisma/client';
+import {
+  Activity,
+  Category,
+  Location,
+  Order,
+  OrderItem,
+  Sellable,
+} from '@prisma/client';
 
 export interface CreateOrderResponse {
   message: string;
@@ -11,8 +18,11 @@ export interface UpdateOrderResponse {
 }
 
 export interface OrderWithItems extends Order {
-  items?: OrderItem[];
-  activity?: Activity;
+  items?: Array<OrderItem & { sellable?: Sellable | null }>;
+  activity?: Activity & {
+    category?: Category | null;
+    location?: Location | null;
+  };
 }
 
 export interface FindOrdersOptions {
