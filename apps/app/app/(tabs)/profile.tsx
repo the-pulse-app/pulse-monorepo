@@ -1,23 +1,13 @@
 import React, { useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  SafeAreaView,
-  TouchableOpacity,
-  Modal,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, StyleSheet, TouchableOpacity, Modal } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { Text, colors, spacing, borderRadius } from '../../design-system';
-import { useRouter } from 'expo-router';
 import { useAuth } from '../../contexts/AuthContext';
 import Onboarding from '../onboarding';
 
 export default function Profile() {
-  const { session, userProfile, signOut } = useAuth();
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const { userProfile } = useAuth();
   const [showEditModal, setShowEditModal] = useState(false);
 
   const handleEditPress = () => {
@@ -30,92 +20,111 @@ export default function Profile() {
 
   if (!userProfile) {
     return (
-      <SafeAreaView style={styles.container}>
+      <View style={styles.container}>
         <View style={styles.loadingContainer}>
           <Text variant="body1" color="muted" style={styles.loadingText}>
             Cargando información del perfil...
           </Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={[styles.content, { paddingTop: insets.top }]}>
+    <View style={styles.container}>
+      <View style={styles.content}>
         {/* Profile Header */}
         <View style={styles.profileHeader}>
-          {/* Profile Picture */}
-          <View style={styles.avatarContainer}>
-            {userProfile.avatar ? (
-              <Image
-                source={{ uri: userProfile.avatar }}
-                style={styles.avatar}
-              />
-            ) : (
-              <View style={styles.avatarPlaceholder}>
-                <Ionicons name="person" size={40} color={colors.neutral[400]} />
-              </View>
-            )}
-          </View>
-
-          {/* Profile Info */}
-          <View style={styles.profileInfo}>
-            <Text variant="h1" color="inverse" style={styles.name}>
-              {userProfile.name || 'Usuario'}
+          {/* Edit Button - Top Right */}
+          <TouchableOpacity style={styles.editButton} onPress={handleEditPress}>
+            <Text variant="body1" color="inverse" style={styles.editButtonText}>
+              EDITAR
             </Text>
+          </TouchableOpacity>
 
-            {/* Edit Button */}
-            <TouchableOpacity
-              style={styles.editButton}
-              onPress={handleEditPress}
-            >
-              <Text variant="body1" color="brand" style={styles.editButtonText}>
-                EDITAR
+          {/* Profile Content - Image Left, Name Right */}
+          <View style={styles.profileContent}>
+            {/* Profile Picture */}
+            <View style={styles.avatarContainer}>
+              {userProfile.avatar ? (
+                <Image
+                  source={{ uri: userProfile.avatar }}
+                  style={styles.avatar}
+                />
+              ) : (
+                <View style={styles.avatarPlaceholder}>
+                  <Ionicons
+                    name="person"
+                    size={40}
+                    color={colors.neutral[400]}
+                  />
+                </View>
+              )}
+            </View>
+
+            {/* Profile Info */}
+            <View style={styles.profileInfo}>
+              <Text variant="h1" color="inverse" style={styles.name}>
+                {userProfile.name || 'Pedro Gomez'}
               </Text>
-            </TouchableOpacity>
+            </View>
           </View>
         </View>
 
-        {/* Additional Profile Content */}
-        <View style={styles.profileContent}>
-          <Text variant="body1" color="muted" style={styles.email}>
-            {session?.user?.email}
-          </Text>
-
-          <View style={styles.typeContainer}>
-            <Text variant="caption" color="muted" style={styles.typeLabel}>
-              Tipo de perfil:
-            </Text>
-            <Text variant="body1" color="inverse" style={styles.typeValue}>
-              {userProfile.type === 'customer'
-                ? 'Participante'
-                : userProfile.type === 'ambassador'
-                  ? 'Embajador'
-                  : userProfile.type}
-            </Text>
-          </View>
-
-          {/* Logout Button */}
-          <TouchableOpacity
-            style={styles.logoutButton}
-            onPress={async () => {
-              try {
-                await signOut();
-                router.replace('/');
-              } catch {
-                /* ignore */
-              }
-            }}
-          >
+        {/* Menu Options */}
+        <View style={styles.menuContainer}>
+          <TouchableOpacity style={styles.menuItem}>
+            <View style={styles.menuItemLeft}>
+              <Ionicons
+                name="document-text-outline"
+                size={24}
+                color={colors.neutral[0]}
+              />
+              <Text variant="body1" color="inverse" style={styles.menuItemText}>
+                Datos Personales
+              </Text>
+            </View>
             <Ionicons
-              name="log-out-outline"
+              name="chevron-forward"
               size={20}
-              color={colors.error[500]}
+              color={colors.neutral[400]}
             />
-            <Text variant="body1" color="error" style={styles.logoutText}>
-              Cerrar Sesión
-            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.menuItem}>
+            <View style={styles.menuItemLeft}>
+              <Ionicons
+                name="notifications-outline"
+                size={24}
+                color={colors.neutral[0]}
+              />
+              <Text variant="body1" color="inverse" style={styles.menuItemText}>
+                Notificaciones
+              </Text>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={20}
+              color={colors.neutral[400]}
+            />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.menuItem}>
+            <View style={styles.menuItemLeft}>
+              <Ionicons
+                name="help-circle-outline"
+                size={24}
+                color={colors.neutral[0]}
+              />
+              <Text variant="body1" color="inverse" style={styles.menuItemText}>
+                Ayuda
+              </Text>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={20}
+              color={colors.neutral[400]}
+            />
           </TouchableOpacity>
         </View>
       </View>
@@ -133,7 +142,7 @@ export default function Profile() {
           onClose={handleCloseEdit}
         />
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -145,6 +154,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: spacing[6],
+    paddingTop: spacing[12], // Add top padding to replace SafeAreaView insets
   },
   loadingContainer: {
     flex: 1,
@@ -156,22 +166,47 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   profileHeader: {
+    paddingVertical: spacing[6],
+    paddingBottom: spacing[6],
+  },
+  editButton: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: colors.neutral[0],
+    borderRadius: borderRadius.full,
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[2],
+    zIndex: 1,
+  },
+  editButtonText: {
+    textAlign: 'center',
+    fontWeight: '600',
+    letterSpacing: 0.5,
+    color: colors.neutral[0],
+    fontSize: 12,
+  },
+  profileContent: {
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing[8],
+    gap: spacing[4],
+    marginTop: spacing[6],
   },
   avatarContainer: {
-    marginBottom: spacing[6],
+    // No margin needed since we're using flexDirection: 'row'
   },
   avatar: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: 100,
+    height: 100,
+    borderRadius: 50,
     backgroundColor: colors.neutral[800],
   },
   avatarPlaceholder: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: 100,
+    height: 100,
+    borderRadius: 50,
     backgroundColor: colors.neutral[800],
     justifyContent: 'center',
     alignItems: 'center',
@@ -179,62 +214,53 @@ const styles = StyleSheet.create({
     borderColor: colors.neutral[700],
   },
   profileInfo: {
-    alignItems: 'center',
-    gap: spacing[4],
+    flex: 1,
+    justifyContent: 'center',
   },
   name: {
-    textAlign: 'center',
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: 'bold',
+    color: colors.neutral[0],
   },
-  editButton: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: colors.primary[500],
+  badgeContainer: {
+    alignItems: 'center',
+    marginBottom: spacing[8],
+  },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.primary[500],
     borderRadius: borderRadius.full,
-    paddingHorizontal: spacing[6],
+    paddingHorizontal: spacing[4],
     paddingVertical: spacing[2],
-    minWidth: 100,
+    gap: spacing[2],
   },
-  editButtonText: {
-    textAlign: 'center',
+  badgeText: {
+    color: colors.neutral[1000],
     fontWeight: '600',
-    letterSpacing: 0.5,
+    fontSize: 14,
   },
-  profileContent: {
+  menuContainer: {
+    gap: spacing[1],
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.neutral[900],
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: spacing[5],
+    paddingVertical: spacing[4],
+    marginBottom: spacing[2],
+  },
+  menuItemLeft: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[4],
   },
-  email: {
-    textAlign: 'center',
-  },
-  typeContainer: {
-    alignItems: 'center',
-    gap: spacing[1],
-  },
-  typeLabel: {
-    textAlign: 'center',
-  },
-  typeValue: {
-    textAlign: 'center',
+  menuItemText: {
+    fontSize: 16,
     fontWeight: '500',
-  },
-  logoutButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing[2],
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: colors.error[500],
-    borderRadius: borderRadius.lg,
-    paddingHorizontal: spacing[6],
-    paddingVertical: spacing[3],
-    marginTop: spacing[6],
-    minWidth: 140,
-  },
-  logoutText: {
-    fontWeight: '600',
-    color: colors.error[500],
+    color: colors.neutral[0],
   },
 });

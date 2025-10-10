@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  useProfileAdminControllerCreateOrganizer,
   useProfileAdminControllerGetMyProfile,
-  useProfileControllerCreate,
   useOrganizationControllerCreate,
   useOrganizationControllerFindMyOrganization,
   useOrganizationControllerUpdate,
@@ -16,10 +14,7 @@ import { ImageCropper, type FileWithPreview } from '@/components/ui/image-crop';
 import { ProfileSetupStep } from '@/components/onboarding/ProfileSetupStep';
 import { OrganizerSetupStep } from '@/components/onboarding/OrganizerSetupStep';
 import { useAuth } from '@/contexts/AuthContext';
-import type {
-  OnboardingFormData,
-  UserType,
-} from '@/components/onboarding/types';
+import type { OnboardingFormData } from '@/components/onboarding/types';
 
 interface StatusMessage {
   type: 'success' | 'error';
@@ -32,6 +27,7 @@ const DEFAULT_FORM_DATA: OnboardingFormData = {
   displayName: '',
   avatar: '',
   organizationName: '',
+  organizationAvatar: '',
   organizationPhone: '',
   organizationEmail: '',
   organizationWebsite: '',
@@ -70,7 +66,6 @@ const parseErrorMessage = (error: unknown): string => {
 
 export function Settings() {
   const { user } = useAuth();
-  console.log('🚀 ~ Settings ~ user:', user);
 
   const [formData, setFormData] =
     useState<OnboardingFormData>(DEFAULT_FORM_DATA);
@@ -84,10 +79,14 @@ export function Settings() {
   const [isOrganizationSubmitting, setIsOrganizationSubmitting] =
     useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isOrgUploading, setIsOrgUploading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<FileWithPreview | null>(
     null,
   );
+  const [selectedOrgFile, setSelectedOrgFile] =
+    useState<FileWithPreview | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [orgDialogOpen, setOrgDialogOpen] = useState(false);
 
   const profilePrefilledRef = useRef(false);
   const organizationPrefilledRef = useRef(false);
@@ -97,6 +96,7 @@ export function Settings() {
   const categoriesQuery = useCategoryControllerFindAllCategories();
 
   const updateOrganizerProfile = useProfileAdminControllerUpdateProfile();
+  const createOrganization = useOrganizationControllerCreate();
   const updateOrganization = useOrganizationControllerUpdate();
   const uploadImageMutation = useUploadsControllerUploadImage();
 
@@ -111,10 +111,7 @@ export function Settings() {
     setFormData((prev) => ({
       ...prev,
       displayName: profile.name || prev.displayName,
-      userType:
-        (profile.type === 'customer'
-          ? 'collaborator'
-          : (profile.type as UserType)) || prev.userType,
+      userType: 'organizer',
     }));
   }, [profileQuery.data]);
 
@@ -133,6 +130,7 @@ export function Settings() {
     setFormData((prev) => ({
       ...prev,
       organizationName: organization.name || prev.organizationName,
+      organizationAvatar: organization.avatar || prev.organizationAvatar,
       organizationPhone: organization.phone || prev.organizationPhone,
       organizationEmail: organization.contactEmail || prev.organizationEmail,
       organizationWebsite: organization.website || prev.organizationWebsite,
@@ -221,6 +219,68 @@ export function Settings() {
     }
   };
 
+  const handleOrganizationAvatarUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setOrganizationStatus({
+        type: 'error',
+        title: 'Archivo muy grande',
+        message: 'El archivo supera el límite de 5MB.',
+      });
+      return;
+    }
+
+    const preview = URL.createObjectURL(file);
+    const fileWithPreview = Object.assign(file, {
+      preview,
+    }) as FileWithPreview;
+
+    setSelectedOrgFile(fileWithPreview);
+    setOrgDialogOpen(true);
+  };
+
+  const handleOrganizationImageCrop = async (croppedImageUrl: string) => {
+    try {
+      setIsOrgUploading(true);
+      setOrgDialogOpen(false);
+
+      const response = await fetch(croppedImageUrl);
+      const blob = await response.blob();
+      const file = new File([blob], 'organization-avatar.jpg', {
+        type: blob.type,
+      });
+
+      const uploadResult = await uploadImageMutation.mutateAsync({
+        data: { file },
+      });
+
+      setFormData((prev) => ({
+        ...prev,
+        organizationAvatar: uploadResult.publicUrl || croppedImageUrl,
+      }));
+
+      if (selectedOrgFile) {
+        URL.revokeObjectURL(selectedOrgFile.preview);
+      }
+      setSelectedOrgFile(null);
+    } catch {
+      setOrganizationStatus({
+        type: 'error',
+        title: 'Error al subir',
+        message: 'No se pudo guardar la imagen. Intenta nuevamente.',
+      });
+    } finally {
+      setIsOrgUploading(false);
+    }
+  };
+
   const handleProfileSubmit = async (
     event: React.FormEvent<HTMLFormElement>,
   ) => {
@@ -248,23 +308,13 @@ export function Settings() {
     try {
       setIsProfileSubmitting(true);
 
-      if (formData.userType === 'collaborator') {
-        await updateOrganizerProfile.mutateAsync({
-          data: {
-            name: formData.displayName.trim(),
-            id: user.id,
-            type: 'customer',
-          },
-        });
-      } else {
-        await updateOrganizerProfile.mutateAsync({
-          data: {
-            id: user.id,
-            name: formData.displayName.trim(),
-            type: 'organizer',
-          },
-        });
-      }
+      await updateOrganizerProfile.mutateAsync({
+        id: user.id,
+        data: {
+          name: formData.displayName.trim(),
+          avatar: formData.avatar || undefined,
+        },
+      });
 
       await profileQuery.refetch();
 
@@ -318,6 +368,7 @@ export function Settings() {
 
       const payload = {
         name: formData.organizationName.trim(),
+        avatar: formData.organizationAvatar?.trim() || undefined,
         phone: formData.organizationPhone?.trim() || undefined,
         contactEmail: formData.organizationEmail?.trim() || undefined,
         website: formData.organizationWebsite?.trim() || undefined,
@@ -417,7 +468,6 @@ export function Settings() {
           </CardContent>
         </Card>
       </section>
-
       <section
         id="organization-settings"
         className="space-y-4 scroll-mt-24"
@@ -450,6 +500,8 @@ export function Settings() {
               categories={categoryOptions}
               onSubmit={handleOrganizationSubmit}
               onFormDataChange={setFormData}
+              onAvatarChange={handleOrganizationAvatarUpload}
+              isUploading={isOrgUploading}
               submitLabel={
                 isOrganizationSubmitting
                   ? 'Guardando...'
@@ -461,7 +513,6 @@ export function Settings() {
           </CardContent>
         </Card>
       </section>
-
       {selectedFile && (
         <ImageCropper
           selectedFile={selectedFile}
@@ -469,6 +520,16 @@ export function Settings() {
           setDialogOpen={setDialogOpen}
           setSelectedFile={setSelectedFile}
           onCrop={handleImageCrop}
+          aspect={1}
+        />
+      )}
+      {selectedOrgFile && (
+        <ImageCropper
+          selectedFile={selectedOrgFile}
+          dialogOpen={orgDialogOpen}
+          setDialogOpen={setOrgDialogOpen}
+          setSelectedFile={setSelectedOrgFile}
+          onCrop={handleOrganizationImageCrop}
           aspect={1}
         />
       )}

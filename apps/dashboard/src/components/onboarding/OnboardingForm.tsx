@@ -58,6 +58,7 @@ export function OnboardingForm({
     displayName: '',
     avatar: '',
     organizationName: '',
+    organizationAvatar: '',
     organizationPhone: '',
     organizationEmail: '',
     organizationWebsite: '',
@@ -340,6 +341,7 @@ export function OnboardingForm({
           await createOrganization({
             data: {
               name: formData.organizationName,
+              avatar: formData.organizationAvatar?.trim() || undefined,
               phone: formData.organizationPhone?.trim() || undefined,
               contactEmail: formData.organizationEmail?.trim() || undefined,
               website: formData.organizationWebsite?.trim() || undefined,

@@ -5,5 +5,6 @@ export {
   formatDayNumber,
   formatMonthShort,
   formatDayMonthTime,
+  formatTimeDayMonthLong,
   formatISODateGmt3,
 } from "./date";

@@ -145,8 +145,7 @@ export default function Home() {
                     latitude: 0,
                     longitude: 0,
                   },
-                  price: 'Free',
-                  duration: '1 día',
+
                   timeLeft:
                     new Date(activity.date) > new Date()
                       ? `${Math.ceil((new Date(activity.date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} días`

@@ -36,12 +36,12 @@ export default function HeroCard({ event, onPress }: HeroCardProps) {
         style={styles.image}
         resizeMode="cover"
       />
-      <View style={styles.timeTag}>
+      {/* <View style={styles.timeTag}>
         <Ionicons name="time-outline" size={14} color={colors.primary[500]} />
         <Text variant="caption" color="primary" style={styles.timeText}>
           {event.timeLeft}
         </Text>
-      </View>
+      </View> */}
       <View style={styles.overlay}>
         <View style={styles.info}>
           <View style={styles.left}>
@@ -54,14 +54,14 @@ export default function HeroCard({ event, onPress }: HeroCardProps) {
                 event.location.address?.split(',')[3] || ''}
             </Text>
           </View>
-          <View style={styles.right}>
+          {/* <View style={styles.right}>
             <Text variant="h2" color="inverse" style={styles.price}>
               ${event.price || 0}
             </Text>
             <Text variant="body1" color="inverse" style={styles.duration}>
               {event.duration}
             </Text>
-          </View>
+          </View> */}
         </View>
       </View>
     </TouchableOpacity>

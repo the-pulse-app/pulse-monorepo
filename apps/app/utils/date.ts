@@ -5,7 +5,8 @@ export type DateInput = Date | string | number;
 const FORMAT_LOCALE = 'es-AR';
 
 function ensureDate(input: DateInput): Date {
-  const date = input instanceof Date ? new Date(input.getTime()) : new Date(input);
+  const date =
+    input instanceof Date ? new Date(input.getTime()) : new Date(input);
   if (Number.isNaN(date.getTime())) {
     throw new Error('Invalid date input provided to date util.');
   }
@@ -40,7 +41,10 @@ export function parseToGmt3(input: DateInput): Date {
   return new Date(isoWithOffset);
 }
 
-function formatWithOptions(input: DateInput, options: Intl.DateTimeFormatOptions): string {
+function formatWithOptions(
+  input: DateInput,
+  options: Intl.DateTimeFormatOptions,
+): string {
   const date = ensureDate(input);
   return new Intl.DateTimeFormat(FORMAT_LOCALE, {
     timeZone: GMT3_TIMEZONE,
@@ -65,6 +69,31 @@ export function formatDayMonthTime(input: DateInput): string {
   });
 }
 
+export function formatTimeDayMonthLong(input: DateInput): string {
+  const date = parseToGmt3(input);
+
+  const time = new Intl.DateTimeFormat(FORMAT_LOCALE, {
+    timeZone: GMT3_TIMEZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date);
+
+  const dayMonth = new Intl.DateTimeFormat(FORMAT_LOCALE, {
+    timeZone: GMT3_TIMEZONE,
+    day: 'numeric',
+    month: 'long',
+  }).format(date);
+
+  const [dayPart, monthPart] = dayMonth.split(' de ');
+  const formattedDayMonth =
+    monthPart !== undefined
+      ? `${dayPart} de ${monthPart.charAt(0).toUpperCase()}${monthPart.slice(1)}`
+      : dayMonth;
+
+  return `${time}, ${formattedDayMonth}`;
+}
+
 export function formatISODateGmt3(input: DateInput): string {
   const date = parseToGmt3(input);
   return date.toISOString();
@@ -75,6 +104,7 @@ export const dateUtil = {
   formatDayNumber,
   formatMonthShort,
   formatDayMonthTime,
+  formatTimeDayMonthLong,
   formatISODateGmt3,
 };
 

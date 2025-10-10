@@ -1,9 +1,12 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { useRef } from 'react';
+import { Upload } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
 import { Separator } from '../ui/separator';
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import {
   Select,
   SelectContent,
@@ -19,6 +22,8 @@ interface OrganizerSetupStepProps {
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   onBack?: () => void;
   onFormDataChange: Dispatch<SetStateAction<OnboardingFormData>>;
+  onAvatarChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  isUploading?: boolean;
   title?: string;
   description?: string;
   submitLabel?: string;
@@ -30,10 +35,13 @@ export function OrganizerSetupStep({
   onSubmit,
   onBack,
   onFormDataChange,
+  onAvatarChange,
+  isUploading = false,
   title,
   description,
   submitLabel = 'Continue',
 }: OrganizerSetupStepProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <div className="space-y-2">
@@ -68,6 +76,47 @@ export function OrganizerSetupStep({
               />
             </div>
 
+            {onAvatarChange && (
+              <div className="space-y-2">
+                <Label>Organization Logo</Label>
+                <div className="flex items-center gap-4">
+                  <Avatar className="h-16 w-16">
+                    <AvatarImage
+                      src={formData.organizationAvatar}
+                      alt="Organization logo"
+                    />
+                    <AvatarFallback className="text-lg">
+                      {formData.organizationName?.charAt(0)?.toUpperCase() ||
+                        'O'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex flex-col gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={isUploading}
+                      className="flex items-center gap-2"
+                    >
+                      <Upload className="h-4 w-4" />
+                      {isUploading ? 'Uploading...' : 'Upload Logo'}
+                    </Button>
+                    <p className="text-xs text-muted-foreground">
+                      JPG, PNG up to 5MB
+                    </p>
+                  </div>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={onAvatarChange}
+                    className="hidden"
+                  />
+                </div>
+              </div>
+            )}
+
             <div className="space-y-2">
               <Label htmlFor="orgDescription">Description</Label>
               <Textarea
@@ -85,7 +134,9 @@ export function OrganizerSetupStep({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="favoriteCategory">Favorite Activity Category</Label>
+              <Label htmlFor="favoriteCategory">
+                Favorite Activity Category
+              </Label>
               <Select
                 value={formData.favoriteCategoryId || ''}
                 onValueChange={(value) =>

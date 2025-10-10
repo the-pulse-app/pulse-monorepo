@@ -6,7 +6,10 @@ import {
   Image,
   TouchableOpacity,
   Dimensions,
+  Linking,
+  Platform,
 } from 'react-native';
+import type { Region } from 'react-native-maps';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -24,6 +27,7 @@ import {
   getActivityControllerFindActivityByIdQueryKey,
 } from '@pulse/api-client/react';
 import { useQuery } from '@tanstack/react-query';
+import { formatTimeDayMonthLong } from '../../utils';
 
 const { height } = Dimensions.get('window');
 
@@ -41,6 +45,116 @@ export default function ActivityId() {
   if (isPending || !activityData) {
     return <ActivityDetailsSkeleton />;
   }
+
+  let formattedStartDate = '';
+  if (activityData.startDate) {
+    try {
+      formattedStartDate = formatTimeDayMonthLong(activityData.startDate);
+    } catch (error) {
+      console.warn('Failed to format activity start date', error);
+    }
+  }
+
+  const formattedLocation = activityData?.location?.address;
+
+  const eventDetails = [formattedStartDate, formattedLocation]
+    .filter(Boolean)
+    .join(', ');
+
+  const latitude = activityData.location?.latitude;
+  const longitude = activityData.location?.longitude;
+
+  const hasValidCoordinates =
+    typeof latitude === 'number' &&
+    !Number.isNaN(latitude) &&
+    typeof longitude === 'number' &&
+    !Number.isNaN(longitude);
+
+  const coordinateLatitude = hasValidCoordinates ? (latitude as number) : null;
+  const coordinateLongitude = hasValidCoordinates
+    ? (longitude as number)
+    : null;
+
+  const mapRegion = React.useMemo<Region | null>(() => {
+    if (coordinateLatitude === null || coordinateLongitude === null) {
+      return null;
+    }
+
+    return {
+      latitude: coordinateLatitude,
+      longitude: coordinateLongitude,
+      latitudeDelta: 0.01,
+      longitudeDelta: 0.01,
+    };
+  }, [coordinateLatitude, coordinateLongitude]);
+
+  const staticMapPreviewUrl = React.useMemo(() => {
+    if (coordinateLatitude === null || coordinateLongitude === null) {
+      return null;
+    }
+
+    const lat = coordinateLatitude.toFixed(6);
+    const lon = coordinateLongitude.toFixed(6);
+    const params = `center=${lat},${lon}&zoom=15&size=600x300&maptype=mapnik&markers=${lat},${lon},lightblue1`;
+
+    return `https://staticmap.openstreetmap.de/staticmap.php?${params}`;
+  }, [coordinateLatitude, coordinateLongitude]);
+
+  const mapsModule = React.useMemo(() => {
+    if (Platform.OS === 'web') {
+      return null;
+    }
+
+    return require('react-native-maps') as typeof import('react-native-maps');
+  }, []);
+
+  const MapViewComponent = mapsModule?.default as
+    | React.ComponentType<any>
+    | undefined;
+  const MarkerComponent = mapsModule?.Marker as
+    | React.ComponentType<any>
+    | undefined;
+
+  const heroImageSource =
+    typeof activityData.banner === 'string' && activityData.banner.length > 0
+      ? { uri: activityData.banner as string }
+      : undefined;
+
+  const hasMapPreviewContent =
+    (Platform.OS === 'web' && Boolean(staticMapPreviewUrl)) ||
+    (Platform.OS !== 'web' && MapViewComponent && MarkerComponent);
+
+  const handleOpenInMaps = React.useCallback(() => {
+    if (
+      typeof latitude !== 'number' ||
+      Number.isNaN(latitude) ||
+      typeof longitude !== 'number' ||
+      Number.isNaN(longitude)
+    ) {
+      return;
+    }
+
+    const lat = latitude.toFixed(6);
+    const lon = longitude.toFixed(6);
+    const labelRaw =
+      activityData.location?.address || activityData.title || 'Ubicación';
+    const iosLabel = encodeURIComponent(labelRaw);
+    const androidLabel = encodeURIComponent(`${lat},${lon} (${labelRaw})`);
+
+    const iosUrl = `maps://app?ll=${lat},${lon}&q=${iosLabel}`;
+    const androidUrl = `geo:${lat},${lon}?q=${androidLabel}`;
+    const webUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+
+    const targetUrl =
+      Platform.select({ ios: iosUrl, android: androidUrl, default: webUrl }) ||
+      webUrl;
+
+    Linking.openURL(targetUrl).catch(() => {
+      Linking.openURL(webUrl).catch((error) => {
+        console.warn('Failed to open map URL', error);
+      });
+    });
+  }, [activityData.location?.address, activityData.title, latitude, longitude]);
 
   return (
     <View style={styles.container}>
@@ -61,11 +175,15 @@ export default function ActivityId() {
       >
         {/* Hero Image */}
         <View style={styles.heroContainer}>
-          <Image
-            source={{ uri: activityData.banner || '' }}
-            style={styles.heroImage}
-            resizeMode="cover"
-          />
+          {heroImageSource ? (
+            <Image
+              source={heroImageSource}
+              style={styles.heroImage}
+              resizeMode="cover"
+            />
+          ) : (
+            <View style={[styles.heroImage, styles.heroImagePlaceholder]} />
+          )}
 
           {/* Event Info Card Overlay */}
           <View style={styles.eventCard}>
@@ -75,10 +193,7 @@ export default function ActivityId() {
                   {activityData.title}
                 </Text>
                 <Text variant="label-medium" color="muted">
-                  {activityData.startDate},{' '}
-                  {activityData?.location?.address?.split(',')[0] +
-                    ',' +
-                    activityData?.location?.address?.split(',')[1] || ''}
+                  {eventDetails}
                 </Text>
                 <Text variant="h2" color="brand">
                   {activityData.sellables && activityData.sellables.length > 0
@@ -86,7 +201,6 @@ export default function ActivityId() {
                     : 'N/A'}
                 </Text>
               </View>
-              <View style={styles.eventRight}></View>
             </View>
           </View>
         </View>
@@ -141,6 +255,72 @@ export default function ActivityId() {
         </View>
 
         <View style={styles.bottomSpacing} />
+
+        {mapRegion && hasMapPreviewContent ? (
+          <View style={styles.mapSection}>
+            <Text variant="h2" color="inverse" style={styles.sectionTitle}>
+              Ubicación
+            </Text>
+
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={handleOpenInMaps}
+              style={styles.mapPreview}
+            >
+              {Platform.OS === 'web'
+                ? staticMapPreviewUrl && (
+                    <Image
+                      source={{ uri: staticMapPreviewUrl }}
+                      style={styles.mapImage}
+                      resizeMode="cover"
+                    />
+                  )
+                : MapViewComponent &&
+                  MarkerComponent && (
+                    <MapViewComponent
+                      pointerEvents="none"
+                      style={styles.map}
+                      initialRegion={mapRegion}
+                      liteMode={Platform.OS === 'android'}
+                      scrollEnabled={false}
+                      zoomEnabled={false}
+                      rotateEnabled={false}
+                    >
+                      <MarkerComponent
+                        coordinate={{
+                          latitude: mapRegion.latitude,
+                          longitude: mapRegion.longitude,
+                        }}
+                      />
+                    </MapViewComponent>
+                  )}
+              <View style={styles.mapOverlay}>
+                <Ionicons
+                  name="navigate-outline"
+                  size={18}
+                  color={colors.neutral[0]}
+                />
+                <Text
+                  variant="label-large"
+                  color="inverse"
+                  style={styles.mapOverlayText}
+                >
+                  Ver en Mapas
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            {formattedLocation ? (
+              <Text
+                variant="label-medium"
+                color="muted"
+                style={styles.mapAddress}
+              >
+                {formattedLocation}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
       </ScrollView>
 
       {/* Call to Action Button */}
@@ -259,6 +439,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.neutral[1000],
     paddingTop: spacing[14],
+    paddingBottom: spacing[20],
   },
   scrollView: {
     flex: 1,
@@ -313,6 +494,9 @@ const styles = StyleSheet.create({
   eventRight: {
     marginLeft: spacing[4],
   },
+  locationText: {
+    textAlign: 'right',
+  },
   hostSection: {
     marginTop: -spacing[8],
     flexDirection: 'row',
@@ -351,6 +535,45 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     marginBottom: spacing[4],
+  },
+  mapSection: {
+    paddingHorizontal: spacing[5],
+    paddingBottom: spacing[6],
+  },
+  mapPreview: {
+    position: 'relative',
+    borderRadius: borderRadius['2xl'],
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: colors.neutral[800],
+    backgroundColor: colors.neutral[900],
+    height: 180,
+    width: '100%',
+  },
+  mapImage: {
+    width: '100%',
+    height: '100%',
+  },
+  map: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  mapOverlay: {
+    position: 'absolute',
+    bottom: spacing[3],
+    right: spacing[3],
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: spacing[1],
+    paddingHorizontal: spacing[3],
+    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    borderRadius: borderRadius.full,
+  },
+  mapOverlayText: {
+    marginLeft: spacing[2],
+  },
+  mapAddress: {
+    marginTop: spacing[3],
+    textAlign: 'center',
   },
   description: {
     lineHeight: spacing[6],

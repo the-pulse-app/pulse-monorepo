@@ -5,6 +5,7 @@ export interface OnboardingFormData {
   displayName: string;
   avatar: string;
   organizationName?: string;
+  organizationAvatar?: string;
   organizationPhone?: string;
   organizationEmail?: string;
   organizationWebsite?: string;
