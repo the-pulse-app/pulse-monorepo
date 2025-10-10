@@ -7,6 +7,7 @@
 import type { ActivityResponseDtoDescription } from './activityResponseDtoDescription';
 import type { ActivityResponseDtoBanner } from './activityResponseDtoBanner';
 import type { LocationResponseDto } from './locationResponseDto';
+import type { ActivityResponseDtoDuration } from './activityResponseDtoDuration';
 import type { ActivityResponseDtoRequiredItems } from './activityResponseDtoRequiredItems';
 import type { ActivityResponseDtoIncludedItems } from './activityResponseDtoIncludedItems';
 import type { ActivityResponseDtoStatus } from './activityResponseDtoStatus';
@@ -36,6 +37,8 @@ export interface ActivityResponseDto {
   startDate: string;
   /** Activity end date and time */
   endDate: string;
+  /** Rounded activity duration */
+  duration?: ActivityResponseDtoDuration;
   /** Whether the activity requires documentation */
   requiresDocumentation: boolean;
   /** Required items for the activity */

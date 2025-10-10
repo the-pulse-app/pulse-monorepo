@@ -9,6 +9,8 @@ import type { CreateSellableRequestDtoType } from './createSellableRequestDtoTyp
 export interface CreateSellableRequestDto {
   /** Activity ID */
   activityId: string;
+  /** Schedule ID (optional, only for ACCESS type sellables) */
+  scheduleId?: string;
   /** Sellable type */
   type: CreateSellableRequestDtoType;
   /** Sellable name */

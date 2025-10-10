@@ -22,6 +22,7 @@ import type {
   ActivityControllerFindActivitiesParams,
   ActivityControllerFindUpcomingActivitiesParams,
   ActivityListResponseDto,
+  ActivityOrdersResponseDto,
   ActivityResponseDto,
   AuthUserResponseDto,
   CategoryListResponseDto,
@@ -34,9 +35,12 @@ import type {
   CreateOrderResponseDto,
   CreateOrganizationDto,
   CreateProfileDto,
+  CreateScheduleRequestDto,
+  CreateScheduleResponseDto,
   CreateSellableRequestDto,
   CreateSellableResponseDto,
   DeleteActivityResponseDto,
+  DeleteScheduleResponseDto,
   EmailAuthDto,
   ErrorResponseDto,
   OrderAdminControllerFindAllOrdersParams,
@@ -44,6 +48,9 @@ import type {
   OrderResponseDto,
   OrganizationSerializer,
   ProfileSerializer,
+  ScheduleControllerGetSchedulesByActivityIdParams,
+  ScheduleListResponseDto,
+  ScheduleResponseDto,
   SellableAdminControllerDeleteSellable200,
   SellableAdminControllerFindAllSellablesParams,
   SellableListResponseDto,
@@ -57,6 +64,8 @@ import type {
   UpdateOrderResponseDto,
   UpdateOrganizationDto,
   UpdateProfileDto,
+  UpdateScheduleRequestDto,
+  UpdateScheduleResponseDto,
   UpdateSellableRequestDto,
   UpdateSellableResponseDto,
   UploadsControllerUploadImage200,
@@ -2122,6 +2131,327 @@ export const useActivityAdminControllerDeleteActivity = <TError = null,
     }
     
 /**
+ * @summary Create a new schedule
+ */
+export const scheduleControllerCreateSchedule = (
+    createScheduleRequestDto: CreateScheduleRequestDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<CreateScheduleResponseDto>(
+      {url: `/schedules`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createScheduleRequestDto, signal
+    },
+      );
+    }
+  
+
+
+export const getScheduleControllerCreateScheduleMutationOptions = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scheduleControllerCreateSchedule>>, TError,{data: CreateScheduleRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof scheduleControllerCreateSchedule>>, TError,{data: CreateScheduleRequestDto}, TContext> => {
+
+const mutationKey = ['scheduleControllerCreateSchedule'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof scheduleControllerCreateSchedule>>, {data: CreateScheduleRequestDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  scheduleControllerCreateSchedule(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ScheduleControllerCreateScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof scheduleControllerCreateSchedule>>>
+    export type ScheduleControllerCreateScheduleMutationBody = CreateScheduleRequestDto
+    export type ScheduleControllerCreateScheduleMutationError = null
+
+    /**
+ * @summary Create a new schedule
+ */
+export const useScheduleControllerCreateSchedule = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scheduleControllerCreateSchedule>>, TError,{data: CreateScheduleRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof scheduleControllerCreateSchedule>>,
+        TError,
+        {data: CreateScheduleRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getScheduleControllerCreateScheduleMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Get schedules by activity ID
+ */
+export const scheduleControllerGetSchedulesByActivityId = (
+    params: ScheduleControllerGetSchedulesByActivityIdParams,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ScheduleListResponseDto>(
+      {url: `/schedules`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+  
+
+export const getScheduleControllerGetSchedulesByActivityIdQueryKey = (params?: ScheduleControllerGetSchedulesByActivityIdParams,) => {
+    return [`/schedules`, ...(params ? [params]: [])] as const;
+    }
+
+    
+export const getScheduleControllerGetSchedulesByActivityIdQueryOptions = <TData = Awaited<ReturnType<typeof scheduleControllerGetSchedulesByActivityId>>, TError = unknown>(params: ScheduleControllerGetSchedulesByActivityIdParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof scheduleControllerGetSchedulesByActivityId>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getScheduleControllerGetSchedulesByActivityIdQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof scheduleControllerGetSchedulesByActivityId>>> = ({ signal }) => scheduleControllerGetSchedulesByActivityId(params, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof scheduleControllerGetSchedulesByActivityId>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ScheduleControllerGetSchedulesByActivityIdQueryResult = NonNullable<Awaited<ReturnType<typeof scheduleControllerGetSchedulesByActivityId>>>
+export type ScheduleControllerGetSchedulesByActivityIdQueryError = unknown
+
+
+/**
+ * @summary Get schedules by activity ID
+ */
+
+export function useScheduleControllerGetSchedulesByActivityId<TData = Awaited<ReturnType<typeof scheduleControllerGetSchedulesByActivityId>>, TError = unknown>(
+ params: ScheduleControllerGetSchedulesByActivityIdParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof scheduleControllerGetSchedulesByActivityId>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getScheduleControllerGetSchedulesByActivityIdQueryOptions(params,options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Get schedule by ID
+ */
+export const scheduleControllerGetScheduleById = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ScheduleResponseDto>(
+      {url: `/schedules/${id}`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getScheduleControllerGetScheduleByIdQueryKey = (id?: string,) => {
+    return [`/schedules/${id}`] as const;
+    }
+
+    
+export const getScheduleControllerGetScheduleByIdQueryOptions = <TData = Awaited<ReturnType<typeof scheduleControllerGetScheduleById>>, TError = null>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof scheduleControllerGetScheduleById>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getScheduleControllerGetScheduleByIdQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof scheduleControllerGetScheduleById>>> = ({ signal }) => scheduleControllerGetScheduleById(id, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof scheduleControllerGetScheduleById>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ScheduleControllerGetScheduleByIdQueryResult = NonNullable<Awaited<ReturnType<typeof scheduleControllerGetScheduleById>>>
+export type ScheduleControllerGetScheduleByIdQueryError = null
+
+
+/**
+ * @summary Get schedule by ID
+ */
+
+export function useScheduleControllerGetScheduleById<TData = Awaited<ReturnType<typeof scheduleControllerGetScheduleById>>, TError = null>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof scheduleControllerGetScheduleById>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getScheduleControllerGetScheduleByIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Update schedule
+ */
+export const scheduleControllerUpdateSchedule = (
+    id: string,
+    updateScheduleRequestDto: UpdateScheduleRequestDto,
+ ) => {
+      
+      
+      return client<UpdateScheduleResponseDto>(
+      {url: `/schedules/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateScheduleRequestDto
+    },
+      );
+    }
+  
+
+
+export const getScheduleControllerUpdateScheduleMutationOptions = <TError = null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scheduleControllerUpdateSchedule>>, TError,{id: string;data: UpdateScheduleRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof scheduleControllerUpdateSchedule>>, TError,{id: string;data: UpdateScheduleRequestDto}, TContext> => {
+
+const mutationKey = ['scheduleControllerUpdateSchedule'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof scheduleControllerUpdateSchedule>>, {id: string;data: UpdateScheduleRequestDto}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  scheduleControllerUpdateSchedule(id,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ScheduleControllerUpdateScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof scheduleControllerUpdateSchedule>>>
+    export type ScheduleControllerUpdateScheduleMutationBody = UpdateScheduleRequestDto
+    export type ScheduleControllerUpdateScheduleMutationError = null | null | null
+
+    /**
+ * @summary Update schedule
+ */
+export const useScheduleControllerUpdateSchedule = <TError = null | null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scheduleControllerUpdateSchedule>>, TError,{id: string;data: UpdateScheduleRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof scheduleControllerUpdateSchedule>>,
+        TError,
+        {id: string;data: UpdateScheduleRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getScheduleControllerUpdateScheduleMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Delete schedule
+ */
+export const scheduleControllerDeleteSchedule = (
+    id: string,
+ ) => {
+      
+      
+      return client<DeleteScheduleResponseDto>(
+      {url: `/schedules/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+
+
+export const getScheduleControllerDeleteScheduleMutationOptions = <TError = null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scheduleControllerDeleteSchedule>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof scheduleControllerDeleteSchedule>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['scheduleControllerDeleteSchedule'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof scheduleControllerDeleteSchedule>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  scheduleControllerDeleteSchedule(id,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ScheduleControllerDeleteScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof scheduleControllerDeleteSchedule>>>
+    
+    export type ScheduleControllerDeleteScheduleMutationError = null | null
+
+    /**
+ * @summary Delete schedule
+ */
+export const useScheduleControllerDeleteSchedule = <TError = null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scheduleControllerDeleteSchedule>>, TError,{id: string}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof scheduleControllerDeleteSchedule>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getScheduleControllerDeleteScheduleMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
  * @summary Create a new sellable
  */
 export const sellableAdminControllerCreateSellable = (
@@ -2963,7 +3293,7 @@ export const orderControllerGetMyActivities = (
 ) => {
       
       
-      return client<OrderResponseDto[]>(
+      return client<ActivityOrdersResponseDto[]>(
       {url: `/orders/my-activities`, method: 'GET', signal
     },
       );
