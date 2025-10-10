@@ -11,6 +11,7 @@ import { OrganizationModule } from '@/organization/organization.module';
 import { UploadsModule } from '@/uploads/uploads.module';
 import { SellableModule } from '@/sellable/sellable.module';
 import { OrderModule } from '@/order/order.module';
+import { ScheduleModule } from '@/schedule/schedule.module';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from '@/logger/logger.module';
 
@@ -27,6 +28,7 @@ import { LoggerModule } from '@/logger/logger.module';
     ActivityModule,
     SellableModule,
     OrderModule,
+    ScheduleModule,
     ConfigModule.forRoot({
       isGlobal: true,
     }),

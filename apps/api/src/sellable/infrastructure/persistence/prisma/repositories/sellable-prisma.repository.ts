@@ -59,4 +59,11 @@ export class SellablePrismaRepository implements SellableRepositoryInterface {
       },
     });
   }
+
+  async findByScheduleId(scheduleId: string): Promise<Sellable[]> {
+    return await this.prisma.sellable.findMany({
+      where: { scheduleId },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
 }

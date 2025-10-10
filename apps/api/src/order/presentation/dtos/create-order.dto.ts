@@ -24,6 +24,15 @@ export class OrderItemDto {
   sellableId: string;
 
   @ApiProperty({
+    description: 'Schedule Slot ID (optional, for schedule-specific sellables)',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+    required: false,
+  })
+  @IsOptional()
+  @IsUUID()
+  scheduleSlotId?: string;
+
+  @ApiProperty({
     description: 'Quantity of the sellable item',
     example: 2,
     minimum: 1,

@@ -82,6 +82,7 @@ export class SellableAdminController {
   ): Promise<CreateSellableResponseDto> {
     const result = await this.createSellableUseCase.execute({
       activityId: createSellableDto.activityId,
+      scheduleId: createSellableDto.scheduleId,
       type: createSellableDto.type,
       name: createSellableDto.name,
       description: createSellableDto.description,

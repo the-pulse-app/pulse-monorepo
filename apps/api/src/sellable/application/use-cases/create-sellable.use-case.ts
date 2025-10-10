@@ -6,6 +6,7 @@ import { SellableType } from '@prisma/client';
 
 export interface CreateSellableData {
   activityId: string;
+  scheduleId?: string | null;
   type: SellableType;
   name: string;
   description?: string | null;
@@ -33,6 +34,7 @@ export class CreateSellableUseCase {
     // Convert to repository format
     const repositoryData = {
       activityId: data.activityId,
+      scheduleId: data.scheduleId ?? null,
       type: data.type,
       name: data.name,
       description: data.description ?? null,

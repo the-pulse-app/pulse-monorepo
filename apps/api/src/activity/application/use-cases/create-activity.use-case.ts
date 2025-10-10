@@ -3,6 +3,8 @@ import { ActivityDomainService } from '@/activity/domain/services/activity.domai
 import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
 import { CreateActivityResponse } from '@/activity/application/types/activity.types';
 import { CreateActivityRequestDto } from '@/activity/presentation/dtos/create-activity.dto';
+import { CreateScheduleUseCase } from '@/schedule/application/use-cases/create-schedule.use-case';
+import { ScheduleType } from '@/schedule/domain/types/schedule.types';
 import { ActivityStatus } from '@prisma/client';
 import { InputJsonValue } from '@prisma/client/runtime/binary';
 
@@ -11,6 +13,7 @@ export class CreateActivityUseCase {
   constructor(
     private readonly activityDomainService: ActivityDomainService,
     private readonly activityRepository: ActivityRepositoryInterface,
+    private readonly createScheduleUseCase: CreateScheduleUseCase,
   ) {}
 
   async execute(
@@ -52,7 +55,6 @@ export class CreateActivityUseCase {
       normalizedEndDate,
     );
 
-    // Save activity - using Prisma types!
     const savedActivity = await this.activityRepository.save({
       organizer: { connect: { id: organizerId } },
       category: { connect: { id: categoryId } },
@@ -78,6 +80,16 @@ export class CreateActivityUseCase {
       includedItems: includedItems || undefined,
       status: status as ActivityStatus,
       badge,
+    });
+
+    // Create a default single schedule for the activity
+    await this.createScheduleUseCase.execute({
+      activityId: savedActivity.id,
+      type: ScheduleType.single,
+      name: 'Default Schedule',
+      description: 'Default schedule created with activity',
+      startDate: normalizedStartDate,
+      endDate: normalizedEndDate,
     });
 
     return {

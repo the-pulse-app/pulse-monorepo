@@ -11,9 +11,10 @@ import { ActivityPrismaRepository } from '@/activity/infrastructure/persistence/
 import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
+import { ScheduleModule } from '@/schedule/schedule.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, SupabaseModule],
+  imports: [PrismaModule, AuthModule, SupabaseModule, ScheduleModule],
   controllers: [ActivityController, ActivityAdminController],
   providers: [
     // Use Cases

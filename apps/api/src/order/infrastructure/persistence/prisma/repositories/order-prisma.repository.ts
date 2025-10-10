@@ -61,7 +61,8 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
 
       // Create order items
       const orderItems = await Promise.all(
-        stockUpdates.map(async (update) => {
+        items.map(async (item, index) => {
+          const update = stockUpdates[index];
           const totalPrice = CurrencyService.multiplyCents(
             update.unitPrice,
             update.quantity,
@@ -72,6 +73,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
               orderId: createdOrder.id,
               activityId: order.activityId!,
               sellableId: update.sellableId,
+              scheduleSlotId: item.scheduleSlotId || null,
               quantity: update.quantity,
               unitPrice: update.unitPrice,
               totalPrice,

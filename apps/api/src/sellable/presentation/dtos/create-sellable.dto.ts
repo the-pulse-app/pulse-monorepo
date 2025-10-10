@@ -22,6 +22,16 @@ export class CreateSellableRequestDto {
   activityId: string;
 
   @ApiProperty({
+    description: 'Schedule ID (optional, only for ACCESS type sellables)',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  @IsUUID(4, { message: 'Schedule ID must be a valid UUID' })
+  scheduleId?: string;
+
+  @ApiProperty({
     description: 'Sellable type',
     example: 'access',
     enum: SellableType,
