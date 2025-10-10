@@ -1,18 +1,19 @@
 import React from 'react';
-import { View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../design-system';
 
 export default function TabsLayout() {
   const { session, showAuthPrompt } = useAuth();
+  const theme = useTheme();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#D5FF2C', // Your brand color
-        tabBarInactiveTintColor: '#6B7280',
+        tabBarActiveTintColor: theme.colors.primary[500],
+        tabBarInactiveTintColor: theme.colors.neutral[500],
         tabBarLabelStyle: {
           display: 'none',
         },
@@ -24,11 +25,11 @@ export default function TabsLayout() {
           marginRight: '11%',
           position: 'absolute',
           bottom: 25,
-          backgroundColor: 'rgba(0, 0, 0, 0.7)',
+          backgroundColor: theme.colors.overlay.black.strong,
           borderTopWidth: 0,
           height: 60,
           borderRadius: 30,
-          shadowColor: '#000',
+          shadowColor: theme.colors.neutral[1000],
           shadowOffset: {
             width: 0,
             height: 4,

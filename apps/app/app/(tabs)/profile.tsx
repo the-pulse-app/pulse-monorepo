@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Modal } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Modal, Alert } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { Text, colors, spacing, borderRadius } from '../../design-system';
 import { useAuth } from '../../contexts/AuthContext';
 import Onboarding from '../onboarding';
+import Button from '../../components/ui/Button';
+import { router } from 'expo-router';
 
 export default function Profile() {
-  const { userProfile } = useAuth();
+  const { userProfile, signOut } = useAuth();
   const [showEditModal, setShowEditModal] = useState(false);
 
   const handleEditPress = () => {
@@ -16,6 +18,23 @@ export default function Profile() {
 
   const handleCloseEdit = () => {
     setShowEditModal(false);
+  };
+
+  const handleLogout = () => {
+    Alert.alert('Cerrar sesión', '¿Quieres cerrar sesión en Pulse?', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Cerrar sesión',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await signOut();
+          } finally {
+            router.replace('/landing');
+          }
+        },
+      },
+    ]);
   };
 
   if (!userProfile) {
@@ -127,6 +146,18 @@ export default function Profile() {
             />
           </TouchableOpacity>
         </View>
+
+        <View style={styles.logoutContainer}>
+          <Button
+            title="Cerrar sesión"
+            variant="outline"
+            size="medium"
+            fullWidth
+            onPress={handleLogout}
+            style={styles.logoutButton}
+            textStyle={styles.logoutButtonText}
+          />
+        </View>
       </View>
 
       {/* Edit Modal */}
@@ -142,6 +173,7 @@ export default function Profile() {
           onClose={handleCloseEdit}
         />
       </Modal>
+
     </View>
   );
 }
@@ -262,5 +294,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     color: colors.neutral[0],
+  },
+  logoutContainer: {
+    marginTop: spacing[6],
+  },
+  logoutButton: {
+    borderColor: colors.error[500],
+  },
+  logoutButtonText: {
+    color: colors.error[500],
   },
 });

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme, Text } from '../design-system';
+import { useTheme, Text, colors } from '../design-system';
 
 interface SellableItemProps {
   sellable: {
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 1,
     borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: colors.overlay.white.subtle,
   },
   itemDetails: {
     flex: 1,

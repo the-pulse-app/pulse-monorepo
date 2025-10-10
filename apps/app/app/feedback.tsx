@@ -11,7 +11,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { orderControllerFindOrder } from '@pulse/api-client/react';
-import { useTheme, Text, spacing } from '../design-system';
+import { useTheme, Text, spacing, colors } from '../design-system';
 import Button from '../components/ui/Button';
 
 export default function Feedback() {
@@ -70,7 +70,7 @@ export default function Feedback() {
   const renderSuccessState = () => (
     <View style={styles.content}>
       <View style={[styles.successIcon]}>
-        <Ionicons name="flash" size={40} color="#D5FF2C" />
+        <Ionicons name="flash" size={40} color={theme.colors.primary[500]} />
       </View>
       <Text variant="h2" color="inverse" style={styles.successTitle}>
         COMPRA EXITOSA
@@ -157,7 +157,7 @@ export default function Feedback() {
 
   return (
     <SafeAreaView
-      style={[styles.container, { backgroundColor: 'rgba(0, 0, 0, 0.95)' }]}
+      style={[styles.container, { backgroundColor: theme.colors.overlay.black.solid }]}
     >
       {/* Close button */}
       <TouchableOpacity
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
   // Order Summary
   orderSummary: {
     width: '100%',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: colors.overlay.white.subtle,
     borderRadius: 16,
     padding: spacing[5],
     marginTop: spacing[2],
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     paddingVertical: spacing[3],
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+    borderBottomColor: colors.overlay.white.soft,
   },
   itemInfo: {
     flex: 1,
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
   },
   finalTotal: {
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.2)',
+    borderTopColor: colors.overlay.white.strong,
     marginTop: spacing[2],
     paddingTop: spacing[3],
   },

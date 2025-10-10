@@ -17,7 +17,7 @@ import {
   profileControllerGetMyProfile,
   getProfileControllerGetMyProfileQueryKey,
 } from '@pulse/api-client/react';
-import { spacing, useTheme, Text, useSnackbar } from '../design-system';
+import { spacing, useTheme, Text, useSnackbar, colors } from '../design-system';
 import Button from '../components/ui/Button';
 import PaymentMethod from '../components/checkout/PaymentMethod';
 import TotalSection from '../components/checkout/TotalSection';
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+    borderBottomColor: colors.overlay.white.soft,
   },
   modalTitle: {
     fontSize: 18,

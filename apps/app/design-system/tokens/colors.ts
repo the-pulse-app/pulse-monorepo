@@ -117,6 +117,20 @@ export const colors = {
     dark: 'rgba(0, 0, 0, 0.4)',
     darker: 'rgba(0, 0, 0, 0.6)',
     darkest: 'rgba(0, 0, 0, 0.8)',
+    white: {
+      subtle: 'rgba(255, 255, 255, 0.05)',
+      soft: 'rgba(255, 255, 255, 0.1)',
+      strong: 'rgba(255, 255, 255, 0.2)',
+    },
+    black: {
+      softer: 'rgba(0, 0, 0, 0.45)',
+      soft: 'rgba(0, 0, 0, 0.5)',
+      medium: 'rgba(0, 0, 0, 0.65)',
+      strong: 'rgba(0, 0, 0, 0.7)',
+      stronger: 'rgba(0, 0, 0, 0.75)',
+      intense: 'rgba(0, 0, 0, 0.9)',
+      solid: 'rgba(0, 0, 0, 0.95)',
+    },
   },
 
   // Background colors

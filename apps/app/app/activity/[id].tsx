@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
   },
   headerButton: {
     padding: spacing[2],
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: colors.overlay.black.soft,
     borderRadius: borderRadius.full,
     top: 10,
   },
@@ -477,7 +477,7 @@ const styles = StyleSheet.create({
     bottom: spacing[12],
     left: spacing[7],
     right: spacing[7],
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: colors.overlay.black.strong,
     borderRadius: 38,
     paddingHorizontal: spacing[6],
     paddingVertical: spacing[3],
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing[1],
     paddingHorizontal: spacing[3],
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    backgroundColor: colors.overlay.black.medium,
     borderRadius: borderRadius.full,
   },
   mapOverlayText: {
