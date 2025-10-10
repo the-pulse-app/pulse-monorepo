@@ -19,14 +19,12 @@ const queryClient = new QueryClient({
 export default function RootLayout() {
   const [, setCurrentToken] = React.useState<string | null>(null);
 
-  // Listen for auth state changes and update API client
   React.useEffect(() => {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       const token = session?.access_token || null;
       setCurrentToken(token);
-
       // Reinitialize API client with new token
       initApi({
         baseURL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000',
@@ -34,7 +32,6 @@ export default function RootLayout() {
       });
     });
 
-    // Initialize with current session
     supabase.auth.getSession().then(({ data: { session } }) => {
       const token = session?.access_token || null;
       setCurrentToken(token);

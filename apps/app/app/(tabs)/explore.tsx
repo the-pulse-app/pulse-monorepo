@@ -50,23 +50,8 @@ export default function Explore() {
             <ActivityCard
               key={activity.id}
               activity={{
-                id: activity.id.toString(),
-                title: activity.title,
-                location: activity.location || {
-                  address: 'Location TBD',
-                  latitude: 0,
-                  longitude: 0,
-                },
-                timeLeft:
-                  new Date(activity.date) > new Date()
-                    ? `${Math.ceil((new Date(activity.date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} días`
-                    : 'Event started',
-                banner:
-                  (typeof activity.banner === 'string'
-                    ? activity.banner
-                    : (activity.banner as any)?.url) ||
-                  'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&h=250&fit=crop',
-                price: 'Free',
+                ...activity,
+                date: activity.startDate,
               }}
               onPress={() => handleActivityPress(activity.id.toString())}
             />

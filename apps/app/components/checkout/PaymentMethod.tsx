@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, Text, spacing } from '../../design-system';
 
@@ -12,23 +12,22 @@ export default function PaymentMethod({ onPress }: PaymentMethodProps) {
 
   return (
     <TouchableOpacity style={styles.paymentMethod} onPress={onPress}>
-      <Text variant="body1" color="primary" style={styles.paymentLabel}>
+      <Text variant="body1" color="primary">
         Método de pago
       </Text>
       <View style={styles.paymentMethodRight}>
-        <View
-          style={[
-            styles.applePayIcon,
-            { backgroundColor: theme.colors.neutral[900] },
-          ]}
-        >
-          <Text style={[{ color: theme.colors.neutral[0] }]}>Pay</Text>
+        <View style={[styles.applePayIcon]}>
+          {/* TODO MOVE TO SREVER FETCH */}
+          <Image
+            source={require('/Users/santiagodiaz/coding/pulse/apps/app/assets/mercado.png')}
+            style={{ height: 50, width: 110 }}
+          />
         </View>
-        <Ionicons
+        {/* <Ionicons
           name="chevron-forward"
           size={20}
           color={theme.colors.neutral[400]}
-        />
+        /> */}
       </View>
     </TouchableOpacity>
   );
@@ -47,7 +46,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   applePayIcon: {
-    paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
     marginRight: 8,
