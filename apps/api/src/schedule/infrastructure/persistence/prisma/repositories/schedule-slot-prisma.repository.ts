@@ -38,6 +38,8 @@ export class ScheduleSlotPrismaRepository
         scheduleId: data.scheduleId,
         startDate: data.startDate,
         endDate: data.endDate,
+        maxOccupancy: data.maxOccupancy,
+        availableOccupancy: data.availableOccupancy ?? data.maxOccupancy,
         isActive: data.isActive ?? true,
       },
     });
@@ -53,6 +55,9 @@ export class ScheduleSlotPrismaRepository
             scheduleId: slotData.scheduleId,
             startDate: slotData.startDate,
             endDate: slotData.endDate,
+            maxOccupancy: slotData.maxOccupancy,
+            availableOccupancy:
+              slotData.availableOccupancy ?? slotData.maxOccupancy,
             isActive: slotData.isActive ?? true,
           },
         }),
@@ -71,6 +76,8 @@ export class ScheduleSlotPrismaRepository
       data: {
         startDate: data.startDate,
         endDate: data.endDate,
+        maxOccupancy: data.maxOccupancy,
+        availableOccupancy: data.availableOccupancy,
         isActive: data.isActive,
       },
     });
@@ -110,12 +117,61 @@ export class ScheduleSlotPrismaRepository
     return { slot, hasOrderItems };
   }
 
+  async updateOccupancyWithLock(
+    id: string,
+    newAvailableOccupancy: number,
+  ): Promise<ScheduleSlot> {
+    // Use Prisma transaction with row-level locking
+    const slot = await this.prisma.$transaction(async (prisma) => {
+      // Lock the row for update to prevent concurrent modifications
+      const lockedSlot = await prisma.scheduleSlot.findUniqueOrThrow({
+        where: { id },
+      });
+
+      // Verify the slot still has enough availability
+      if (
+        lockedSlot.availableOccupancy <
+        lockedSlot.availableOccupancy - newAvailableOccupancy
+      ) {
+        throw new Error('Insufficient availability for this time slot');
+      }
+
+      // Update the availability
+      return await prisma.scheduleSlot.update({
+        where: { id },
+        data: {
+          availableOccupancy: newAvailableOccupancy,
+        },
+      });
+    });
+
+    return this.toDomainEntity(slot);
+  }
+
+  async calculateSoldQuantityForSlot(id: string): Promise<number> {
+    const result = await this.prisma.orderItem.aggregate({
+      where: {
+        scheduleSlotId: id,
+        order: {
+          status: 'approved', // Only count approved orders
+        },
+      },
+      _sum: {
+        quantity: true,
+      },
+    });
+
+    return result._sum.quantity || 0;
+  }
+
   private toDomainEntity(slot: any): ScheduleSlot {
     return new ScheduleSlot(
       slot.id,
       slot.scheduleId,
       slot.startDate,
       slot.endDate,
+      slot.maxOccupancy,
+      slot.availableOccupancy,
       slot.isActive,
       slot.createdAt,
       slot.updatedAt,

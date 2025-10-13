@@ -17,12 +17,13 @@ import { Plus, X, Calendar, Clock, Repeat } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 // Using Prisma enum values directly
-export type ScheduleType = 'single' | 'multiple' | 'recurring';
+export type ScheduleType = 'multiple' | 'recurring';
 export type RecurrencePattern = 'daily' | 'weekly' | 'monthly';
 
 export interface ScheduleOccurrence {
   startDate: Date;
   endDate: Date;
+  maxOccupancy: number;
 }
 
 export interface RecurrenceConfig {
@@ -35,16 +36,13 @@ export interface RecurrenceConfig {
   endTime?: string;
   maxOccurrences?: number;
   endDate?: Date;
+  maxOccupancy?: number;
 }
 
 export interface ScheduleData {
   type: ScheduleType;
   name?: string;
   description?: string;
-
-  // Single occurrence
-  startDate?: Date;
-  endDate?: Date;
 
   // Multiple occurrences
   occurrences?: ScheduleOccurrence[];
@@ -119,6 +117,7 @@ export function ScheduleBuilder({
     appendOccurrence({
       startDate: now,
       endDate: endTime,
+      maxOccupancy: 20, // Default max occupancy
     });
   };
 
@@ -362,6 +361,44 @@ export function ScheduleBuilder({
                         </div>
                       </div>
                     </div>
+
+                    {/* Max Occupancy */}
+                    <div className="space-y-2">
+                      <Label>Capacidad Máxima</Label>
+                      <Controller
+                        name={`occurrences.${index}.maxOccupancy`}
+                        control={control}
+                        rules={{
+                          required: 'La capacidad máxima es requerida',
+                          min: {
+                            value: 1,
+                            message: 'La capacidad debe ser al menos 1',
+                          },
+                          max: {
+                            value: 10000,
+                            message: 'La capacidad no puede exceder 10000',
+                          },
+                        }}
+                        render={({ field }) => (
+                          <Input
+                            type="number"
+                            min="1"
+                            max="10000"
+                            placeholder="Ej: 20"
+                            value={field.value || ''}
+                            onChange={(e) =>
+                              field.onChange(parseInt(e.target.value) || 1)
+                            }
+                            disabled={isSubmitting}
+                          />
+                        )}
+                      />
+                      {errors.occurrences?.[index]?.maxOccupancy && (
+                        <p className="text-sm text-red-500">
+                          {errors.occurrences[index]?.maxOccupancy?.message}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </Card>
               ))}
@@ -477,6 +514,44 @@ export function ScheduleBuilder({
                     )}
                   />
                 </div>
+              </div>
+
+              {/* Max Occupancy */}
+              <div className="space-y-2">
+                <Label>Capacidad Máxima por Ocurrencia</Label>
+                <Controller
+                  name="recurrenceConfig.maxOccupancy"
+                  control={control}
+                  rules={{
+                    required: 'La capacidad máxima es requerida',
+                    min: {
+                      value: 1,
+                      message: 'La capacidad debe ser al menos 1',
+                    },
+                    max: {
+                      value: 10000,
+                      message: 'La capacidad no puede exceder 10000',
+                    },
+                  }}
+                  render={({ field }) => (
+                    <Input
+                      type="number"
+                      min="1"
+                      max="10000"
+                      placeholder="Ej: 20"
+                      value={field.value || ''}
+                      onChange={(e) =>
+                        field.onChange(parseInt(e.target.value) || 1)
+                      }
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+                {errors.recurrenceConfig?.maxOccupancy && (
+                  <p className="text-sm text-red-500">
+                    {errors.recurrenceConfig.maxOccupancy.message}
+                  </p>
+                )}
               </div>
 
               {/* Pattern-specific configuration */}

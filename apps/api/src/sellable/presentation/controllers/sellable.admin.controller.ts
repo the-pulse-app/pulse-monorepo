@@ -89,8 +89,12 @@ export class SellableAdminController {
       image: createSellableDto.image,
       price: createSellableDto.price,
       quantity: createSellableDto.quantity,
+      minQuantity: createSellableDto.minQuantity,
+      maxQuantity: createSellableDto.maxQuantity,
+      step: createSellableDto.step,
       transferable: createSellableDto.transferable,
       visible: createSellableDto.visible,
+      linkedToSchedules: createSellableDto.linkedToSchedules,
     });
     return SellableSerializer.toCreateResponseDto(result.sellable);
   }
@@ -209,8 +213,12 @@ export class SellableAdminController {
       image: updateSellableDto.image,
       price: updateSellableDto.price,
       quantity: updateSellableDto.quantity,
+      minQuantity: updateSellableDto.minQuantity,
+      maxQuantity: updateSellableDto.maxQuantity,
+      step: updateSellableDto.step,
       transferable: updateSellableDto.transferable,
       visible: updateSellableDto.visible,
+      linkedToSchedules: updateSellableDto.linkedToSchedules,
     });
     return SellableSerializer.toUpdateResponseDto(result.sellable);
   }

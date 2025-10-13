@@ -5,6 +5,7 @@ export { ScheduleType, RecurrencePattern };
 export interface ScheduleOccurrence {
   startDate: Date;
   endDate: Date;
+  maxOccupancy?: number;
 }
 
 export interface RecurrenceConfig {
@@ -26,6 +27,9 @@ export interface RecurrenceConfig {
   // Limits
   maxOccurrences?: number;
   endDate?: Date;
+
+  // Occupancy
+  maxOccupancy?: number;
 }
 
 export interface ScheduleValidationResult {

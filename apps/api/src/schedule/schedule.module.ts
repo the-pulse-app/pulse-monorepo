@@ -17,12 +17,12 @@ import { DeleteScheduleUseCase } from './application/use-cases/delete-schedule.u
 import { FindScheduleUseCase } from './application/use-cases/find-schedule.use-case';
 
 // Presentation
-import { ScheduleController } from './presentation/controllers/schedule.controller';
+import { ScheduleAdminController } from './presentation/controllers/schedule.admin.controller';
 import { SupabaseService } from '@/supabase/supabase.service';
 
 @Module({
   imports: [PrismaModule],
-  controllers: [ScheduleController],
+  controllers: [ScheduleAdminController],
   providers: [
     // Domain Services
     ScheduleDomainService,

@@ -11,6 +11,7 @@ import {
 } from '@/schedule/domain/types/schedule.types';
 import { CreateScheduleResponse } from '../types/schedule.types';
 import { v4 as uuid } from 'uuid';
+import { parseISO } from 'date-fns';
 
 export interface CreateScheduleData {
   activityId: string;
@@ -18,18 +19,18 @@ export interface CreateScheduleData {
   name?: string;
   description?: string;
 
-  // Single occurrence
-  startDate?: Date;
-  endDate?: Date;
-
   // Multiple occurrences
-  occurrences?: ScheduleOccurrence[];
+  occurrences?: Array<{
+    startDate: string;
+    endDate: string;
+    maxOccupancy: number;
+  }>;
 
   // Recurring pattern
   recurrencePattern?: RecurrencePattern;
-  recurrenceStart?: Date;
-  recurrenceEnd?: Date;
-  recurrenceConfig?: RecurrenceConfig;
+  recurrenceStart?: string;
+  recurrenceEnd?: string;
+  recurrenceConfig?: any; // Will contain string dates that need parsing
 }
 
 @Injectable()
@@ -41,16 +42,38 @@ export class CreateScheduleUseCase {
   ) {}
 
   async execute(data: CreateScheduleData): Promise<CreateScheduleResponse> {
+    // Parse ISO string dates to Date objects using date-fns
+    const parsedOccurrences = data.occurrences?.map((occ) => ({
+      startDate: parseISO(occ.startDate),
+      endDate: parseISO(occ.endDate),
+      maxOccupancy: occ.maxOccupancy,
+    }));
+
+    const parsedRecurrenceStart = data.recurrenceStart
+      ? parseISO(data.recurrenceStart)
+      : undefined;
+    const parsedRecurrenceEnd = data.recurrenceEnd
+      ? parseISO(data.recurrenceEnd)
+      : undefined;
+
+    // Parse dates in recurrenceConfig if present
+    const parsedRecurrenceConfig = data.recurrenceConfig
+      ? {
+          ...data.recurrenceConfig,
+          endDate: data.recurrenceConfig.endDate
+            ? parseISO(data.recurrenceConfig.endDate)
+            : undefined,
+        }
+      : undefined;
+
     // Validate schedule data
     const validation = this.scheduleDomainService.validateScheduleData(
       data.type,
-      data.startDate,
-      data.endDate,
-      data.occurrences,
+      parsedOccurrences,
       data.recurrencePattern,
-      data.recurrenceStart,
-      data.recurrenceEnd,
-      data.recurrenceConfig,
+      parsedRecurrenceStart,
+      parsedRecurrenceEnd,
+      parsedRecurrenceConfig,
     );
 
     if (!validation.isValid) {
@@ -63,22 +86,11 @@ export class CreateScheduleUseCase {
     let schedule: Schedule;
 
     switch (data.type) {
-      case ScheduleType.single:
-        schedule = Schedule.createSingle(
-          uuid(),
-          data.activityId,
-          data.startDate!,
-          data.endDate!,
-          data.name,
-          data.description,
-        );
-        break;
-
       case ScheduleType.multiple:
         schedule = Schedule.createMultiple(
           uuid(),
           data.activityId,
-          data.occurrences!,
+          parsedOccurrences!,
           data.name,
           data.description,
         );
@@ -89,9 +101,9 @@ export class CreateScheduleUseCase {
           uuid(),
           data.activityId,
           data.recurrencePattern!,
-          data.recurrenceStart!,
-          data.recurrenceEnd!,
-          data.recurrenceConfig!,
+          parsedRecurrenceStart!,
+          parsedRecurrenceEnd!,
+          parsedRecurrenceConfig,
           data.name,
           data.description,
         );
@@ -107,8 +119,6 @@ export class CreateScheduleUseCase {
       type: schedule.type,
       name: schedule.name,
       description: schedule.description,
-      startDate: schedule.startDate,
-      endDate: schedule.endDate,
       occurrences: schedule.occurrences,
       recurrencePattern: schedule.recurrencePattern,
       recurrenceStart: schedule.recurrenceStart,
@@ -124,6 +134,8 @@ export class CreateScheduleUseCase {
       scheduleId: savedSchedule.id,
       startDate: slot.startDate,
       endDate: slot.endDate,
+      maxOccupancy: slot.maxOccupancy || 20, // Default to 20 if not specified
+      availableOccupancy: slot.maxOccupancy || 20, // Initially available = max
     }));
 
     const savedSlots =

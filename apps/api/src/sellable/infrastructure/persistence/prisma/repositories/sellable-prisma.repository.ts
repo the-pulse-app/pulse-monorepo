@@ -66,4 +66,33 @@ export class SellablePrismaRepository implements SellableRepositoryInterface {
       orderBy: { createdAt: 'desc' },
     });
   }
+
+  async findWithOrderItems(
+    id: string,
+  ): Promise<{ sellable: Sellable; hasSoldItems: boolean }> {
+    const sellableWithOrderItems = await this.prisma.sellable.findUnique({
+      where: { id },
+      include: {
+        orderItems: {
+          include: {
+            order: true,
+          },
+        },
+      },
+    });
+
+    if (!sellableWithOrderItems) {
+      throw new Error(`Sellable with id ${id} not found`);
+    }
+
+    // Check if any order items have approved orders
+    const hasSoldItems = sellableWithOrderItems.orderItems.some(
+      (orderItem) => orderItem.order.status === 'approved',
+    );
+
+    // Remove the orderItems from the returned sellable to match the Sellable type
+    const { orderItems, ...sellable } = sellableWithOrderItems;
+
+    return { sellable: sellable as Sellable, hasSoldItems };
+  }
 }

@@ -6,8 +6,8 @@ import {
   useCategoryControllerFindAllCategories,
   useUploadsControllerUploadImage,
 } from '@pulse/api-client/react';
-// Status types for API compatibility
-type ActivityStatus = 'draft' | 'active' | 'cancelled' | 'paused';
+// Status types for API compatibility (matching Prisma enum)
+type ActivityStatus = 'draft' | 'active' | 'paused' | 'cancelled';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,8 +28,11 @@ import {
   type FileWithPreview,
   type CropConstraints,
 } from '@/components/ui/image-crop';
-import { Upload, X, Plus, Loader2, Calendar } from 'lucide-react';
-import { ScheduleBuilder, type ScheduleData } from './ScheduleBuilder';
+import { Upload, X, Plus, Loader2 } from 'lucide-react';
+import { ScheduleBuilder } from './ScheduleBuilder';
+import { ScheduleDisplay } from './ScheduleDisplay';
+import { ScheduleButton } from './ScheduleButton';
+import { useScheduleIntegration } from '@/hooks/useScheduleIntegration';
 
 interface LocationData {
   name?: { [key: string]: unknown };
@@ -59,8 +62,7 @@ interface ActivityFormData {
 const statuses = [
   { value: 'draft', label: 'Borrador' },
   { value: 'active', label: 'Activa' },
-  { value: 'upcoming', label: 'Próxima' },
-  { value: 'completed', label: 'Completada' },
+  { value: 'paused', label: 'Pausada' },
   { value: 'cancelled', label: 'Cancelada' },
 ];
 
@@ -82,8 +84,6 @@ export function ActivityForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [showScheduleBuilder, setShowScheduleBuilder] = useState(false);
-  const [scheduleData, setScheduleData] = useState<ScheduleData | null>(null);
 
   // Get categories from API
   const { data: categoriesData, isLoading: categoriesLoading } =
@@ -138,6 +138,24 @@ export function ActivityForm({
   const bannerValue = watch('banner');
   const requiredItems = watch('requiredItems');
   const includedItems = watch('includedItems');
+
+  // Schedule integration
+  const {
+    scheduleData,
+    showScheduleBuilder,
+    setShowScheduleBuilder,
+    handleScheduleSave,
+    handleScheduleRemove,
+    createScheduleForActivity,
+    getScheduleBuilderInitialData,
+    isScheduleActive,
+    isCreatingSchedule,
+    isDeletingSchedule,
+  } = useScheduleIntegration({
+    activityId: initialData?.id,
+    setValue,
+    watch,
+  });
 
   // Utility functions
   const isBlobUrl = (url: string): boolean => url.startsWith('blob:');
@@ -234,13 +252,6 @@ export function ActivityForm({
     setValue('banner', '');
   };
 
-  const handleScheduleSave = (data: ScheduleData) => {
-    setScheduleData(data);
-    setShowScheduleBuilder(false);
-    // TODO: Here we would integrate with the schedule API when the activity is saved
-    console.log('Schedule data saved:', data);
-  };
-
   const handleFormSubmit = async (data: ActivityFormData) => {
     if (isSubmitting || isUploading) return;
 
@@ -295,24 +306,33 @@ export function ActivityForm({
         highlighted: data.highlighted,
       };
 
+      let activityId: string;
+
       if (initialData?.id) {
         await updateActivityMutation.mutateAsync({
           id: initialData.id,
           data: {
             ...activityData,
-            status:
-              data.status === 'active' ? 'published' : (data.status as any),
+            status: data.status as ActivityStatus,
           },
         });
+        activityId = initialData.id;
       } else {
-        await createActivityMutation.mutateAsync({
+        const createResult = await createActivityMutation.mutateAsync({
           data: {
             ...activityData,
-            status: data.status as any,
+            status: data.status as ActivityStatus,
             organizerId: '', // This will be overridden by the backend
           },
         });
+        activityId = createResult.activity.id as string;
       }
+
+      // Create schedule after activity is saved (if schedule data exists)
+      if (scheduleData) {
+        await createScheduleForActivity(activityId, scheduleData);
+      }
+
       await onSubmit();
     } catch {
       if (!uploadError) {
@@ -479,7 +499,7 @@ export function ActivityForm({
                     label="Fecha de Inicio"
                     id="start-date"
                     showTime={true}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isScheduleActive}
                     timeValue={
                       field.value && field.value instanceof Date
                         ? field.value.toLocaleTimeString('en-GB')
@@ -523,7 +543,7 @@ export function ActivityForm({
                     label="Fecha de Fin"
                     id="end-date"
                     showTime={true}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isScheduleActive}
                     timeValue={
                       field.value && field.value instanceof Date
                         ? field.value.toLocaleTimeString('en-GB')
@@ -555,18 +575,22 @@ export function ActivityForm({
             </div>
           </div>
 
-          {/* Schedule Builder Button */}
-          <div className="">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setShowScheduleBuilder(true)}
+          {/* Schedule Display */}
+          {scheduleData && (
+            <ScheduleDisplay
+              scheduleData={scheduleData}
+              onRemove={handleScheduleRemove}
+              isRemoving={isDeletingSchedule}
               disabled={isSubmitting}
-              className="w-full border-dashed border-muted-foreground/50 text-muted-foreground hover:text-foreground hover:border-muted-foreground"
-            >
-              + Agregar mas horarios
-            </Button>
-          </div>
+            />
+          )}
+
+          {/* Schedule Builder Button */}
+          <ScheduleButton
+            hasSchedule={isScheduleActive}
+            onClick={() => setShowScheduleBuilder(true)}
+            disabled={isSubmitting || isCreatingSchedule}
+          />
 
           {/* Location */}
           <div className="space-y-2">
@@ -851,10 +875,10 @@ export function ActivityForm({
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="max-h-[90vh] overflow-y-auto">
               <ScheduleBuilder
-                initialData={scheduleData || undefined}
+                initialData={getScheduleBuilderInitialData()}
                 onSave={handleScheduleSave}
                 onCancel={() => setShowScheduleBuilder(false)}
-                isSubmitting={isSubmitting}
+                isSubmitting={isSubmitting || isCreatingSchedule}
               />
             </div>
           </div>

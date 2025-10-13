@@ -6,8 +6,6 @@ export interface ScheduleCreateData {
   type: ScheduleType;
   name?: string;
   description?: string;
-  startDate?: Date;
-  endDate?: Date;
   occurrences?: any; // JSON data
   recurrencePattern?: RecurrencePattern;
   recurrenceStart?: Date;
@@ -18,8 +16,6 @@ export interface ScheduleCreateData {
 export interface ScheduleUpdateData {
   name?: string;
   description?: string;
-  startDate?: Date;
-  endDate?: Date;
   occurrences?: any; // JSON data
   recurrencePattern?: RecurrencePattern;
   recurrenceStart?: Date;

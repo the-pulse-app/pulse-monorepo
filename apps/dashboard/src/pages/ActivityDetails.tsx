@@ -26,6 +26,10 @@ import {
 import { useActivityControllerFindActivityById } from '@pulse/api-client/react';
 import { SellableForm } from '@/components/forms/SellableForm';
 import { SellableCard } from '@/components/SellableCard';
+import { ScheduleBuilder } from '@/components/ScheduleBuilder';
+import { ScheduleDisplay } from '@/components/ScheduleDisplay';
+import { ScheduleButton } from '@/components/ScheduleButton';
+import { useScheduleIntegration } from '@/hooks/useScheduleIntegration';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export function ActivityDetails() {
@@ -44,6 +48,37 @@ export function ActivityDetails() {
     isPending,
     error,
   } = useActivityControllerFindActivityById(params.activityId);
+
+  // Mock form interface for schedule integration (ActivityDetails doesn't have a form)
+  const mockSetValue = () => {}; // No-op since we don't have a form to update
+  const mockWatch = (field: string) => {
+    if (field === 'startDate')
+      return activityData?.startDate
+        ? new Date(activityData.startDate)
+        : new Date();
+    if (field === 'endDate')
+      return activityData?.endDate
+        ? new Date(activityData.endDate)
+        : new Date();
+    return undefined;
+  };
+
+  // Schedule integration
+  const {
+    scheduleData,
+    showScheduleBuilder,
+    setShowScheduleBuilder,
+    handleScheduleSave,
+    handleScheduleRemove,
+    getScheduleBuilderInitialData,
+    isScheduleActive,
+    isCreatingSchedule,
+    isDeletingSchedule,
+  } = useScheduleIntegration({
+    activityId: params.activityId,
+    setValue: mockSetValue as any,
+    watch: mockWatch as any,
+  });
 
   // Show loading state
   if (isPending) {
@@ -335,6 +370,30 @@ export function ActivityDetails() {
             </CardContent>
           </Card>
 
+          {/* Schedules */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-xl">Horarios</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {scheduleData ? (
+                <ScheduleDisplay
+                  scheduleData={scheduleData}
+                  onRemove={handleScheduleRemove}
+                  isRemoving={isDeletingSchedule}
+                />
+              ) : (
+                <></>
+              )}
+
+              <ScheduleButton
+                hasSchedule={isScheduleActive}
+                onClick={() => setShowScheduleBuilder(true)}
+                disabled={isCreatingSchedule}
+              />
+            </CardContent>
+          </Card>
+
           {/* Sellables */}
           <Card>
             <CardHeader>
@@ -575,6 +634,20 @@ export function ActivityDetails() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Schedule Builder Modal */}
+      {showScheduleBuilder && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="max-h-[90vh] overflow-y-auto">
+            <ScheduleBuilder
+              initialData={getScheduleBuilderInitialData()}
+              onSave={handleScheduleSave}
+              onCancel={() => setShowScheduleBuilder(false)}
+              isSubmitting={isCreatingSchedule}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

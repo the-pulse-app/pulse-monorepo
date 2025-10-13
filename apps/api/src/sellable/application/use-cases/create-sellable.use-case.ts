@@ -18,6 +18,7 @@ export interface CreateSellableData {
   step?: number;
   transferable?: boolean;
   visible?: boolean;
+  linkedToSchedules?: boolean;
 }
 
 @Injectable()
@@ -47,6 +48,7 @@ export class CreateSellableUseCase {
       step: data.step ?? 1,
       transferable: data.transferable ?? false,
       visible: data.visible ?? false,
+      linkedToSchedules: data.linkedToSchedules ?? false,
     };
 
     // Validate sellable data

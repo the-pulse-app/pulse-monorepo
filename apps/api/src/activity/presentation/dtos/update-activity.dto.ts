@@ -9,6 +9,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { ActivityStatus } from '@prisma/client';
 import { LocationDto, LocationResponseDto } from './location.dto';
 import { ActivityDuration } from '@/activity/domain/types/activity-duration.type';
 
@@ -117,15 +118,15 @@ export class UpdateActivityRequestDto {
 
   @ApiProperty({
     description: 'Activity status',
-    example: 'published',
-    enum: ['draft', 'published', 'cancelled', 'completed'],
+    example: 'draft',
+    enum: ActivityStatus,
     required: false,
   })
-  @IsEnum(['draft', 'published', 'cancelled', 'completed'], {
-    message: 'Status must be one of: draft, published, cancelled, completed',
+  @IsEnum(ActivityStatus, {
+    message: 'Status must be one of: draft, active, paused, cancelled',
   })
   @IsOptional()
-  status?: string;
+  status?: ActivityStatus;
 
   @ApiProperty({
     description: 'Activity badge',
@@ -144,6 +145,15 @@ export class UpdateActivityRequestDto {
   @IsBoolean()
   @IsOptional()
   highlighted?: boolean;
+
+  @ApiProperty({
+    description: 'Whether the activity has complex schedules',
+    example: false,
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  hasSchedule?: boolean;
 }
 
 export class UpdateActivityResponseDto {

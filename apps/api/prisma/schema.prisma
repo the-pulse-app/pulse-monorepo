@@ -41,7 +41,6 @@ enum ActivityStatus {
 }
 
 enum ScheduleType {
-  single
   multiple
   recurring
 }
@@ -231,6 +230,7 @@ model Activity {
   badge                 String?
   requiredItems         Json?    @map("required_items")
   includedItems         Json?    @map("included_items")
+  hasSchedule           Boolean  @default(false) @map("has_schedule")
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
   highlighted           Boolean  @default(false) @map("highlighted")
@@ -274,6 +274,7 @@ model Sellable {
   step            Int          @default(1)
   transferable    Boolean      @default(false)
   visible         Boolean      @default(false)
+  linkedToSchedules Boolean    @default(false) @map("linked_to_schedules") // When true, stock is managed per schedule slot
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
@@ -288,16 +289,12 @@ model Sellable {
 model Schedule {
   id                String            @id @default(uuid()) @db.Uuid
   activityId        String            @map("activity_id") @db.Uuid
-  type              ScheduleType      @default(single)
+  type              ScheduleType      @default(multiple)
   name              String?           // Optional name for the schedule
-  description       String?           // Optional description
-  
-  // Single occurrence fields (used when type = single)
-  startDate         DateTime?         @map("start_date")
-  endDate           DateTime?         @map("end_date")
+  description       String?           // Optional descriptiona
   
   // Multiple occurrences (used when type = multiple)
-  occurrences       Json?             // Array of {startDate, endDate} objects
+  occurrences       Json?             // Array of {startDate, endDate, maxOccupancy} objects
   
   // Recurring pattern fields (used when type = recurring)
   recurrencePattern RecurrencePattern? @map("recurrence_pattern")
@@ -317,13 +314,15 @@ model Schedule {
 }
 
 model ScheduleSlot {
-  id         String   @id @default(uuid()) @db.Uuid
-  scheduleId String   @map("schedule_id") @db.Uuid
-  startDate  DateTime @map("start_date")
-  endDate    DateTime @map("end_date")
-  isActive   Boolean  @default(true) @map("is_active") // Can be used to cancel specific slots
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
+  id                 String   @id @default(uuid()) @db.Uuid
+  scheduleId         String   @map("schedule_id") @db.Uuid
+  startDate          DateTime @map("start_date")
+  endDate            DateTime @map("end_date")
+  maxOccupancy       Int      @default(1) @map("max_occupancy") // Maximum number of people for this slot
+  availableOccupancy Int      @default(1) @map("available_occupancy") // Current available spots (decremented on purchase)
+  isActive           Boolean  @default(true) @map("is_active") // Can be used to cancel specific slots
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at")
 
   // Relations
   schedule   Schedule    @relation(fields: [scheduleId], references: [id], onDelete: Cascade)

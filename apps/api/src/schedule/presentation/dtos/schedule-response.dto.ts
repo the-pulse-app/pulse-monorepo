@@ -26,6 +26,18 @@ export class ScheduleSlotResponseDto {
   endDate: Date;
 
   @ApiProperty({
+    description: 'Maximum occupancy for this slot',
+    example: 20,
+  })
+  maxOccupancy: number;
+
+  @ApiProperty({
+    description: 'Available occupancy for this slot',
+    example: 15,
+  })
+  availableOccupancy: number;
+
+  @ApiProperty({
     description: 'Whether the slot is active',
     example: true,
   })
@@ -59,8 +71,8 @@ export class ScheduleResponseDto {
 
   @ApiProperty({
     description: 'Schedule type',
-    example: 'single',
-    enum: ['single', 'multiple', 'recurring'],
+    example: 'multiple',
+    enum: ['multiple', 'recurring'],
   })
   type: string;
 
@@ -77,20 +89,6 @@ export class ScheduleResponseDto {
     required: false,
   })
   description: string | null;
-
-  @ApiProperty({
-    description: 'Start date for single occurrence',
-    example: '2024-06-15T10:00:00.000Z',
-    required: false,
-  })
-  startDate: Date | null;
-
-  @ApiProperty({
-    description: 'End date for single occurrence',
-    example: '2024-06-15T18:00:00.000Z',
-    required: false,
-  })
-  endDate: Date | null;
 
   @ApiProperty({
     description: 'Array of occurrences for multiple type',

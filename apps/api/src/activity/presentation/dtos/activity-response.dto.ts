@@ -67,6 +67,20 @@ export class ActivityResponseDto {
   endDate: Date;
 
   @ApiProperty({
+    description:
+      'Calculated start date considering generated schedule slots when present',
+    example: '2024-06-10T09:00:00.000Z',
+  })
+  startDateCalculated: Date;
+
+  @ApiProperty({
+    description:
+      'Calculated end date considering generated schedule slots when present',
+    example: '2024-06-25T18:00:00.000Z',
+  })
+  endDateCalculated: Date;
+
+  @ApiProperty({
     description: 'Rounded activity duration',
     example: { value: 2, unit: 'days' },
     required: false,
@@ -150,6 +164,18 @@ export class ActivityResponseDto {
     example: false,
   })
   highlighted: boolean;
+
+  @ApiProperty({
+    description: 'Whether the activity has complex schedules',
+    example: false,
+  })
+  hasSchedule: boolean;
+
+  @ApiProperty({
+    description: 'Whether any schedule slot is currently active',
+    example: true,
+  })
+  hasActiveSchedules: boolean;
 
   @ApiProperty({
     description: 'Available sellables for this activity',

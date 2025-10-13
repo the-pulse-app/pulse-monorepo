@@ -106,6 +106,16 @@ export class CreateSellableRequestDto {
   visible?: boolean;
 
   @ApiProperty({
+    description:
+      'Whether the sellable is linked to multiple schedules (stock managed per slot)',
+    example: false,
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  linkedToSchedules?: boolean;
+
+  @ApiProperty({
     description: 'Minimum quantity per purchase',
     example: 1,
     minimum: 1,
@@ -177,6 +187,7 @@ export class CreateSellableResponseDto {
     step: number;
     transferable: boolean;
     visible: boolean;
+    linkedToSchedules: boolean;
     createdAt: Date;
     updatedAt: Date;
   };

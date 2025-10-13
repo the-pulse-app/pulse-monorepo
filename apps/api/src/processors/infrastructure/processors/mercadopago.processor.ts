@@ -40,8 +40,6 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
       parsedPayload.backUrl ||
       this.configService.get<string>('MERCADOPAGO_BACK_URL');
 
-    console.log('🚀 ~ MercadoPagoProcessor ~ pay ~ backUrl:', backUrl);
-
     const items: Items[] = parsedPayload.items.map((item) => ({
       id: item.id,
       title: item.title,
@@ -78,7 +76,6 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
       };
     }
 
-    console.log('🚀 ~ MercadoPagoProcessor ~ pay ~ body:', body);
     const preferenceResponse = await preference.create({ body });
 
     const checkoutUrl =

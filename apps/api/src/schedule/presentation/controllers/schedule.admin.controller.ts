@@ -33,14 +33,17 @@ import {
   ScheduleListResponseDto,
 } from '../dtos/schedule-response.dto';
 import { ScheduleSerializer } from '../serializers/schedule.serializer';
-import { ScheduleType, RecurrencePattern } from '@prisma/client';
+import { UserProfileType } from '@prisma/client';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
+import { RolesGuard } from '@/auth/guards/roles.guard';
+import { Roles } from '@/auth/decorators/roles.decorator';
 
 @ApiTags('schedules')
 @Controller('schedules')
-@UseGuards(SupabaseAuthGuard)
+@UseGuards(SupabaseAuthGuard, RolesGuard)
+@Roles(UserProfileType.admin, UserProfileType.organizer)
 @ApiBearerAuth()
-export class ScheduleController {
+export class ScheduleAdminController {
   constructor(
     private readonly createScheduleUseCase: CreateScheduleUseCase,
     private readonly updateScheduleUseCase: UpdateScheduleUseCase,
@@ -67,8 +70,6 @@ export class ScheduleController {
       type: createScheduleDto.type,
       name: createScheduleDto.name,
       description: createScheduleDto.description,
-      startDate: createScheduleDto.startDate,
-      endDate: createScheduleDto.endDate,
       occurrences: createScheduleDto.occurrences,
       recurrencePattern: createScheduleDto.recurrencePattern,
       recurrenceStart: createScheduleDto.recurrenceStart,
@@ -142,8 +143,6 @@ export class ScheduleController {
     const response = await this.updateScheduleUseCase.execute(id, {
       name: updateScheduleDto.name,
       description: updateScheduleDto.description,
-      startDate: updateScheduleDto.startDate,
-      endDate: updateScheduleDto.endDate,
       occurrences: updateScheduleDto.occurrences,
       recurrencePattern: updateScheduleDto.recurrencePattern,
       recurrenceStart: updateScheduleDto.recurrenceStart,

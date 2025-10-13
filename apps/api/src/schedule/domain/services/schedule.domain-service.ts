@@ -1,5 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import {
+  isBefore,
+  isAfter,
+  areIntervalsOverlapping,
+  addDays,
+  addWeeks,
+  addMonths,
+  startOfWeek,
+  setHours,
+  setMinutes,
+  setSeconds,
+  format,
+  parseISO,
+} from 'date-fns';
+import {
   ScheduleType,
   RecurrencePattern,
   RecurrenceConfig,
@@ -13,8 +27,6 @@ import { Schedule } from '../entities/schedule.entity';
 export class ScheduleDomainService {
   validateScheduleData(
     type: ScheduleType,
-    startDate?: Date,
-    endDate?: Date,
     occurrences?: ScheduleOccurrence[],
     recurrencePattern?: RecurrencePattern,
     recurrenceStart?: Date,
@@ -25,20 +37,12 @@ export class ScheduleDomainService {
 
     // Validate based on schedule type
     switch (type) {
-      case ScheduleType.single:
-        if (!startDate || !endDate) {
-          errors.push('Single schedule requires both start and end dates');
-        } else if (startDate >= endDate) {
-          errors.push('Start date must be before end date');
-        }
-        break;
-
       case ScheduleType.multiple:
         if (!occurrences || occurrences.length === 0) {
           errors.push('Multiple schedule requires at least one occurrence');
         } else {
           occurrences.forEach((occurrence, index) => {
-            if (occurrence.startDate >= occurrence.endDate) {
+            if (!isBefore(occurrence.startDate, occurrence.endDate)) {
               errors.push(
                 `Occurrence ${index + 1}: start date must be before end date`,
               );
@@ -64,7 +68,7 @@ export class ScheduleDomainService {
         }
         if (!recurrenceStart || !recurrenceEnd) {
           errors.push('Recurring schedule requires both start and end dates');
-        } else if (recurrenceStart >= recurrenceEnd) {
+        } else if (!isBefore(recurrenceStart, recurrenceEnd)) {
           errors.push('Recurrence start date must be before end date');
         }
         if (!recurrenceConfig) {
@@ -150,14 +154,6 @@ export class ScheduleDomainService {
     let slots: ScheduleOccurrence[] = [];
 
     switch (schedule.type) {
-      case ScheduleType.single:
-        if (schedule.startDate && schedule.endDate) {
-          slots = [
-            { startDate: schedule.startDate, endDate: schedule.endDate },
-          ];
-        }
-        break;
-
       case ScheduleType.multiple:
         if (schedule.occurrences) {
           slots = [...schedule.occurrences];
@@ -180,13 +176,12 @@ export class ScheduleDomainService {
         }
         break;
     }
-
     // Filter out past slots and add warnings
     const now = new Date();
     const futureSlots = slots.filter((slot) => {
-      if (slot.endDate <= now) {
+      if (!isAfter(slot.endDate, now)) {
         warnings.push(
-          `Slot from ${slot.startDate.toISOString()} to ${slot.endDate.toISOString()} is in the past and will be skipped`,
+          `Slot from ${format(slot.startDate, 'yyyy-MM-dd HH:mm')} to ${format(slot.endDate, 'yyyy-MM-dd HH:mm')} is in the past and will be skipped`,
         );
         return false;
       }
@@ -236,22 +231,29 @@ export class ScheduleDomainService {
       .split(':')
       .map(Number);
 
-    const currentDate = new Date(start);
+    let currentDate = new Date(start);
     let slotCount = 0;
 
-    while (currentDate <= end && slotCount < maxSlots) {
-      const slotStart = new Date(currentDate);
-      slotStart.setHours(startHour, startMinute, 0, 0);
+    while (!isAfter(currentDate, end) && slotCount < maxSlots) {
+      const slotStart = setSeconds(
+        setMinutes(setHours(currentDate, startHour), startMinute),
+        0,
+      );
+      const slotEnd = setSeconds(
+        setMinutes(setHours(currentDate, endHour), endMinute),
+        0,
+      );
 
-      const slotEnd = new Date(currentDate);
-      slotEnd.setHours(endHour, endMinute, 0, 0);
-
-      if (slotStart <= end) {
-        slots.push({ startDate: slotStart, endDate: slotEnd });
+      if (!isAfter(slotStart, end)) {
+        slots.push({
+          startDate: slotStart,
+          endDate: slotEnd,
+          maxOccupancy: config.maxOccupancy || 20, // Default to 20 if not specified
+        });
         slotCount++;
       }
 
-      currentDate.setDate(currentDate.getDate() + interval);
+      currentDate = addDays(currentDate, interval);
     }
 
     return slots;
@@ -264,7 +266,9 @@ export class ScheduleDomainService {
     maxSlots: number,
   ): ScheduleOccurrence[] {
     const slots: ScheduleOccurrence[] = [];
-    const daysOfWeek = config.daysOfWeek || [];
+    const daysOfWeek = (config.daysOfWeek || [])
+      .map((day) => Number(day))
+      .filter((day) => Number.isFinite(day));
     const [startHour, startMinute] = (config.startTime || '09:00')
       .split(':')
       .map(Number);
@@ -272,25 +276,29 @@ export class ScheduleDomainService {
       .split(':')
       .map(Number);
 
-    const currentDate = new Date(start);
+    let currentDate = startOfWeek(start, { weekStartsOn: 0 }); // Start from Sunday
     let slotCount = 0;
 
-    // Start from the beginning of the week
-    currentDate.setDate(currentDate.getDate() - currentDate.getDay());
-
-    while (currentDate <= end && slotCount < maxSlots) {
+    while (!isAfter(currentDate, end) && slotCount < maxSlots) {
       for (const dayOfWeek of daysOfWeek) {
-        const slotDate = new Date(currentDate);
-        slotDate.setDate(currentDate.getDate() + dayOfWeek);
+        const dayOffset = Number(dayOfWeek);
+        const slotDate = addDays(currentDate, dayOffset);
 
-        if (slotDate >= start && slotDate <= end) {
-          const slotStart = new Date(slotDate);
-          slotStart.setHours(startHour, startMinute, 0, 0);
+        if (!isBefore(slotDate, start) && !isAfter(slotDate, end)) {
+          const slotStart = setSeconds(
+            setMinutes(setHours(slotDate, startHour), startMinute),
+            0,
+          );
+          const slotEnd = setSeconds(
+            setMinutes(setHours(slotDate, endHour), endMinute),
+            0,
+          );
 
-          const slotEnd = new Date(slotDate);
-          slotEnd.setHours(endHour, endMinute, 0, 0);
-
-          slots.push({ startDate: slotStart, endDate: slotEnd });
+          slots.push({
+            startDate: slotStart,
+            endDate: slotEnd,
+            maxOccupancy: config.maxOccupancy || 20, // Default to 20 if not specified
+          });
           slotCount++;
 
           if (slotCount >= maxSlots) break;
@@ -298,7 +306,7 @@ export class ScheduleDomainService {
       }
 
       // Move to next week
-      currentDate.setDate(currentDate.getDate() + 7);
+      currentDate = addWeeks(currentDate, 1);
     }
 
     return slots.sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
@@ -318,10 +326,10 @@ export class ScheduleDomainService {
       .split(':')
       .map(Number);
 
-    const currentDate = new Date(start.getFullYear(), start.getMonth(), 1);
+    let currentDate = new Date(start.getFullYear(), start.getMonth(), 1);
     let slotCount = 0;
 
-    while (currentDate <= end && slotCount < maxSlots) {
+    while (!isAfter(currentDate, end) && slotCount < maxSlots) {
       let slotDate: Date | null = null;
 
       if (config.dayOfMonth) {
@@ -350,19 +358,26 @@ export class ScheduleDomainService {
         );
       }
 
-      if (slotDate && slotDate >= start && slotDate <= end) {
-        const slotStart = new Date(slotDate);
-        slotStart.setHours(startHour, startMinute, 0, 0);
+      if (slotDate && !isBefore(slotDate, start) && !isAfter(slotDate, end)) {
+        const slotStart = setSeconds(
+          setMinutes(setHours(slotDate, startHour), startMinute),
+          0,
+        );
+        const slotEnd = setSeconds(
+          setMinutes(setHours(slotDate, endHour), endMinute),
+          0,
+        );
 
-        const slotEnd = new Date(slotDate);
-        slotEnd.setHours(endHour, endMinute, 0, 0);
-
-        slots.push({ startDate: slotStart, endDate: slotEnd });
+        slots.push({
+          startDate: slotStart,
+          endDate: slotEnd,
+          maxOccupancy: config.maxOccupancy || 20, // Default to 20 if not specified
+        });
         slotCount++;
       }
 
       // Move to next month
-      currentDate.setMonth(currentDate.getMonth() + 1);
+      currentDate = addMonths(currentDate, 1);
     }
 
     return slots;
@@ -404,9 +419,9 @@ export class ScheduleDomainService {
     occurrence1: ScheduleOccurrence,
     occurrence2: ScheduleOccurrence,
   ): boolean {
-    return (
-      occurrence1.startDate < occurrence2.endDate &&
-      occurrence1.endDate > occurrence2.startDate
+    return areIntervalsOverlapping(
+      { start: occurrence1.startDate, end: occurrence1.endDate },
+      { start: occurrence2.startDate, end: occurrence2.endDate },
     );
   }
 
@@ -437,5 +452,67 @@ export class ScheduleDomainService {
     }
 
     return { canDelete: true };
+  }
+
+  /**
+   * Calculate available occupancy for a schedule slot based on sold order items
+   * @param maxOccupancy - Maximum occupancy for the slot
+   * @param soldQuantity - Total quantity of sold order items for this slot
+   * @returns Available occupancy (maxOccupancy - soldQuantity)
+   */
+  calculateAvailableOccupancy(
+    maxOccupancy: number,
+    soldQuantity: number,
+  ): number {
+    const available = maxOccupancy - soldQuantity;
+    return Math.max(0, available); // Ensure it never goes below 0
+  }
+
+  /**
+   * Validate if a purchase can be made for a schedule slot
+   * @param availableOccupancy - Current available occupancy
+   * @param requestedQuantity - Quantity being requested for purchase
+   * @returns Validation result
+   */
+  validateSlotPurchase(
+    availableOccupancy: number,
+    requestedQuantity: number,
+  ): { canPurchase: boolean; reason?: string } {
+    if (requestedQuantity <= 0) {
+      return {
+        canPurchase: false,
+        reason: 'Requested quantity must be greater than 0',
+      };
+    }
+
+    if (availableOccupancy <= 0) {
+      return {
+        canPurchase: false,
+        reason: 'No available spots for this time slot',
+      };
+    }
+
+    if (requestedQuantity > availableOccupancy) {
+      return {
+        canPurchase: false,
+        reason: `Only ${availableOccupancy} spots available, but ${requestedQuantity} requested`,
+      };
+    }
+
+    return { canPurchase: true };
+  }
+
+  /**
+   * Calculate the new available occupancy after a purchase
+   * @param currentAvailable - Current available occupancy
+   * @param purchasedQuantity - Quantity being purchased
+   * @returns New available occupancy
+   */
+  updateAvailableOccupancyAfterPurchase(
+    currentAvailable: number,
+    purchasedQuantity: number,
+  ): number {
+    const newAvailable = currentAvailable - purchasedQuantity;
+    return Math.max(0, newAvailable); // Ensure it never goes below 0
   }
 }

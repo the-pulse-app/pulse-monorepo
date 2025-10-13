@@ -12,8 +12,6 @@ export class Schedule {
     public readonly type: ScheduleType,
     public readonly name?: string,
     public readonly description?: string,
-    public readonly startDate?: Date,
-    public readonly endDate?: Date,
     public readonly occurrences?: ScheduleOccurrence[],
     public readonly recurrencePattern?: RecurrencePattern,
     public readonly recurrenceStart?: Date,
@@ -22,25 +20,6 @@ export class Schedule {
     public readonly createdAt?: Date,
     public readonly updatedAt?: Date,
   ) {}
-
-  static createSingle(
-    id: string,
-    activityId: string,
-    startDate: Date,
-    endDate: Date,
-    name?: string,
-    description?: string,
-  ): Schedule {
-    return new Schedule(
-      id,
-      activityId,
-      ScheduleType.single,
-      name,
-      description,
-      startDate,
-      endDate,
-    );
-  }
 
   static createMultiple(
     id: string,
@@ -55,8 +34,6 @@ export class Schedule {
       ScheduleType.multiple,
       name,
       description,
-      undefined,
-      undefined,
       occurrences,
     );
   }
@@ -77,18 +54,12 @@ export class Schedule {
       ScheduleType.recurring,
       name,
       description,
-      undefined,
-      undefined,
-      undefined,
+      undefined, // occurrences
       pattern,
       recurrenceStart,
       recurrenceEnd,
       config,
     );
-  }
-
-  isSingle(): boolean {
-    return this.type === ScheduleType.single;
   }
 
   isMultiple(): boolean {
@@ -100,10 +71,6 @@ export class Schedule {
   }
 
   getDateRange(): { start: Date; end: Date } | null {
-    if (this.isSingle() && this.startDate && this.endDate) {
-      return { start: this.startDate, end: this.endDate };
-    }
-
     if (this.isMultiple() && this.occurrences && this.occurrences.length > 0) {
       const sortedOccurrences = [...this.occurrences].sort(
         (a, b) => a.startDate.getTime() - b.startDate.getTime(),

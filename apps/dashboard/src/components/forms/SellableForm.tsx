@@ -62,6 +62,7 @@ const sellableFormSchema = z
       .min(1, 'El paso debe ser al menos 1'),
     transferable: z.boolean(),
     visible: z.boolean(),
+    linkedToSchedules: z.boolean(),
   })
   .refine((data) => data.maxQuantity >= data.minQuantity, {
     message: 'La cantidad máxima debe ser mayor o igual a la cantidad mínima',
@@ -141,8 +142,12 @@ export function SellableForm({
       step: 1,
       transferable: false,
       visible: true,
+      linkedToSchedules: false,
     },
   });
+
+  // Watch linkedToSchedules to disable stock field when true
+  const linkedToSchedules = form.watch('linkedToSchedules');
 
   // Update form when sellable data is loaded (for editing)
   useEffect(() => {
@@ -157,6 +162,7 @@ export function SellableForm({
         step: (sellableData as any).step || 1,
         transferable: sellableData.transferable,
         visible: sellableData.visible,
+        linkedToSchedules: (sellableData as any).linkedToSchedules || false,
       });
     }
   }, [sellableData, isEditing, form]);
@@ -355,7 +361,7 @@ export function SellableForm({
                           type="number"
                           min="1"
                           placeholder="1"
-                          disabled={isFormLoading}
+                          disabled={isFormLoading || linkedToSchedules}
                           {...field}
                           onChange={(e) =>
                             field.onChange(Number(e.target.value))
@@ -363,7 +369,9 @@ export function SellableForm({
                         />
                       </FormControl>
                       <FormDescription>
-                        Número total de items disponibles
+                        {linkedToSchedules
+                          ? 'Stock deshabilitado - se maneja por horario específico'
+                          : 'Número total de items disponibles'}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -496,6 +504,31 @@ export function SellableForm({
                         <FormDescription>
                           Los compradores podrán transferir este item a otros
                           usuarios
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          disabled={isFormLoading}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="linkedToSchedules"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base">
+                          Vincular a varios horarios
+                        </FormLabel>
+                        <FormDescription>
+                          El stock se manejará por horario específico en lugar
+                          de stock general
                         </FormDescription>
                       </div>
                       <FormControl>

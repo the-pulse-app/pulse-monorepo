@@ -7,30 +7,26 @@ import {
 import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
 import { ScheduleSlotRepositoryInterface } from '@/schedule/domain/interfaces/schedule-slot.repository-interface';
 import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
-import {
-  ScheduleType,
-  RecurrencePattern,
-  RecurrenceConfig,
-  ScheduleOccurrence,
-} from '@/schedule/domain/types/schedule.types';
+import { RecurrencePattern } from '@/schedule/domain/types/schedule.types';
 import { UpdateScheduleResponse } from '../types/schedule.types';
+import { parseISO } from 'date-fns';
 
 export interface UpdateScheduleData {
   name?: string;
   description?: string;
 
-  // Single occurrence
-  startDate?: Date;
-  endDate?: Date;
-
   // Multiple occurrences
-  occurrences?: ScheduleOccurrence[];
+  occurrences?: Array<{
+    startDate: string;
+    endDate: string;
+    maxOccupancy: number;
+  }>;
 
   // Recurring pattern
   recurrencePattern?: RecurrencePattern;
-  recurrenceStart?: Date;
-  recurrenceEnd?: Date;
-  recurrenceConfig?: RecurrenceConfig;
+  recurrenceStart?: string;
+  recurrenceEnd?: string;
+  recurrenceConfig?: any; // Will contain string dates that need parsing
 }
 
 @Injectable()
@@ -62,16 +58,38 @@ export class UpdateScheduleUseCase {
       throw new ForbiddenException(modificationCheck.reason);
     }
 
+    // Parse ISO string dates to Date objects using date-fns
+    const parsedOccurrences = data.occurrences?.map((occ) => ({
+      startDate: parseISO(occ.startDate),
+      endDate: parseISO(occ.endDate),
+      maxOccupancy: occ.maxOccupancy,
+    }));
+
+    const parsedRecurrenceStart = data.recurrenceStart
+      ? parseISO(data.recurrenceStart)
+      : undefined;
+    const parsedRecurrenceEnd = data.recurrenceEnd
+      ? parseISO(data.recurrenceEnd)
+      : undefined;
+
+    // Parse dates in recurrenceConfig if present
+    const parsedRecurrenceConfig = data.recurrenceConfig
+      ? {
+          ...data.recurrenceConfig,
+          endDate: data.recurrenceConfig.endDate
+            ? parseISO(data.recurrenceConfig.endDate)
+            : undefined,
+        }
+      : undefined;
+
     // Validate updated schedule data
     const validation = this.scheduleDomainService.validateScheduleData(
       existingSchedule.type,
-      data.startDate ?? existingSchedule.startDate,
-      data.endDate ?? existingSchedule.endDate,
-      data.occurrences ?? existingSchedule.occurrences,
+      parsedOccurrences ?? existingSchedule.occurrences,
       data.recurrencePattern ?? existingSchedule.recurrencePattern,
-      data.recurrenceStart ?? existingSchedule.recurrenceStart,
-      data.recurrenceEnd ?? existingSchedule.recurrenceEnd,
-      data.recurrenceConfig ?? existingSchedule.recurrenceConfig,
+      parsedRecurrenceStart ?? existingSchedule.recurrenceStart,
+      parsedRecurrenceEnd ?? existingSchedule.recurrenceEnd,
+      parsedRecurrenceConfig ?? existingSchedule.recurrenceConfig,
     );
 
     if (!validation.isValid) {
@@ -84,19 +102,15 @@ export class UpdateScheduleUseCase {
     const updatedSchedule = await this.scheduleRepository.update(scheduleId, {
       name: data.name,
       description: data.description,
-      startDate: data.startDate,
-      endDate: data.endDate,
-      occurrences: data.occurrences,
+      occurrences: parsedOccurrences,
       recurrencePattern: data.recurrencePattern,
-      recurrenceStart: data.recurrenceStart,
-      recurrenceEnd: data.recurrenceEnd,
-      recurrenceConfig: data.recurrenceConfig,
+      recurrenceStart: parsedRecurrenceStart,
+      recurrenceEnd: parsedRecurrenceEnd,
+      recurrenceConfig: parsedRecurrenceConfig,
     });
 
     // Regenerate schedule slots if timing data changed
     const timingChanged =
-      data.startDate !== undefined ||
-      data.endDate !== undefined ||
       data.occurrences !== undefined ||
       data.recurrencePattern !== undefined ||
       data.recurrenceStart !== undefined ||
@@ -117,6 +131,8 @@ export class UpdateScheduleUseCase {
         scheduleId: updatedSchedule.id,
         startDate: slot.startDate,
         endDate: slot.endDate,
+        maxOccupancy: slot.maxOccupancy || 20, // Default to 20 if not specified
+        availableOccupancy: slot.maxOccupancy || 20, // Initially available = max
       }));
 
       savedSlots = await this.scheduleSlotRepository.createMany(slotCreateData);

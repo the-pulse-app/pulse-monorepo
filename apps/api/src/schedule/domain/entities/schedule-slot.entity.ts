@@ -4,6 +4,8 @@ export class ScheduleSlot {
     public readonly scheduleId: string,
     public readonly startDate: Date,
     public readonly endDate: Date,
+    public readonly maxOccupancy: number,
+    public readonly availableOccupancy: number,
     public readonly isActive: boolean = true,
     public readonly createdAt?: Date,
     public readonly updatedAt?: Date,
@@ -14,9 +16,19 @@ export class ScheduleSlot {
     scheduleId: string,
     startDate: Date,
     endDate: Date,
+    maxOccupancy: number,
+    availableOccupancy: number,
     isActive: boolean = true,
   ): ScheduleSlot {
-    return new ScheduleSlot(id, scheduleId, startDate, endDate, isActive);
+    return new ScheduleSlot(
+      id,
+      scheduleId,
+      startDate,
+      endDate,
+      maxOccupancy,
+      availableOccupancy,
+      isActive,
+    );
   }
 
   getDuration(): number {
@@ -51,5 +63,23 @@ export class ScheduleSlot {
   canBeModified(): boolean {
     // Slots can only be modified if they haven't started yet
     return this.startDate > new Date();
+  }
+
+  hasAvailableSpots(): boolean {
+    return this.availableOccupancy > 0;
+  }
+
+  isFull(): boolean {
+    return this.availableOccupancy <= 0;
+  }
+
+  getOccupancyPercentage(): number {
+    if (this.maxOccupancy === 0) return 0;
+    const occupied = this.maxOccupancy - this.availableOccupancy;
+    return (occupied / this.maxOccupancy) * 100;
+  }
+
+  canAccommodate(quantity: number): boolean {
+    return this.availableOccupancy >= quantity;
   }
 }

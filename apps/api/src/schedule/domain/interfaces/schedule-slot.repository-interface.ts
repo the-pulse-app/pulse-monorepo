@@ -4,12 +4,16 @@ export interface ScheduleSlotCreateData {
   scheduleId: string;
   startDate: Date;
   endDate: Date;
+  maxOccupancy: number;
+  availableOccupancy?: number; // Defaults to maxOccupancy if not provided
   isActive?: boolean;
 }
 
 export interface ScheduleSlotUpdateData {
   startDate?: Date;
   endDate?: Date;
+  maxOccupancy?: number;
+  availableOccupancy?: number;
   isActive?: boolean;
 }
 
@@ -27,4 +31,11 @@ export abstract class ScheduleSlotRepositoryInterface {
   abstract findWithOrderItems(
     id: string,
   ): Promise<{ slot: ScheduleSlot; hasOrderItems: boolean }>;
+
+  abstract updateOccupancyWithLock(
+    id: string,
+    newAvailableOccupancy: number,
+  ): Promise<ScheduleSlot>;
+
+  abstract calculateSoldQuantityForSlot(id: string): Promise<number>;
 }

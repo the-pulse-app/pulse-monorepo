@@ -3,9 +3,6 @@ import { ActivityDomainService } from '@/activity/domain/services/activity.domai
 import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
 import { CreateActivityResponse } from '@/activity/application/types/activity.types';
 import { CreateActivityRequestDto } from '@/activity/presentation/dtos/create-activity.dto';
-import { CreateScheduleUseCase } from '@/schedule/application/use-cases/create-schedule.use-case';
-import { ScheduleType } from '@/schedule/domain/types/schedule.types';
-import { ActivityStatus } from '@prisma/client';
 import { InputJsonValue } from '@prisma/client/runtime/binary';
 
 @Injectable()
@@ -13,7 +10,6 @@ export class CreateActivityUseCase {
   constructor(
     private readonly activityDomainService: ActivityDomainService,
     private readonly activityRepository: ActivityRepositoryInterface,
-    private readonly createScheduleUseCase: CreateScheduleUseCase,
   ) {}
 
   async execute(
@@ -36,6 +32,7 @@ export class CreateActivityUseCase {
       badge,
     } = createActivityDto;
 
+    const normalizedDate = new Date(date);
     const normalizedStartDate = new Date(startDate);
     const normalizedEndDate = new Date(endDate);
 
@@ -69,7 +66,7 @@ export class CreateActivityUseCase {
           }
         : undefined,
       title,
-      date,
+      date: normalizedDate,
       description,
       banner,
       startDate: normalizedStartDate,
@@ -78,18 +75,8 @@ export class CreateActivityUseCase {
       requiresDocumentation: requiresDocumentation || false,
       requiredItems: requiredItems || undefined,
       includedItems: includedItems || undefined,
-      status: status as ActivityStatus,
+      status,
       badge,
-    });
-
-    // Create a default single schedule for the activity
-    await this.createScheduleUseCase.execute({
-      activityId: savedActivity.id,
-      type: ScheduleType.single,
-      name: 'Default Schedule',
-      description: 'Default schedule created with activity',
-      startDate: normalizedStartDate,
-      endDate: normalizedEndDate,
     });
 
     return {

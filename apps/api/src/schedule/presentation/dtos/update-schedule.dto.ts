@@ -33,25 +33,6 @@ export class UpdateScheduleRequestDto {
   @IsString()
   description?: string;
 
-  // Single occurrence fields
-  @ApiProperty({
-    description: 'Start date for single occurrence',
-    example: '2024-06-15T10:00:00.000Z',
-    required: false,
-  })
-  @IsOptional()
-  @IsDateString({}, { message: 'Start date must be a valid ISO date string' })
-  startDate?: Date;
-
-  @ApiProperty({
-    description: 'End date for single occurrence',
-    example: '2024-06-15T18:00:00.000Z',
-    required: false,
-  })
-  @IsOptional()
-  @IsDateString({}, { message: 'End date must be a valid ISO date string' })
-  endDate?: Date;
-
   // Multiple occurrences
   @ApiProperty({
     description: 'Array of occurrences for multiple type',
@@ -87,7 +68,7 @@ export class UpdateScheduleRequestDto {
     {},
     { message: 'Recurrence start must be a valid ISO date string' },
   )
-  recurrenceStart?: Date;
+  recurrenceStart?: string;
 
   @ApiProperty({
     description: 'End date for recurrence',
@@ -99,7 +80,7 @@ export class UpdateScheduleRequestDto {
     {},
     { message: 'Recurrence end must be a valid ISO date string' },
   )
-  recurrenceEnd?: Date;
+  recurrenceEnd?: string;
 
   @ApiProperty({
     description: 'Recurrence configuration',

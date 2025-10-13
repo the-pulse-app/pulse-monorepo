@@ -8,7 +8,6 @@ import {
   IsDateString,
   IsArray,
   ValidateNested,
-  IsObject,
   IsNumber,
   Min,
   Max,
@@ -23,7 +22,7 @@ export class ScheduleOccurrenceDto {
   })
   @IsDateString({}, { message: 'Start date must be a valid ISO date string' })
   @IsNotEmpty({ message: 'Start date is required' })
-  startDate: Date;
+  startDate: string;
 
   @ApiProperty({
     description: 'End date and time of the occurrence',
@@ -31,7 +30,16 @@ export class ScheduleOccurrenceDto {
   })
   @IsDateString({}, { message: 'End date must be a valid ISO date string' })
   @IsNotEmpty({ message: 'End date is required' })
-  endDate: Date;
+  endDate: string;
+
+  @ApiProperty({
+    description: 'Maximum occupancy for this occurrence',
+    example: 20,
+  })
+  @IsNumber()
+  @Min(1, { message: 'Max occupancy must be at least 1' })
+  @Max(10000, { message: 'Max occupancy cannot exceed 10000' })
+  maxOccupancy: number;
 }
 
 export class RecurrenceConfigDto {
@@ -123,7 +131,18 @@ export class RecurrenceConfigDto {
   })
   @IsOptional()
   @IsDateString()
-  endDate?: Date;
+  endDate?: string;
+
+  @ApiProperty({
+    description: 'Maximum occupancy for each occurrence',
+    example: 20,
+    required: false,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(1, { message: 'Max occupancy must be at least 1' })
+  @Max(10000, { message: 'Max occupancy cannot exceed 10000' })
+  maxOccupancy?: number;
 }
 
 export class CreateScheduleRequestDto {
@@ -138,11 +157,11 @@ export class CreateScheduleRequestDto {
 
   @ApiProperty({
     description: 'Schedule type',
-    example: 'single',
+    example: 'multiple',
     enum: ScheduleType,
   })
   @IsEnum(ScheduleType, {
-    message: 'Type must be one of: single, multiple, recurring',
+    message: 'Type must be one of: multiple, recurring',
   })
   @IsNotEmpty({ message: 'Type is required' })
   type: ScheduleType;
@@ -164,25 +183,6 @@ export class CreateScheduleRequestDto {
   @IsOptional()
   @IsString()
   description?: string;
-
-  // Single occurrence fields
-  @ApiProperty({
-    description: 'Start date for single occurrence',
-    example: '2024-06-15T10:00:00.000Z',
-    required: false,
-  })
-  @IsOptional()
-  @IsDateString({}, { message: 'Start date must be a valid ISO date string' })
-  startDate?: Date;
-
-  @ApiProperty({
-    description: 'End date for single occurrence',
-    example: '2024-06-15T18:00:00.000Z',
-    required: false,
-  })
-  @IsOptional()
-  @IsDateString({}, { message: 'End date must be a valid ISO date string' })
-  endDate?: Date;
 
   // Multiple occurrences
   @ApiProperty({
@@ -219,7 +219,7 @@ export class CreateScheduleRequestDto {
     {},
     { message: 'Recurrence start must be a valid ISO date string' },
   )
-  recurrenceStart?: Date;
+  recurrenceStart?: string;
 
   @ApiProperty({
     description: 'End date for recurrence',
@@ -231,7 +231,7 @@ export class CreateScheduleRequestDto {
     {},
     { message: 'Recurrence end must be a valid ISO date string' },
   )
-  recurrenceEnd?: Date;
+  recurrenceEnd?: string;
 
   @ApiProperty({
     description: 'Recurrence configuration',

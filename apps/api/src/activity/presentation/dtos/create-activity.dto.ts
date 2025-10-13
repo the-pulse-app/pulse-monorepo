@@ -130,7 +130,7 @@ export class CreateActivityRequestDto {
     message: 'Status must be one of: draft, paused, cancelled, active',
   })
   @IsNotEmpty({ message: 'Status is required' })
-  status: string;
+  status: ActivityStatus;
 
   @ApiProperty({
     description: 'Activity badge',
@@ -149,6 +149,15 @@ export class CreateActivityRequestDto {
   @IsBoolean()
   @IsOptional()
   highlighted?: boolean;
+
+  @ApiProperty({
+    description: 'Whether the activity has complex schedules',
+    example: false,
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  hasSchedule?: boolean;
 }
 
 export class CreateActivityResponseDto {

@@ -40,12 +40,31 @@ export class SellableDomainService {
   validateSellableAvailability(
     sellable: Sellable,
     requestedQuantity: number,
+    scheduleSlotAvailability?: number, // For schedule-linked sellables
   ): SellableValidationResult {
-    if (sellable.availableAmount < requestedQuantity) {
-      return {
-        isValid: false,
-        reason: `Insufficient quantity for sellable "${sellable.name}". Available: ${sellable.availableAmount}, Requested: ${requestedQuantity}`,
-      };
+    // If sellable is linked to schedules, validate against slot availability instead of stock
+    if ((sellable as any).linkedToSchedules) {
+      if (scheduleSlotAvailability === undefined) {
+        return {
+          isValid: false,
+          reason: `Schedule slot availability must be provided for schedule-linked sellable "${sellable.name}"`,
+        };
+      }
+
+      if (scheduleSlotAvailability < requestedQuantity) {
+        return {
+          isValid: false,
+          reason: `Insufficient availability for time slot. Available: ${scheduleSlotAvailability}, Requested: ${requestedQuantity}`,
+        };
+      }
+    } else {
+      // Traditional stock validation
+      if (sellable.availableAmount < requestedQuantity) {
+        return {
+          isValid: false,
+          reason: `Insufficient quantity for sellable "${sellable.name}". Available: ${sellable.availableAmount}, Requested: ${requestedQuantity}`,
+        };
+      }
     }
 
     if (!sellable.visible) {
@@ -101,5 +120,53 @@ export class SellableDomainService {
     return {
       isValid: true,
     };
+  }
+
+  /**
+   * Validate if linkedToSchedules flag can be changed
+   * Once a sellable has sold items, the flag cannot be changed
+   */
+  canChangeLinkedToSchedulesFlag(
+    sellable: Sellable,
+    hasSoldItems: boolean,
+  ): { canChange: boolean; reason?: string } {
+    if (hasSoldItems && (sellable as any).linkedToSchedules) {
+      return {
+        canChange: false,
+        reason:
+          'Cannot disable schedule linking for sellables that have already been sold',
+      };
+    }
+
+    return { canChange: true };
+  }
+
+  /**
+   * Determine if stock validation should be bypassed
+   */
+  shouldBypassStockValidation(sellable: Sellable): boolean {
+    return (sellable as any).linkedToSchedules === true;
+  }
+
+  /**
+   * Validate sellable for schedule slot purchase
+   */
+  validateScheduleSlotPurchase(
+    sellable: Sellable,
+    requestedQuantity: number,
+    slotAvailability: number,
+  ): SellableValidationResult {
+    if (!(sellable as any).linkedToSchedules) {
+      return {
+        isValid: false,
+        reason: 'Sellable is not linked to schedules',
+      };
+    }
+
+    return this.validateSellableAvailability(
+      sellable,
+      requestedQuantity,
+      slotAvailability,
+    );
   }
 }
