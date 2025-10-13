@@ -24,4 +24,6 @@ export interface RecurrenceConfigDto {
   maxOccurrences?: number;
   /** End date for recurrence */
   endDate?: string;
+  /** Maximum occupancy for each occurrence */
+  maxOccupancy?: number;
 }

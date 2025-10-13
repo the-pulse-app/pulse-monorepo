@@ -88,6 +88,7 @@ export * from './organizationSerializerStatus';
 export * from './profileSerializer';
 export * from './profileSerializerType';
 export * from './recurrenceConfigDto';
+export * from './scheduleAdminControllerGetSchedulesByActivityIdParams';
 export * from './scheduleControllerGetSchedulesByActivityIdParams';
 export * from './scheduleListResponseDto';
 export * from './scheduleOccurrenceDto';

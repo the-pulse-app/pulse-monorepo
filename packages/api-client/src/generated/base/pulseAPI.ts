@@ -33,7 +33,7 @@ import type {
   OrderResponseDto,
   OrganizationSerializer,
   ProfileSerializer,
-  ScheduleControllerGetSchedulesByActivityIdParams,
+  ScheduleAdminControllerGetSchedulesByActivityIdParams,
   ScheduleListResponseDto,
   ScheduleResponseDto,
   SellableAdminControllerDeleteSellable200,
@@ -476,72 +476,6 @@ const activityAdminControllerDeleteActivity = (
     }
   
 /**
- * @summary Create a new schedule
- */
-const scheduleControllerCreateSchedule = (
-    createScheduleRequestDto: CreateScheduleRequestDto,
- ) => {
-      return client<CreateScheduleResponseDto>(
-      {url: `/schedules`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createScheduleRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Get schedules by activity ID
- */
-const scheduleControllerGetSchedulesByActivityId = (
-    params: ScheduleControllerGetSchedulesByActivityIdParams,
- ) => {
-      return client<ScheduleListResponseDto>(
-      {url: `/schedules`, method: 'GET',
-        params
-    },
-      );
-    }
-  
-/**
- * @summary Get schedule by ID
- */
-const scheduleControllerGetScheduleById = (
-    id: string,
- ) => {
-      return client<ScheduleResponseDto>(
-      {url: `/schedules/${id}`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Update schedule
- */
-const scheduleControllerUpdateSchedule = (
-    id: string,
-    updateScheduleRequestDto: UpdateScheduleRequestDto,
- ) => {
-      return client<UpdateScheduleResponseDto>(
-      {url: `/schedules/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateScheduleRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Delete schedule
- */
-const scheduleControllerDeleteSchedule = (
-    id: string,
- ) => {
-      return client<DeleteScheduleResponseDto>(
-      {url: `/schedules/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  
-/**
  * @summary Create a new sellable
  */
 const sellableAdminControllerCreateSellable = (
@@ -733,7 +667,73 @@ const orderControllerFindOrder = (
       );
     }
   
-return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,profileAdminControllerUpdateProfile,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,scheduleControllerCreateSchedule,scheduleControllerGetSchedulesByActivityId,scheduleControllerGetScheduleById,scheduleControllerUpdateSchedule,scheduleControllerDeleteSchedule,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable,orderAdminControllerCreateOrder,orderAdminControllerFindAllOrders,orderAdminControllerFindOrder,orderAdminControllerUpdateOrder,orderAdminControllerDeleteOrder,orderAdminControllerFindOrdersByUserId,orderControllerCreateOrder,orderControllerGetMyOrders,orderControllerGetMyActivities,orderControllerFindOrder}};
+/**
+ * @summary Create a new schedule
+ */
+const scheduleAdminControllerCreateSchedule = (
+    createScheduleRequestDto: CreateScheduleRequestDto,
+ ) => {
+      return client<CreateScheduleResponseDto>(
+      {url: `/schedules`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createScheduleRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Get schedules by activity ID
+ */
+const scheduleAdminControllerGetSchedulesByActivityId = (
+    params: ScheduleAdminControllerGetSchedulesByActivityIdParams,
+ ) => {
+      return client<ScheduleListResponseDto>(
+      {url: `/schedules`, method: 'GET',
+        params
+    },
+      );
+    }
+  
+/**
+ * @summary Get schedule by ID
+ */
+const scheduleAdminControllerGetScheduleById = (
+    id: string,
+ ) => {
+      return client<ScheduleResponseDto>(
+      {url: `/schedules/${id}`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Update schedule
+ */
+const scheduleAdminControllerUpdateSchedule = (
+    id: string,
+    updateScheduleRequestDto: UpdateScheduleRequestDto,
+ ) => {
+      return client<UpdateScheduleResponseDto>(
+      {url: `/schedules/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateScheduleRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Delete schedule
+ */
+const scheduleAdminControllerDeleteSchedule = (
+    id: string,
+ ) => {
+      return client<DeleteScheduleResponseDto>(
+      {url: `/schedules/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,profileAdminControllerUpdateProfile,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable,orderAdminControllerCreateOrder,orderAdminControllerFindAllOrders,orderAdminControllerFindOrder,orderAdminControllerUpdateOrder,orderAdminControllerDeleteOrder,orderAdminControllerFindOrdersByUserId,orderControllerCreateOrder,orderControllerGetMyOrders,orderControllerGetMyActivities,orderControllerFindOrder,scheduleAdminControllerCreateSchedule,scheduleAdminControllerGetSchedulesByActivityId,scheduleAdminControllerGetScheduleById,scheduleAdminControllerUpdateSchedule,scheduleAdminControllerDeleteSchedule}};
 export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
 export type AppControllerSubscribeToWaitlistResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerSubscribeToWaitlist']>>>
 export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
@@ -766,11 +766,6 @@ export type ActivityAdminControllerFindActivitiesByOrganizerResult = NonNullable
 export type ActivityAdminControllerCreateActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerCreateActivity']>>>
 export type ActivityAdminControllerUpdateActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerUpdateActivity']>>>
 export type ActivityAdminControllerDeleteActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerDeleteActivity']>>>
-export type ScheduleControllerCreateScheduleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleControllerCreateSchedule']>>>
-export type ScheduleControllerGetSchedulesByActivityIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleControllerGetSchedulesByActivityId']>>>
-export type ScheduleControllerGetScheduleByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleControllerGetScheduleById']>>>
-export type ScheduleControllerUpdateScheduleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleControllerUpdateSchedule']>>>
-export type ScheduleControllerDeleteScheduleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleControllerDeleteSchedule']>>>
 export type SellableAdminControllerCreateSellableResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerCreateSellable']>>>
 export type SellableAdminControllerFindAllSellablesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerFindAllSellables']>>>
 export type SellableAdminControllerFindSellableByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerFindSellableById']>>>
@@ -786,3 +781,8 @@ export type OrderControllerCreateOrderResult = NonNullable<Awaited<ReturnType<Re
 export type OrderControllerGetMyOrdersResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerGetMyOrders']>>>
 export type OrderControllerGetMyActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerGetMyActivities']>>>
 export type OrderControllerFindOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerFindOrder']>>>
+export type ScheduleAdminControllerCreateScheduleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleAdminControllerCreateSchedule']>>>
+export type ScheduleAdminControllerGetSchedulesByActivityIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleAdminControllerGetSchedulesByActivityId']>>>
+export type ScheduleAdminControllerGetScheduleByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleAdminControllerGetScheduleById']>>>
+export type ScheduleAdminControllerUpdateScheduleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleAdminControllerUpdateSchedule']>>>
+export type ScheduleAdminControllerDeleteScheduleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleAdminControllerDeleteSchedule']>>>

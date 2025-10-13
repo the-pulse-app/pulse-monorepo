@@ -13,7 +13,6 @@ export type CreateScheduleRequestDtoType = typeof CreateScheduleRequestDtoType[k
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const CreateScheduleRequestDtoType = {
-  single: 'single',
   multiple: 'multiple',
   recurring: 'recurring',
 } as const;

@@ -14,6 +14,10 @@ export interface ScheduleSlotResponseDto {
   startDate: string;
   /** Slot end date and time */
   endDate: string;
+  /** Maximum occupancy for this slot */
+  maxOccupancy: number;
+  /** Available occupancy for this slot */
+  availableOccupancy: number;
   /** Whether the slot is active */
   isActive: boolean;
   /** Creation timestamp */

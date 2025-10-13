@@ -13,7 +13,6 @@ export type ScheduleResponseDtoType = typeof ScheduleResponseDtoType[keyof typeo
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const ScheduleResponseDtoType = {
-  single: 'single',
   multiple: 'multiple',
   recurring: 'recurring',
 } as const;

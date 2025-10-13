@@ -10,4 +10,6 @@ export interface ScheduleOccurrenceDto {
   startDate: string;
   /** End date and time of the occurrence */
   endDate: string;
+  /** Maximum occupancy for this occurrence */
+  maxOccupancy: number;
 }

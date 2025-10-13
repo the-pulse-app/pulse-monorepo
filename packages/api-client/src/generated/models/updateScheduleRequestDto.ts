@@ -13,10 +13,6 @@ export interface UpdateScheduleRequestDto {
   name?: string;
   /** Schedule description */
   description?: string;
-  /** Start date for single occurrence */
-  startDate?: string;
-  /** End date for single occurrence */
-  endDate?: string;
   /** Array of occurrences for multiple type */
   occurrences?: ScheduleOccurrenceDto[];
   /** Recurrence pattern */
