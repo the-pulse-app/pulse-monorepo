@@ -19,7 +19,7 @@ export default function PaymentMethod({ onPress }: PaymentMethodProps) {
         <View style={[styles.applePayIcon]}>
           {/* TODO MOVE TO SREVER FETCH */}
           <Image
-            source={require('/Users/santiagodiaz/coding/pulse/apps/app/assets/mercado.png')}
+            source={require('../../assets/mercado.png')}
             style={{ height: 50, width: 110 }}
           />
         </View>
