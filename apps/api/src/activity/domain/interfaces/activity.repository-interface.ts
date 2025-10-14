@@ -1,12 +1,16 @@
 import { Prisma } from '@prisma/client';
 
-// Define Activity with relations using Prisma's type utilities
 export type ActivityWithRelations = Prisma.ActivityGetPayload<{
   include: {
     organizer: true;
     category: true;
     location: true;
     sellables: true;
+    schedules: {
+      include: {
+        scheduleSlots: true;
+      };
+    };
   };
 }>;
 

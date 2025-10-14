@@ -3,7 +3,6 @@ import { ActivityDomainService } from '@/activity/domain/services/activity.domai
 import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
 import { CreateActivityResponse } from '@/activity/application/types/activity.types';
 import { CreateActivityRequestDto } from '@/activity/presentation/dtos/create-activity.dto';
-import { ActivityStatus } from '@prisma/client';
 import { InputJsonValue } from '@prisma/client/runtime/binary';
 
 @Injectable()
@@ -33,6 +32,7 @@ export class CreateActivityUseCase {
       badge,
     } = createActivityDto;
 
+    const normalizedDate = new Date(date);
     const normalizedStartDate = new Date(startDate);
     const normalizedEndDate = new Date(endDate);
 
@@ -52,7 +52,6 @@ export class CreateActivityUseCase {
       normalizedEndDate,
     );
 
-    // Save activity - using Prisma types!
     const savedActivity = await this.activityRepository.save({
       organizer: { connect: { id: organizerId } },
       category: { connect: { id: categoryId } },
@@ -67,7 +66,7 @@ export class CreateActivityUseCase {
           }
         : undefined,
       title,
-      date,
+      date: normalizedDate,
       description,
       banner,
       startDate: normalizedStartDate,
@@ -76,7 +75,7 @@ export class CreateActivityUseCase {
       requiresDocumentation: requiresDocumentation || false,
       requiredItems: requiredItems || undefined,
       includedItems: includedItems || undefined,
-      status: status as ActivityStatus,
+      status,
       badge,
     });
 

@@ -14,7 +14,7 @@ export type CreateActivityRequestDtoStatus = typeof CreateActivityRequestDtoStat
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const CreateActivityRequestDtoStatus = {
   draft: 'draft',
-  published: 'published',
+  paused: 'paused',
   cancelled: 'cancelled',
-  completed: 'completed',
+  active: 'active',
 } as const;

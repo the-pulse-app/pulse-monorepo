@@ -4,6 +4,7 @@ import {
   Location,
   Order,
   OrderItem,
+  ScheduleSlot,
   Sellable,
 } from '@prisma/client';
 
@@ -18,7 +19,11 @@ export interface UpdateOrderResponse {
 }
 
 export interface OrderWithItems extends Order {
-  items?: Array<OrderItem & { sellable?: Sellable | null }>;
+  items?: Array<
+    OrderItem & { sellable?: Sellable | null } & {
+      scheduleSlot?: ScheduleSlot | null;
+    }
+  >;
   activity?: Activity & {
     category?: Category | null;
     location?: Location | null;

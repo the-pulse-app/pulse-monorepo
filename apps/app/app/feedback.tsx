@@ -11,8 +11,9 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { orderControllerFindOrder } from '@pulse/api-client/react';
-import { useTheme, Text, spacing } from '../design-system';
+import { useTheme, Text, spacing, colors } from '../design-system';
 import Button from '../components/ui/Button';
+import { formatTimeDayMonthLong } from '../utils';
 
 export default function Feedback() {
   const router = useRouter();
@@ -70,14 +71,40 @@ export default function Feedback() {
   const renderSuccessState = () => (
     <View style={styles.content}>
       <View style={[styles.successIcon]}>
-        <Ionicons name="flash" size={40} color="#D5FF2C" />
+        <Ionicons name="flash" size={40} color={theme.colors.primary[500]} />
       </View>
       <Text variant="h2" color="inverse" style={styles.successTitle}>
         COMPRA EXITOSA
       </Text>
-      <Text variant="body1" color="inverse" style={styles.successSubtitle}>
-        Tu próxima aventura te espera
-      </Text>
+      {(() => {
+        const extendedOrder = orderData as unknown as {
+          activity?: { title?: string | null };
+          items?: Array<{
+            scheduleSlot?: { startDate?: string; endDate?: string } | null;
+          }>;
+        };
+
+        const activityTitle = extendedOrder?.activity?.title;
+        const slot = extendedOrder?.items?.find((item) => item.scheduleSlot)
+          ?.scheduleSlot;
+
+        return (
+          <View style={styles.successContext}>
+            <Text variant="body1" color="inverse" style={styles.successSubtitle}>
+              {activityTitle
+                ? `¡Confirmado! Te espera ${activityTitle}`
+                : 'Tu próxima aventura te espera'}
+            </Text>
+            {slot?.startDate && slot?.endDate && (
+              <Text variant="body2" color="inverse" style={styles.successSlot}>
+                Horario:{' '}
+                {formatTimeDayMonthLong(slot.startDate)} ·{' '}
+                {formatTimeDayMonthLong(slot.endDate)}
+              </Text>
+            )}
+          </View>
+        );
+      })()}
 
       {/* Order Summary */}
       {orderData && (
@@ -157,7 +184,10 @@ export default function Feedback() {
 
   return (
     <SafeAreaView
-      style={[styles.container, { backgroundColor: 'rgba(0, 0, 0, 0.95)' }]}
+      style={[
+        styles.container,
+        { backgroundColor: theme.colors.overlay.black.solid },
+      ]}
     >
       {/* Close button */}
       <TouchableOpacity
@@ -283,7 +313,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     opacity: 0.9,
     lineHeight: 20,
-    marginBottom: 32,
+  },
+  successContext: {
+    alignItems: 'center',
+    marginBottom: spacing[4],
+    paddingHorizontal: spacing[4],
+  },
+  successSlot: {
+    marginTop: spacing[1],
+    textAlign: 'center',
   },
   // Error State
   errorIcon: {
@@ -309,7 +347,7 @@ const styles = StyleSheet.create({
   // Order Summary
   orderSummary: {
     width: '100%',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: colors.overlay.white.subtle,
     borderRadius: 16,
     padding: spacing[5],
     marginTop: spacing[2],
@@ -329,7 +367,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     paddingVertical: spacing[3],
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+    borderBottomColor: colors.overlay.white.soft,
   },
   itemInfo: {
     flex: 1,
@@ -359,7 +397,7 @@ const styles = StyleSheet.create({
   },
   finalTotal: {
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.2)',
+    borderTopColor: colors.overlay.white.strong,
     marginTop: spacing[2],
     paddingTop: spacing[3],
   },

@@ -40,6 +40,17 @@ enum ActivityStatus {
   cancelled
 }
 
+enum ScheduleType {
+  multiple
+  recurring
+}
+
+enum RecurrencePattern {
+  daily
+  weekly
+  monthly
+}
+
 model AuthUser {
   id               String    @id @db.Uuid
   email            String    @unique
@@ -142,20 +153,22 @@ model Payment {
 }
 
 model OrderItem {
-  id         String  @id @default(uuid()) @db.Uuid
-  orderId    String  @map("order_id") @db.Uuid
-  activityId String  @map("activity_id") @db.Uuid
-  sellableId String  @map("sellable_id") @db.Uuid
-  quantity   Int
-  unitPrice  Int     @map("unit_price")  // Unit price in cents (e.g., 1050 = $10.50)
-  totalPrice Int     @map("total_price") // Total price in cents (e.g., 2100 = $21.00)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @default(now()) @updatedAt
+  id             String  @id @default(uuid()) @db.Uuid
+  orderId        String  @map("order_id") @db.Uuid
+  activityId     String  @map("activity_id") @db.Uuid
+  sellableId     String  @map("sellable_id") @db.Uuid
+  scheduleSlotId String? @map("schedule_slot_id") @db.Uuid // Optional link to specific schedule slot
+  quantity       Int
+  unitPrice      Int     @map("unit_price")  // Unit price in cents (e.g., 1050 = $10.50)
+  totalPrice     Int     @map("total_price") // Total price in cents (e.g., 2100 = $21.00)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
 
   // Relations
-  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
-  sellable Sellable @relation(fields: [sellableId], references: [id], onDelete: Cascade)
+  order        Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  activity     Activity     @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  sellable     Sellable     @relation(fields: [sellableId], references: [id], onDelete: Cascade)
+  scheduleSlot ScheduleSlot? @relation(fields: [scheduleSlotId], references: [id], onDelete: Cascade)
 
   @@map("order_items")
 }
@@ -229,6 +242,7 @@ model Activity {
   sellables Sellable[]
   orders    Order[]
   orderItems OrderItem[]
+  schedules Schedule[]
 
   @@map("activities")
 }
@@ -246,6 +260,7 @@ enum SellableType {
 model Sellable {
   id              String       @id @default(uuid()) @db.Uuid
   activityId      String       @map("activity_id") @db.Uuid
+  scheduleId      String?      @map("schedule_id") @db.Uuid // Optional link to schedule for ACCESS type sellables
   type            SellableType
   image           String?
   name            String
@@ -258,14 +273,63 @@ model Sellable {
   step            Int          @default(1)
   transferable    Boolean      @default(false)
   visible         Boolean      @default(false)
+  linkedToSchedules Boolean    @default(false) @map("linked_to_schedules") // When true, stock is managed per schedule slot
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
   // Relations
   activity   Activity    @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  schedule   Schedule?   @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
   orderItems OrderItem[]
 
   @@map("sellables")
+}
+
+model Schedule {
+  id                String            @id @default(uuid()) @db.Uuid
+  activityId        String            @map("activity_id") @db.Uuid
+  type              ScheduleType      @default(multiple)
+  name              String?           // Optional name for the schedule
+  description       String?           // Optional description
+  startDate         DateTime?         @map("start_date")
+  endDate           DateTime?         @map("end_date")
+  
+  // Multiple occurrences (used when type = multiple)
+  occurrences       Json?             // Array of {startDate, endDate, maxOccupancy} objects
+  
+  // Recurring pattern fields (used when type = recurring)
+  recurrencePattern RecurrencePattern? @map("recurrence_pattern")
+  recurrenceStart   DateTime?         @map("recurrence_start")
+  recurrenceEnd     DateTime?         @map("recurrence_end")
+  recurrenceConfig  Json?             @map("recurrence_config") // Additional config like days of week, time, etc.
+  
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @default(now()) @updatedAt @map("updated_at")
+
+  // Relations
+  activity      Activity       @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  scheduleSlots ScheduleSlot[]
+  sellables     Sellable[]
+
+  @@map("schedules")
+}
+
+model ScheduleSlot {
+  id                 String   @id @default(uuid()) @db.Uuid
+  scheduleId         String   @map("schedule_id") @db.Uuid
+  startDate          DateTime @map("start_date")
+  endDate            DateTime @map("end_date")
+  maxOccupancy       Int      @default(1) @map("max_occupancy") // Maximum number of people for this slot
+  availableOccupancy Int      @default(1) @map("available_occupancy") // Current available spots (decremented on purchase)
+  isActive           Boolean  @default(true) @map("is_active") // Can be used to cancel specific slots
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at")
+
+  // Relations
+  schedule   Schedule    @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+
+  @@map("schedule_slots")
 }
 
 model Waitlist {

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { SellableRepositoryInterface } from '@/sellable/domain/interfaces/sellable.repository-interface';
 import { SellableDomainService } from '@/sellable/domain/services/sellable.domain-service';
 import { UpdateSellableResponse } from '@/sellable/application/types/sellable.types';
@@ -17,6 +21,7 @@ export interface UpdateSellableData {
   step?: number;
   transferable?: boolean;
   visible?: boolean;
+  linkedToSchedules?: boolean;
 }
 
 @Injectable()
@@ -30,15 +35,26 @@ export class UpdateSellableUseCase {
     id: string,
     data: UpdateSellableData,
   ): Promise<UpdateSellableResponse> {
-    // Check if sellable exists
-    const existingSellable = await this.sellableRepository.findById(id);
-    if (!existingSellable) {
-      throw new NotFoundException('Sellable not found');
-    }
+    // Check if sellable exists and get sold items status
+    const { sellable: existingSellable, hasSoldItems } =
+      await this.sellableRepository.findWithOrderItems(id);
 
     // Validate type change if provided
     if (data.type) {
       this.sellableDomainService.validateAccessType(data.type);
+    }
+
+    // Validate linkedToSchedules flag change if provided
+    if (data.linkedToSchedules !== undefined) {
+      const flagChangeValidation =
+        this.sellableDomainService.canChangeLinkedToSchedulesFlag(
+          existingSellable,
+          hasSoldItems,
+        );
+
+      if (!flagChangeValidation.canChange) {
+        throw new BadRequestException(flagChangeValidation.reason);
+      }
     }
 
     // Convert to repository format
@@ -48,16 +64,23 @@ export class UpdateSellableUseCase {
     }
 
     // If quantity is being updated, update availableAmount accordingly
-    // Calculate the difference and adjust availableAmount
+    // But only if not linked to schedules (stock managed per slot in that case)
     if (data.quantity !== undefined) {
-      const quantityDifference = data.quantity - existingSellable.quantity;
-      repositoryData.availableAmount =
-        existingSellable.availableAmount + quantityDifference;
+      const isLinkedToSchedules =
+        data.linkedToSchedules ?? existingSellable.linkedToSchedules;
 
-      // Ensure availableAmount doesn't go below 0
-      if (repositoryData.availableAmount < 0) {
-        repositoryData.availableAmount = 0;
+      if (!isLinkedToSchedules) {
+        // Traditional stock management
+        const quantityDifference = data.quantity - existingSellable.quantity;
+        repositoryData.availableAmount =
+          existingSellable.availableAmount + quantityDifference;
+
+        // Ensure availableAmount doesn't go below 0
+        if (repositoryData.availableAmount < 0) {
+          repositoryData.availableAmount = 0;
+        }
       }
+      // If linked to schedules, don't update availableAmount - it's managed per slot
     }
 
     // Validate sellable data

@@ -22,6 +22,16 @@ export class CreateSellableRequestDto {
   activityId: string;
 
   @ApiProperty({
+    description: 'Schedule ID (optional, only for ACCESS type sellables)',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  @IsUUID(4, { message: 'Schedule ID must be a valid UUID' })
+  scheduleId?: string;
+
+  @ApiProperty({
     description: 'Sellable type',
     example: 'access',
     enum: SellableType,
@@ -96,6 +106,16 @@ export class CreateSellableRequestDto {
   visible?: boolean;
 
   @ApiProperty({
+    description:
+      'Whether the sellable is linked to multiple schedules (stock managed per slot)',
+    example: false,
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  linkedToSchedules?: boolean;
+
+  @ApiProperty({
     description: 'Minimum quantity per purchase',
     example: 1,
     minimum: 1,
@@ -167,6 +187,7 @@ export class CreateSellableResponseDto {
     step: number;
     transferable: boolean;
     visible: boolean;
+    linkedToSchedules: boolean;
     createdAt: Date;
     updatedAt: Date;
   };

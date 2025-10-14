@@ -8,6 +8,8 @@
 export interface OrderItemDto {
   /** Sellable ID */
   sellableId: string;
+  /** Schedule Slot ID (optional, for schedule-specific sellables) */
+  scheduleSlotId?: string;
   /**
    * Quantity of the sellable item
    * @minimum 1

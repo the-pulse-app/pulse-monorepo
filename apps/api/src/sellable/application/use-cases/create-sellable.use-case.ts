@@ -6,6 +6,7 @@ import { SellableType } from '@prisma/client';
 
 export interface CreateSellableData {
   activityId: string;
+  scheduleId?: string | null;
   type: SellableType;
   name: string;
   description?: string | null;
@@ -17,6 +18,7 @@ export interface CreateSellableData {
   step?: number;
   transferable?: boolean;
   visible?: boolean;
+  linkedToSchedules?: boolean;
 }
 
 @Injectable()
@@ -33,6 +35,7 @@ export class CreateSellableUseCase {
     // Convert to repository format
     const repositoryData = {
       activityId: data.activityId,
+      scheduleId: data.scheduleId ?? null,
       type: data.type,
       name: data.name,
       description: data.description ?? null,
@@ -45,6 +48,7 @@ export class CreateSellableUseCase {
       step: data.step ?? 1,
       transferable: data.transferable ?? false,
       visible: data.visible ?? false,
+      linkedToSchedules: data.linkedToSchedules ?? false,
     };
 
     // Validate sellable data

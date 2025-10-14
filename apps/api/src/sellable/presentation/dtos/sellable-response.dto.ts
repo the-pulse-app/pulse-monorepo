@@ -84,6 +84,13 @@ export class SellableResponseDto {
   visible: boolean;
 
   @ApiProperty({
+    description:
+      'Whether the sellable is linked to multiple schedules (stock managed per slot)',
+    example: false,
+  })
+  linkedToSchedules: boolean;
+
+  @ApiProperty({
     description: 'Creation timestamp',
     example: '2023-12-01T10:00:00.000Z',
   })

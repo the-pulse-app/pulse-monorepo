@@ -60,17 +60,20 @@ export function DatePicker({
               <ChevronDownIcon />
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+          <PopoverContent
+            className="w-[150%] overflow-hidden p-0"
+            align="start"
+          >
             <Calendar
               mode="single"
               selected={date}
               captionLayout="dropdown"
+              fromYear={2020}
+              toYear={2030}
               onSelect={(selectedDate) => {
                 onSelect?.(selectedDate);
                 setOpen(false);
               }}
-              fromYear={2020}
-              toYear={2030}
             />
           </PopoverContent>
         </Popover>
@@ -85,6 +88,7 @@ export function DatePicker({
             id={`${id || 'date-picker'}-time`}
             step="1"
             value={timeValue}
+            disabled={disabled}
             onChange={(e) => onTimeChange?.(e.target.value)}
             className="w-32 bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
           />

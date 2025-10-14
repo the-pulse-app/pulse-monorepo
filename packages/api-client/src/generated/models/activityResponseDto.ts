@@ -7,6 +7,7 @@
 import type { ActivityResponseDtoDescription } from './activityResponseDtoDescription';
 import type { ActivityResponseDtoBanner } from './activityResponseDtoBanner';
 import type { LocationResponseDto } from './locationResponseDto';
+import type { ActivityResponseDtoDuration } from './activityResponseDtoDuration';
 import type { ActivityResponseDtoRequiredItems } from './activityResponseDtoRequiredItems';
 import type { ActivityResponseDtoIncludedItems } from './activityResponseDtoIncludedItems';
 import type { ActivityResponseDtoStatus } from './activityResponseDtoStatus';
@@ -14,6 +15,7 @@ import type { ActivityResponseDtoBadge } from './activityResponseDtoBadge';
 import type { ActivityResponseDtoOrganizer } from './activityResponseDtoOrganizer';
 import type { ActivityResponseDtoCategory } from './activityResponseDtoCategory';
 import type { ActivityResponseDtoSellablesItem } from './activityResponseDtoSellablesItem';
+import type { ScheduleResponseDto } from './scheduleResponseDto';
 
 export interface ActivityResponseDto {
   /** Activity ID */
@@ -36,6 +38,8 @@ export interface ActivityResponseDto {
   startDate: string;
   /** Activity end date and time */
   endDate: string;
+  /** Rounded activity duration */
+  duration?: ActivityResponseDtoDuration;
   /** Whether the activity requires documentation */
   requiresDocumentation: boolean;
   /** Required items for the activity */
@@ -58,4 +62,6 @@ export interface ActivityResponseDto {
   highlighted: boolean;
   /** Available sellables for this activity */
   sellables: ActivityResponseDtoSellablesItem[];
+  /** Schedules associated with the activity */
+  schedules?: ScheduleResponseDto[];
 }

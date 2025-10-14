@@ -9,6 +9,8 @@ import type { CreateSellableRequestDtoType } from './createSellableRequestDtoTyp
 export interface CreateSellableRequestDto {
   /** Activity ID */
   activityId: string;
+  /** Schedule ID (optional, only for ACCESS type sellables) */
+  scheduleId?: string;
   /** Sellable type */
   type: CreateSellableRequestDtoType;
   /** Sellable name */
@@ -31,6 +33,8 @@ export interface CreateSellableRequestDto {
   transferable?: boolean;
   /** Whether the sellable is visible to public */
   visible?: boolean;
+  /** Whether the sellable is linked to multiple schedules (stock managed per slot) */
+  linkedToSchedules?: boolean;
   /**
    * Minimum quantity per purchase
    * @minimum 1

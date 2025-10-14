@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Order, OrderItem, Prisma } from '@prisma/client';
+import { Order, OrderItem, OrderStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import {
@@ -25,7 +25,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         userId: order.userId!,
         activityId: order.activityId!,
         subtotal: order.subtotal!,
-        status: order.status!,
+        status: order.status ?? OrderStatus.pending,
         service: order.service!,
         total: order.total!,
         ambassadorId: order.ambassadorId,
@@ -52,16 +52,19 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
           userId: order.userId!,
           activityId: order.activityId!,
           subtotal: order.subtotal!,
+          status: order.status ?? OrderStatus.pending,
           service: order.service!,
           total: order.total!,
           ambassadorId: order.ambassadorId,
           paymentUrl: order.paymentUrl ?? null,
         },
+        include: { activity: true },
       });
 
       // Create order items
       const orderItems = await Promise.all(
-        stockUpdates.map(async (update) => {
+        items.map(async (item, index) => {
+          const update = stockUpdates[index];
           const totalPrice = CurrencyService.multiplyCents(
             update.unitPrice,
             update.quantity,
@@ -72,9 +75,13 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
               orderId: createdOrder.id,
               activityId: order.activityId!,
               sellableId: update.sellableId,
+              scheduleSlotId: item.scheduleSlotId || null,
               quantity: update.quantity,
               unitPrice: update.unitPrice,
               totalPrice,
+            },
+            include: {
+              scheduleSlot: true,
             },
           });
         }),
@@ -95,8 +102,10 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         items: {
           include: {
             sellable: true,
+            scheduleSlot: true,
           },
         },
+        activity: true,
         user: true,
         ambassador: true,
         payments: true,
@@ -136,8 +145,10 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         items: {
           include: {
             sellable: true,
+            scheduleSlot: true,
           },
         },
+        activity: true,
         user: true,
         ambassador: true,
         payments: true,
@@ -157,8 +168,10 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         items: {
           include: {
             sellable: true,
+            scheduleSlot: true,
           },
         },
+        activity: true,
         user: true,
         ambassador: true,
         payments: true,
@@ -176,6 +189,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         items: {
           include: {
             sellable: true,
+            scheduleSlot: true,
           },
         },
         activity: {

@@ -4,7 +4,7 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Button from '../ui/Button';
-import { useTheme, Text } from '../../design-system';
+import { useTheme, Text, colors } from '../../design-system';
 
 const DEFAULT_BG_VIDEO =
   'https://videos.pexels.com/video-files/3125907/3125907-uhd_2560_1440_25fps.mp4';
@@ -92,7 +92,7 @@ export default function MobileLanding() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: colors.neutral[1000],
     position: 'relative',
   },
   videoBackground: {
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    backgroundColor: colors.overlay.black.softer,
   },
   splashContainer: {
     position: 'absolute',
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: 'rgba(0, 0, 0, 0.9)',
+    backgroundColor: colors.overlay.black.intense,
   },
   menuButton: {
     padding: 8,

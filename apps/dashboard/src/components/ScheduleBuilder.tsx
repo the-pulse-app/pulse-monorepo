@@ -1,0 +1,711 @@
+import { useState } from 'react';
+import { useForm, Controller, useFieldArray } from 'react-hook-form';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { DatePicker } from '@/components/ui/date-picker';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Plus, X, Calendar, Clock, Repeat } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+// Using Prisma enum values directly
+export type ScheduleType = 'multiple' | 'recurring';
+export type RecurrencePattern = 'daily' | 'weekly' | 'monthly';
+
+export interface ScheduleOccurrence {
+  startDate: Date;
+  endDate: Date;
+  maxOccupancy: number;
+}
+
+export interface RecurrenceConfig {
+  interval?: number;
+  daysOfWeek?: number[];
+  dayOfMonth?: number;
+  weekOfMonth?: number;
+  dayOfWeek?: number;
+  startTime?: string;
+  endTime?: string;
+  maxOccurrences?: number;
+  endDate?: Date;
+  maxOccupancy?: number;
+}
+
+export interface ScheduleData {
+  type: ScheduleType;
+  name?: string;
+  description?: string;
+
+  // Multiple occurrences
+  occurrences?: ScheduleOccurrence[];
+
+  // Recurring pattern
+  recurrencePattern?: RecurrencePattern;
+  recurrenceStart?: Date;
+  recurrenceEnd?: Date;
+  recurrenceConfig?: RecurrenceConfig;
+}
+
+interface ScheduleBuilderProps {
+  initialData?: ScheduleData;
+  onSave: (data: ScheduleData) => void;
+  onCancel: () => void;
+  isSubmitting?: boolean;
+}
+
+const DAYS_OF_WEEK = [
+  { value: 0, label: 'Domingo' },
+  { value: 1, label: 'Lunes' },
+  { value: 2, label: 'Martes' },
+  { value: 3, label: 'Miércoles' },
+  { value: 4, label: 'Jueves' },
+  { value: 5, label: 'Viernes' },
+  { value: 6, label: 'Sábado' },
+];
+
+export function ScheduleBuilder({
+  initialData,
+  onSave,
+  onCancel,
+  isSubmitting,
+}: ScheduleBuilderProps) {
+  const [scheduleType, setScheduleType] = useState<ScheduleType>(
+    initialData?.type || 'multiple',
+  );
+
+  const {
+    control,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm<ScheduleData>({
+    defaultValues: initialData || {
+      type: 'multiple',
+      name: '',
+      description: '',
+    },
+  });
+
+  const {
+    fields: occurrenceFields,
+    append: appendOccurrence,
+    remove: removeOccurrence,
+  } = useFieldArray({
+    control,
+    name: 'occurrences',
+  });
+
+  const watchedRecurrencePattern = watch('recurrencePattern');
+
+  const onSubmit = (data: ScheduleData) => {
+    onSave({ ...data, type: scheduleType });
+  };
+
+  const addOccurrence = () => {
+    const now = new Date();
+    const endTime = new Date(now);
+    endTime.setHours(now.getHours() + 2);
+
+    appendOccurrence({
+      startDate: now,
+      endDate: endTime,
+      maxOccupancy: 20, // Default max occupancy
+    });
+  };
+
+  return (
+    <Card className="w-full max-w-4xl">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Calendar className="h-5 w-5" />
+          Configurar Horarios Complejos
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          {/* Schedule Type Selection */}
+          <Tabs
+            value={scheduleType}
+            onValueChange={(value) => setScheduleType(value as ScheduleType)}
+          >
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="multiple" className="flex items-center gap-2">
+                <Plus className="h-4 w-4" />
+                Múltiples
+              </TabsTrigger>
+              <TabsTrigger
+                value="recurring"
+                className="flex items-center gap-2"
+              >
+                <Repeat className="h-4 w-4" />
+                Recurrente
+              </TabsTrigger>
+            </TabsList>
+
+            {/* Basic Info */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+              <div className="space-y-2">
+                <Label htmlFor="name">Nombre del Horario (opcional)</Label>
+                <Controller
+                  name="name"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      placeholder="Ej. Sesiones de Mañana"
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="description">Descripción (opcional)</Label>
+                <Controller
+                  name="description"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      placeholder="Ej. Entrenamientos matutinos"
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+              </div>
+            </div>
+
+            {/* Multiple Occurrences */}
+            <TabsContent value="multiple" className="space-y-4">
+              <div className="flex items-center justify-between">
+                <Label className="text-base font-medium">
+                  Fechas y Horarios
+                </Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={addOccurrence}
+                  disabled={isSubmitting}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Agregar Fecha
+                </Button>
+              </div>
+
+              {occurrenceFields.map((field, index) => (
+                <Card key={field.id} className="p-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="font-medium">Ocurrencia {index + 1}</h4>
+                    {occurrenceFields.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeOccurrence(index)}
+                        disabled={isSubmitting}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+
+                  <div className="space-y-4">
+                    {/* Start Date and Time */}
+                    <div className="space-y-2">
+                      <Label>Fecha y Hora de Inicio</Label>
+                      <div className="flex gap-2">
+                        <div className="flex-1">
+                          <Controller
+                            name={`occurrences.${index}.startDate`}
+                            control={control}
+                            rules={{
+                              required: 'La fecha de inicio es requerida',
+                            }}
+                            render={({ field }) => (
+                              <DatePicker
+                                date={field.value}
+                                onSelect={(date) => {
+                                  if (date && field.value instanceof Date) {
+                                    const newDate = new Date(date);
+                                    newDate.setHours(
+                                      field.value.getHours(),
+                                      field.value.getMinutes(),
+                                      0,
+                                    );
+                                    field.onChange(newDate);
+                                  } else if (date) {
+                                    const newDate = new Date(date);
+                                    newDate.setHours(9, 0, 0);
+                                    field.onChange(newDate);
+                                  }
+                                }}
+                                placeholder="Seleccionar fecha"
+                                disabled={isSubmitting}
+                              />
+                            )}
+                          />
+                        </div>
+                        <div className="w-32">
+                          <Controller
+                            name={`occurrences.${index}.startDate`}
+                            control={control}
+                            render={({ field }) => (
+                              <Input
+                                type="time"
+                                value={
+                                  field.value && field.value instanceof Date
+                                    ? field.value.toLocaleTimeString('en-GB', {
+                                        hour12: false,
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                      })
+                                    : '09:00'
+                                }
+                                onChange={(e) => {
+                                  const [hours, minutes] = e.target.value
+                                    .split(':')
+                                    .map(Number);
+                                  if (field.value instanceof Date) {
+                                    const newDate = new Date(field.value);
+                                    newDate.setHours(hours, minutes, 0);
+                                    field.onChange(newDate);
+                                  } else {
+                                    const newDate = new Date();
+                                    newDate.setHours(hours, minutes, 0);
+                                    field.onChange(newDate);
+                                  }
+                                }}
+                                disabled={isSubmitting}
+                              />
+                            )}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* End Date and Time */}
+                    <div className="space-y-2">
+                      <Label>Fecha y Hora de Fin</Label>
+                      <div className="flex gap-2">
+                        <div className="flex-1">
+                          <Controller
+                            name={`occurrences.${index}.endDate`}
+                            control={control}
+                            rules={{ required: 'La fecha de fin es requerida' }}
+                            render={({ field }) => (
+                              <DatePicker
+                                date={field.value}
+                                onSelect={(date) => {
+                                  if (date && field.value instanceof Date) {
+                                    const newDate = new Date(date);
+                                    newDate.setHours(
+                                      field.value.getHours(),
+                                      field.value.getMinutes(),
+                                      0,
+                                    );
+                                    field.onChange(newDate);
+                                  } else if (date) {
+                                    const newDate = new Date(date);
+                                    newDate.setHours(18, 0, 0);
+                                    field.onChange(newDate);
+                                  }
+                                }}
+                                placeholder="Seleccionar fecha"
+                                disabled={isSubmitting}
+                              />
+                            )}
+                          />
+                        </div>
+                        <div className="w-32">
+                          <Controller
+                            name={`occurrences.${index}.endDate`}
+                            control={control}
+                            render={({ field }) => (
+                              <Input
+                                type="time"
+                                value={
+                                  field.value && field.value instanceof Date
+                                    ? field.value.toLocaleTimeString('en-GB', {
+                                        hour12: false,
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                      })
+                                    : '18:00'
+                                }
+                                onChange={(e) => {
+                                  const [hours, minutes] = e.target.value
+                                    .split(':')
+                                    .map(Number);
+                                  if (field.value instanceof Date) {
+                                    const newDate = new Date(field.value);
+                                    newDate.setHours(hours, minutes, 0);
+                                    field.onChange(newDate);
+                                  } else {
+                                    const newDate = new Date();
+                                    newDate.setHours(hours, minutes, 0);
+                                    field.onChange(newDate);
+                                  }
+                                }}
+                                disabled={isSubmitting}
+                              />
+                            )}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Max Occupancy */}
+                    <div className="space-y-2">
+                      <Label>Capacidad Máxima</Label>
+                      <Controller
+                        name={`occurrences.${index}.maxOccupancy`}
+                        control={control}
+                        rules={{
+                          required: 'La capacidad máxima es requerida',
+                          min: {
+                            value: 1,
+                            message: 'La capacidad debe ser al menos 1',
+                          },
+                          max: {
+                            value: 10000,
+                            message: 'La capacidad no puede exceder 10000',
+                          },
+                        }}
+                        render={({ field }) => (
+                          <Input
+                            type="number"
+                            min="1"
+                            max="10000"
+                            placeholder="Ej: 20"
+                            value={field.value || ''}
+                            onChange={(e) =>
+                              field.onChange(parseInt(e.target.value) || 1)
+                            }
+                            disabled={isSubmitting}
+                          />
+                        )}
+                      />
+                      {errors.occurrences?.[index]?.maxOccupancy && (
+                        <p className="text-sm text-red-500">
+                          {errors.occurrences[index]?.maxOccupancy?.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </Card>
+              ))}
+
+              {occurrenceFields.length === 0 && (
+                <div className="text-center py-8 text-muted-foreground">
+                  <Calendar className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>No hay fechas configuradas</p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={addOccurrence}
+                    className="mt-4"
+                    disabled={isSubmitting}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Agregar Primera Fecha
+                  </Button>
+                </div>
+              )}
+            </TabsContent>
+
+            {/* Recurring Pattern */}
+            <TabsContent value="recurring" className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Patrón de Recurrencia</Label>
+                  <Controller
+                    name="recurrencePattern"
+                    control={control}
+                    rules={{
+                      required: 'El patrón de recurrencia es requerido',
+                    }}
+                    render={({ field }) => (
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        disabled={isSubmitting}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccionar patrón" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="daily">Diario</SelectItem>
+                          <SelectItem value="weekly">Semanal</SelectItem>
+                          <SelectItem value="monthly">Mensual</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </div>
+              </div>
+
+              {/* Date Range for Recurrence */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Fecha de Inicio</Label>
+                  <Controller
+                    name="recurrenceStart"
+                    control={control}
+                    rules={{ required: 'La fecha de inicio es requerida' }}
+                    render={({ field }) => (
+                      <DatePicker
+                        date={field.value}
+                        onSelect={field.onChange}
+                        placeholder="Seleccionar"
+                        disabled={isSubmitting}
+                      />
+                    )}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Fecha de Fin</Label>
+                  <Controller
+                    name="recurrenceEnd"
+                    control={control}
+                    rules={{ required: 'La fecha de fin es requerida' }}
+                    render={({ field }) => (
+                      <DatePicker
+                        date={field.value}
+                        onSelect={field.onChange}
+                        placeholder="Seleccionar"
+                        disabled={isSubmitting}
+                      />
+                    )}
+                  />
+                </div>
+              </div>
+
+              {/* Time Range */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Hora de Inicio</Label>
+                  <Controller
+                    name="recurrenceConfig.startTime"
+                    control={control}
+                    rules={{ required: 'La hora de inicio es requerida' }}
+                    render={({ field }) => (
+                      <Input {...field} type="time" disabled={isSubmitting} />
+                    )}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Hora de Fin</Label>
+                  <Controller
+                    name="recurrenceConfig.endTime"
+                    control={control}
+                    rules={{ required: 'La hora de fin es requerida' }}
+                    render={({ field }) => (
+                      <Input {...field} type="time" disabled={isSubmitting} />
+                    )}
+                  />
+                </div>
+              </div>
+
+              {/* Max Occupancy */}
+              <div className="space-y-2">
+                <Label>Capacidad Máxima por Ocurrencia</Label>
+                <Controller
+                  name="recurrenceConfig.maxOccupancy"
+                  control={control}
+                  rules={{
+                    required: 'La capacidad máxima es requerida',
+                    min: {
+                      value: 1,
+                      message: 'La capacidad debe ser al menos 1',
+                    },
+                    max: {
+                      value: 10000,
+                      message: 'La capacidad no puede exceder 10000',
+                    },
+                  }}
+                  render={({ field }) => (
+                    <Input
+                      type="number"
+                      min="1"
+                      max="10000"
+                      placeholder="Ej: 20"
+                      value={field.value || ''}
+                      onChange={(e) =>
+                        field.onChange(parseInt(e.target.value) || 1)
+                      }
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+                {errors.recurrenceConfig?.maxOccupancy && (
+                  <p className="text-sm text-red-500">
+                    {errors.recurrenceConfig.maxOccupancy.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Pattern-specific configuration */}
+              {watchedRecurrencePattern === 'daily' && (
+                <div className="space-y-2">
+                  <Label>Intervalo (cada N días)</Label>
+                  <Controller
+                    name="recurrenceConfig.interval"
+                    control={control}
+                    render={({ field }) => (
+                      <Input
+                        {...field}
+                        type="number"
+                        min="1"
+                        max="365"
+                        placeholder="1"
+                        disabled={isSubmitting}
+                        onChange={(e) =>
+                          field.onChange(parseInt(e.target.value) || 1)
+                        }
+                      />
+                    )}
+                  />
+                </div>
+              )}
+
+              {watchedRecurrencePattern === 'weekly' && (
+                <div className="space-y-2">
+                  <Label>Días de la Semana</Label>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    {DAYS_OF_WEEK.map((day) => (
+                      <Controller
+                        key={day.value}
+                        name="recurrenceConfig.daysOfWeek"
+                        control={control}
+                        render={({ field }) => (
+                          <div className="flex items-center space-x-2">
+                            <Checkbox
+                              id={`day-${day.value}`}
+                              checked={(() => {
+                                const normalized = Array.isArray(field.value)
+                                  ? field.value
+                                      .map((value) => Number(value))
+                                      .filter((value) => Number.isFinite(value))
+                                  : [];
+                                return normalized.includes(day.value);
+                              })()}
+                              onCheckedChange={(checked) => {
+                                const normalized = Array.isArray(field.value)
+                                  ? field.value
+                                      .map((value) => Number(value))
+                                      .filter((value) => Number.isFinite(value))
+                                  : [];
+
+                                if (checked) {
+                                  const updated = Array.from(
+                                    new Set([...normalized, day.value]),
+                                  );
+                                  field.onChange(updated);
+                                } else {
+                                  field.onChange(
+                                    normalized.filter((value) => value !== day.value),
+                                  );
+                                }
+                              }}
+                              disabled={isSubmitting}
+                            />
+                            <Label
+                              htmlFor={`day-${day.value}`}
+                              className="text-sm"
+                            >
+                              {day.label}
+                            </Label>
+                          </div>
+                        )}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {watchedRecurrencePattern === 'monthly' && (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Día del Mes</Label>
+                    <Controller
+                      name="recurrenceConfig.dayOfMonth"
+                      control={control}
+                      render={({ field }) => (
+                        <Input
+                          {...field}
+                          type="number"
+                          min="1"
+                          max="31"
+                          placeholder="15"
+                          disabled={isSubmitting}
+                          onChange={(e) =>
+                            field.onChange(
+                              parseInt(e.target.value) || undefined,
+                            )
+                          }
+                        />
+                      )}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Max Occurrences */}
+              <div className="space-y-2">
+                <Label>Máximo de Ocurrencias (opcional)</Label>
+                <Controller
+                  name="recurrenceConfig.maxOccurrences"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      type="number"
+                      min="1"
+                      placeholder="Sin límite"
+                      disabled={isSubmitting}
+                      onChange={(e) =>
+                        field.onChange(parseInt(e.target.value) || undefined)
+                      }
+                    />
+                  )}
+                />
+              </div>
+            </TabsContent>
+          </Tabs>
+
+          {/* Actions */}
+          <div className="flex justify-end gap-2 pt-4 border-t">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onCancel}
+              disabled={isSubmitting}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <Clock className="h-4 w-4 mr-2 animate-spin" />
+                  Guardando...
+                </>
+              ) : (
+                'Guardar Horarios'
+              )}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

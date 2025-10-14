@@ -41,7 +41,11 @@ export class SellableDomainService {
     sellable: Sellable,
     requestedQuantity: number,
   ): SellableValidationResult {
-    if (sellable.availableAmount < requestedQuantity) {
+    // Traditional stock validation
+    if (
+      sellable.availableAmount < requestedQuantity &&
+      !sellable.linkedToSchedules
+    ) {
       return {
         isValid: false,
         reason: `Insufficient quantity for sellable "${sellable.name}". Available: ${sellable.availableAmount}, Requested: ${requestedQuantity}`,
@@ -101,5 +105,24 @@ export class SellableDomainService {
     return {
       isValid: true,
     };
+  }
+
+  /**
+   * Validate if linkedToSchedules flag can be changed
+   * Once a sellable has sold items, the flag cannot be changed
+   */
+  canChangeLinkedToSchedulesFlag(
+    sellable: Sellable,
+    hasSoldItems: boolean,
+  ): { canChange: boolean; reason?: string } {
+    if (hasSoldItems && (sellable as any).linkedToSchedules) {
+      return {
+        canChange: false,
+        reason:
+          'Cannot disable schedule linking for sellables that have already been sold',
+      };
+    }
+
+    return { canChange: true };
   }
 }

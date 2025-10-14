@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme, Text } from '../design-system';
+import { useTheme, Text, colors } from '../design-system';
 
 interface SellableItemProps {
   sellable: {
@@ -17,6 +17,7 @@ interface SellableItemProps {
   onQuantityChange: (sellableId: string, newQuantity: number) => void;
   variant?: 'modal' | 'cart'; // Different layouts for modal vs cart
   disabled?: boolean;
+  allowZero?: boolean;
 }
 
 export default function SellableItem({
@@ -25,6 +26,7 @@ export default function SellableItem({
   onQuantityChange,
   variant = 'modal',
   disabled = false,
+  allowZero = true,
 }: SellableItemProps) {
   const theme = useTheme();
 
@@ -43,14 +45,15 @@ export default function SellableItem({
     const newQuantity = quantity - step;
     if (newQuantity >= minQuantity) {
       onQuantityChange(sellable.id, newQuantity);
-    } else if (newQuantity < minQuantity && quantity > 0) {
-      // Remove from cart if below minimum
+    } else if (allowZero && quantity > 0) {
+      // Remove from cart if below minimum and allowed to drop to zero
       onQuantityChange(sellable.id, 0);
     }
   };
 
-  const canDecrease =
-    quantity > minQuantity || (quantity > 0 && quantity <= minQuantity);
+  const canDecrease = allowZero
+    ? quantity > minQuantity || (quantity > 0 && quantity <= minQuantity)
+    : quantity > minQuantity;
   const canIncrease = quantity < maxQuantity;
 
   if (variant === 'modal') {
@@ -194,7 +197,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 1,
     borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: colors.overlay.white.subtle,
   },
   itemDetails: {
     flex: 1,

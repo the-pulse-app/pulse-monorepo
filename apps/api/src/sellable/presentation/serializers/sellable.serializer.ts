@@ -24,6 +24,7 @@ export class SellableSerializer {
       visible: sellable.visible,
       createdAt: sellable.createdAt,
       updatedAt: sellable.updatedAt,
+      linkedToSchedules: sellable.linkedToSchedules,
     };
   }
 
@@ -40,23 +41,7 @@ export class SellableSerializer {
   ): CreateSellableResponseDto {
     return {
       message,
-      sellable: {
-        id: sellable.id,
-        activityId: sellable.activityId,
-        type: sellable.type,
-        name: sellable.name,
-        description: sellable.description,
-        image: sellable.image,
-        price: Number(sellable.price),
-        quantity: sellable.quantity,
-        minQuantity: sellable.minQuantity,
-        maxQuantity: sellable.maxQuantity,
-        step: sellable.step,
-        transferable: sellable.transferable,
-        visible: sellable.visible,
-        createdAt: sellable.createdAt,
-        updatedAt: sellable.updatedAt,
-      },
+      sellable: this.toResponseDto(sellable) as any,
     };
   }
 
@@ -66,23 +51,7 @@ export class SellableSerializer {
   ): UpdateSellableResponseDto {
     return {
       message,
-      sellable: {
-        id: sellable.id,
-        activityId: sellable.activityId,
-        type: sellable.type,
-        name: sellable.name,
-        description: sellable.description,
-        image: sellable.image,
-        price: Number(sellable.price),
-        quantity: sellable.quantity,
-        minQuantity: sellable.minQuantity,
-        maxQuantity: sellable.maxQuantity,
-        step: sellable.step,
-        transferable: sellable.transferable,
-        visible: sellable.visible,
-        createdAt: sellable.createdAt,
-        updatedAt: sellable.updatedAt,
-      },
+      sellable: this.toResponseDto(sellable) as any,
     };
   }
 }

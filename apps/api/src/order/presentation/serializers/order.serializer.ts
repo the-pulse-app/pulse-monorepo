@@ -5,13 +5,16 @@ import {
   OrderResponseDto,
   OrderListResponseDto,
   OrderItemResponseDto,
+  OrderItemScheduleSlotResponseDto,
+  OrderActivitySummaryDto,
 } from '@/order/presentation/dtos/order-response.dto';
-import { OrderItem } from '@prisma/client';
 import {
   OrderWithItems,
   CreateOrderResponse,
   UpdateOrderResponse,
 } from '@/order/application/types/order.types';
+
+type OrderItemWithRelations = NonNullable<OrderWithItems['items']>[number];
 
 export class OrderSerializer {
   static toCreateResponseDto(
@@ -33,6 +36,16 @@ export class OrderSerializer {
   }
 
   static toResponseDto(order: OrderWithItems): OrderResponseDto {
+    const activity: OrderActivitySummaryDto | undefined = order.activity
+      ? {
+          id: order.activity.id,
+          title: order.activity.title,
+          banner: order.activity.banner,
+          startDate: order.activity.startDate,
+          endDate: order.activity.endDate,
+        }
+      : undefined;
+
     return {
       id: order.id,
       userId: order.userId,
@@ -45,11 +58,11 @@ export class OrderSerializer {
       paymentUrl: order.paymentUrl || undefined,
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
-      activity: order.activity,
       items: order.items
         ? order.items.map((item) => this.toOrderItemResponseDto(item))
         : undefined,
       activityId: order.activityId,
+      activity,
     };
   }
 
@@ -60,8 +73,18 @@ export class OrderSerializer {
     };
   }
 
-  static toOrderItemResponseDto(item: OrderItem): OrderItemResponseDto {
+  static toOrderItemResponseDto(
+    item: OrderItemWithRelations,
+  ): OrderItemResponseDto {
     const sellableName = get(item, 'sellable.name', '');
+    const scheduleSlot: OrderItemScheduleSlotResponseDto | undefined =
+      item.scheduleSlot
+        ? {
+            id: item.scheduleSlot.id,
+            startDate: item.scheduleSlot.startDate,
+            endDate: item.scheduleSlot.endDate,
+          }
+        : undefined;
     return {
       id: item.id,
       sellableId: item.sellableId,
@@ -69,6 +92,7 @@ export class OrderSerializer {
       unitPrice: Number(item.unitPrice),
       totalPrice: Number(item.totalPrice),
       sellableName,
+      scheduleSlot,
     };
   }
 }

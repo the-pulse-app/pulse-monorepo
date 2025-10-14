@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { ResizeMode, Video } from 'expo-av';
 import SearchBar from '../ui/SearchBar';
-import { useTheme, Text } from '../../design-system';
+import { useTheme, Text, colors } from '../../design-system';
 
 const { width, height } = Dimensions.get('window');
 
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     left: 0,
     width: '100%',
     height: '100%',
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: colors.overlay.dark,
     zIndex: -1,
   },
   navbar: {

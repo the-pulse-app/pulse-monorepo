@@ -57,6 +57,7 @@ export class OrderController {
     };
 
     const result = await this.createOrderUseCase.execute(orderData);
+
     return OrderSerializer.toCreateResponseDto(result);
   }
 

@@ -41,6 +41,8 @@ export interface SellableResponseDto {
   transferable: boolean;
   /** Whether the sellable is visible to public */
   visible: boolean;
+  /** Whether the sellable is linked to multiple schedules (stock managed per slot) */
+  linkedToSchedules: boolean;
   /** Creation timestamp */
   createdAt: string;
   /** Last update timestamp */

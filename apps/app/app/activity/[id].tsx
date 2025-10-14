@@ -242,19 +242,21 @@ export default function ActivityId() {
           <Text variant="h2" color="inverse" style={styles.sectionTitle}>
             Acerca de este evento
           </Text>
-          <Text
-            variant="label-large"
-            color="inverse"
-            style={styles.description}
-          >
-            {activityData.description || ''}
-          </Text>
-          <Text variant="label-large" color="inverse" style={styles.includes}>
-            {activityData.includedItems || ''}
-          </Text>
+          {activityData.description && (
+            <Text
+              variant="label-large"
+              color="inverse"
+              style={styles.description}
+            >
+              {activityData.description || ''}
+            </Text>
+          )}
+          {activityData.includedItems && (
+            <Text variant="label-large" color="inverse" style={styles.includes}>
+              {activityData.includedItems || ''}
+            </Text>
+          )}
         </View>
-
-        <View style={styles.bottomSpacing} />
 
         {mapRegion && hasMapPreviewContent ? (
           <View style={styles.mapSection}>
@@ -357,15 +359,11 @@ export default function ActivityId() {
                 activityData.location?.address || 'Sin ubicación',
               activityDate: formattedDate,
               activityTime: formattedTime,
-              sellables:
-                activityData.sellables?.map((sellable: any) => ({
-                  id: sellable.id,
-                  name: sellable.name,
-                  description: sellable.description || '',
-                  price: sellable.price,
-                })) || [],
+              sellables: activityData.sellables || [],
+              schedules: activityData.schedules || [],
             };
 
+            console.log(checkoutData.sellables);
             // Store checkout data
             await AsyncStorage.setItem(
               'checkoutData',
@@ -458,7 +456,7 @@ const styles = StyleSheet.create({
   },
   headerButton: {
     padding: spacing[2],
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: colors.overlay.black.soft,
     borderRadius: borderRadius.full,
     top: 10,
   },
@@ -477,7 +475,7 @@ const styles = StyleSheet.create({
     bottom: spacing[12],
     left: spacing[7],
     right: spacing[7],
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: colors.overlay.black.strong,
     borderRadius: 38,
     paddingHorizontal: spacing[6],
     paddingVertical: spacing[3],
@@ -565,7 +563,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing[1],
     paddingHorizontal: spacing[3],
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    backgroundColor: colors.overlay.black.medium,
     borderRadius: borderRadius.full,
   },
   mapOverlayText: {
@@ -577,7 +575,7 @@ const styles = StyleSheet.create({
   },
   description: {
     lineHeight: spacing[6],
-    marginBottom: spacing[4],
+    marginBottom: spacing[2],
   },
   includes: {},
   bottomSpacing: {

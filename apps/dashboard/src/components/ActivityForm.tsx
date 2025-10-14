@@ -6,8 +6,8 @@ import {
   useCategoryControllerFindAllCategories,
   useUploadsControllerUploadImage,
 } from '@pulse/api-client/react';
-// Status types for API compatibility
-type ActivityStatus = 'draft' | 'published' | 'cancelled' | 'completed';
+// Status types for API compatibility (matching Prisma enum)
+type ActivityStatus = 'draft' | 'active' | 'paused' | 'cancelled';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,6 +29,10 @@ import {
   type CropConstraints,
 } from '@/components/ui/image-crop';
 import { Upload, X, Plus, Loader2 } from 'lucide-react';
+import { ScheduleBuilder } from './ScheduleBuilder';
+import { ScheduleDisplay } from './ScheduleDisplay';
+import { ScheduleButton } from './ScheduleButton';
+import { useScheduleIntegration } from '@/hooks/useScheduleIntegration';
 
 interface LocationData {
   name?: { [key: string]: unknown };
@@ -58,8 +62,7 @@ interface ActivityFormData {
 const statuses = [
   { value: 'draft', label: 'Borrador' },
   { value: 'active', label: 'Activa' },
-  { value: 'upcoming', label: 'Próxima' },
-  { value: 'completed', label: 'Completada' },
+  { value: 'paused', label: 'Pausada' },
   { value: 'cancelled', label: 'Cancelada' },
 ];
 
@@ -135,6 +138,24 @@ export function ActivityForm({
   const bannerValue = watch('banner');
   const requiredItems = watch('requiredItems');
   const includedItems = watch('includedItems');
+
+  // Schedule integration
+  const {
+    scheduleData,
+    showScheduleBuilder,
+    setShowScheduleBuilder,
+    handleScheduleSave,
+    handleScheduleRemove,
+    createScheduleForActivity,
+    getScheduleBuilderInitialData,
+    isScheduleActive,
+    isCreatingSchedule,
+    isDeletingSchedule,
+  } = useScheduleIntegration({
+    activityId: initialData?.id,
+    setValue,
+    watch,
+  });
 
   // Utility functions
   const isBlobUrl = (url: string): boolean => url.startsWith('blob:');
@@ -259,7 +280,7 @@ export function ActivityForm({
 
           // Update the form field with the uploaded URL to avoid re-uploading
           setValue('banner', bannerUrl);
-        } catch (uploadErr) {
+        } catch {
           const errorMessage = 'Error al subir la imagen';
           setUploadError(errorMessage);
           throw new Error(errorMessage);
@@ -285,22 +306,35 @@ export function ActivityForm({
         highlighted: data.highlighted,
       };
 
+      let activityId: string;
+
       if (initialData?.id) {
         await updateActivityMutation.mutateAsync({
           id: initialData.id,
-          data: activityData,
+          data: {
+            ...activityData,
+            status: data.status as ActivityStatus,
+          },
         });
+        activityId = initialData.id;
       } else {
-        await createActivityMutation.mutateAsync({
+        const createResult = await createActivityMutation.mutateAsync({
           data: {
             ...activityData,
             status: data.status as ActivityStatus,
             organizerId: '', // This will be overridden by the backend
           },
         });
+        activityId = createResult.activity.id as string;
       }
+
+      // Create schedule after activity is saved (if schedule data exists)
+      if (scheduleData) {
+        await createScheduleForActivity(activityId, scheduleData);
+      }
+
       await onSubmit();
-    } catch (error) {
+    } catch {
       if (!uploadError) {
         // Only set a generic error if we don't already have an upload error
         setUploadError('Error al procesar el formulario');
@@ -433,7 +467,7 @@ export function ActivityForm({
                         Cargando categorías...
                       </SelectItem>
                     ) : (
-                      categoriesData?.categories?.map((category: any) => (
+                      categoriesData?.categories?.map((category) => (
                         <SelectItem key={category.id} value={category.id}>
                           {category.name}
                         </SelectItem>
@@ -465,7 +499,7 @@ export function ActivityForm({
                     label="Fecha de Inicio"
                     id="start-date"
                     showTime={true}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isScheduleActive}
                     timeValue={
                       field.value && field.value instanceof Date
                         ? field.value.toLocaleTimeString('en-GB')
@@ -509,7 +543,7 @@ export function ActivityForm({
                     label="Fecha de Fin"
                     id="end-date"
                     showTime={true}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isScheduleActive}
                     timeValue={
                       field.value && field.value instanceof Date
                         ? field.value.toLocaleTimeString('en-GB')
@@ -541,6 +575,23 @@ export function ActivityForm({
             </div>
           </div>
 
+          {/* Schedule Display */}
+          {scheduleData && (
+            <ScheduleDisplay
+              scheduleData={scheduleData}
+              onRemove={handleScheduleRemove}
+              isRemoving={isDeletingSchedule}
+              disabled={isSubmitting}
+            />
+          )}
+
+          {/* Schedule Builder Button */}
+          <ScheduleButton
+            hasSchedule={isScheduleActive}
+            onClick={() => setShowScheduleBuilder(true)}
+            disabled={isSubmitting || isCreatingSchedule}
+          />
+
           {/* Location */}
           <div className="space-y-2">
             <Label htmlFor="location">Ubicación</Label>
@@ -551,7 +602,7 @@ export function ActivityForm({
               render={({ field }) => (
                 <LocationPicker
                   value={field.value?.address || ''}
-                  onChange={(_address) => {
+                  onChange={() => {
                     // This is called when user types, we only update address if we have full location data
                   }}
                   onLocationChange={(location) => {
@@ -817,6 +868,20 @@ export function ActivityForm({
             onCrop={handleImageCrop}
             aspect={cropConstraints.aspectRatio || 2}
           />
+        )}
+
+        {/* Schedule Builder Modal */}
+        {showScheduleBuilder && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="max-h-[90vh] overflow-y-auto">
+              <ScheduleBuilder
+                initialData={getScheduleBuilderInitialData()}
+                onSave={handleScheduleSave}
+                onCancel={() => setShowScheduleBuilder(false)}
+                isSubmitting={isSubmitting || isCreatingSchedule}
+              />
+            </div>
+          </div>
         )}
       </CardContent>
     </Card>

@@ -14,6 +14,9 @@ import {
 } from '@/processors/domain/types/payment.types';
 import { CurrencyService } from '@/infrastructure/shared/currency.service';
 import { v4 as uuid } from 'uuid';
+import { OrderStatus } from '@prisma/client';
+import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
+import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
 
 @Injectable()
 export class CreateOrderUseCase {
@@ -23,6 +26,8 @@ export class CreateOrderUseCase {
     private readonly orderRepository: OrderRepositoryInterface,
     private readonly sellableRepository: SellableRepositoryInterface,
     private readonly paymentProcessorsService: PaymentProcessorsService,
+    private readonly scheduleRepository: ScheduleRepositoryInterface,
+    private readonly scheduleDomainService: ScheduleDomainService,
   ) {}
 
   async execute(
@@ -39,6 +44,12 @@ export class CreateOrderUseCase {
     } = createOrderDto;
 
     const selectedMethod = paymentMethod ?? PaymentMethod.MERCADOPAGO;
+    const currentNodeEnv = (process.env.NODE_ENV || '').toLowerCase();
+    const shouldAutoApproveOrder =
+      currentNodeEnv === 'development' || currentNodeEnv === 'local';
+    const orderStatus = shouldAutoApproveOrder
+      ? OrderStatus.approved
+      : OrderStatus.pending;
 
     // Fetch sellables for validation
     const sellableIds = items.map((item) => item.sellableId);
@@ -52,6 +63,19 @@ export class CreateOrderUseCase {
 
     if (!isValid) {
       throw new BadRequestException(reason);
+    }
+
+    const scheduleSlotIds = items
+      .map((item) => item.scheduleSlotId)
+      .filter((id) => id !== undefined);
+    const scheduleSlots =
+      await this.scheduleRepository.findScheduleSlotsByIds(scheduleSlotIds);
+
+    const { isValid: isValidScheduleSlots, reason: reasonScheduleSlots } =
+      this.scheduleDomainService.validateOrderItems(items, scheduleSlots);
+
+    if (!isValidScheduleSlots) {
+      throw new BadRequestException(reasonScheduleSlots);
     }
 
     const calculation = this.orderDomainService.calculateOrderFromItems(
@@ -77,6 +101,7 @@ export class CreateOrderUseCase {
       service,
       total,
       ambassadorId,
+      status: orderStatus,
     };
 
     // Validate basic order data
@@ -88,39 +113,41 @@ export class CreateOrderUseCase {
     }
 
     let checkoutUrl: string | undefined;
-    try {
-      const paymentItems: PaymentItemPayload[] = items.map((item) => {
-        const sellable = sellables.find((s) => s.id === item.sellableId);
+    if (!shouldAutoApproveOrder) {
+      try {
+        const paymentItems: PaymentItemPayload[] = items.map((item) => {
+          const sellable = sellables.find((s) => s.id === item.sellableId);
 
-        return {
-          id: sellable!.id,
-          title: sellable!.name,
-          quantity: item.quantity,
-          unitPrice: CurrencyService.centsToDollars(Number(sellable!.price)),
+          return {
+            id: sellable!.id,
+            title: sellable!.name,
+            quantity: item.quantity,
+            unitPrice: CurrencyService.centsToDollars(Number(sellable!.price)),
+            currency: 'ARS',
+          };
+        });
+
+        const paymentPayload: OrderPaymentPayload = {
+          userId,
+          activityId,
+          subtotal,
+          service,
+          total,
+          ambassadorId,
+          items: paymentItems,
+          externalReference: uuid(),
           currency: 'ARS',
         };
-      });
 
-      const paymentPayload: OrderPaymentPayload = {
-        userId,
-        activityId,
-        subtotal,
-        service,
-        total,
-        ambassadorId,
-        items: paymentItems,
-        externalReference: uuid(),
-        currency: 'ARS',
-      };
-
-      const paymentResult = await this.paymentProcessorsService.payWith(
-        paymentPayload,
-        selectedMethod,
-      );
-      checkoutUrl = paymentResult.checkoutUrl;
-    } catch (error) {
-      console.error('Error initiating payment checkout:', error);
-      throw new BadRequestException('Unable to initiate payment checkout');
+        const paymentResult = await this.paymentProcessorsService.payWith(
+          paymentPayload,
+          selectedMethod,
+        );
+        checkoutUrl = paymentResult.checkoutUrl;
+      } catch (error) {
+        console.error('Error initiating payment checkout:', error);
+        throw new BadRequestException('Unable to initiate payment checkout');
+      }
     }
 
     // Save order with items (includes atomic stock updates)
@@ -135,6 +162,11 @@ export class CreateOrderUseCase {
 
       if (checkoutUrl) {
         savedOrder.paymentUrl = checkoutUrl;
+      }
+
+      if (shouldAutoApproveOrder) {
+        savedOrder.status = orderStatus;
+        savedOrder.paymentUrl = null;
       }
 
       return {
