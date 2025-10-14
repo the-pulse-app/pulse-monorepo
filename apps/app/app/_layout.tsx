@@ -1,6 +1,7 @@
 import React from 'react';
 import { Stack } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Dimensions, Platform } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initApi } from '@pulse/api-client';
 import { ThemeProvider, SnackbarProvider } from '../design-system';
@@ -18,6 +19,31 @@ const queryClient = new QueryClient({
 
 export default function RootLayout() {
   const [, setCurrentToken] = React.useState<string | null>(null);
+  const hasRedirectedRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (Platform.OS !== 'web') return;
+
+    const redirectIfNeeded = (width: number) => {
+      if (hasRedirectedRef.current) return;
+      const desktopBreakpoint = 900; // keep tablets (e.g., iPad Pro 1024px) inside the app
+      if (width > desktopBreakpoint) {
+        hasRedirectedRef.current = true;
+        window.location.replace('https://landing.thepulseapp.com.ar');
+      }
+    };
+
+    const initialWidth = Dimensions.get('window').width;
+    redirectIfNeeded(initialWidth);
+
+    const subscription = Dimensions.addEventListener('change', ({ window }) => {
+      redirectIfNeeded(window.width);
+    });
+
+    return () => {
+      subscription?.remove();
+    };
+  }, []);
 
   React.useEffect(() => {
     const {
