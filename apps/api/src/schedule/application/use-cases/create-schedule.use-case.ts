@@ -113,6 +113,8 @@ export class CreateScheduleUseCase {
         throw new BadRequestException('Invalid schedule type');
     }
 
+    const dateRange = schedule.getDateRange();
+
     // Save the schedule
     const savedSchedule = await this.scheduleRepository.create({
       activityId: schedule.activityId,
@@ -124,6 +126,8 @@ export class CreateScheduleUseCase {
       recurrenceStart: schedule.recurrenceStart,
       recurrenceEnd: schedule.recurrenceEnd,
       recurrenceConfig: schedule.recurrenceConfig,
+      startDate: dateRange?.start,
+      endDate: dateRange?.end,
     });
 
     // Generate and save schedule slots

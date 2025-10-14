@@ -146,14 +146,6 @@ export class UpdateActivityRequestDto {
   @IsOptional()
   highlighted?: boolean;
 
-  @ApiProperty({
-    description: 'Whether the activity has complex schedules',
-    example: false,
-    required: false,
-  })
-  @IsBoolean()
-  @IsOptional()
-  hasSchedule?: boolean;
 }
 
 export class UpdateActivityResponseDto {

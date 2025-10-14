@@ -22,6 +22,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         category: true,
         location: true,
         sellables: true,
+        schedules: {
+          include: {
+            scheduleSlots: true,
+          },
+        },
       },
     });
   }
@@ -34,6 +39,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         category: true,
         location: true,
         sellables: true,
+        schedules: {
+          include: {
+            scheduleSlots: true,
+          },
+        },
       },
     });
   }
@@ -46,6 +56,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         category: true,
         location: true,
         sellables: true,
+        schedules: {
+          include: {
+            scheduleSlots: true,
+          },
+        },
       },
       orderBy: { startDate: 'asc' },
     });
@@ -59,6 +74,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         category: true,
         location: true,
         sellables: true,
+        schedules: {
+          include: {
+            scheduleSlots: true,
+          },
+        },
       },
       orderBy: { startDate: 'asc' },
     });
@@ -72,6 +92,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         category: true,
         location: true,
         sellables: true,
+        schedules: {
+          include: {
+            scheduleSlots: true,
+          },
+        },
       },
       orderBy: { startDate: 'asc' },
     });
@@ -84,6 +109,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         category: true,
         location: true,
         sellables: true,
+        schedules: {
+          include: {
+            scheduleSlots: true,
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -104,6 +134,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         category: true,
         location: true,
         sellables: true,
+        schedules: {
+          include: {
+            scheduleSlots: true,
+          },
+        },
       },
     });
   }
@@ -127,6 +162,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         category: true,
         location: true,
         sellables: true,
+        schedules: {
+          include: {
+            scheduleSlots: true,
+          },
+        },
       },
       orderBy: { startDate: 'asc' },
     });
@@ -136,7 +176,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     const now = new Date();
     const activities = await this.prisma.activity.findMany({
       where: {
-        startDate: { gt: now },
+        OR: [
+          { startDate: { gt: now } },
+          { schedules: { some: { endDate: { gt: now } } } },
+        ],
+
         // status: ActivityStatus.PUBLISHED, //TODO: UNCOMMENT THIS AND VALIDATE
         // highlighted,
       },
@@ -145,6 +189,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         category: true,
         location: true,
         sellables: true,
+        schedules: {
+          include: {
+            scheduleSlots: true,
+          },
+        },
       },
       orderBy: { startDate: 'asc' },
     });

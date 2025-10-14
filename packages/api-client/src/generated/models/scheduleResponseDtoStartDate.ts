@@ -6,6 +6,6 @@
  */
 
 /**
- * Start date for single occurrence
+ * Calculated schedule start date
  */
-export type ScheduleResponseDtoStartDate = { [key: string]: unknown };
+export type ScheduleResponseDtoStartDate = string;

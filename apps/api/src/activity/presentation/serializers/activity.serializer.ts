@@ -56,7 +56,6 @@ export class ActivitySerializer {
         id: activity.category.id,
         name: activity.category.name,
       },
-      hasSchedule: activity.hasSchedule,
       sellables: activity.sellables
         .filter((sellable) => sellable.visible)
         .map((sellable) => ({

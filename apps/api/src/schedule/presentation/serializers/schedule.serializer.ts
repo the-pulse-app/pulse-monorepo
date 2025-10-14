@@ -26,6 +26,8 @@ export class ScheduleSerializer {
       type: schedule.type,
       name: schedule.name || null,
       description: schedule.description || null,
+      startDate: schedule.startDate || null,
+      endDate: schedule.endDate || null,
       occurrences: schedule.occurrences || null,
       recurrencePattern: schedule.recurrencePattern || null,
       recurrenceStart: schedule.recurrenceStart || null,

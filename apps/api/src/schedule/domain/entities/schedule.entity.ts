@@ -17,6 +17,8 @@ export class Schedule {
     public readonly recurrenceStart?: Date,
     public readonly recurrenceEnd?: Date,
     public readonly recurrenceConfig?: RecurrenceConfig,
+    public readonly startDate?: Date,
+    public readonly endDate?: Date,
     public readonly createdAt?: Date,
     public readonly updatedAt?: Date,
   ) {}
@@ -28,6 +30,8 @@ export class Schedule {
     name?: string,
     description?: string,
   ): Schedule {
+    const range = Schedule.calculateRangeFromOccurrences(occurrences);
+
     return new Schedule(
       id,
       activityId,
@@ -35,6 +39,12 @@ export class Schedule {
       name,
       description,
       occurrences,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      range?.start,
+      range?.end,
     );
   }
 
@@ -59,6 +69,8 @@ export class Schedule {
       recurrenceStart,
       recurrenceEnd,
       config,
+      recurrenceStart,
+      recurrenceEnd,
     );
   }
 
@@ -71,14 +83,12 @@ export class Schedule {
   }
 
   getDateRange(): { start: Date; end: Date } | null {
+    if (this.startDate && this.endDate) {
+      return { start: this.startDate, end: this.endDate };
+    }
+
     if (this.isMultiple() && this.occurrences && this.occurrences.length > 0) {
-      const sortedOccurrences = [...this.occurrences].sort(
-        (a, b) => a.startDate.getTime() - b.startDate.getTime(),
-      );
-      return {
-        start: sortedOccurrences[0].startDate,
-        end: sortedOccurrences[sortedOccurrences.length - 1].endDate,
-      };
+      return Schedule.calculateRangeFromOccurrences(this.occurrences);
     }
 
     if (this.isRecurring() && this.recurrenceStart && this.recurrenceEnd) {
@@ -86,5 +96,22 @@ export class Schedule {
     }
 
     return null;
+  }
+
+  private static calculateRangeFromOccurrences(
+    occurrences: ScheduleOccurrence[],
+  ): { start: Date; end: Date } | null {
+    if (!occurrences || occurrences.length === 0) {
+      return null;
+    }
+
+    const sortedOccurrences = [...occurrences].sort(
+      (a, b) => a.startDate.getTime() - b.startDate.getTime(),
+    );
+
+    return {
+      start: sortedOccurrences[0].startDate,
+      end: sortedOccurrences[sortedOccurrences.length - 1].endDate,
+    };
   }
 }

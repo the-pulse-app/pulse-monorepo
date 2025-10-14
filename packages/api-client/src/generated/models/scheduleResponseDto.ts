@@ -7,6 +7,8 @@
 import type { ScheduleResponseDtoType } from './scheduleResponseDtoType';
 import type { ScheduleResponseDtoName } from './scheduleResponseDtoName';
 import type { ScheduleResponseDtoDescription } from './scheduleResponseDtoDescription';
+import type { ScheduleResponseDtoStartDate } from './scheduleResponseDtoStartDate';
+import type { ScheduleResponseDtoEndDate } from './scheduleResponseDtoEndDate';
 import type { ScheduleResponseDtoOccurrences } from './scheduleResponseDtoOccurrences';
 import type { ScheduleResponseDtoRecurrencePattern } from './scheduleResponseDtoRecurrencePattern';
 import type { ScheduleResponseDtoRecurrenceStart } from './scheduleResponseDtoRecurrenceStart';
@@ -25,6 +27,10 @@ export interface ScheduleResponseDto {
   name?: ScheduleResponseDtoName;
   /** Schedule description */
   description?: ScheduleResponseDtoDescription;
+  /** Calculated schedule start date */
+  startDate?: ScheduleResponseDtoStartDate;
+  /** Calculated schedule end date */
+  endDate?: ScheduleResponseDtoEndDate;
   /** Array of occurrences for multiple type */
   occurrences?: ScheduleResponseDtoOccurrences;
   /** Recurrence pattern */

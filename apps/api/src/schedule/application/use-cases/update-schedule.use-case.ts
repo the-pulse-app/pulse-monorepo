@@ -7,7 +7,11 @@ import {
 import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
 import { ScheduleSlotRepositoryInterface } from '@/schedule/domain/interfaces/schedule-slot.repository-interface';
 import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
-import { RecurrencePattern } from '@/schedule/domain/types/schedule.types';
+import {
+  RecurrencePattern,
+  ScheduleType,
+  ScheduleOccurrence,
+} from '@/schedule/domain/types/schedule.types';
 import { UpdateScheduleResponse } from '../types/schedule.types';
 import { parseISO } from 'date-fns';
 
@@ -82,6 +86,20 @@ export class UpdateScheduleUseCase {
         }
       : undefined;
 
+    const updatedOccurrences = parsedOccurrences ?? existingSchedule.occurrences;
+    const updatedRecurrenceStart =
+      parsedRecurrenceStart ?? existingSchedule.recurrenceStart;
+    const updatedRecurrenceEnd =
+      parsedRecurrenceEnd ?? existingSchedule.recurrenceEnd;
+
+    const { startDate: calculatedStartDate, endDate: calculatedEndDate } =
+      this.calculateScheduleRange(
+        existingSchedule.type,
+        updatedOccurrences,
+        updatedRecurrenceStart,
+        updatedRecurrenceEnd,
+      );
+
     // Validate updated schedule data
     const validation = this.scheduleDomainService.validateScheduleData(
       existingSchedule.type,
@@ -107,6 +125,8 @@ export class UpdateScheduleUseCase {
       recurrenceStart: parsedRecurrenceStart,
       recurrenceEnd: parsedRecurrenceEnd,
       recurrenceConfig: parsedRecurrenceConfig,
+      startDate: calculatedStartDate,
+      endDate: calculatedEndDate,
     });
 
     // Regenerate schedule slots if timing data changed
@@ -143,5 +163,32 @@ export class UpdateScheduleUseCase {
       schedule: updatedSchedule,
       slots: savedSlots,
     };
+  }
+
+  private calculateScheduleRange(
+    type: ScheduleType,
+    occurrences?: ScheduleOccurrence[] | null,
+    recurrenceStart?: Date,
+    recurrenceEnd?: Date,
+  ): { startDate?: Date; endDate?: Date } {
+    if (type === ScheduleType.multiple && occurrences && occurrences.length > 0) {
+      const sorted = [...occurrences].sort(
+        (a, b) => a.startDate.getTime() - b.startDate.getTime(),
+      );
+
+      return {
+        startDate: sorted[0].startDate,
+        endDate: sorted[sorted.length - 1].endDate,
+      };
+    }
+
+    if (type === ScheduleType.recurring) {
+      return {
+        startDate: recurrenceStart,
+        endDate: recurrenceEnd,
+      };
+    }
+
+    return {};
   }
 }

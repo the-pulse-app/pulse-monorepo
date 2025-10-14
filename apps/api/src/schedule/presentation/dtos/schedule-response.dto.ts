@@ -91,6 +91,20 @@ export class ScheduleResponseDto {
   description: string | null;
 
   @ApiProperty({
+    description: 'Calculated schedule start date',
+    example: '2024-06-10T09:00:00.000Z',
+    required: false,
+  })
+  startDate: Date | null;
+
+  @ApiProperty({
+    description: 'Calculated schedule end date',
+    example: '2024-06-25T18:00:00.000Z',
+    required: false,
+  })
+  endDate: Date | null;
+
+  @ApiProperty({
     description: 'Array of occurrences for multiple type',
     required: false,
   })

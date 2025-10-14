@@ -43,6 +43,8 @@ export class SchedulePrismaRepository implements ScheduleRepositoryInterface {
         recurrenceStart: data.recurrenceStart,
         recurrenceEnd: data.recurrenceEnd,
         recurrenceConfig: data.recurrenceConfig,
+        startDate: data.startDate,
+        endDate: data.endDate,
       },
     });
 
@@ -60,6 +62,8 @@ export class SchedulePrismaRepository implements ScheduleRepositoryInterface {
         recurrenceStart: data.recurrenceStart,
         recurrenceEnd: data.recurrenceEnd,
         recurrenceConfig: data.recurrenceConfig,
+        startDate: data.startDate,
+        endDate: data.endDate,
       },
     });
 
@@ -121,6 +125,8 @@ export class SchedulePrismaRepository implements ScheduleRepositoryInterface {
       schedule.recurrenceStart || undefined,
       schedule.recurrenceEnd || undefined,
       schedule.recurrenceConfig as any,
+      schedule.startDate || undefined,
+      schedule.endDate || undefined,
       schedule.createdAt,
       schedule.updatedAt,
     );

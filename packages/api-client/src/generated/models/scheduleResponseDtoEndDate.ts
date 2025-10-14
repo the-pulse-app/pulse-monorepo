@@ -6,6 +6,6 @@
  */
 
 /**
- * End date for single occurrence
+ * Calculated schedule end date
  */
-export type ScheduleResponseDtoEndDate = { [key: string]: unknown };
+export type ScheduleResponseDtoEndDate = string;

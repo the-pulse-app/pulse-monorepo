@@ -230,7 +230,6 @@ model Activity {
   badge                 String?
   requiredItems         Json?    @map("required_items")
   includedItems         Json?    @map("included_items")
-  hasSchedule           Boolean  @default(false) @map("has_schedule")
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
   highlighted           Boolean  @default(false) @map("highlighted")
@@ -291,7 +290,9 @@ model Schedule {
   activityId        String            @map("activity_id") @db.Uuid
   type              ScheduleType      @default(multiple)
   name              String?           // Optional name for the schedule
-  description       String?           // Optional descriptiona
+  description       String?           // Optional description
+  startDate         DateTime?         @map("start_date")
+  endDate           DateTime?         @map("end_date")
   
   // Multiple occurrences (used when type = multiple)
   occurrences       Json?             // Array of {startDate, endDate, maxOccupancy} objects

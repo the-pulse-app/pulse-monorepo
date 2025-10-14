@@ -11,6 +11,8 @@ export interface ScheduleCreateData {
   recurrenceStart?: Date;
   recurrenceEnd?: Date;
   recurrenceConfig?: any; // JSON data
+  startDate?: Date;
+  endDate?: Date;
 }
 
 export interface ScheduleUpdateData {
@@ -21,6 +23,8 @@ export interface ScheduleUpdateData {
   recurrenceStart?: Date;
   recurrenceEnd?: Date;
   recurrenceConfig?: any; // JSON data
+  startDate?: Date;
+  endDate?: Date;
 }
 
 export abstract class ScheduleRepositoryInterface {

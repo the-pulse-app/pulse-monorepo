@@ -591,16 +591,29 @@ export function ScheduleBuilder({
                           <div className="flex items-center space-x-2">
                             <Checkbox
                               id={`day-${day.value}`}
-                              checked={
-                                field.value?.includes(day.value) || false
-                              }
+                              checked={(() => {
+                                const normalized = Array.isArray(field.value)
+                                  ? field.value
+                                      .map((value) => Number(value))
+                                      .filter((value) => Number.isFinite(value))
+                                  : [];
+                                return normalized.includes(day.value);
+                              })()}
                               onCheckedChange={(checked) => {
-                                const currentDays = field.value || [];
+                                const normalized = Array.isArray(field.value)
+                                  ? field.value
+                                      .map((value) => Number(value))
+                                      .filter((value) => Number.isFinite(value))
+                                  : [];
+
                                 if (checked) {
-                                  field.onChange([...currentDays, day.value]);
+                                  const updated = Array.from(
+                                    new Set([...normalized, day.value]),
+                                  );
+                                  field.onChange(updated);
                                 } else {
                                   field.onChange(
-                                    currentDays.filter((d) => d !== day.value),
+                                    normalized.filter((value) => value !== day.value),
                                   );
                                 }
                               }}
