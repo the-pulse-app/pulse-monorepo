@@ -27,13 +27,15 @@ export class SellableStockService {
           },
         });
 
-        const scheduleSlot = await tx.scheduleSlot.findUnique({
-          where: { id: item.scheduleSlotId },
-          select: {
-            id: true,
-            availableOccupancy: true,
-          },
-        });
+        const scheduleSlot = item.scheduleSlotId
+          ? await tx.scheduleSlot.findUnique({
+              where: { id: item.scheduleSlotId },
+              select: {
+                id: true,
+                availableOccupancy: true,
+              },
+            })
+          : null;
 
         if (!sellable) {
           throw new BadRequestException(
