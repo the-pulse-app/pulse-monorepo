@@ -145,7 +145,6 @@ export class UpdateActivityRequestDto {
   @IsBoolean()
   @IsOptional()
   highlighted?: boolean;
-
 }
 
 export class UpdateActivityResponseDto {

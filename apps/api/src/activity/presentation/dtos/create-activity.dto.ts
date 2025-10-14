@@ -149,7 +149,6 @@ export class CreateActivityRequestDto {
   @IsBoolean()
   @IsOptional()
   highlighted?: boolean;
-
 }
 
 export class CreateActivityResponseDto {

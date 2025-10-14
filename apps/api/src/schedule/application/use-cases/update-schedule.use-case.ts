@@ -86,7 +86,8 @@ export class UpdateScheduleUseCase {
         }
       : undefined;
 
-    const updatedOccurrences = parsedOccurrences ?? existingSchedule.occurrences;
+    const updatedOccurrences =
+      parsedOccurrences ?? existingSchedule.occurrences;
     const updatedRecurrenceStart =
       parsedRecurrenceStart ?? existingSchedule.recurrenceStart;
     const updatedRecurrenceEnd =
@@ -171,7 +172,11 @@ export class UpdateScheduleUseCase {
     recurrenceStart?: Date,
     recurrenceEnd?: Date,
   ): { startDate?: Date; endDate?: Date } {
-    if (type === ScheduleType.multiple && occurrences && occurrences.length > 0) {
+    if (
+      type === ScheduleType.multiple &&
+      occurrences &&
+      occurrences.length > 0
+    ) {
       const sorted = [...occurrences].sort(
         (a, b) => a.startDate.getTime() - b.startDate.getTime(),
       );

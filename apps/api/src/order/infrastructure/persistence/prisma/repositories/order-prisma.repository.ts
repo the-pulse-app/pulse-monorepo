@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Order, OrderItem, Prisma } from '@prisma/client';
+import { Order, OrderItem, OrderStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import {
@@ -25,7 +25,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         userId: order.userId!,
         activityId: order.activityId!,
         subtotal: order.subtotal!,
-        status: order.status!,
+        status: order.status ?? OrderStatus.pending,
         service: order.service!,
         total: order.total!,
         ambassadorId: order.ambassadorId,
@@ -52,6 +52,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
           userId: order.userId!,
           activityId: order.activityId!,
           subtotal: order.subtotal!,
+          status: order.status ?? OrderStatus.pending,
           service: order.service!,
           total: order.total!,
           ambassadorId: order.ambassadorId,

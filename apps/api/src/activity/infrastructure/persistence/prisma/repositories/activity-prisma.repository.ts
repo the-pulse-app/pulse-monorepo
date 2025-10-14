@@ -188,10 +188,12 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         organizer: true,
         category: true,
         location: true,
-        sellables: true,
+        sellables: { where: { visible: true } },
         schedules: {
           include: {
-            scheduleSlots: true,
+            scheduleSlots: {
+              orderBy: { startDate: 'asc' },
+            },
           },
         },
       },

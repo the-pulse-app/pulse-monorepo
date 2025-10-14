@@ -23,6 +23,15 @@ import PaymentMethod from '../components/checkout/PaymentMethod';
 import TotalSection from '../components/checkout/TotalSection';
 import SellableItem from '../components/SellableItem';
 
+const normalizedEnv = (
+  process.env.EXPO_PUBLIC_APP_ENV ||
+  process.env.NODE_ENV ||
+  (__DEV__ ? 'development' : '') ||
+  ''
+).toLowerCase();
+const shouldBypassPayment =
+  normalizedEnv === 'development' || normalizedEnv === 'local';
+
 // Define types
 interface CheckoutData {
   activityId: string;
@@ -89,7 +98,7 @@ export default function Checkout() {
         return;
       }
 
-      if (response.order.paymentUrl) {
+      if (response.order.paymentUrl && !shouldBypassPayment) {
         await Linking.openURL(response.order.paymentUrl).catch((err) => {
           console.error('Failed to open payment URL:', err);
           showError('No se pudo abrir el enlace de pago');
