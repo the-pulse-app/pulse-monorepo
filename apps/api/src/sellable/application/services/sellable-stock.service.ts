@@ -64,13 +64,29 @@ export class SellableStockService {
           });
 
         if (scheduleSlot) {
-          await tx.scheduleSlot.update({
-            where: { id: item.scheduleSlotId },
+          if (scheduleSlot.availableOccupancy < item.quantity) {
+            throw new BadRequestException(
+              `Insufficient capacity for schedule slot ${scheduleSlot.id}. Available: ${scheduleSlot.availableOccupancy}, Requested: ${item.quantity}`,
+            );
+          }
+
+          const updateResult = await tx.scheduleSlot.updateMany({
+            where: {
+              id: item.scheduleSlotId,
+              availableOccupancy: { gte: item.quantity },
+            },
             data: {
-              availableOccupancy:
-                scheduleSlot.availableOccupancy - item.quantity,
+              availableOccupancy: {
+                decrement: item.quantity,
+              },
             },
           });
+
+          if (updateResult.count === 0) {
+            throw new BadRequestException(
+              `Schedule slot ${scheduleSlot.id} no longer has enough availability`,
+            );
+          }
         }
 
         return {
