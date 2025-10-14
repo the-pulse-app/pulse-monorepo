@@ -185,6 +185,7 @@ export function SellableForm({
           transferable: data.transferable,
           visible: data.visible,
           type: 'access' as const, // Type is fixed to access for now
+          linkedToSchedules: data.linkedToSchedules,
         };
 
         await updateSellableMutation.mutateAsync({
@@ -204,6 +205,7 @@ export function SellableForm({
           step: data.step,
           transferable: data.transferable,
           visible: data.visible,
+          linkedToSchedules: data.linkedToSchedules,
         };
 
         await createSellableMutation.mutateAsync({ data: createData });

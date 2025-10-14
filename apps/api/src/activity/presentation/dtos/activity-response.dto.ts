@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { LocationResponseDto } from './location.dto';
 import { ActivityDuration } from '@/activity/domain/types/activity-duration.type';
+import { ScheduleResponseDto } from '@/schedule/presentation/dtos/schedule-response.dto';
 
 export class ActivityResponseDto {
   @ApiProperty({
@@ -190,7 +191,18 @@ export class ActivityResponseDto {
     minQuantity: number;
     maxQuantity: number;
     step: number;
+    image?: string | null;
+    createdAt?: Date;
+    updatedAt?: Date;
+    linkedToSchedules: boolean;
   }>;
+
+  @ApiProperty({
+    description: 'Schedules associated with the activity',
+    type: [ScheduleResponseDto],
+    required: false,
+  })
+  schedules?: ScheduleResponseDto[];
 }
 
 export class ActivityListResponseDto {

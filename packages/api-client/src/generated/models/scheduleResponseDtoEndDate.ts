@@ -8,4 +8,4 @@
 /**
  * Calculated schedule end date
  */
-export type ScheduleResponseDtoEndDate = string;
+export type ScheduleResponseDtoEndDate = { [key: string]: unknown };

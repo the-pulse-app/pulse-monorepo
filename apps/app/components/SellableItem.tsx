@@ -17,6 +17,7 @@ interface SellableItemProps {
   onQuantityChange: (sellableId: string, newQuantity: number) => void;
   variant?: 'modal' | 'cart'; // Different layouts for modal vs cart
   disabled?: boolean;
+  editable?: boolean;
 }
 
 export default function SellableItem({
@@ -25,6 +26,7 @@ export default function SellableItem({
   onQuantityChange,
   variant = 'modal',
   disabled = false,
+  editable = true,
 }: SellableItemProps) {
   const theme = useTheme();
 
@@ -59,17 +61,17 @@ export default function SellableItem({
         style={[
           styles.modalItem,
           { borderColor: theme.colors.neutral[700] },
-          disabled && { opacity: 0.5 },
+          (disabled || !editable) && { opacity: 0.5 },
         ]}
         onPress={() => {
-          if (!disabled) {
+          if (!disabled && editable) {
             const newQuantity = quantity > 0 ? quantity + step : minQuantity;
             if (newQuantity <= maxQuantity) {
               onQuantityChange(sellable.id, newQuantity);
             }
           }
         }}
-        disabled={disabled}
+        disabled={disabled || !editable}
       >
         <View style={styles.sellableInfo}>
           <Text variant="body1" color="inverse" style={styles.sellableName}>
@@ -124,10 +126,10 @@ export default function SellableItem({
             style={[
               styles.quantityButton,
               { backgroundColor: theme.colors.neutral[800] },
-              !canDecrease && { opacity: 0.5 },
+              (!canDecrease || !editable) && { opacity: 0.5 },
             ]}
             onPress={handleDecrease}
-            disabled={!canDecrease}
+            disabled={!canDecrease || !editable}
           >
             <Ionicons name="remove" size={16} color={theme.colors.neutral[0]} />
           </TouchableOpacity>
@@ -138,10 +140,10 @@ export default function SellableItem({
             style={[
               styles.quantityButton,
               { backgroundColor: theme.colors.neutral[800] },
-              !canIncrease && { opacity: 0.5 },
+              (!canIncrease || !editable) && { opacity: 0.5 },
             ]}
             onPress={handleIncrease}
-            disabled={!canIncrease}
+            disabled={!canIncrease || !editable}
           >
             <Ionicons name="add" size={16} color={theme.colors.neutral[0]} />
           </TouchableOpacity>

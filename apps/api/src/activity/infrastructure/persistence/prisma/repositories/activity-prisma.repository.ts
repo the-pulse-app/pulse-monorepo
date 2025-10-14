@@ -58,7 +58,9 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         sellables: true,
         schedules: {
           include: {
-            scheduleSlots: true,
+            scheduleSlots: {
+              take: 1,
+            },
           },
         },
       },
@@ -76,7 +78,9 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         sellables: true,
         schedules: {
           include: {
-            scheduleSlots: true,
+            scheduleSlots: {
+              take: 1,
+            },
           },
         },
       },
@@ -94,7 +98,9 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         sellables: true,
         schedules: {
           include: {
-            scheduleSlots: true,
+            scheduleSlots: {
+              take: 1,
+            },
           },
         },
       },
@@ -111,7 +117,9 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         sellables: true,
         schedules: {
           include: {
-            scheduleSlots: true,
+            scheduleSlots: {
+              take: 1,
+            },
           },
         },
       },
@@ -164,7 +172,9 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         sellables: true,
         schedules: {
           include: {
-            scheduleSlots: true,
+            scheduleSlots: {
+              take: 1,
+            },
           },
         },
       },
@@ -193,6 +203,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
           include: {
             scheduleSlots: {
               orderBy: { startDate: 'asc' },
+              take: 1,
             },
           },
         },

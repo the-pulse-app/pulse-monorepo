@@ -357,14 +357,10 @@ export default function ActivityId() {
                 activityData.location?.address || 'Sin ubicación',
               activityDate: formattedDate,
               activityTime: formattedTime,
-              sellables:
-                activityData.sellables?.map((sellable: any) => ({
-                  id: sellable.id,
-                  name: sellable.name,
-                  description: sellable.description || '',
-                  price: sellable.price,
-                })) || [],
+              sellables: activityData.sellables || [],
+              schedules: activityData.schedules || [],
             };
+            console.log(checkoutData);
 
             // Store checkout data
             await AsyncStorage.setItem(

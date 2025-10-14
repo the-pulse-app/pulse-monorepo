@@ -8,4 +8,4 @@
 /**
  * Calculated schedule start date
  */
-export type ScheduleResponseDtoStartDate = string;
+export type ScheduleResponseDtoStartDate = { [key: string]: unknown };

@@ -15,6 +15,7 @@ import type { ActivityResponseDtoBadge } from './activityResponseDtoBadge';
 import type { ActivityResponseDtoOrganizer } from './activityResponseDtoOrganizer';
 import type { ActivityResponseDtoCategory } from './activityResponseDtoCategory';
 import type { ActivityResponseDtoSellablesItem } from './activityResponseDtoSellablesItem';
+import type { ScheduleResponseDto } from './scheduleResponseDto';
 
 export interface ActivityResponseDto {
   /** Activity ID */
@@ -61,4 +62,6 @@ export interface ActivityResponseDto {
   highlighted: boolean;
   /** Available sellables for this activity */
   sellables: ActivityResponseDtoSellablesItem[];
+  /** Schedules associated with the activity */
+  schedules?: ScheduleResponseDto[];
 }

@@ -13,9 +13,18 @@ import {
   DeleteActivityResponse,
 } from '@/activity/application/types/activity.types';
 import { ActivityDuration } from '@/activity/domain/types/activity-duration.type';
+import {
+  ScheduleResponseDto,
+  ScheduleSlotResponseDto,
+} from '@/schedule/presentation/dtos/schedule-response.dto';
+import { SellableSerializer } from '@/sellable/presentation/serializers/sellable.serializer';
 
 export class ActivitySerializer {
   static toResponseDto(activity: ActivityWithRelations): ActivityResponseDto {
+    const schedules = activity.schedules?.map((schedule) =>
+      this.mapSchedule(schedule),
+    );
+
     return {
       id: activity.id,
       organizerId: activity.organizerId,
@@ -58,19 +67,44 @@ export class ActivitySerializer {
       },
       sellables: activity.sellables
         .filter((sellable) => sellable.visible)
-        .map((sellable) => ({
-          id: sellable.id,
-          type: sellable.type,
-          name: sellable.name,
-          description: sellable.description,
-          price: Number(sellable.price),
-          quantity: sellable.quantity,
-          transferable: sellable.transferable,
-          visible: sellable.visible,
-          minQuantity: sellable.minQuantity,
-          maxQuantity: sellable.maxQuantity,
-          step: sellable.step,
-        })),
+        .map((sellable) => SellableSerializer.toResponseDto(sellable)),
+      schedules,
+    };
+  }
+
+  private static mapSchedule(schedule: any): ScheduleResponseDto {
+    return {
+      id: schedule.id,
+      activityId: schedule.activityId,
+      type: schedule.type,
+      name: schedule.name ?? null,
+      description: schedule.description ?? null,
+      startDate: schedule.startDate ?? null,
+      endDate: schedule.endDate ?? null,
+      occurrences: schedule.occurrences ?? null,
+      recurrencePattern: schedule.recurrencePattern ?? null,
+      recurrenceStart: schedule.recurrenceStart ?? null,
+      recurrenceEnd: schedule.recurrenceEnd ?? null,
+      recurrenceConfig: schedule.recurrenceConfig ?? null,
+      createdAt: schedule.createdAt,
+      updatedAt: schedule.updatedAt,
+      slots: schedule.scheduleSlots
+        ? schedule.scheduleSlots.map((slot: any) => this.mapScheduleSlot(slot))
+        : [],
+    };
+  }
+
+  private static mapScheduleSlot(slot: any): ScheduleSlotResponseDto {
+    return {
+      id: slot.id,
+      scheduleId: slot.scheduleId,
+      startDate: slot.startDate,
+      endDate: slot.endDate,
+      maxOccupancy: slot.maxOccupancy,
+      availableOccupancy: slot.availableOccupancy,
+      isActive: slot.isActive,
+      createdAt: slot.createdAt,
+      updatedAt: slot.updatedAt,
     };
   }
 
