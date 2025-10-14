@@ -23,10 +23,7 @@ const ScheduleSlotSummary = ({
 
   return (
     <View
-      style={[
-        styles.container,
-        { borderColor: theme.colors.neutral[800] },
-      ]}
+      style={[styles.container, { borderColor: theme.colors.neutral[800] }]}
     >
       <View style={styles.header}>
         <Text variant="body1" color="inverse" style={styles.title}>
@@ -34,11 +31,6 @@ const ScheduleSlotSummary = ({
         </Text>
         {onEdit ? (
           <TouchableOpacity onPress={onEdit} style={styles.editButton}>
-            <Ionicons
-              name="create-outline"
-              size={16}
-              color={theme.colors.primary[400]}
-            />
             <Text variant="body2" color="brand" style={styles.editText}>
               Cambiar
             </Text>

@@ -15,6 +15,8 @@ import {
 import { CurrencyService } from '@/infrastructure/shared/currency.service';
 import { v4 as uuid } from 'uuid';
 import { OrderStatus } from '@prisma/client';
+import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
+import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
 
 @Injectable()
 export class CreateOrderUseCase {
@@ -24,6 +26,8 @@ export class CreateOrderUseCase {
     private readonly orderRepository: OrderRepositoryInterface,
     private readonly sellableRepository: SellableRepositoryInterface,
     private readonly paymentProcessorsService: PaymentProcessorsService,
+    private readonly scheduleRepository: ScheduleRepositoryInterface,
+    private readonly scheduleDomainService: ScheduleDomainService,
   ) {}
 
   async execute(
@@ -59,6 +63,19 @@ export class CreateOrderUseCase {
 
     if (!isValid) {
       throw new BadRequestException(reason);
+    }
+
+    const scheduleSlotIds = items
+      .map((item) => item.scheduleSlotId)
+      .filter((id) => id !== undefined);
+    const scheduleSlots =
+      await this.scheduleRepository.findScheduleSlotsByIds(scheduleSlotIds);
+
+    const { isValid: isValidScheduleSlots, reason: reasonScheduleSlots } =
+      this.scheduleDomainService.validateOrderItems(items, scheduleSlots);
+
+    if (!isValidScheduleSlots) {
+      throw new BadRequestException(reasonScheduleSlots);
     }
 
     const calculation = this.orderDomainService.calculateOrderFromItems(

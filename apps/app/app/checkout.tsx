@@ -138,7 +138,7 @@ export default function Checkout() {
         error.response?.data?.message ||
         error.message ||
         'Error del servidor. Por favor intenta de nuevo.';
-
+      console.log(errorMessage);
       showError(errorMessage, {
         action: {
           label: 'Reintentar',
@@ -287,10 +287,6 @@ export default function Checkout() {
   }, [checkoutData, selectedScheduleSlot]);
 
   const currentStepIndex = Math.max(steps.indexOf(currentStep), 0);
-  const totalSteps = steps.length;
-  const progress =
-    totalSteps > 0 ? ((currentStepIndex + 1) / totalSteps) * 100 : 0;
-
   const isScheduleContinueDisabled =
     needsScheduleSelection && !selectedScheduleSlot;
   const isSellablesContinueDisabled =
@@ -373,13 +369,6 @@ export default function Checkout() {
       return;
     }
     setCurrentStep('payment');
-  };
-
-  const handlePreviousStep = () => {
-    if (currentStepIndex === 0) {
-      return;
-    }
-    setCurrentStep(steps[currentStepIndex - 1]);
   };
 
   const handlePayment = () => {
@@ -488,7 +477,7 @@ export default function Checkout() {
             quantity={item.quantity}
             onQuantityChange={handleQuantityChange}
             variant="cart"
-            editable={currentStep !== 'payment'}
+            allowZero={!(currentStep === 'payment' && item.type === 'access')}
           />
         ))
       )}
@@ -594,31 +583,50 @@ export default function Checkout() {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.stepIndicator}>
-          <Text
-            variant="label-medium"
-            color="muted"
-            style={styles.stepIndicatorText}
-          >
-            Paso {currentStepIndex + 1} de {totalSteps} ·{' '}
-            {stepLabels[currentStep]}
-          </Text>
-          <View
-            style={[
-              styles.stepProgressBar,
-              { backgroundColor: theme.colors.neutral[800] },
-            ]}
-          >
-            <View
-              style={[
-                styles.stepProgressFill,
-                {
-                  backgroundColor: theme.colors.primary[400],
-                  width: `${progress}%`,
-                },
-              ]}
-            />
-          </View>
+        <View style={styles.stepTabs}>
+          {steps.map((step, index) => {
+            const isActive = currentStep === step;
+            const isCompleted = currentStepIndex > index;
+            const isPressable = index < currentStepIndex;
+            const tabBorderColor = isActive
+              ? theme.colors.primary[500]
+              : isCompleted
+                ? theme.colors.primary[500]
+                : theme.colors.neutral[700];
+            const tabBackgroundColor = isActive
+              ? theme.colors.primary[500]
+              : theme.colors.neutral[900];
+            const labelColor: 'primary' | 'brand' | 'muted' = isActive
+              ? 'primary'
+              : isCompleted
+                ? 'brand'
+                : 'muted';
+
+            return (
+              <TouchableOpacity
+                key={step}
+                onPress={() => {
+                  if (isPressable) {
+                    setCurrentStep(step);
+                  }
+                }}
+                disabled={!isPressable && !isActive}
+                style={[
+                  styles.stepTab,
+                  {
+                    borderColor: tabBorderColor,
+                    backgroundColor: tabBackgroundColor,
+                    marginRight: index !== steps.length - 1 ? spacing[2] : 0,
+                  },
+                  !isPressable && !isActive && { opacity: 0.6 },
+                ]}
+              >
+                <Text variant="label-medium" color={labelColor}>
+                  {index + 1}. {stepLabels[step]}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         {needsScheduleSelection && currentStep === 'schedule' && (
@@ -629,7 +637,10 @@ export default function Checkout() {
             <ScheduleSlotSelector
               schedules={checkoutData.schedules}
               selectedSlot={selectedScheduleSlot}
-              onSelectSlot={(slot) => setSelectedScheduleSlot(slot)}
+              onSelectSlot={(slot) => {
+                setSelectedScheduleSlot(slot);
+                setCurrentStep('sellables');
+              }}
             />
           </View>
         )}
@@ -682,16 +693,6 @@ export default function Checkout() {
               disabled={isProcessingPayment || cartItems.length === 0}
               loading={isProcessingPayment}
             />
-            {currentStepIndex > 0 && (
-              <TouchableOpacity
-                onPress={handlePreviousStep}
-                style={styles.backLink}
-              >
-                <Text variant="body2" color="muted">
-                  Volver
-                </Text>
-              </TouchableOpacity>
-            )}
           </>
         ) : (
           <>
@@ -714,16 +715,6 @@ export default function Checkout() {
                   : isSellablesContinueDisabled
               }
             />
-            {currentStepIndex > 0 && (
-              <TouchableOpacity
-                onPress={handlePreviousStep}
-                style={styles.backLink}
-              >
-                <Text variant="body2" color="muted">
-                  Volver
-                </Text>
-              </TouchableOpacity>
-            )}
           </>
         )}
       </View>
@@ -746,22 +737,19 @@ const styles = StyleSheet.create({
     padding: spacing[2],
     alignSelf: 'flex-start',
   },
-  stepIndicator: {
+  stepTabs: {
+    flexDirection: 'row',
     paddingHorizontal: spacing[6],
-    paddingTop: spacing[4],
-    paddingBottom: spacing[4],
+    paddingTop: spacing[3],
+    paddingBottom: spacing[3],
   },
-  stepIndicatorText: {
-    marginBottom: spacing[2],
-  },
-  stepProgressBar: {
-    height: 4,
-    borderRadius: 999,
-    overflow: 'hidden',
-  },
-  stepProgressFill: {
-    height: 4,
-    borderRadius: 999,
+  stepTab: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingVertical: spacing[2],
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   section: {
     paddingHorizontal: 20,
@@ -784,10 +772,6 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     marginBottom: spacing[3],
-  },
-  backLink: {
-    alignItems: 'center',
-    paddingVertical: spacing[2],
   },
   loadingContainer: {
     flex: 1,

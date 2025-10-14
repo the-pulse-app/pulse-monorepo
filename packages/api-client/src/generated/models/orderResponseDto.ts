@@ -6,7 +6,7 @@
  */
 import type { OrderResponseDtoPaymentUrl } from './orderResponseDtoPaymentUrl';
 import type { OrderItemResponseDto } from './orderItemResponseDto';
-import type { OrderResponseDtoActivity } from './orderResponseDtoActivity';
+import type { OrderActivitySummaryDto } from './orderActivitySummaryDto';
 
 export interface OrderResponseDto {
   /** Order ID */
@@ -38,6 +38,6 @@ export interface OrderResponseDto {
   updatedAt: string;
   /** Order items */
   items?: OrderItemResponseDto[];
-  /** Activity */
-  activity: OrderResponseDtoActivity;
+  /** Activity summary */
+  activity?: OrderActivitySummaryDto;
 }

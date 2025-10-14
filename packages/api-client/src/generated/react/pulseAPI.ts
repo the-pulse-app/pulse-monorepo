@@ -41,6 +41,7 @@ import type {
   CreateSellableResponseDto,
   DeleteActivityResponseDto,
   DeleteScheduleResponseDto,
+  DeleteScheduleSlotResponseDto,
   EmailAuthDto,
   ErrorResponseDto,
   OrderAdminControllerFindAllOrdersParams,
@@ -66,6 +67,8 @@ import type {
   UpdateProfileDto,
   UpdateScheduleRequestDto,
   UpdateScheduleResponseDto,
+  UpdateScheduleSlotRequestDto,
+  UpdateScheduleSlotResponseDto,
   UpdateSellableRequestDto,
   UpdateSellableResponseDto,
   UploadsControllerUploadImage200,
@@ -3408,6 +3411,133 @@ export const useScheduleAdminControllerDeleteSchedule = <TError = null | null,
       > => {
 
       const mutationOptions = getScheduleAdminControllerDeleteScheduleMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Update schedule slot
+ */
+export const scheduleAdminControllerUpdateScheduleSlot = (
+    slotId: string,
+    updateScheduleSlotRequestDto: UpdateScheduleSlotRequestDto,
+ ) => {
+      
+      
+      return client<UpdateScheduleSlotResponseDto>(
+      {url: `/schedules/slots/${slotId}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateScheduleSlotRequestDto
+    },
+      );
+    }
+  
+
+
+export const getScheduleAdminControllerUpdateScheduleSlotMutationOptions = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scheduleAdminControllerUpdateScheduleSlot>>, TError,{slotId: string;data: UpdateScheduleSlotRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof scheduleAdminControllerUpdateScheduleSlot>>, TError,{slotId: string;data: UpdateScheduleSlotRequestDto}, TContext> => {
+
+const mutationKey = ['scheduleAdminControllerUpdateScheduleSlot'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof scheduleAdminControllerUpdateScheduleSlot>>, {slotId: string;data: UpdateScheduleSlotRequestDto}> = (props) => {
+          const {slotId,data} = props ?? {};
+
+          return  scheduleAdminControllerUpdateScheduleSlot(slotId,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ScheduleAdminControllerUpdateScheduleSlotMutationResult = NonNullable<Awaited<ReturnType<typeof scheduleAdminControllerUpdateScheduleSlot>>>
+    export type ScheduleAdminControllerUpdateScheduleSlotMutationBody = UpdateScheduleSlotRequestDto
+    export type ScheduleAdminControllerUpdateScheduleSlotMutationError = null
+
+    /**
+ * @summary Update schedule slot
+ */
+export const useScheduleAdminControllerUpdateScheduleSlot = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scheduleAdminControllerUpdateScheduleSlot>>, TError,{slotId: string;data: UpdateScheduleSlotRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof scheduleAdminControllerUpdateScheduleSlot>>,
+        TError,
+        {slotId: string;data: UpdateScheduleSlotRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getScheduleAdminControllerUpdateScheduleSlotMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Delete schedule slot
+ */
+export const scheduleAdminControllerDeleteScheduleSlot = (
+    slotId: string,
+ ) => {
+      
+      
+      return client<DeleteScheduleSlotResponseDto>(
+      {url: `/schedules/slots/${slotId}`, method: 'DELETE'
+    },
+      );
+    }
+  
+
+
+export const getScheduleAdminControllerDeleteScheduleSlotMutationOptions = <TError = null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scheduleAdminControllerDeleteScheduleSlot>>, TError,{slotId: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof scheduleAdminControllerDeleteScheduleSlot>>, TError,{slotId: string}, TContext> => {
+
+const mutationKey = ['scheduleAdminControllerDeleteScheduleSlot'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof scheduleAdminControllerDeleteScheduleSlot>>, {slotId: string}> = (props) => {
+          const {slotId} = props ?? {};
+
+          return  scheduleAdminControllerDeleteScheduleSlot(slotId,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ScheduleAdminControllerDeleteScheduleSlotMutationResult = NonNullable<Awaited<ReturnType<typeof scheduleAdminControllerDeleteScheduleSlot>>>
+    
+    export type ScheduleAdminControllerDeleteScheduleSlotMutationError = null | null
+
+    /**
+ * @summary Delete schedule slot
+ */
+export const useScheduleAdminControllerDeleteScheduleSlot = <TError = null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scheduleAdminControllerDeleteScheduleSlot>>, TError,{slotId: string}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof scheduleAdminControllerDeleteScheduleSlot>>,
+        TError,
+        {slotId: string},
+        TContext
+      > => {
+
+      const mutationOptions = getScheduleAdminControllerDeleteScheduleSlotMutationOptions(options);
 
       return useMutation(mutationOptions );
     }

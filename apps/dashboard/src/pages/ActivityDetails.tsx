@@ -22,6 +22,7 @@ import {
   CheckCircle,
   Circle,
   Clock,
+  Trash2,
 } from 'lucide-react';
 import { useActivityControllerFindActivityById } from '@pulse/api-client/react';
 import { SellableForm } from '@/components/forms/SellableForm';
@@ -29,8 +30,12 @@ import { SellableCard } from '@/components/SellableCard';
 import { ScheduleBuilder } from '@/components/ScheduleBuilder';
 import { ScheduleDisplay } from '@/components/ScheduleDisplay';
 import { ScheduleButton } from '@/components/ScheduleButton';
-import { useScheduleIntegration } from '@/hooks/useScheduleIntegration';
+import {
+  useScheduleIntegration,
+  type ScheduleSlotSummary,
+} from '@/hooks/useScheduleIntegration';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Switch } from '@/components/ui/switch';
 
 export function ActivityDetails() {
   const params = useParams({ from: '/activities/$activityId' });
@@ -66,6 +71,7 @@ export function ActivityDetails() {
   // Schedule integration
   const {
     scheduleData,
+    scheduleSlots,
     showScheduleBuilder,
     setShowScheduleBuilder,
     handleScheduleSave,
@@ -74,6 +80,9 @@ export function ActivityDetails() {
     isScheduleActive,
     isCreatingSchedule,
     isDeletingSchedule,
+    handleSlotToggle,
+    handleSlotDelete,
+    slotActionState,
   } = useScheduleIntegration({
     activityId: params.activityId,
     setValue: mockSetValue as any,
@@ -370,30 +379,6 @@ export function ActivityDetails() {
             </CardContent>
           </Card>
 
-          {/* Schedules */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-xl">Horarios</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {scheduleData ? (
-                <ScheduleDisplay
-                  scheduleData={scheduleData}
-                  onRemove={handleScheduleRemove}
-                  isRemoving={isDeletingSchedule}
-                />
-              ) : (
-                <></>
-              )}
-
-              <ScheduleButton
-                hasSchedule={isScheduleActive}
-                onClick={() => setShowScheduleBuilder(true)}
-                disabled={isCreatingSchedule}
-              />
-            </CardContent>
-          </Card>
-
           {/* Sellables */}
           <Card>
             <CardHeader>
@@ -444,6 +429,37 @@ export function ActivityDetails() {
             </CardContent>
           </Card>
 
+          {/* Schedules */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-xl">Horarios</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {scheduleData ? (
+                <ScheduleDisplay
+                  scheduleData={scheduleData}
+                  onRemove={handleScheduleRemove}
+                  isRemoving={isDeletingSchedule}
+                />
+              ) : (
+                <></>
+              )}
+
+              <ScheduleSlotsTable
+                slots={scheduleSlots}
+                onToggleActive={handleSlotToggle}
+                onDeleteSlot={handleSlotDelete}
+                actionState={slotActionState}
+              />
+
+              <ScheduleButton
+                hasSchedule={isScheduleActive}
+                onClick={() => setShowScheduleBuilder(true)}
+                disabled={isCreatingSchedule}
+              />
+            </CardContent>
+          </Card>
+
           {/* Participants */}
           <Card>
             <CardHeader>
@@ -465,10 +481,10 @@ export function ActivityDetails() {
                 </div>
               </div>
             </CardContent>
-          </Card>
-        </div>
+        </Card>
+      </div>
 
-        {/* Sidebar */}
+      {/* Sidebar */}
         <div className="w-full lg:w-80 space-y-6">
           {/* Quick Statistics */}
           <Card>
@@ -646,6 +662,154 @@ export function ActivityDetails() {
               isSubmitting={isCreatingSchedule}
             />
           </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface ScheduleSlotsTableProps {
+  slots: ScheduleSlotSummary[];
+  onToggleActive: (slotId: string, isActive: boolean) => Promise<void> | void;
+  onDeleteSlot: (slotId: string) => Promise<void> | void;
+  actionState: { togglingId: string | null; deletingId: string | null };
+}
+
+function ScheduleSlotsTable({
+  slots,
+  onToggleActive,
+  onDeleteSlot,
+  actionState,
+}: ScheduleSlotsTableProps) {
+  if (!slots || slots.length === 0) {
+    return (
+      <div className="border rounded-lg bg-muted/40 p-4 text-sm text-muted-foreground">
+        No hay horarios generados para esta actividad.
+      </div>
+    );
+  }
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 5;
+  const totalPages = Math.max(1, Math.ceil(slots.length / pageSize));
+  const clampedPage = Math.min(Math.max(1, currentPage), totalPages);
+  const paginatedSlots = slots.slice(
+    (clampedPage - 1) * pageSize,
+    clampedPage * pageSize,
+  );
+
+  const formatRange = (start: string, end: string) => {
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    return `${startDate.toLocaleDateString('es-ES', {
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    })} · ${endDate.toLocaleTimeString('es-ES', {
+      hour: '2-digit',
+      minute: '2-digit',
+    })}`;
+  };
+
+  return (
+    <div className="border rounded-lg bg-muted/40">
+      <div className="px-4 py-2 border-b">
+        <h4 className="text-sm font-medium">Slots generados</h4>
+      </div>
+      <div className="divide-y">
+        {paginatedSlots.map((slot) => {
+          const soldPercentage = slot.maxOccupancy
+            ? Math.min(
+                100,
+                Math.max(
+                  0,
+                  Math.round(
+                    (1 - slot.availableOccupancy / slot.maxOccupancy) * 100,
+                  ),
+                ),
+              )
+            : 0;
+          const isToggling = actionState.togglingId === slot.id;
+          const isDeleting = actionState.deletingId === slot.id;
+
+          return (
+            <div
+              key={slot.id}
+              className="px-4 py-3 flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
+            >
+              <div>
+                <p className="text-sm font-medium text-foreground">
+                  {formatRange(slot.startDate, slot.endDate)}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Cupos disponibles: {slot.availableOccupancy}/
+                  {slot.maxOccupancy}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-4 md:min-w-[320px] justify-between md:justify-end">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs uppercase text-muted-foreground">
+                    Activo
+                  </span>
+                  <Switch
+                    checked={slot.isActive}
+                    onCheckedChange={(checked) => {
+                      void onToggleActive(slot.id, checked);
+                    }}
+                    disabled={isToggling || isDeleting}
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="text-xs uppercase text-muted-foreground">
+                    Vendido
+                  </span>
+                  <Badge variant="secondary" className="px-2 py-1 text-xs">
+                    {soldPercentage}%
+                  </Badge>
+                </div>
+
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  className="h-8 w-8"
+                  onClick={() => {
+                    void onDeleteSlot(slot.id);
+                  }}
+                  disabled={isDeleting}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {totalPages > 1 && (
+        <div className="px-4 py-2 border-t flex items-center justify-end gap-2 text-xs text-muted-foreground">
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={clampedPage === 1}
+            onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+          >
+            Anterior
+          </Button>
+          <span>
+            Página {clampedPage} de {totalPages}
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={clampedPage === totalPages}
+            onClick={() =>
+              setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+            }
+          >
+            Siguiente
+          </Button>
         </div>
       )}
     </div>

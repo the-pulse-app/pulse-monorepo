@@ -23,8 +23,15 @@ import { CreateScheduleUseCase } from '@/schedule/application/use-cases/create-s
 import { UpdateScheduleUseCase } from '@/schedule/application/use-cases/update-schedule.use-case';
 import { DeleteScheduleUseCase } from '@/schedule/application/use-cases/delete-schedule.use-case';
 import { FindScheduleUseCase } from '@/schedule/application/use-cases/find-schedule.use-case';
+import { UpdateScheduleSlotUseCase } from '@/schedule/application/use-cases/update-schedule-slot.use-case';
+import { DeleteScheduleSlotUseCase } from '@/schedule/application/use-cases/delete-schedule-slot.use-case';
 import { CreateScheduleRequestDto } from '../dtos/create-schedule.dto';
 import { UpdateScheduleRequestDto } from '../dtos/update-schedule.dto';
+import {
+  UpdateScheduleSlotRequestDto,
+  UpdateScheduleSlotResponseDto,
+  DeleteScheduleSlotResponseDto,
+} from '../dtos/update-schedule-slot.dto';
 import {
   CreateScheduleResponseDto,
   UpdateScheduleResponseDto,
@@ -49,6 +56,8 @@ export class ScheduleAdminController {
     private readonly updateScheduleUseCase: UpdateScheduleUseCase,
     private readonly deleteScheduleUseCase: DeleteScheduleUseCase,
     private readonly findScheduleUseCase: FindScheduleUseCase,
+    private readonly updateScheduleSlotUseCase: UpdateScheduleSlotUseCase,
+    private readonly deleteScheduleSlotUseCase: DeleteScheduleSlotUseCase,
   ) {}
 
   @Post()
@@ -174,5 +183,55 @@ export class ScheduleAdminController {
   ): Promise<DeleteScheduleResponseDto> {
     const response = await this.deleteScheduleUseCase.execute(id);
     return ScheduleSerializer.toDeleteResponseDto(response);
+  }
+
+  @Put('slots/:slotId')
+  @ApiOperation({ summary: 'Update schedule slot' })
+  @ApiParam({ name: 'slotId', description: 'Schedule slot ID' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Schedule slot updated successfully',
+    type: UpdateScheduleSlotResponseDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Schedule slot not found',
+  })
+  async updateScheduleSlot(
+    @Param('slotId') slotId: string,
+    @Body() updateSlotDto: UpdateScheduleSlotRequestDto,
+  ): Promise<UpdateScheduleSlotResponseDto> {
+    const updatedSlot = await this.updateScheduleSlotUseCase.execute(slotId, {
+      isActive: updateSlotDto.isActive,
+      maxOccupancy: updateSlotDto.maxOccupancy,
+      availableOccupancy: updateSlotDto.availableOccupancy,
+    });
+
+    return {
+      message: 'Schedule slot updated successfully',
+      slot: ScheduleSerializer.toSlotResponseDto(updatedSlot),
+    };
+  }
+
+  @Delete('slots/:slotId')
+  @ApiOperation({ summary: 'Delete schedule slot' })
+  @ApiParam({ name: 'slotId', description: 'Schedule slot ID' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Schedule slot deleted successfully',
+    type: DeleteScheduleSlotResponseDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Schedule slot not found',
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Cannot delete schedule slot with existing orders',
+  })
+  async deleteScheduleSlot(
+    @Param('slotId') slotId: string,
+  ): Promise<DeleteScheduleSlotResponseDto> {
+    return this.deleteScheduleSlotUseCase.execute(slotId);
   }
 }

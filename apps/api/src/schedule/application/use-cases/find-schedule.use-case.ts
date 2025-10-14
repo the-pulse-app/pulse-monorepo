@@ -1,6 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
-import { ScheduleSlotRepositoryInterface } from '@/schedule/domain/interfaces/schedule-slot.repository-interface';
 import { Schedule } from '@/schedule/domain/entities/schedule.entity';
 import { ScheduleSlot } from '@/schedule/domain/entities/schedule-slot.entity';
 
@@ -13,7 +12,6 @@ export interface ScheduleWithSlots {
 export class FindScheduleUseCase {
   constructor(
     private readonly scheduleRepository: ScheduleRepositoryInterface,
-    private readonly scheduleSlotRepository: ScheduleSlotRepositoryInterface,
   ) {}
 
   async findById(id: string): Promise<ScheduleWithSlots> {
@@ -23,7 +21,7 @@ export class FindScheduleUseCase {
       throw new NotFoundException('Schedule not found');
     }
 
-    const slots = await this.scheduleSlotRepository.findByScheduleId(id);
+    const slots = await this.scheduleRepository.findSlotsByScheduleId(id);
 
     return {
       schedule,
@@ -37,7 +35,7 @@ export class FindScheduleUseCase {
 
     const schedulesWithSlots = await Promise.all(
       schedules.map(async (schedule) => {
-        const slots = await this.scheduleSlotRepository.findByScheduleId(
+        const slots = await this.scheduleRepository.findSlotsByScheduleId(
           schedule.id,
         );
         return {

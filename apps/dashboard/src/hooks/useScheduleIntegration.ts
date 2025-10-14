@@ -4,12 +4,27 @@ import {
   useScheduleAdminControllerGetSchedulesByActivityId,
   useScheduleAdminControllerUpdateSchedule,
   useScheduleAdminControllerDeleteSchedule,
+  useScheduleAdminControllerUpdateScheduleSlot,
+  useScheduleAdminControllerDeleteScheduleSlot,
 } from '@pulse/api-client/react';
-// Define a simplified type for the API response
-interface ApiScheduleResponse {
+import { type ScheduleData } from '@/components/ScheduleBuilder';
+
+type ScheduleTypeApi = 'single' | 'multiple' | 'recurring';
+
+type ApiScheduleSlotResponse = {
+  id: string;
+  scheduleId: string;
+  startDate: string;
+  endDate: string;
+  maxOccupancy: number;
+  availableOccupancy: number;
+  isActive: boolean;
+};
+
+type ApiScheduleResponse = {
   id: string;
   activityId: string;
-  type: 'single' | 'multiple' | 'recurring';
+  type: ScheduleTypeApi;
   name?: any;
   description?: any;
   startDate?: any;
@@ -21,16 +36,17 @@ interface ApiScheduleResponse {
   recurrenceConfig?: any;
   createdAt: string;
   updatedAt: string;
-}
-import { type ScheduleData } from '@/components/ScheduleBuilder';
+  slots?: ApiScheduleSlotResponse[];
+};
+
+export type ScheduleSlotSummary = ApiScheduleSlotResponse;
 
 interface UseScheduleIntegrationProps {
   activityId?: string;
-  setValue: any; // Simplified for now
-  watch: any; // Simplified for now
+  setValue: (field: string, value: unknown) => void;
+  watch: (field: string) => unknown;
 }
 
-// Convert API response to local ScheduleData format
 function convertApiScheduleToScheduleData(
   apiSchedule: ApiScheduleResponse,
 ): ScheduleData {
@@ -40,7 +56,6 @@ function convertApiScheduleToScheduleData(
     description: apiSchedule.description as string | undefined,
   };
 
-  // Handle occurrences for multiple type
   if (apiSchedule.occurrences && Array.isArray(apiSchedule.occurrences)) {
     scheduleData.occurrences = (apiSchedule.occurrences as any[]).map(
       (occurrence: any) => ({
@@ -51,21 +66,21 @@ function convertApiScheduleToScheduleData(
     );
   }
 
-  // Handle recurrence data
   if (apiSchedule.recurrencePattern) {
     scheduleData.recurrencePattern = apiSchedule.recurrencePattern as
       | 'daily'
       | 'weekly'
       | 'monthly';
   }
+
   if (apiSchedule.recurrenceStart) {
-    scheduleData.recurrenceStart = new Date(
-      apiSchedule.recurrenceStart as string,
-    );
+    scheduleData.recurrenceStart = new Date(apiSchedule.recurrenceStart);
   }
+
   if (apiSchedule.recurrenceEnd) {
-    scheduleData.recurrenceEnd = new Date(apiSchedule.recurrenceEnd as string);
+    scheduleData.recurrenceEnd = new Date(apiSchedule.recurrenceEnd);
   }
+
   if (apiSchedule.recurrenceConfig) {
     scheduleData.recurrenceConfig = apiSchedule.recurrenceConfig as any;
   }
@@ -79,41 +94,51 @@ export function useScheduleIntegration({
   watch,
 }: UseScheduleIntegrationProps) {
   const [scheduleData, setScheduleData] = useState<ScheduleData | null>(null);
+  const [scheduleSlots, setScheduleSlots] = useState<ScheduleSlotSummary[]>([]);
   const [showScheduleBuilder, setShowScheduleBuilder] = useState(false);
+  const [slotActionState, setSlotActionState] = useState<{
+    togglingId: string | null;
+    deletingId: string | null;
+  }>({ togglingId: null, deletingId: null });
 
-  // API hooks
   const createScheduleMutation = useScheduleAdminControllerCreateSchedule();
   const updateScheduleMutation = useScheduleAdminControllerUpdateSchedule();
   const deleteScheduleMutation = useScheduleAdminControllerDeleteSchedule();
+  const updateScheduleSlotMutation =
+    useScheduleAdminControllerUpdateScheduleSlot();
+  const deleteScheduleSlotMutation =
+    useScheduleAdminControllerDeleteScheduleSlot();
+
   const { data: existingSchedules, refetch: refetchSchedules } =
     useScheduleAdminControllerGetSchedulesByActivityId(
       { activityId: activityId || '' },
       {
-        query: { enabled: !!activityId, queryKey: ['schedules', activityId] },
+        query: {
+          enabled: !!activityId,
+          queryKey: ['schedules', activityId],
+        },
       },
     );
 
-  // Initialize scheduleData from existing API data
   useEffect(() => {
     if (
       existingSchedules?.schedules &&
       existingSchedules.schedules.length > 0
     ) {
-      // Use the first schedule (assuming one schedule per activity for now)
       const apiSchedule = existingSchedules.schedules[0];
       const convertedSchedule = convertApiScheduleToScheduleData(apiSchedule);
       setScheduleData(convertedSchedule);
+      setScheduleSlots(apiSchedule.slots || []);
     } else {
-      // No existing schedule found, reset to null
       setScheduleData(null);
+      setScheduleSlots([]);
     }
+    setSlotActionState({ togglingId: null, deletingId: null });
   }, [existingSchedules]);
 
-  // Get current form dates
   const currentStartDate = watch('startDate');
   const currentEndDate = watch('endDate');
 
-  // Calculate date range from schedule data
   const calculateScheduleDateRange = (data: ScheduleData) => {
     let scheduleStartDate: Date | undefined;
     let scheduleEndDate: Date | undefined;
@@ -123,7 +148,6 @@ export function useScheduleIntegration({
       data.occurrences &&
       data.occurrences.length > 0
     ) {
-      // For multiple occurrences, find the earliest start and latest end
       const sortedByStart = [...data.occurrences].sort(
         (a, b) => a.startDate.getTime() - b.startDate.getTime(),
       );
@@ -137,7 +161,6 @@ export function useScheduleIntegration({
       data.recurrenceStart &&
       data.recurrenceEnd
     ) {
-      // For recurring patterns, use the recurrence date range
       scheduleStartDate = data.recurrenceStart;
       scheduleEndDate = data.recurrenceEnd;
     }
@@ -145,12 +168,10 @@ export function useScheduleIntegration({
     return { scheduleStartDate, scheduleEndDate };
   };
 
-  // Handle schedule save
   const handleScheduleSave = async (data: ScheduleData) => {
     setScheduleData(data);
     setShowScheduleBuilder(false);
 
-    // Update form's start and end dates based on schedule data
     const { scheduleStartDate, scheduleEndDate } =
       calculateScheduleDateRange(data);
 
@@ -161,28 +182,24 @@ export function useScheduleIntegration({
       setValue('endDate', scheduleEndDate);
     }
 
-    // If we have an activityId, save to the API
     if (activityId) {
       try {
         if (
           existingSchedules?.schedules &&
           existingSchedules.schedules.length > 0
         ) {
-          // Update existing schedule
           const existingScheduleId = existingSchedules.schedules[0].id;
           await updateScheduleForActivity(existingScheduleId, data);
         } else {
-          // Create new schedule
           await createScheduleForActivity(activityId, data);
         }
+        await refetchSchedules();
       } catch (error) {
         console.error('Error saving schedule:', error);
-        // Optionally show error to user
       }
     }
   };
 
-  // Handle schedule removal
   const handleScheduleRemove = async () => {
     if (scheduleData && activityId && existingSchedules?.schedules?.[0]?.id) {
       try {
@@ -190,17 +207,17 @@ export function useScheduleIntegration({
           id: existingSchedules.schedules[0].id,
         });
         setScheduleData(null);
+        setScheduleSlots([]);
         await refetchSchedules();
       } catch (error) {
         console.error('Error deleting schedule:', error);
       }
     } else {
-      // If no saved schedule yet, just clear the local state
       setScheduleData(null);
+      setScheduleSlots([]);
     }
   };
 
-  // Create schedule after activity is created
   const createScheduleForActivity = async (
     activityId: string,
     data: ScheduleData,
@@ -230,15 +247,16 @@ export function useScheduleIntegration({
           : undefined,
       };
 
-      await createScheduleMutation.mutateAsync({ data: schedulePayload });
-      await refetchSchedules();
+      const response = await createScheduleMutation.mutateAsync({
+        data: schedulePayload,
+      });
+      setScheduleSlots(response.slots || []);
     } catch (error) {
       console.error('Error creating schedule:', error);
       throw error;
     }
   };
 
-  // Update existing schedule
   const updateScheduleForActivity = async (
     scheduleId: string,
     data: ScheduleData,
@@ -266,30 +284,74 @@ export function useScheduleIntegration({
           : undefined,
       };
 
-      await updateScheduleMutation.mutateAsync({
+      const response = await updateScheduleMutation.mutateAsync({
         id: scheduleId,
         data: schedulePayload,
       });
-      await refetchSchedules();
+      setScheduleSlots(response.slots || []);
     } catch (error) {
       console.error('Error updating schedule:', error);
       throw error;
     }
   };
 
-  // Get initial data for schedule builder
+  const handleSlotToggle = async (
+    slotId: string,
+    isActive: boolean,
+  ): Promise<void> => {
+    try {
+      setSlotActionState((prev) => ({ ...prev, togglingId: slotId }));
+      const response = await updateScheduleSlotMutation.mutateAsync({
+        slotId,
+        data: { isActive },
+      });
+
+      if (response.slot) {
+        setScheduleSlots((prev) =>
+          prev.map((slot) =>
+            slot.id === slotId
+              ? {
+                  ...slot,
+                  isActive: response.slot.isActive,
+                  availableOccupancy: response.slot.availableOccupancy,
+                  maxOccupancy: response.slot.maxOccupancy,
+                }
+              : slot,
+          ),
+        );
+      }
+      await refetchSchedules();
+    } catch (error) {
+      console.error('Error updating schedule slot:', error);
+    } finally {
+      setSlotActionState((prev) => ({ ...prev, togglingId: null }));
+    }
+  };
+
+  const handleSlotDelete = async (slotId: string): Promise<void> => {
+    try {
+      setSlotActionState((prev) => ({ ...prev, deletingId: slotId }));
+      await deleteScheduleSlotMutation.mutateAsync({ slotId });
+      setScheduleSlots((prev) => prev.filter((slot) => slot.id !== slotId));
+      await refetchSchedules();
+    } catch (error) {
+      console.error('Error deleting schedule slot:', error);
+    } finally {
+      setSlotActionState((prev) => ({ ...prev, deletingId: null }));
+    }
+  };
+
   const getScheduleBuilderInitialData = (): ScheduleData => {
     if (scheduleData) {
       return scheduleData;
     }
 
-    // Create default data from current form values
     const startDate =
       currentStartDate instanceof Date ? currentStartDate : new Date();
     const endDate =
       currentEndDate instanceof Date
         ? currentEndDate
-        : new Date(Date.now() + 2 * 60 * 60 * 1000); // 2 hours later
+        : new Date(Date.now() + 2 * 60 * 60 * 1000);
 
     return {
       type: 'multiple',
@@ -306,25 +368,19 @@ export function useScheduleIntegration({
   };
 
   return {
-    // State
     scheduleData,
+    scheduleSlots,
     showScheduleBuilder,
     setShowScheduleBuilder,
-    existingSchedules,
-
-    // Handlers
     handleScheduleSave,
     handleScheduleRemove,
-    createScheduleForActivity,
-    updateScheduleForActivity,
-
-    // Utilities
     getScheduleBuilderInitialData,
     isScheduleActive: !!scheduleData,
-
-    // Loading states
     isCreatingSchedule: createScheduleMutation.isPending,
     isUpdatingSchedule: updateScheduleMutation.isPending,
     isDeletingSchedule: deleteScheduleMutation.isPending,
+    handleSlotToggle,
+    handleSlotDelete,
+    slotActionState,
   };
 }

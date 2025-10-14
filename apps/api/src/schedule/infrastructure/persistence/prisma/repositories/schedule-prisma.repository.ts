@@ -4,9 +4,15 @@ import {
   ScheduleRepositoryInterface,
   ScheduleCreateData,
   ScheduleUpdateData,
+  ScheduleSlotUpdateData,
+  ScheduleSlotCreateData,
 } from '@/schedule/domain/interfaces/schedule.repository-interface';
 import { Schedule } from '@/schedule/domain/entities/schedule.entity';
-import { Schedule as PrismaSchedule } from '@prisma/client';
+import {
+  Schedule as PrismaSchedule,
+  ScheduleSlot as PrismaScheduleSlot,
+} from '@prisma/client';
+import { ScheduleSlot } from '@/schedule/domain/entities/schedule-slot.entity';
 
 @Injectable()
 export class SchedulePrismaRepository implements ScheduleRepositoryInterface {
@@ -130,5 +136,112 @@ export class SchedulePrismaRepository implements ScheduleRepositoryInterface {
       schedule.createdAt,
       schedule.updatedAt,
     );
+  }
+
+  private toSlotDomainEntity(scheduleSlot: PrismaScheduleSlot): ScheduleSlot {
+    return new ScheduleSlot(
+      scheduleSlot.id,
+      scheduleSlot.scheduleId,
+      scheduleSlot.startDate,
+      scheduleSlot.endDate,
+      scheduleSlot.maxOccupancy,
+      scheduleSlot.availableOccupancy,
+      scheduleSlot.isActive,
+    );
+  }
+
+  async findScheduleSlotsByIds(ids: string[]): Promise<ScheduleSlot[]> {
+    const slots = await this.prisma.scheduleSlot.findMany({
+      where: { id: { in: ids } },
+    });
+
+    return slots.map((slot) => this.toSlotDomainEntity(slot));
+  }
+
+  async findSlotsByScheduleId(scheduleId: string): Promise<ScheduleSlot[]> {
+    const slots = await this.prisma.scheduleSlot.findMany({
+      where: { scheduleId },
+      orderBy: { startDate: 'asc' },
+    });
+
+    return slots.map((slot) => this.toSlotDomainEntity(slot));
+  }
+
+  async createSlots(data: ScheduleSlotCreateData[]): Promise<ScheduleSlot[]> {
+    const created = await Promise.all(
+      data.map((slotData) =>
+        this.prisma.scheduleSlot.create({
+          data: {
+            scheduleId: slotData.scheduleId,
+            startDate: slotData.startDate,
+            endDate: slotData.endDate,
+            maxOccupancy: slotData.maxOccupancy,
+            availableOccupancy:
+              slotData.availableOccupancy ?? slotData.maxOccupancy,
+            isActive: slotData.isActive ?? true,
+          },
+        }),
+      ),
+    );
+
+    return created.map((slot) => this.toSlotDomainEntity(slot));
+  }
+
+  async deleteSlotsByScheduleId(scheduleId: string): Promise<void> {
+    await this.prisma.scheduleSlot.deleteMany({
+      where: { scheduleId },
+    });
+  }
+
+  async findSlotById(slotId: string): Promise<ScheduleSlot | null> {
+    const slot = await this.prisma.scheduleSlot.findUnique({
+      where: { id: slotId },
+    });
+
+    if (!slot) return null;
+
+    return this.toSlotDomainEntity(slot);
+  }
+
+  async updateSlot(
+    slotId: string,
+    data: ScheduleSlotUpdateData,
+  ): Promise<ScheduleSlot> {
+    const slot = await this.prisma.scheduleSlot.update({
+      where: { id: slotId },
+      data: {
+        isActive: data.isActive,
+        maxOccupancy: data.maxOccupancy,
+        availableOccupancy: data.availableOccupancy,
+      },
+    });
+
+    return this.toSlotDomainEntity(slot);
+  }
+
+  async deleteSlot(slotId: string): Promise<void> {
+    await this.prisma.scheduleSlot.delete({
+      where: { id: slotId },
+    });
+  }
+
+  async findSlotWithOrderItems(
+    slotId: string,
+  ): Promise<{ slot: ScheduleSlot; hasOrderItems: boolean }> {
+    const slotWithOrders = await this.prisma.scheduleSlot.findUnique({
+      where: { id: slotId },
+      include: {
+        orderItems: true,
+      },
+    });
+
+    if (!slotWithOrders) {
+      throw new Error(`Schedule slot with id ${slotId} not found`);
+    }
+
+    const slot = this.toSlotDomainEntity(slotWithOrders);
+    const hasOrderItems = slotWithOrders.orderItems.length > 0;
+
+    return { slot, hasOrderItems };
   }
 }

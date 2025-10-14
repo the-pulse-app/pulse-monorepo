@@ -58,6 +58,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
           ambassadorId: order.ambassadorId,
           paymentUrl: order.paymentUrl ?? null,
         },
+        include: { activity: true },
       });
 
       // Create order items
@@ -79,6 +80,9 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
               unitPrice: update.unitPrice,
               totalPrice,
             },
+            include: {
+              scheduleSlot: true,
+            },
           });
         }),
       );
@@ -98,8 +102,10 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         items: {
           include: {
             sellable: true,
+            scheduleSlot: true,
           },
         },
+        activity: true,
         user: true,
         ambassador: true,
         payments: true,
@@ -139,8 +145,10 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         items: {
           include: {
             sellable: true,
+            scheduleSlot: true,
           },
         },
+        activity: true,
         user: true,
         ambassador: true,
         payments: true,
@@ -160,8 +168,10 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         items: {
           include: {
             sellable: true,
+            scheduleSlot: true,
           },
         },
+        activity: true,
         user: true,
         ambassador: true,
         payments: true,
@@ -179,6 +189,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         items: {
           include: {
             sellable: true,
+            scheduleSlot: true,
           },
         },
         activity: {

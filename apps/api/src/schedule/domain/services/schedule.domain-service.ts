@@ -11,7 +11,6 @@ import {
   setMinutes,
   setSeconds,
   format,
-  parseISO,
 } from 'date-fns';
 import {
   ScheduleType,
@@ -20,8 +19,11 @@ import {
   ScheduleOccurrence,
   ScheduleValidationResult,
   SlotGenerationResult,
+  ScheduleSlotValidationResult,
 } from '../types/schedule.types';
 import { Schedule } from '../entities/schedule.entity';
+import { ScheduleSlot } from '../entities/schedule-slot.entity';
+import { OrderItemDto } from '@/order/presentation/dtos/create-order.dto';
 
 @Injectable()
 export class ScheduleDomainService {
@@ -89,6 +91,39 @@ export class ScheduleDomainService {
     return {
       isValid: errors.length === 0,
       errors,
+    };
+  }
+
+  validateOrderItems(
+    items: OrderItemDto[],
+    scheduleSlots: ScheduleSlot[],
+  ): ScheduleSlotValidationResult {
+    for (const item of items) {
+      if (!item.scheduleSlotId) {
+        continue;
+      }
+
+      const scheduleSlot = scheduleSlots.find(
+        (slot) => slot.id === item.scheduleSlotId,
+      );
+
+      if (!scheduleSlot) {
+        return {
+          isValid: false,
+          reason: `Schedule slot with ID ${item.scheduleSlotId} not found`,
+        };
+      }
+
+      if (scheduleSlot.availableOccupancy < item.quantity) {
+        return {
+          isValid: false,
+          reason: `Schedule slot with ID ${item.scheduleSlotId} has insufficient availability`,
+        };
+      }
+    }
+
+    return {
+      isValid: true,
     };
   }
 
@@ -452,67 +487,5 @@ export class ScheduleDomainService {
     }
 
     return { canDelete: true };
-  }
-
-  /**
-   * Calculate available occupancy for a schedule slot based on sold order items
-   * @param maxOccupancy - Maximum occupancy for the slot
-   * @param soldQuantity - Total quantity of sold order items for this slot
-   * @returns Available occupancy (maxOccupancy - soldQuantity)
-   */
-  calculateAvailableOccupancy(
-    maxOccupancy: number,
-    soldQuantity: number,
-  ): number {
-    const available = maxOccupancy - soldQuantity;
-    return Math.max(0, available); // Ensure it never goes below 0
-  }
-
-  /**
-   * Validate if a purchase can be made for a schedule slot
-   * @param availableOccupancy - Current available occupancy
-   * @param requestedQuantity - Quantity being requested for purchase
-   * @returns Validation result
-   */
-  validateSlotPurchase(
-    availableOccupancy: number,
-    requestedQuantity: number,
-  ): { canPurchase: boolean; reason?: string } {
-    if (requestedQuantity <= 0) {
-      return {
-        canPurchase: false,
-        reason: 'Requested quantity must be greater than 0',
-      };
-    }
-
-    if (availableOccupancy <= 0) {
-      return {
-        canPurchase: false,
-        reason: 'No available spots for this time slot',
-      };
-    }
-
-    if (requestedQuantity > availableOccupancy) {
-      return {
-        canPurchase: false,
-        reason: `Only ${availableOccupancy} spots available, but ${requestedQuantity} requested`,
-      };
-    }
-
-    return { canPurchase: true };
-  }
-
-  /**
-   * Calculate the new available occupancy after a purchase
-   * @param currentAvailable - Current available occupancy
-   * @param purchasedQuantity - Quantity being purchased
-   * @returns New available occupancy
-   */
-  updateAvailableOccupancyAfterPurchase(
-    currentAvailable: number,
-    purchasedQuantity: number,
-  ): number {
-    const newAvailable = currentAvailable - purchasedQuantity;
-    return Math.max(0, newAvailable); // Ensure it never goes below 0
   }
 }

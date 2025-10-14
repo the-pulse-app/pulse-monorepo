@@ -13,6 +13,7 @@ import { useQuery } from '@tanstack/react-query';
 import { orderControllerFindOrder } from '@pulse/api-client/react';
 import { useTheme, Text, spacing, colors } from '../design-system';
 import Button from '../components/ui/Button';
+import { formatTimeDayMonthLong } from '../utils';
 
 export default function Feedback() {
   const router = useRouter();
@@ -75,9 +76,35 @@ export default function Feedback() {
       <Text variant="h2" color="inverse" style={styles.successTitle}>
         COMPRA EXITOSA
       </Text>
-      <Text variant="body1" color="inverse" style={styles.successSubtitle}>
-        Tu próxima aventura te espera
-      </Text>
+      {(() => {
+        const extendedOrder = orderData as unknown as {
+          activity?: { title?: string | null };
+          items?: Array<{
+            scheduleSlot?: { startDate?: string; endDate?: string } | null;
+          }>;
+        };
+
+        const activityTitle = extendedOrder?.activity?.title;
+        const slot = extendedOrder?.items?.find((item) => item.scheduleSlot)
+          ?.scheduleSlot;
+
+        return (
+          <View style={styles.successContext}>
+            <Text variant="body1" color="inverse" style={styles.successSubtitle}>
+              {activityTitle
+                ? `¡Confirmado! Te espera ${activityTitle}`
+                : 'Tu próxima aventura te espera'}
+            </Text>
+            {slot?.startDate && slot?.endDate && (
+              <Text variant="body2" color="inverse" style={styles.successSlot}>
+                Horario:{' '}
+                {formatTimeDayMonthLong(slot.startDate)} ·{' '}
+                {formatTimeDayMonthLong(slot.endDate)}
+              </Text>
+            )}
+          </View>
+        );
+      })()}
 
       {/* Order Summary */}
       {orderData && (
@@ -157,7 +184,10 @@ export default function Feedback() {
 
   return (
     <SafeAreaView
-      style={[styles.container, { backgroundColor: theme.colors.overlay.black.solid }]}
+      style={[
+        styles.container,
+        { backgroundColor: theme.colors.overlay.black.solid },
+      ]}
     >
       {/* Close button */}
       <TouchableOpacity
@@ -283,7 +313,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     opacity: 0.9,
     lineHeight: 20,
-    marginBottom: 32,
+  },
+  successContext: {
+    alignItems: 'center',
+    marginBottom: spacing[4],
+    paddingHorizontal: spacing[4],
+  },
+  successSlot: {
+    marginTop: spacing[1],
+    textAlign: 'center',
   },
   // Error State
   errorIcon: {

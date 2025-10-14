@@ -17,7 +17,7 @@ interface SellableItemProps {
   onQuantityChange: (sellableId: string, newQuantity: number) => void;
   variant?: 'modal' | 'cart'; // Different layouts for modal vs cart
   disabled?: boolean;
-  editable?: boolean;
+  allowZero?: boolean;
 }
 
 export default function SellableItem({
@@ -26,7 +26,7 @@ export default function SellableItem({
   onQuantityChange,
   variant = 'modal',
   disabled = false,
-  editable = true,
+  allowZero = true,
 }: SellableItemProps) {
   const theme = useTheme();
 
@@ -45,14 +45,15 @@ export default function SellableItem({
     const newQuantity = quantity - step;
     if (newQuantity >= minQuantity) {
       onQuantityChange(sellable.id, newQuantity);
-    } else if (newQuantity < minQuantity && quantity > 0) {
-      // Remove from cart if below minimum
+    } else if (allowZero && quantity > 0) {
+      // Remove from cart if below minimum and allowed to drop to zero
       onQuantityChange(sellable.id, 0);
     }
   };
 
-  const canDecrease =
-    quantity > minQuantity || (quantity > 0 && quantity <= minQuantity);
+  const canDecrease = allowZero
+    ? quantity > minQuantity || (quantity > 0 && quantity <= minQuantity)
+    : quantity > minQuantity;
   const canIncrease = quantity < maxQuantity;
 
   if (variant === 'modal') {
@@ -61,17 +62,17 @@ export default function SellableItem({
         style={[
           styles.modalItem,
           { borderColor: theme.colors.neutral[700] },
-          (disabled || !editable) && { opacity: 0.5 },
+          disabled && { opacity: 0.5 },
         ]}
         onPress={() => {
-          if (!disabled && editable) {
+          if (!disabled) {
             const newQuantity = quantity > 0 ? quantity + step : minQuantity;
             if (newQuantity <= maxQuantity) {
               onQuantityChange(sellable.id, newQuantity);
             }
           }
         }}
-        disabled={disabled || !editable}
+        disabled={disabled}
       >
         <View style={styles.sellableInfo}>
           <Text variant="body1" color="inverse" style={styles.sellableName}>
@@ -126,10 +127,10 @@ export default function SellableItem({
             style={[
               styles.quantityButton,
               { backgroundColor: theme.colors.neutral[800] },
-              (!canDecrease || !editable) && { opacity: 0.5 },
+              !canDecrease && { opacity: 0.5 },
             ]}
             onPress={handleDecrease}
-            disabled={!canDecrease || !editable}
+            disabled={!canDecrease}
           >
             <Ionicons name="remove" size={16} color={theme.colors.neutral[0]} />
           </TouchableOpacity>
@@ -140,10 +141,10 @@ export default function SellableItem({
             style={[
               styles.quantityButton,
               { backgroundColor: theme.colors.neutral[800] },
-              (!canIncrease || !editable) && { opacity: 0.5 },
+              !canIncrease && { opacity: 0.5 },
             ]}
             onPress={handleIncrease}
-            disabled={!canIncrease || !editable}
+            disabled={!canIncrease}
           >
             <Ionicons name="add" size={16} color={theme.colors.neutral[0]} />
           </TouchableOpacity>

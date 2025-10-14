@@ -242,19 +242,21 @@ export default function ActivityId() {
           <Text variant="h2" color="inverse" style={styles.sectionTitle}>
             Acerca de este evento
           </Text>
-          <Text
-            variant="label-large"
-            color="inverse"
-            style={styles.description}
-          >
-            {activityData.description || ''}
-          </Text>
-          <Text variant="label-large" color="inverse" style={styles.includes}>
-            {activityData.includedItems || ''}
-          </Text>
+          {activityData.description && (
+            <Text
+              variant="label-large"
+              color="inverse"
+              style={styles.description}
+            >
+              {activityData.description || ''}
+            </Text>
+          )}
+          {activityData.includedItems && (
+            <Text variant="label-large" color="inverse" style={styles.includes}>
+              {activityData.includedItems || ''}
+            </Text>
+          )}
         </View>
-
-        <View style={styles.bottomSpacing} />
 
         {mapRegion && hasMapPreviewContent ? (
           <View style={styles.mapSection}>
@@ -360,8 +362,8 @@ export default function ActivityId() {
               sellables: activityData.sellables || [],
               schedules: activityData.schedules || [],
             };
-            console.log(checkoutData);
 
+            console.log(checkoutData.sellables);
             // Store checkout data
             await AsyncStorage.setItem(
               'checkoutData',
@@ -573,7 +575,7 @@ const styles = StyleSheet.create({
   },
   description: {
     lineHeight: spacing[6],
-    marginBottom: spacing[4],
+    marginBottom: spacing[2],
   },
   includes: {},
   bottomSpacing: {

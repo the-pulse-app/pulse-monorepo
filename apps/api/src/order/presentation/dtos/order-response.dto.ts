@@ -29,6 +29,26 @@ export class UpdateOrderResponseDto {
   order: Order;
 }
 
+export class OrderItemScheduleSlotResponseDto {
+  @ApiProperty({
+    description: 'Schedule slot ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  id: string;
+
+  @ApiProperty({
+    description: 'Slot start date and time',
+    example: '2025-10-12T15:00:00.000Z',
+  })
+  startDate: Date;
+
+  @ApiProperty({
+    description: 'Slot end date and time',
+    example: '2025-10-12T17:00:00.000Z',
+  })
+  endDate: Date;
+}
+
 export class OrderItemResponseDto {
   @ApiProperty({
     description: 'Order item ID',
@@ -65,6 +85,48 @@ export class OrderItemResponseDto {
     example: 'General Access Ticket',
   })
   sellableName: string;
+
+  @ApiProperty({
+    description: 'Schedule slot information, if applicable',
+    required: false,
+    type: () => OrderItemScheduleSlotResponseDto,
+  })
+  scheduleSlot?: OrderItemScheduleSlotResponseDto;
+}
+
+export class OrderActivitySummaryDto {
+  @ApiProperty({
+    description: 'Activity ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  id: string;
+
+  @ApiProperty({
+    description: 'Activity title',
+    example: 'Clase de Surf al Amanecer',
+  })
+  title: string;
+
+  @ApiProperty({
+    description: 'Activity banner URL',
+    required: false,
+    nullable: true,
+  })
+  banner?: string | null;
+
+  @ApiProperty({
+    description: 'Activity start date',
+    required: false,
+    nullable: true,
+  })
+  startDate?: Date | null;
+
+  @ApiProperty({
+    description: 'Activity end date',
+    required: false,
+    nullable: true,
+  })
+  endDate?: Date | null;
 }
 
 export class OrderResponseDto {
@@ -151,9 +213,11 @@ export class OrderResponseDto {
   items?: OrderItemResponseDto[];
 
   @ApiProperty({
-    description: 'Activity',
+    description: 'Activity summary',
+    required: false,
+    type: () => OrderActivitySummaryDto,
   })
-  activity?: any; //TODO REMOVE
+  activity?: OrderActivitySummaryDto;
 }
 
 export class OrderListResponseDto {

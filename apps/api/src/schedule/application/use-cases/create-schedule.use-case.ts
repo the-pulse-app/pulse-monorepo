@@ -1,6 +1,5 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
-import { ScheduleSlotRepositoryInterface } from '@/schedule/domain/interfaces/schedule-slot.repository-interface';
 import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
 import { Schedule } from '@/schedule/domain/entities/schedule.entity';
 import {
@@ -37,7 +36,6 @@ export interface CreateScheduleData {
 export class CreateScheduleUseCase {
   constructor(
     private readonly scheduleRepository: ScheduleRepositoryInterface,
-    private readonly scheduleSlotRepository: ScheduleSlotRepositoryInterface,
     private readonly scheduleDomainService: ScheduleDomainService,
   ) {}
 
@@ -142,8 +140,7 @@ export class CreateScheduleUseCase {
       availableOccupancy: slot.maxOccupancy || 20, // Initially available = max
     }));
 
-    const savedSlots =
-      await this.scheduleSlotRepository.createMany(slotCreateData);
+    const savedSlots = await this.scheduleRepository.createSlots(slotCreateData);
 
     return {
       message: 'Schedule created successfully',

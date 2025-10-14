@@ -4,6 +4,7 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { OrderItemScheduleSlotResponseDto } from './orderItemScheduleSlotResponseDto';
 
 export interface OrderItemResponseDto {
   /** Order item ID */
@@ -18,4 +19,6 @@ export interface OrderItemResponseDto {
   totalPrice: number;
   /** Sellable name */
   sellableName: string;
+  /** Schedule slot information, if applicable */
+  scheduleSlot?: OrderItemScheduleSlotResponseDto;
 }

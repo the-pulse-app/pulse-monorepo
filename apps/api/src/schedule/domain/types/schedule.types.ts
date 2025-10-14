@@ -37,6 +37,11 @@ export interface ScheduleValidationResult {
   errors: string[];
 }
 
+export interface ScheduleSlotValidationResult {
+  isValid: boolean;
+  reason?: string;
+}
+
 export interface SlotGenerationResult {
   slots: ScheduleOccurrence[];
   warnings: string[];

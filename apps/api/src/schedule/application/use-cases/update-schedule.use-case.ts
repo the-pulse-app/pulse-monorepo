@@ -5,7 +5,6 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
-import { ScheduleSlotRepositoryInterface } from '@/schedule/domain/interfaces/schedule-slot.repository-interface';
 import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
 import {
   RecurrencePattern,
@@ -37,7 +36,6 @@ export interface UpdateScheduleData {
 export class UpdateScheduleUseCase {
   constructor(
     private readonly scheduleRepository: ScheduleRepositoryInterface,
-    private readonly scheduleSlotRepository: ScheduleSlotRepositoryInterface,
     private readonly scheduleDomainService: ScheduleDomainService,
   ) {}
 
@@ -139,11 +137,11 @@ export class UpdateScheduleUseCase {
       data.recurrenceConfig !== undefined;
 
     let savedSlots =
-      await this.scheduleSlotRepository.findByScheduleId(scheduleId);
+      await this.scheduleRepository.findSlotsByScheduleId(scheduleId);
 
     if (timingChanged) {
       // Delete existing slots and regenerate
-      await this.scheduleSlotRepository.deleteByScheduleId(scheduleId);
+      await this.scheduleRepository.deleteSlotsByScheduleId(scheduleId);
 
       const slotGeneration =
         this.scheduleDomainService.generateScheduleSlots(updatedSchedule);
@@ -156,7 +154,7 @@ export class UpdateScheduleUseCase {
         availableOccupancy: slot.maxOccupancy || 20, // Initially available = max
       }));
 
-      savedSlots = await this.scheduleSlotRepository.createMany(slotCreateData);
+      savedSlots = await this.scheduleRepository.createSlots(slotCreateData);
     }
 
     return {

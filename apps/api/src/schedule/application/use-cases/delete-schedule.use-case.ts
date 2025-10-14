@@ -4,7 +4,6 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
-import { ScheduleSlotRepositoryInterface } from '@/schedule/domain/interfaces/schedule-slot.repository-interface';
 import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
 import { DeleteScheduleResponse } from '../types/schedule.types';
 
@@ -12,7 +11,6 @@ import { DeleteScheduleResponse } from '../types/schedule.types';
 export class DeleteScheduleUseCase {
   constructor(
     private readonly scheduleRepository: ScheduleRepositoryInterface,
-    private readonly scheduleSlotRepository: ScheduleSlotRepositoryInterface,
     private readonly scheduleDomainService: ScheduleDomainService,
   ) {}
 
@@ -35,7 +33,7 @@ export class DeleteScheduleUseCase {
     }
 
     // Delete schedule slots first (cascade should handle this, but being explicit)
-    await this.scheduleSlotRepository.deleteByScheduleId(scheduleId);
+    await this.scheduleRepository.deleteSlotsByScheduleId(scheduleId);
 
     // Delete the schedule
     await this.scheduleRepository.delete(scheduleId);
