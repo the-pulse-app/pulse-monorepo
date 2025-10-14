@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
-    "build:cloudflare": "turbo run build:cloudflare --filter=...dashboard",
+    "build:cloudflare": "turbo run build:cloudflare --filter=...dashboard --filter=...app",
     "build:cloudflare:landing": "turbo run build:cloudflare --filter=...landing",
     "dev": "turbo run dev",
     "lint": "turbo run lint",

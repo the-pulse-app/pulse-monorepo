@@ -1,18 +1,28 @@
 {
   "expo": {
-    "name": "main",
-    "slug": "main",
+    "name": "Pulse",
+    "slug": "pulse",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "scheme": "pulse",
+    "description": "Your fitness and wellness companion",
+    "primaryColor": "#000000",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.pulse.app",
+      "buildNumber": "1",
+      "icon": "./assets/icon.png",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryUsageDescription": "Allow Pulse to access your photos to upload profile pictures and activity images.",
+        "NSCameraUsageDescription": "Allow Pulse to access your camera to take photos for your profile and activities.",
+        "NSLocationWhenInUseUsageDescription": "Allow Pulse to access your location to show nearby activities and events."
+      },
+      "config": {
+        "usesNonExemptEncryption": false
       }
     },
     "android": {
@@ -25,7 +35,8 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "bundler": "metro"
+      "bundler": "metro",
+      "output": "static"
     },
     "experiments": {
       "typedRoutes": true,
