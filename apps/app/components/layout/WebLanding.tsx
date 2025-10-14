@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -6,11 +6,9 @@ import {
   Dimensions,
   Platform,
 } from 'react-native';
-import { ResizeMode, Video } from 'expo-av';
+import { VideoView, useVideoPlayer } from 'expo-video';
 import SearchBar from '../ui/SearchBar';
 import { useTheme, Text, colors } from '../../design-system';
-
-const { width, height } = Dimensions.get('window');
 
 interface WebLandingProps {
   // No action handlers needed for web version
@@ -19,21 +17,26 @@ interface WebLandingProps {
 export default function WebLanding({}: WebLandingProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const theme = useTheme();
+  const backgroundVideoSource = useMemo(
+    () =>
+      'https://videos.pexels.com/video-files/3125907/3125907-uhd_2560_1440_25fps.mp4',
+    [],
+  );
+  const player = useVideoPlayer(backgroundVideoSource, (instance) => {
+    instance.loop = true;
+    instance.muted = true;
+    instance.play();
+  });
 
   return (
     <View style={styles.container}>
       {/* Video Background */}
-      <Video
-        source={{
-          uri: 'https://videos.pexels.com/video-files/3125907/3125907-uhd_2560_1440_25fps.mp4',
-        }}
+      <VideoView
+        player={player}
         style={styles.videoBackground}
-        isLooping
-        isMuted
-        shouldPlay
-        resizeMode={ResizeMode.CONTAIN}
-        onError={() => {}}
-        onLoad={() => {}}
+        contentFit="cover"
+        allowsFullscreen={false}
+        allowsPictureInPicture={false}
       />
 
       {/* Overlay for better text visibility */}
