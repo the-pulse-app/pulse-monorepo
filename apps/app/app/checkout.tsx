@@ -35,8 +35,8 @@ const normalizedEnv = (
   (__DEV__ ? 'development' : '') ||
   ''
 ).toLowerCase();
-const shouldBypassPayment =
-  normalizedEnv === 'development' || normalizedEnv === 'local';
+const shouldBypassPayment = true; // Force bypass payment for now
+  // normalizedEnv === 'development' || normalizedEnv === 'local';
 
 type Step = 'schedule' | 'sellables' | 'payment';
 
