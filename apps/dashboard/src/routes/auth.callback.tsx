@@ -2,20 +2,17 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { LoadingSpinner } from '../components/ui/loading-spinner';
-
-import { getPulseAPI } from '@pulse/api-client';
+import { supabase } from '../lib/supabase';
 
 function AuthCallback() {
   const navigate = useNavigate();
-  const { loading, setUser } = useAuth();
+  const { loading } = useAuth();
 
   useEffect(() => {
     const handleAuthCallback = async () => {
       try {
+        // Check for errors in query params first
         const urlParams = new URLSearchParams(window.location.search);
-        const access_token = urlParams.get('access_token');
-        const refresh_token = urlParams.get('refresh_token');
-        const expires_in = urlParams.get('expires_in');
         const error = urlParams.get('error');
         const errorDescription = urlParams.get('error_description');
 
@@ -27,27 +24,56 @@ function AuthCallback() {
           return;
         }
 
-        if (access_token && refresh_token && expires_in) {
-          localStorage.setItem('access_token', access_token);
-          localStorage.setItem('refresh_token', refresh_token);
-          localStorage.setItem('expires_in', expires_in);
+        // Check if there are auth tokens in the URL (magic link callback)
+        const hashParams = new URLSearchParams(window.location.hash.substr(1));
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
 
-          const user = await getPulseAPI().authControllerGetUser();
-          if (user.error) {
+        if (accessToken && refreshToken) {
+          // Magic link callback - set session
+          const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+
+          if (sessionError) {
+            console.error('Session error:', sessionError);
             navigate({
               to: '/landing',
-              search: { error: user.error },
+              search: { error: sessionError.message },
             });
+            return;
           }
 
-          if (user) {
-            setUser(user);
+          if (sessionData.session) {
+            // Magic link authentication successful
+            navigate({ to: '/landing' });
+            return;
           }
+        }
 
-          navigate({ to: '/landing' });
+        // Fallback: try to get existing session
+        const { data, error: authError } = await supabase.auth.getSession();
+
+        if (authError) {
+          navigate({
+            to: '/landing',
+            search: { error: authError.message },
+          });
           return;
         }
+
+        if (data.session) {
+          // Authentication successful, redirect to dashboard
+          navigate({ to: '/landing' });
+        } else {
+          // No session found, this might be a fresh page load
+          // The AuthContext will handle session detection via onAuthStateChange
+          // Just redirect to landing and let the context handle it
+          navigate({ to: '/landing' });
+        }
       } catch (error) {
+        console.error('Auth callback error:', error);
         navigate({
           to: '/landing',
           search: { error: 'Authentication failed' },

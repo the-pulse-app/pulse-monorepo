@@ -5,6 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Linking,
+  Dimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -23,7 +24,7 @@ import type {
 import { spacing, useTheme, Text, useSnackbar } from '../design-system';
 import Button from '../components/ui/Button';
 import PaymentMethod from '../components/checkout/PaymentMethod';
-import TotalSection from '../components/checkout/TotalSection';
+import PaymentButton from '../components/checkout/PaymentButton';
 import SellableItem from '../components/SellableItem';
 import ScheduleSlotSelector from '../components/checkout/ScheduleSlotSelector';
 import ScheduleSlotSummary from '../components/checkout/ScheduleSlotSummary';
@@ -93,6 +94,8 @@ export default function Checkout() {
   const [shouldLoadFromAPI, setShouldLoadFromAPI] = useState(false);
   const theme = useTheme();
   const { showError, showSuccess } = useSnackbar();
+  const { width: screenWidth } = Dimensions.get('window');
+  const isSmallScreen = screenWidth < 375;
 
   const {
     data: apiUserProfile,
@@ -672,26 +675,22 @@ export default function Checkout() {
                 ? theme.colors.neutral[0]
                 : theme.colors.neutral[1000],
           },
+          currentStep === 'payment' && styles.paymentFooter,
         ]}
       >
         {currentStep === 'payment' ? (
           <>
             <PaymentMethod />
-            <TotalSection
-              subtotal={subtotal}
-              service={service}
-              total={total}
-              currency="$"
-            />
-            <Button
+            <PaymentButton
               title={isProcessingPayment ? 'PROCESANDO...' : 'PAGAR'}
               onPress={handlePayment}
-              variant="primary"
-              size="large"
-              fullWidth={true}
               style={styles.primaryButton}
               disabled={isProcessingPayment || cartItems.length === 0}
               loading={isProcessingPayment}
+              total={total}
+              currency="$"
+              subtotal={subtotal}
+              service={service}
             />
           </>
         ) : (
@@ -769,6 +768,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[6],
     paddingTop: spacing[3],
     paddingBottom: spacing[6],
+  },
+  paymentFooter: {
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    marginTop: spacing[2],
   },
   primaryButton: {
     marginBottom: spacing[3],
