@@ -2,9 +2,9 @@ import { BenefitItem } from './BenefitItem';
 
 export function BenefitsSection() {
   return (
-    <div className="text-white relative py-20 md:py-32 bg-black">
+    <div className="text-white relative pt-20 md:pb-4 md:pt-20 bg-black">
       {/* Section header */}
-      <div className="text-center w-full flex flex-col items-center justify-center mb-12 md:mb-20 px-4">
+      <div className="text-center w-full flex flex-col items-center justify-center mb-12 md:mb-12 px-4">
         <h2
           className="font-bold mb-6 uppercase"
           style={{

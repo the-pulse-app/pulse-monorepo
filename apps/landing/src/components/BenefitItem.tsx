@@ -8,11 +8,11 @@ export function BenefitItem({ iconSrc, title, description }: BenefitItemProps) {
   return (
     <div className="text-center flex flex-col items-center">
       {/* Icon container */}
-      <div className="w-20 h-20 md:w-24 md:h-24 mb-4 md:mb-6 flex items-center justify-center relative">
+      <div className="w-14 h-14 md:w-16 md:h-16 mb-4 md:mb-6 flex items-center justify-center relative">
         <img
           src={iconSrc}
           alt={title}
-          className="w-16 h-16 md:w-20 md:h-20 object-contain filter brightness-0 invert"
+          className="w-10 h-10 md:w-12 md:h-12 object-contain filter brightness-0 invert"
         />
       </div>
 

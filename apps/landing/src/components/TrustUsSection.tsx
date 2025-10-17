@@ -20,9 +20,18 @@ const partnerImages = [
 
 export function TrustUsSection() {
   return (
-    <div className="bg-black text-white py-20 md:py-32 overflow-hidden">
+    <div className="bg-black text-white py-20 mb-4 md:py-32 overflow-hidden">
+      <div className="relative flex items-center justify-center mb-4 md:mb-8">
+        <CircularGallery
+          items={partnerImages}
+          bend={5}
+          textColor="#ffffff"
+          borderRadius={0.0}
+          scrollEase={0.02}
+        />
+      </div>
       {/* Section title */}
-      <div className="text-center mb-16 md:mb-24 px-4">
+      <div className="text-center mb-2 md:mb-4 px-4">
         <h2
           className="font-bold uppercase"
           style={{
@@ -34,15 +43,6 @@ export function TrustUsSection() {
         >
           +30 EMPRESAS CONFIAN EN NOSOTROS
         </h2>
-      </div>
-      <div className="relative flex items-center justify-center">
-        <CircularGallery
-          items={partnerImages}
-          bend={0}
-          textColor="#ffffff"
-          borderRadius={0.05}
-          scrollEase={0.02}
-        />
       </div>
     </div>
   );
