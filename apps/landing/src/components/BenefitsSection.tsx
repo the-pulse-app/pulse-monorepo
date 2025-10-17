@@ -1,52 +1,62 @@
-import { Lightbulb, RotateCcw, TrendingUp } from 'lucide-react';
 import { BenefitItem } from './BenefitItem';
 
 export function BenefitsSection() {
   return (
-    <div className="text-white relative py-40">
-      {/* Section content without background */}
-      <div className="text-center w-[100vw] flex flex-col items-center justify-center mb-10 md:mb-20 px-2">
+    <div className="text-white relative py-20 md:py-32 bg-black">
+      {/* Section header */}
+      <div className="text-center w-full flex flex-col items-center justify-center mb-12 md:mb-20 px-4">
         <h2
-          className="text-5xl font-bold mb-6 uppercase"
+          className="font-bold mb-6 uppercase"
           style={{
             fontFamily: "'Montserrat', 'Futura PT', sans-serif",
-            fontSize: 'clamp(32px, 6vw, 48px)',
-            lineHeight: 'clamp(36px, 7vw, 58px)',
+            fontSize: 'clamp(28px, 5vw, 48px)',
+            lineHeight: 'clamp(32px, 6vw, 58px)',
+            letterSpacing: '0.02em',
           }}
         >
-          Transforma tus experiencias en valor
+          PORQUE ELEGIR <span style={{ color: '#BFFF00' }}>PULSE</span>?
         </h2>
-        <p
-          className="text-xl text-white/90"
-          style={{
-            fontFamily: "'Inter', sans-serif",
-            fontSize: '20px',
-            lineHeight: '24px',
-            fontWeight: '400',
-          }}
-        >
-          Pulse conecta experiencias y comunidad en un solo lugar.
-        </p>
       </div>
 
-      <div className="relative z-10 flex flex-col lg:flex-row items-center justify-center px-6 max-w-7xl mx-auto">
-        <div className="flex flex-col items-center lg:flex-row justify-between md:items-start gap-8 lg:gap-16 w-full max-w-6xl">
+      {/* Benefits grid */}
+      <div className="relative z-10 px-4 md:px-8 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12 lg:gap-16">
+          {/* First row */}
           <BenefitItem
-            icon={Lightbulb}
-            title="FACILIDAD"
-            features={['Gestión de pago', 'Descubrimiento']}
+            iconSrc="/icons/pinpoint.png"
+            title="DESCUBRÍ"
+            description="Explora cientos de actividades outdoor curadas por expertos locales en toda LATAM."
           />
 
           <BenefitItem
-            icon={RotateCcw}
-            title="FLEXIBILIDAD"
-            features={['Tickets transferibles', 'Reembolso automático']}
+            iconSrc="/icons/lightning.png"
+            title="RESERVA"
+            description="Sistema de reservas ultra-rápido. Desde la búsqueda hasta la confirmación en menso de 2 minutos"
           />
 
           <BenefitItem
-            icon={TrendingUp}
-            title="ESCALABILIDAD"
-            features={['Comunidad', 'wellness']}
+            iconSrc="/icons/security.png"
+            title="100% SEGURO"
+            description="Pagos protegidos, reembolso claros y organizadores verificados para tu tranquilidad."
+          />
+
+          {/* Second row */}
+          <BenefitItem
+            iconSrc="/icons/community.png"
+            title="COMUNIDAD"
+            description="Conecta con otros aventureros, comparte experiencias y forma grupos para nuevas aventuras."
+          />
+
+          <BenefitItem
+            iconSrc="/icons/ticket.png"
+            title="TICKET DIGITAL"
+            description="Tickets transferibles, recordatorios automáticos y toda la info que necesitas en tu celular."
+          />
+
+          <BenefitItem
+            iconSrc="/icons/card.png"
+            title="PRECIOS JUSTOS"
+            description="Ofrecemos experiencias a distintos precios, sin comisiones abusivas y con valor real para partners y usuarios."
           />
         </div>
       </div>
