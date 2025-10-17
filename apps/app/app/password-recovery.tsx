@@ -1,11 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Alert } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
+import { useRouter } from 'expo-router';
 import { supabase } from '../lib/supabase';
 import Button from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
-import { Text } from '../design-system';
+import { colors, spacing, Text } from '../design-system';
+import { useSnackbar } from '../design-system/components/SnackbarProvider';
 
 export default function PasswordRecovery() {
+  const router = useRouter();
+  const { showSuccess, showError } = useSnackbar();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -31,17 +40,17 @@ export default function PasswordRecovery() {
 
   const handlePasswordReset = async () => {
     if (!password || !confirmPassword) {
-      Alert.alert('Error', 'Please fill in both password fields.');
+      showError('Por favor, completa ambos campos de contraseña.');
       return;
     }
 
     if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match.');
+      showError('Las contraseñas no coinciden.');
       return;
     }
 
     if (password.length < 6) {
-      Alert.alert('Error', 'Password must be at least 6 characters long.');
+      showError('La contraseña debe tener al menos 6 caracteres.');
       return;
     }
 
@@ -52,27 +61,19 @@ export default function PasswordRecovery() {
         password: password,
       });
 
+      if (!error) {
+        showSuccess('Tu contraseña ha sido actualizada correctamente.');
+        setTimeout(() => {
+          router.replace('/');
+        }, 1500);
+        return;
+      }
       if (error) {
-        Alert.alert('Error', error.message);
-      } else {
-        Alert.alert(
-          'Success!',
-          'Your password has been updated successfully. You can now sign in with your new password.',
-          [
-            {
-              text: 'OK',
-              onPress: () => {
-                // Redirect to main app or sign in page
-                if (typeof window !== 'undefined') {
-                  window.location.href = '/';
-                }
-              },
-            },
-          ],
-        );
+        showError(error.message);
+        return;
       }
     } catch (error) {
-      Alert.alert('Error', 'An unexpected error occurred. Please try again.');
+      showError('Ocurrió un error inesperado. Por favor, intenta de nuevo.');
     } finally {
       setLoading(false);
     }
@@ -80,91 +81,115 @@ export default function PasswordRecovery() {
 
   if (!accessToken) {
     return (
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <Text variant="h1" style={styles.title}>
-            Invalid Reset Link
-          </Text>
-          <Text variant="body1" style={styles.subtitle}>
-            This password reset link is invalid or has expired. Please request a
-            new one.
-          </Text>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.safeArea}
+      >
+        <View style={styles.inner}>
+          <View style={styles.header}>
+            <Text variant="h1" color="inverse" style={styles.title}>
+              Enlace Inválido
+            </Text>
+            <Text variant="body1" color="muted" style={styles.subtitle}>
+              Este enlace de restablecimiento es inválido o ha expirado. Por
+              favor, solicita uno nuevo.
+            </Text>
+          </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text variant="h1" style={styles.title}>
-          Reset Password
-        </Text>
-        <Text variant="body1" style={styles.subtitle}>
-          Enter your new password below
-        </Text>
-      </View>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={styles.safeArea}
+    >
+      <View style={styles.inner}>
+        <View style={styles.header}>
+          <Text variant="h1" color="inverse" style={styles.title}>
+            Restablece tu contraseña
+          </Text>
+          <Text variant="body1" color="muted" style={styles.subtitle}>
+            Ingresa tu nueva contraseña
+          </Text>
+        </View>
 
-      <View style={styles.form}>
-        <Input
-          label="New Password"
-          value={password}
-          onChangeText={setPassword}
-          placeholder="Enter new password"
-          secureTextEntry
-          autoCapitalize="none"
-        />
+        <View style={styles.card}>
+          <View style={styles.fields}>
+            <Input
+              label="Nueva contraseña"
+              value={password}
+              onChangeText={setPassword}
+              placeholder="••••••••"
+              secureTextEntry
+              autoCapitalize="none"
+              style={styles.input}
+              labelColor={colors.neutral[0]}
+              placeholderTextColor={colors.neutral[500]}
+            />
 
-        <Input
-          label="Confirm Password"
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-          placeholder="Confirm new password"
-          secureTextEntry
-          autoCapitalize="none"
-        />
+            <Input
+              label="Confirmar contraseña"
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              placeholder="••••••••"
+              secureTextEntry
+              autoCapitalize="none"
+              style={styles.input}
+              labelColor={colors.neutral[0]}
+              placeholderTextColor={colors.neutral[500]}
+            />
+          </View>
 
-        <View style={[styles.verticallySpaced, styles.mt20]}>
           <Button
-            title={loading ? 'Updating password...' : 'Update Password'}
+            title={
+              loading ? 'Actualizando contraseña...' : 'Actualizar contraseña'
+            }
             disabled={loading || !password || !confirmPassword}
             onPress={handlePasswordReset}
+            fullWidth
+            style={styles.primaryButton}
           />
         </View>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
-    padding: 20,
+    backgroundColor: colors.neutral[1000],
+  },
+  inner: {
+    flex: 1,
     justifyContent: 'center',
-    maxWidth: 400,
-    alignSelf: 'center',
-    width: '100%',
+    padding: spacing[6],
   },
   header: {
-    alignItems: 'center',
-    marginBottom: 40,
+    marginBottom: spacing[6],
+    gap: spacing[2],
   },
   title: {
-    marginBottom: 8,
-  },
-  subtitle: {
-    opacity: 0.7,
     textAlign: 'center',
   },
-  form: {
-    width: '100%',
+  subtitle: {
+    textAlign: 'center',
   },
-  verticallySpaced: {
-    paddingTop: 4,
-    paddingBottom: 4,
-    alignSelf: 'stretch',
+  card: {
+    gap: spacing[5],
   },
-  mt20: {
-    marginTop: 20,
+  fields: {
+    gap: spacing[4],
+  },
+  input: {
+    backgroundColor: colors.neutral[1000],
+    borderColor: colors.neutral[1000],
+    borderWidth: 1,
+    color: colors.neutral[0],
+  },
+  primaryButton: {
+    marginTop: spacing[1],
   },
 });
