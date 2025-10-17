@@ -26,6 +26,32 @@ interface FeedbackMessage {
   text: string;
 }
 
+interface PasswordValidation {
+  isValid: boolean;
+  errors: string[];
+}
+
+const validatePassword = (password: string): PasswordValidation => {
+  const errors: string[] = [];
+
+  if (password.length < 8) {
+    errors.push('Mínimo 8 caracteres');
+  }
+
+  if (!/[A-Z]/.test(password)) {
+    errors.push('Una letra mayúscula');
+  }
+
+  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+    errors.push('Un carácter especial');
+  }
+
+  return {
+    isValid: errors.length === 0,
+    errors
+  };
+};
+
 const titles: Record<AuthMode, string> = {
   'sign-in': 'Bienvenido de nuevo',
   'sign-up': 'Crea tu cuenta',
@@ -50,6 +76,7 @@ export default function EmailAuthScreen() {
   const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(
     null,
   );
+  const [passwordValidation, setPasswordValidation] = useState<PasswordValidation>({ isValid: false, errors: [] });
 
   useEffect(() => {
     const listener = AppState.addEventListener('change', (state) => {
@@ -67,6 +94,12 @@ export default function EmailAuthScreen() {
       listener.remove();
     };
   }, []);
+
+  useEffect(() => {
+    if (mode === AUTH_MODES.signUp && password) {
+      setPasswordValidation(validatePassword(password));
+    }
+  }, [password, mode]);
 
   const primaryActionLabel = useMemo(() => {
     if (loading) {
@@ -92,8 +125,16 @@ export default function EmailAuthScreen() {
       return true;
     }
 
-    return Boolean(password.trim());
-  }, [email, password, mode]);
+    if (!password.trim()) {
+      return false;
+    }
+
+    if (mode === AUTH_MODES.signUp) {
+      return passwordValidation.isValid;
+    }
+
+    return true;
+  }, [email, password, mode, passwordValidation]);
 
   const handleSuccessNavigation = () => {
     setPassword('');
@@ -121,6 +162,15 @@ export default function EmailAuthScreen() {
           });
           setMode(AUTH_MODES.signIn);
         }
+        return;
+      }
+
+      // Additional validation for signup
+      if (mode === AUTH_MODES.signUp && !passwordValidation.isValid) {
+        setFeedback({
+          tone: 'error',
+          text: 'Por favor, completa los requisitos de la contraseña.'
+        });
         return;
       }
 
@@ -196,24 +246,39 @@ export default function EmailAuthScreen() {
             />
 
             {mode !== AUTH_MODES.reset && (
-              <Input
-                label="Contraseña"
-                value={password}
-                onChangeText={setPassword}
-                placeholder="••••••••"
-                secureTextEntry
-                autoCapitalize="none"
-                onFocus={() => setFocusedField('password')}
-                onBlur={() => setFocusedField((current) =>
-                  current === 'password' ? null : current,
+              <>
+                <Input
+                  label="Contraseña"
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder="••••••••"
+                  secureTextEntry
+                  autoCapitalize="none"
+                  onFocus={() => setFocusedField('password')}
+                  onBlur={() => setFocusedField((current) =>
+                    current === 'password' ? null : current,
+                  )}
+                  style={[
+                    styles.input,
+                    focusedField === 'password' && styles.inputFocused,
+                  ]}
+                  labelColor={colors.neutral[0]}
+                  placeholderTextColor={colors.neutral[500]}
+                />
+
+                {mode === AUTH_MODES.signUp && password && passwordValidation.errors.length > 0 && (
+                  <View style={styles.passwordValidation}>
+                    <Text variant="caption" color="muted" style={styles.validationTitle}>
+                      La contraseña debe tener:
+                    </Text>
+                    {passwordValidation.errors.map((error, index) => (
+                      <Text key={index} variant="caption" color="error" style={styles.validationError}>
+                        • {error}
+                      </Text>
+                    ))}
+                  </View>
                 )}
-                style={[
-                  styles.input,
-                  focusedField === 'password' && styles.inputFocused,
-                ]}
-                labelColor={colors.neutral[0]}
-                placeholderTextColor={colors.neutral[500]}
-              />
+              </>
             )}
           </View>
 
@@ -343,5 +408,16 @@ const styles = StyleSheet.create({
   },
   inlineButton: {
     alignSelf: 'center',
+  },
+  passwordValidation: {
+    marginTop: spacing[2],
+    paddingLeft: spacing[1],
+  },
+  validationTitle: {
+    marginBottom: spacing[1],
+  },
+  validationError: {
+    marginLeft: spacing[1],
+    lineHeight: 16,
   },
 });

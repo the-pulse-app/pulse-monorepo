@@ -88,6 +88,7 @@ export default function RootLayout() {
                 <Stack.Screen name="sign-in" />
                 <Stack.Screen name="onboarding" />
                 <Stack.Screen name="password-recovery" />
+                <Stack.Screen name="email-verification" />
               </Stack>
             </SnackbarProvider>
           </ThemeProvider>

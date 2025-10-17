@@ -19,7 +19,13 @@
         "ITSAppUsesNonExemptEncryption": false,
         "NSPhotoLibraryUsageDescription": "Allow Pulse to access your photos to upload profile pictures and activity images.",
         "NSCameraUsageDescription": "Allow Pulse to access your camera to take photos for your profile and activities.",
-        "NSLocationWhenInUseUsageDescription": "Allow Pulse to access your location to show nearby activities and events."
+        "NSLocationWhenInUseUsageDescription": "Allow Pulse to access your location to show nearby activities and events.",
+        "CFBundleURLTypes": [
+          {
+            "CFBundleURLName": "pulse",
+            "CFBundleURLSchemes": ["pulse"]
+          }
+        ]
       },
       "config": {
         "usesNonExemptEncryption": false
@@ -31,7 +37,20 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.pulse.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "pulse"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",

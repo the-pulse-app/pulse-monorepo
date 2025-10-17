@@ -39,12 +39,6 @@ const profileTypes = [
     description: 'Quiero participar en actividades',
     icon: 'person' as const,
   },
-  {
-    value: 'ambassador',
-    label: 'Embajador',
-    description: 'Quiero promocionar actividades',
-    icon: 'megaphone' as const,
-  },
 ];
 
 export default function Onboarding({
@@ -196,13 +190,19 @@ export default function Onboarding({
     }
   };
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
     Alert.alert(
       'Cerrar sesión',
       '¿Estás seguro de que quieres cerrar sesión?',
       [
         { text: 'Cancelar', style: 'cancel' },
-        { text: 'Cerrar sesión', onPress: signOut, style: 'destructive' },
+        {
+          text: 'Cerrar sesión',
+          onPress: async () => {
+            await signOut();
+          },
+          style: 'destructive'
+        },
       ],
     );
   };
@@ -220,18 +220,7 @@ export default function Onboarding({
             <TouchableOpacity style={styles.closeButton} onPress={onClose}>
               <Ionicons name="close" size={24} color={colors.neutral[400]} />
             </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              style={styles.signOutButton}
-              onPress={handleSignOut}
-            >
-              <Ionicons
-                name="log-out-outline"
-                size={24}
-                color={colors.neutral[400]}
-              />
-            </TouchableOpacity>
-          )}
+          ) : null}
 
           <Text variant="h1" color="inverse" style={styles.title}>
             {isEditMode ? 'Editar Perfil' : '¡Bienvenido a Pulse!'}
@@ -390,6 +379,18 @@ export default function Onboarding({
           )}
         </TouchableOpacity>
 
+        {/* Logout Button at Bottom */}
+        {!isEditMode && (
+          <TouchableOpacity
+            style={styles.logoutButton}
+            onPress={handleSignOut}
+          >
+            <Text variant="button1" color="inverse">
+              Cerrar sesión
+            </Text>
+          </TouchableOpacity>
+        )}
+
         {/* Bottom padding */}
         <View style={styles.bottomPadding} />
       </ScrollView>
@@ -507,5 +508,12 @@ const styles = StyleSheet.create({
   },
   bottomPadding: {
     height: spacing[8], // 32px
+  },
+  logoutButton: {
+    backgroundColor: colors.error[600],
+    borderRadius: 12,
+    paddingVertical: spacing[4], // 16px
+    alignItems: 'center',
+    marginTop: spacing[4], // 16px
   },
 });

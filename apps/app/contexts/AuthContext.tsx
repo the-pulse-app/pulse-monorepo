@@ -7,6 +7,7 @@ import {
 } from '@pulse/api-client/react';
 import { useQuery } from '@tanstack/react-query';
 import AuthPromptSheet from '../components/auth/AuthPromptSheet';
+import { getAuthRedirectUrls } from '../lib/auth-redirects';
 
 interface AuthContextType {
   session: Session | null;
@@ -20,6 +21,7 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signUp: (email: string, password: string) => Promise<{ error: any }>;
   resetPassword: (email: string) => Promise<{ error: any }>;
+  resendVerification: (email: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
 }
 
@@ -66,22 +68,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signUp = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signUp({
+    console.log('SignUp attempt with:', { email, passwordLength: password.length });
+    const redirectUrls = getAuthRedirectUrls();
+
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        emailRedirectTo: redirectUrls.emailVerification,
+      },
     });
+    console.log('SignUp response:', { data, error });
     return { error };
   };
 
   const resetPassword = async (email: string) => {
-    // Get the current URL for web, or use a default for mobile
-    const baseUrl =
-      typeof window !== 'undefined'
-        ? window.location.origin
-        : 'http://localhost:8081';
+    const redirectUrls = getAuthRedirectUrls();
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${baseUrl}/password-recovery`,
+      redirectTo: redirectUrls.passwordRecovery,
+    });
+    return { error };
+  };
+
+  const resendVerification = async (email: string) => {
+    const redirectUrls = getAuthRedirectUrls();
+
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: {
+        emailRedirectTo: redirectUrls.emailVerification,
+      },
     });
     return { error };
   };
@@ -110,6 +128,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     signIn,
     signUp,
     resetPassword,
+    resendVerification,
     signOut,
   };
 
