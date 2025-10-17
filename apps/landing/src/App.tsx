@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { HeroSection } from './components/HeroSection';
 import { MissionSection } from './components/MissionSection';
 import { BenefitsSection } from './components/BenefitsSection';
+import { TrustUsSection } from './components/TrustUsSection';
 import { CommunitySection } from './components/CommunitySection';
 import { Modal } from './components/Modal';
 import './index.css';
@@ -32,6 +33,7 @@ function App() {
         <HeroSection onCtaClick={openModal} />
         <MissionSection onCtaClick={openModal} />
         <BenefitsSection />
+        <TrustUsSection />
         <CommunitySection onCtaClick={openModal} />
       </div>
 
