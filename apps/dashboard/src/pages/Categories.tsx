@@ -72,7 +72,7 @@ export function Categories() {
       id: category.id,
       name: category.name,
       description: category.description || 'Sin descripción',
-      icon: category.icon,
+      banner: category.banner,
       activitiesCount: category.activitiesCount || 0,
     })) || [];
 
@@ -241,22 +241,28 @@ export function Categories() {
           filteredCategories.map((category) => (
             <Card
               key={category.id}
-              className="hover:shadow-md transition-shadow"
+              className="hover:shadow-md transition-shadow overflow-hidden"
             >
+              {/* Banner Image at the top */}
+              {category.banner ? (
+                <img
+                  src={category.banner}
+                  alt={category.name}
+                  className="w-full h-32 object-cover"
+                />
+              ) : (
+                <div className="w-full h-32 bg-muted flex items-center justify-center">
+                  <Tag className="w-8 h-8 text-muted-foreground" />
+                </div>
+              )}
+
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    {category.icon ? (
-                      <img
-                        src={category.icon}
-                        alt={category.name}
-                        className="w-8 h-8 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
-                        <Tag className="w-4 h-4 text-muted-foreground" />
-                      </div>
-                    )}
+                  <div className="flex-1">
+                    <CardTitle className="text-lg">{category.name}</CardTitle>
+                    <CardDescription className="text-sm mt-1">
+                      {category.description}
+                    </CardDescription>
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -282,16 +288,7 @@ export function Categories() {
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
-                <CardTitle className="text-lg">{category.name}</CardTitle>
-                <CardDescription className="text-sm">
-                  {category.description}
-                </CardDescription>
               </CardHeader>
-              <CardContent>
-                <Badge variant="secondary" className="text-xs">
-                  {category.activitiesCount} actividades
-                </Badge>
-              </CardContent>
             </Card>
           ))
         )}
@@ -309,7 +306,7 @@ export function Categories() {
                 id: editingCategory.id,
                 name: editingCategory.name,
                 description: editingCategory.description,
-                icon: editingCategory.icon,
+                banner: editingCategory.banner,
               }}
               onSubmit={async () => {
                 setIsEditDialogOpen(false);

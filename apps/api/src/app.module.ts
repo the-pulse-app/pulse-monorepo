@@ -5,6 +5,7 @@ import { PrismaModule } from '@/prisma/prisma.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
 import { AuthModule } from '@/auth/auth.module';
 import { CategoryModule } from '@/category/category.module';
+import { ActivityTypeModule } from '@/activity-type/activity-type.module';
 import { ActivityModule } from '@/activity/activity.module';
 import { ProfileModule } from '@/profile/profile.module';
 import { OrganizationModule } from '@/organization/organization.module';
@@ -25,6 +26,7 @@ import { LoggerModule } from '@/logger/logger.module';
     SupabaseModule,
     AuthModule,
     CategoryModule,
+    ActivityTypeModule,
     ActivityModule,
     SellableModule,
     OrderModule,

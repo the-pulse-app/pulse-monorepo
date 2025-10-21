@@ -14,6 +14,7 @@ import {
   Sun,
   LogOut,
   Tag,
+  Type,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -86,6 +87,11 @@ const adminNavigation = [
     title: 'Categorías',
     url: '/categories',
     icon: Tag,
+  },
+  {
+    title: 'Tipos de Actividad',
+    url: '/activity-types',
+    icon: Type,
   },
 ];
 
