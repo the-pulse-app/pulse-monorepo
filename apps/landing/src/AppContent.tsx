@@ -5,13 +5,11 @@ import { BenefitsSection } from './components/BenefitsSection';
 import { TrustUsSection } from './components/TrustUsSection';
 import { CommunitySection } from './components/CommunitySection';
 import { Modal } from './components/Modal';
-import { useAppControllerSubscribeToWaitlist } from '@pulse/api-client/react';
+import { getPulseAPI } from '@pulse/api-client';
 
 function AppContent() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState('');
-
-  const mutate = useAppControllerSubscribeToWaitlist();
 
   const openModal = (title: string) => {
     setModalTitle(title);
@@ -22,8 +20,8 @@ function AppContent() {
     setIsModalOpen(false);
   };
 
-  const handleWaitlistSubmit = (email: string) => {
-    mutate.mutate({ data: { email } });
+  const handleWaitlistSubmit = async (email: string) => {
+    await getPulseAPI().appControllerSubscribeToWaitlist({ email });
   };
 
   return (
