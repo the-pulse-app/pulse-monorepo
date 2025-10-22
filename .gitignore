@@ -29,7 +29,7 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
-pnpm-lock.yaml
+
 
 # Orval
 packages/api-client/dist/**

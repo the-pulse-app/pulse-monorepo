@@ -1,15 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useAuth } from '../contexts/AuthContext';
-import {
-  useProfileAdminControllerGetMyProfile,
-} from '@pulse/api-client/react';
+import { useProfileAdminControllerGetMyProfile } from '@pulse/api-client/react';
 import { Button } from '../components/ui/button';
 import { LoadingSpinner } from '../components/ui/loading-spinner';
 import { OnboardingForm } from '../components/onboarding';
 import { DashboardHeader } from '../components/dashboard/DashboardHeader';
 import { KPICard } from '../components/dashboard/KPICard';
-import { ExperienceTable } from '../components/dashboard/ExperienceTable';
+import { ActivitiesTable } from '../components/dashboard/ActivitiesTable';
 import { useDashboardData } from '../hooks/useDashboardData';
 import { Expand, DollarSign, MapPin, Users, Star } from 'lucide-react';
 
@@ -27,7 +25,7 @@ export function Dashboard() {
   const [isMobile, setIsMobile] = useState(false);
 
   // Dashboard data
-  const { kpis, experiences, isLoading: dashboardLoading } = useDashboardData();
+  const { kpis, activities, isLoading: dashboardLoading } = useDashboardData();
 
   useEffect(() => {
     const checkIfMobile = () => {
@@ -72,8 +70,8 @@ export function Dashboard() {
     navigate({ to: '/activities' });
   };
 
-  const handleManageExperience = (experienceId: string) => {
-    navigate({ to: `/activities/${experienceId}` });
+  const handleManageActivity = (activityId: string) => {
+    navigate({ to: `/activities/${activityId}` });
   };
 
   if (loading || profilePending || dashboardLoading) {
@@ -83,7 +81,10 @@ export function Dashboard() {
   return (
     <div className="space-y-6">
       {/* Dashboard Header */}
-      <DashboardHeader onCreateExperience={handleCreateExperience} />
+      <DashboardHeader
+        onCreateExperience={handleCreateExperience}
+        userName={user?.name}
+      />
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -113,10 +114,10 @@ export function Dashboard() {
         />
       </div>
 
-      {/* Experience Table */}
-      <ExperienceTable
-        experiences={experiences}
-        onManageExperience={handleManageExperience}
+      {/* Activities Table */}
+      <ActivitiesTable
+        activities={activities}
+        onManageActivity={handleManageActivity}
       />
 
       {/* Onboarding Modal for Desktop */}
