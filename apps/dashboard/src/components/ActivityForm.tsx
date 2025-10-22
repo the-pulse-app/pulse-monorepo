@@ -34,6 +34,13 @@ import { ScheduleBuilder } from './ScheduleBuilder';
 import { ScheduleDisplay } from './ScheduleDisplay';
 import { ScheduleButton } from './ScheduleButton';
 import { useScheduleIntegration } from '@/hooks/useScheduleIntegration';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { Info } from 'lucide-react';
 
 interface LocationData {
   name?: { [key: string]: unknown };
@@ -52,6 +59,7 @@ interface ActivityFormData {
   startDate: Date;
   endDate: Date;
   location?: LocationData;
+  locationName?: string; // Added location name field
   description: string;
   requiresDocumentation: boolean;
   status: string;
@@ -132,6 +140,7 @@ export function ActivityForm({
         : undefined,
       endDate: initialData?.endDate ? new Date(initialData.endDate) : undefined,
       location: initialData?.location,
+      locationName: initialData?.locationName || '',
       description: initialData?.description || '',
       requiresDocumentation: initialData?.requiresDocumentation || false,
       status: initialData?.status || 'draft',
@@ -305,6 +314,7 @@ export function ActivityForm({
         endDate: data.endDate?.toISOString(),
         description: data.description,
         location: data.location,
+        locationName: data.locationName,
         banner: bannerUrl,
         requiresDocumentation: data.requiresDocumentation,
         status: data.status as ActivityStatus,
@@ -354,583 +364,626 @@ export function ActivityForm({
   };
 
   return (
-    <Card className="border-0 shadow-none">
-      <CardHeader>
-        <CardTitle>
-          {initialData ? 'Editar Actividad' : 'Crear Nueva Actividad'}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
-          {/* Upload Error Display */}
-          {uploadError && (
-            <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4">
-              <p className="text-sm text-destructive">{uploadError}</p>
-            </div>
-          )}
-          {/* Image Upload */}
-          <div className="space-y-2">
-            <Label htmlFor="image">Banner de la Actividad</Label>
-            {bannerValue ? (
-              <div className="relative">
-                <img
-                  src={bannerValue}
-                  alt="Preview"
-                  className="w-full h-48 object-cover rounded-lg"
-                />
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  className="absolute top-2 right-2"
-                  onClick={removeImage}
-                  disabled={isSubmitting}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            ) : (
-              <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6">
-                <div className="text-center">
-                  <Upload className="mx-auto h-12 w-12 text-muted-foreground/50" />
-                  <div className="mt-4">
-                    <Label
-                      htmlFor="image-upload"
-                      className="cursor-pointer text-primary hover:text-primary/80"
-                    >
-                      Haz clic para subir una imagen
-                    </Label>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      PNG, JPG, GIF hasta 5MB
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Las imágenes grandes se recortarán automáticamente
-                    </p>
-                  </div>
-                </div>
+    <TooltipProvider>
+      <Card className="border-0 shadow-none">
+        <CardHeader>
+          <CardTitle>
+            {initialData ? 'Editar Actividad' : 'Crear Nueva Actividad'}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
+            {/* Upload Error Display */}
+            {uploadError && (
+              <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4">
+                <p className="text-sm text-destructive">{uploadError}</p>
               </div>
             )}
-            <Input
-              id="image-upload"
-              type="file"
-              accept="image/*"
-              onChange={handleImageUpload}
-              className="hidden"
-              disabled={isSubmitting}
-            />
-          </div>
-
-          {/* Title */}
-          <div className="space-y-2">
-            <Label htmlFor="title">Título</Label>
-            <Input
-              id="title"
-              {...register('title', { required: 'El título es requerido' })}
-              placeholder="Ej. Maratón de Buenos Aires 2024"
-              disabled={isSubmitting}
-            />
-            {errors.title && (
-              <p className="text-sm text-destructive">{errors.title.message}</p>
-            )}
-          </div>
-
-          {/* Description */}
-          <div className="space-y-2">
-            <Label htmlFor="description">Descripción</Label>
-            <Textarea
-              id="description"
-              {...register('description', {
-                required: 'La descripción es requerida',
-              })}
-              placeholder="Describe los detalles de la actividad..."
-              rows={4}
-              disabled={isSubmitting}
-            />
-            {errors.description && (
-              <p className="text-sm text-destructive">
-                {errors.description.message}
-              </p>
-            )}
-          </div>
-
-          {/* Category */}
-          <div className="space-y-2">
-            <Label>Categoría</Label>
-            <Controller
-              name="categoryId"
-              control={control}
-              rules={{ required: 'La categoría es requerida' }}
-              render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  disabled={isSubmitting}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecciona una categoría" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categoriesLoading ? (
-                      <SelectItem value="loading" disabled>
-                        Cargando categorías...
-                      </SelectItem>
-                    ) : (
-                      categoriesData?.categories?.map((category) => (
-                        <SelectItem key={category.id} value={category.id}>
-                          {category.name}
-                        </SelectItem>
-                      )) || []
-                    )}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-            {errors.categoryId && (
-              <p className="text-sm text-destructive">
-                {errors.categoryId.message}
-              </p>
-            )}
-          </div>
-
-          {/* Activity Type */}
-          <div className="space-y-2">
-            <Label>Tipo de Actividad</Label>
-            <Controller
-              name="activityTypeId"
-              control={control}
-              rules={{ required: 'El tipo de actividad es requerido' }}
-              render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  disabled={isSubmitting}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecciona un tipo de actividad" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {activityTypesLoading ? (
-                      <SelectItem value="loading" disabled>
-                        Cargando tipos de actividad...
-                      </SelectItem>
-                    ) : (
-                      activityTypesData?.activityTypes?.map((activityType) => (
-                        <SelectItem key={activityType.id} value={activityType.id}>
-                          {activityType.name}
-                        </SelectItem>
-                      ))
-                    )}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-            {errors.activityTypeId && (
-              <p className="text-sm text-destructive">
-                {errors.activityTypeId.message}
-              </p>
-            )}
-          </div>
-
-          {/* Date Range */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Image Upload */}
             <div className="space-y-2">
-              <Controller
-                name="startDate"
-                control={control}
-                rules={{ required: 'La fecha de inicio es requerida' }}
-                render={({ field }) => (
-                  <DatePicker
-                    date={field.value}
-                    onSelect={field.onChange}
-                    placeholder="Seleccionar"
-                    label="Fecha de Inicio"
-                    id="start-date"
-                    showTime={true}
-                    disabled={isSubmitting || isScheduleActive}
-                    timeValue={
-                      field.value && field.value instanceof Date
-                        ? field.value.toLocaleTimeString('en-GB')
-                        : '09:00:00'
-                    }
-                    onTimeChange={(time) => {
-                      const [hours, minutes, seconds] = time
-                        .split(':')
-                        .map(Number);
-                      if (field.value && field.value instanceof Date) {
-                        const newDate = new Date(field.value);
-                        newDate.setHours(hours, minutes, seconds || 0);
-                        field.onChange(newDate);
-                      } else {
-                        // If no date is set, create a new date with the selected time
-                        const newDate = new Date();
-                        newDate.setHours(hours, minutes, seconds || 0);
-                        field.onChange(newDate);
-                      }
-                    }}
+              <Label htmlFor="image">Banner de la Actividad</Label>
+              {bannerValue ? (
+                <div className="relative">
+                  <img
+                    src={bannerValue}
+                    alt="Preview"
+                    className="w-full h-48 object-cover rounded-lg"
                   />
-                )}
-              />
-              {errors.startDate && (
-                <p className="text-sm text-destructive">
-                  {errors.startDate.message}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Controller
-                name="endDate"
-                control={control}
-                rules={{ required: 'La fecha de fin es requerida' }}
-                render={({ field }) => (
-                  <DatePicker
-                    date={field.value}
-                    onSelect={field.onChange}
-                    placeholder="Seleccionar"
-                    label="Fecha de Fin"
-                    id="end-date"
-                    showTime={true}
-                    disabled={isSubmitting || isScheduleActive}
-                    timeValue={
-                      field.value && field.value instanceof Date
-                        ? field.value.toLocaleTimeString('en-GB')
-                        : '18:00:00'
-                    }
-                    onTimeChange={(time) => {
-                      const [hours, minutes, seconds] = time
-                        .split(':')
-                        .map(Number);
-                      if (field.value && field.value instanceof Date) {
-                        const newDate = new Date(field.value);
-                        newDate.setHours(hours, minutes, seconds || 0);
-                        field.onChange(newDate);
-                      } else {
-                        // If no date is set, create a new date with the selected time
-                        const newDate = new Date();
-                        newDate.setHours(hours, minutes, seconds || 0);
-                        field.onChange(newDate);
-                      }
-                    }}
-                  />
-                )}
-              />
-              {errors.endDate && (
-                <p className="text-sm text-destructive">
-                  {errors.endDate.message}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Schedule Display */}
-          {scheduleData && (
-            <ScheduleDisplay
-              scheduleData={scheduleData}
-              onRemove={handleScheduleRemove}
-              isRemoving={isDeletingSchedule}
-              disabled={isSubmitting}
-            />
-          )}
-
-          {/* Schedule Builder Button */}
-          <ScheduleButton
-            hasSchedule={isScheduleActive}
-            onClick={() => setShowScheduleBuilder(true)}
-            disabled={isSubmitting || isCreatingSchedule}
-          />
-
-          {/* Location */}
-          <div className="space-y-2">
-            <Label htmlFor="location">Ubicación</Label>
-            <Controller
-              name="location"
-              control={control}
-              rules={{ required: 'La ubicación es requerida' }}
-              render={({ field }) => (
-                <LocationPicker
-                  value={field.value?.address || ''}
-                  onChange={() => {
-                    // This is called when user types, we only update address if we have full location data
-                  }}
-                  onLocationChange={(location) => {
-                    if (location) {
-                      field.onChange({
-                        name: location?.display_name?.split(',')?.[0] || '', // Use first part as name
-                        address: location.display_name,
-                        latitude: parseFloat(location.lat),
-                        longitude: parseFloat(location.lon),
-                      });
-                    } else {
-                      field.onChange(undefined);
-                    }
-                  }}
-                  placeholder="Buscar ubicación..."
-                  id="location"
-                  disabled={isSubmitting}
-                />
-              )}
-            />
-            {errors.location && (
-              <p className="text-sm text-destructive">
-                {errors.location.message}
-              </p>
-            )}
-          </div>
-
-          {/* Materials Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Required Materials */}
-            <div className="space-y-3">
-              <Label className="text-sm font-medium">Items Requerido</Label>
-
-              {/* Add new required item input */}
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Ej. Zapatillas propias."
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      const input = e.currentTarget;
-                      addItem('required', input.value);
-                      input.value = '';
-                    }
-                  }}
-                  className="flex-1"
-                  disabled={isSubmitting}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={(e) => {
-                    const input =
-                      e.currentTarget.parentElement?.querySelector('input');
-                    if (input) {
-                      addItem('required', input.value);
-                      input.value = '';
-                    }
-                  }}
-                  disabled={isSubmitting}
-                >
-                  <Plus className="h-4 w-4" />
-                </Button>
-              </div>
-
-              {/* Display required materials */}
-              {requiredItems.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-xs text-muted-foreground">
-                    Items que debe traer el participante:
-                  </div>
-                  <ul className="space-y-1">
-                    {requiredItems.map((item, index) => (
-                      <li
-                        key={index}
-                        className="flex items-center justify-between text-sm bg-muted/50 rounded px-3 py-2"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
-                          <span>{item}</span>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => removeItem('required', index)}
-                          className="h-6 w-6 p-0 hover:bg-destructive/10"
-                          disabled={isSubmitting}
-                        >
-                          <X className="h-3 w-3" />
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    className="absolute top-2 right-2"
+                    onClick={removeImage}
+                    disabled={isSubmitting}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
                 </div>
-              )}
-            </div>
-
-            {/* Included Materials */}
-            <div className="space-y-3">
-              <Label className="text-sm font-medium">Items Incluido</Label>
-
-              {/* Add new included item input */}
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Ej. Remera sin estampa."
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      const input = e.currentTarget;
-                      addItem('included', input.value);
-                      input.value = '';
-                    }
-                  }}
-                  className="flex-1"
-                  disabled={isSubmitting}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={(e) => {
-                    const input =
-                      e.currentTarget.parentElement?.querySelector('input');
-                    if (input) {
-                      addItem('included', input.value);
-                      input.value = '';
-                    }
-                  }}
-                  disabled={isSubmitting}
-                >
-                  <Plus className="h-4 w-4" />
-                </Button>
-              </div>
-
-              {/* Display included materials */}
-              {includedItems.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-xs text-muted-foreground">
-                    Items Incluidos:
-                  </div>
-                  <ul className="space-y-1">
-                    {includedItems.map((item, index) => (
-                      <li
-                        key={index}
-                        className="flex items-center justify-between text-sm bg-muted/50 rounded px-3 py-2"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
-                          <span>{item}</span>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => removeItem('included', index)}
-                          className="h-6 w-6 p-0 hover:bg-destructive/10"
-                          disabled={isSubmitting}
-                        >
-                          <X className="h-3 w-3" />
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Requires Documentation */}
-          <div className="flex items-center space-x-2">
-            <Controller
-              name="requiresDocumentation"
-              control={control}
-              render={({ field }) => (
-                <Switch
-                  id="requires-documentation"
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                  disabled={isSubmitting}
-                />
-              )}
-            />
-            <Label htmlFor="requires-documentation">
-              Requiere documentación médica
-            </Label>
-          </div>
-
-          {/* Status */}
-          <div className="space-y-2">
-            <Label>Estado</Label>
-            <Controller
-              name="status"
-              control={control}
-              rules={{ required: 'El estado es requerido' }}
-              render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  disabled={isSubmitting}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecciona un estado" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {statuses.map((status) => (
-                      <SelectItem key={status.value} value={status.value}>
-                        {status.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-            {errors.status && (
-              <p className="text-sm text-destructive">
-                {errors.status.message}
-              </p>
-            )}
-          </div>
-
-          {/* Form Actions */}
-          <div className="flex gap-4 pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onCancel}
-              className="flex-1"
-              disabled={isSubmitting || isUploading}
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              className="flex-1"
-              disabled={isSubmitting || isUploading}
-            >
-              {isUploading ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Subiendo imagen...
-                </>
-              ) : isSubmitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  {initialData ? 'Actualizando...' : 'Creando...'}
-                </>
               ) : (
-                `${initialData ? 'Actualizar' : 'Crear'} Actividad`
+                <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6">
+                  <div className="text-center">
+                    <Upload className="mx-auto h-12 w-12 text-muted-foreground/50" />
+                    <div className="mt-4">
+                      <Label
+                        htmlFor="image-upload"
+                        className="cursor-pointer text-primary hover:text-primary/80"
+                      >
+                        Haz clic para subir una imagen
+                      </Label>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        PNG, JPG, GIF hasta 5MB
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Las imágenes grandes se recortarán automáticamente
+                      </p>
+                    </div>
+                  </div>
+                </div>
               )}
-            </Button>
-          </div>
-        </form>
-
-        {/* Image Crop Modal */}
-        {selectedFile && (
-          <ImageCropper
-            selectedFile={selectedFile}
-            dialogOpen={dialogOpen}
-            setDialogOpen={setDialogOpen}
-            setSelectedFile={setSelectedFile}
-            onCrop={handleImageCrop}
-            aspect={cropConstraints.aspectRatio || 2}
-          />
-        )}
-
-        {/* Schedule Builder Modal */}
-        {showScheduleBuilder && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="max-h-[90vh] overflow-y-auto">
-              <ScheduleBuilder
-                initialData={getScheduleBuilderInitialData()}
-                onSave={handleScheduleSave}
-                onCancel={() => setShowScheduleBuilder(false)}
-                isSubmitting={isSubmitting || isCreatingSchedule}
+              <Input
+                id="image-upload"
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
+                disabled={isSubmitting}
               />
             </div>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+
+            {/* Title */}
+            <div className="space-y-2">
+              <Label htmlFor="title">Título</Label>
+              <Input
+                id="title"
+                {...register('title', { required: 'El título es requerido' })}
+                placeholder="Ej. Maratón de Buenos Aires 2024"
+                disabled={isSubmitting}
+              />
+              {errors.title && (
+                <p className="text-sm text-destructive">
+                  {errors.title.message}
+                </p>
+              )}
+            </div>
+
+            {/* Description */}
+            <div className="space-y-2">
+              <Label htmlFor="description">Descripción</Label>
+              <Textarea
+                id="description"
+                {...register('description', {
+                  required: 'La descripción es requerida',
+                })}
+                placeholder="Describe los detalles de la actividad..."
+                rows={4}
+                disabled={isSubmitting}
+              />
+              {errors.description && (
+                <p className="text-sm text-destructive">
+                  {errors.description.message}
+                </p>
+              )}
+            </div>
+
+            {/* Category */}
+            <div className="space-y-2">
+              <Label>Categoría</Label>
+              <Controller
+                name="categoryId"
+                control={control}
+                rules={{ required: 'La categoría es requerida' }}
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={isSubmitting}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecciona una categoría" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categoriesLoading ? (
+                        <SelectItem value="loading" disabled>
+                          Cargando categorías...
+                        </SelectItem>
+                      ) : (
+                        categoriesData?.categories?.map((category) => (
+                          <SelectItem key={category.id} value={category.id}>
+                            {category.name}
+                          </SelectItem>
+                        )) || []
+                      )}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.categoryId && (
+                <p className="text-sm text-destructive">
+                  {errors.categoryId.message}
+                </p>
+              )}
+            </div>
+
+            {/* Activity Type */}
+            <div className="space-y-2">
+              <Label>Tipo de Actividad</Label>
+              <Controller
+                name="activityTypeId"
+                control={control}
+                rules={{ required: 'El tipo de actividad es requerido' }}
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={isSubmitting}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecciona un tipo de actividad" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {activityTypesLoading ? (
+                        <SelectItem value="loading" disabled>
+                          Cargando tipos de actividad...
+                        </SelectItem>
+                      ) : (
+                        activityTypesData?.activityTypes?.map(
+                          (activityType) => (
+                            <SelectItem
+                              key={activityType.id}
+                              value={activityType.id}
+                            >
+                              {activityType.name}
+                            </SelectItem>
+                          ),
+                        )
+                      )}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.activityTypeId && (
+                <p className="text-sm text-destructive">
+                  {errors.activityTypeId.message}
+                </p>
+              )}
+            </div>
+
+            {/* Date Range */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Controller
+                  name="startDate"
+                  control={control}
+                  rules={{ required: 'La fecha de inicio es requerida' }}
+                  render={({ field }) => (
+                    <DatePicker
+                      date={field.value}
+                      onSelect={field.onChange}
+                      placeholder="Seleccionar"
+                      label="Fecha de Inicio"
+                      id="start-date"
+                      showTime={true}
+                      disabled={isSubmitting || isScheduleActive}
+                      timeValue={
+                        field.value && field.value instanceof Date
+                          ? field.value.toLocaleTimeString('en-GB')
+                          : '09:00:00'
+                      }
+                      onTimeChange={(time) => {
+                        const [hours, minutes, seconds] = time
+                          .split(':')
+                          .map(Number);
+                        if (field.value && field.value instanceof Date) {
+                          const newDate = new Date(field.value);
+                          newDate.setHours(hours, minutes, seconds || 0);
+                          field.onChange(newDate);
+                        } else {
+                          // If no date is set, create a new date with the selected time
+                          const newDate = new Date();
+                          newDate.setHours(hours, minutes, seconds || 0);
+                          field.onChange(newDate);
+                        }
+                      }}
+                    />
+                  )}
+                />
+                {errors.startDate && (
+                  <p className="text-sm text-destructive">
+                    {errors.startDate.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Controller
+                  name="endDate"
+                  control={control}
+                  rules={{ required: 'La fecha de fin es requerida' }}
+                  render={({ field }) => (
+                    <DatePicker
+                      date={field.value}
+                      onSelect={field.onChange}
+                      placeholder="Seleccionar"
+                      label="Fecha de Fin"
+                      id="end-date"
+                      showTime={true}
+                      disabled={isSubmitting || isScheduleActive}
+                      timeValue={
+                        field.value && field.value instanceof Date
+                          ? field.value.toLocaleTimeString('en-GB')
+                          : '18:00:00'
+                      }
+                      onTimeChange={(time) => {
+                        const [hours, minutes, seconds] = time
+                          .split(':')
+                          .map(Number);
+                        if (field.value && field.value instanceof Date) {
+                          const newDate = new Date(field.value);
+                          newDate.setHours(hours, minutes, seconds || 0);
+                          field.onChange(newDate);
+                        } else {
+                          // If no date is set, create a new date with the selected time
+                          const newDate = new Date();
+                          newDate.setHours(hours, minutes, seconds || 0);
+                          field.onChange(newDate);
+                        }
+                      }}
+                    />
+                  )}
+                />
+                {errors.endDate && (
+                  <p className="text-sm text-destructive">
+                    {errors.endDate.message}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Schedule Display */}
+            {scheduleData && (
+              <ScheduleDisplay
+                scheduleData={scheduleData}
+                onRemove={handleScheduleRemove}
+                isRemoving={isDeletingSchedule}
+                disabled={isSubmitting}
+              />
+            )}
+
+            {/* Schedule Builder Button */}
+            <ScheduleButton
+              hasSchedule={isScheduleActive}
+              onClick={() => setShowScheduleBuilder(true)}
+              disabled={isSubmitting || isCreatingSchedule}
+            />
+
+            {/* Location */}
+            <div className="space-y-2">
+              <Label htmlFor="location">Ubicación</Label>
+              <Controller
+                name="location"
+                control={control}
+                rules={{ required: 'La ubicación es requerida' }}
+                render={({ field }) => (
+                  <LocationPicker
+                    value={field.value?.address || ''}
+                    onChange={() => {
+                      // This is called when user types, we only update address if we have full location data
+                    }}
+                    onLocationChange={(location) => {
+                      if (location) {
+                        field.onChange({
+                          name: location?.display_name?.split(',')?.[0] || '', // Use first part as name
+                          address: location.display_name,
+                          latitude: parseFloat(location.lat),
+                          longitude: parseFloat(location.lon),
+                        });
+                      } else {
+                        field.onChange(undefined);
+                      }
+                    }}
+                    placeholder="Buscar ubicación..."
+                    id="location"
+                    disabled={isSubmitting}
+                  />
+                )}
+              />
+              {errors.location && (
+                <p className="text-sm text-destructive">
+                  {errors.location.message}
+                </p>
+              )}
+            </div>
+
+            {/* Location Name */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Label htmlFor="locationName">Nombre de ubicación</Label>
+                <Tooltip delayDuration={200}>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      className="inline-flex items-center justify-center"
+                    >
+                      <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" className="z-[9999]">
+                    <p className="max-w-xs">
+                      Este nombre se mostrará en la aplicación como el lugar
+                      donde se realiza la actividad
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <Input
+                id="locationName"
+                {...register('locationName')}
+                placeholder="Ej. Parque Central, Estadio Nacional"
+                disabled={isSubmitting}
+              />
+              {errors.locationName && (
+                <p className="text-sm text-destructive">
+                  {errors.locationName.message}
+                </p>
+              )}
+            </div>
+
+            {/* Materials Section */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Required Materials */}
+              <div className="space-y-3">
+                <Label className="text-sm font-medium">Items Requerido</Label>
+
+                {/* Add new required item input */}
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Ej. Zapatillas propias."
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const input = e.currentTarget;
+                        addItem('required', input.value);
+                        input.value = '';
+                      }
+                    }}
+                    className="flex-1"
+                    disabled={isSubmitting}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={(e) => {
+                      const input =
+                        e.currentTarget.parentElement?.querySelector('input');
+                      if (input) {
+                        addItem('required', input.value);
+                        input.value = '';
+                      }
+                    }}
+                    disabled={isSubmitting}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                {/* Display required materials */}
+                {requiredItems.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="text-xs text-muted-foreground">
+                      Items que debe traer el participante:
+                    </div>
+                    <ul className="space-y-1">
+                      {requiredItems.map((item, index) => (
+                        <li
+                          key={index}
+                          className="flex items-center justify-between text-sm bg-muted/50 rounded px-3 py-2"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                            <span>{item}</span>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeItem('required', index)}
+                            className="h-6 w-6 p-0 hover:bg-destructive/10"
+                            disabled={isSubmitting}
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {/* Included Materials */}
+              <div className="space-y-3">
+                <Label className="text-sm font-medium">Items Incluido</Label>
+
+                {/* Add new included item input */}
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Ej. Remera sin estampa."
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const input = e.currentTarget;
+                        addItem('included', input.value);
+                        input.value = '';
+                      }
+                    }}
+                    className="flex-1"
+                    disabled={isSubmitting}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={(e) => {
+                      const input =
+                        e.currentTarget.parentElement?.querySelector('input');
+                      if (input) {
+                        addItem('included', input.value);
+                        input.value = '';
+                      }
+                    }}
+                    disabled={isSubmitting}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                {/* Display included materials */}
+                {includedItems.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="text-xs text-muted-foreground">
+                      Items Incluidos:
+                    </div>
+                    <ul className="space-y-1">
+                      {includedItems.map((item, index) => (
+                        <li
+                          key={index}
+                          className="flex items-center justify-between text-sm bg-muted/50 rounded px-3 py-2"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                            <span>{item}</span>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeItem('included', index)}
+                            className="h-6 w-6 p-0 hover:bg-destructive/10"
+                            disabled={isSubmitting}
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Requires Documentation */}
+            <div className="flex items-center space-x-2">
+              <Controller
+                name="requiresDocumentation"
+                control={control}
+                render={({ field }) => (
+                  <Switch
+                    id="requires-documentation"
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    disabled={isSubmitting}
+                  />
+                )}
+              />
+              <Label htmlFor="requires-documentation">
+                Requiere documentación médica
+              </Label>
+            </div>
+
+            {/* Status */}
+            <div className="space-y-2">
+              <Label>Estado</Label>
+              <Controller
+                name="status"
+                control={control}
+                rules={{ required: 'El estado es requerido' }}
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={isSubmitting}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecciona un estado" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {statuses.map((status) => (
+                        <SelectItem key={status.value} value={status.value}>
+                          {status.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.status && (
+                <p className="text-sm text-destructive">
+                  {errors.status.message}
+                </p>
+              )}
+            </div>
+
+            {/* Form Actions */}
+            <div className="flex gap-4 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onCancel}
+                className="flex-1"
+                disabled={isSubmitting || isUploading}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                className="flex-1"
+                disabled={isSubmitting || isUploading}
+              >
+                {isUploading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Subiendo imagen...
+                  </>
+                ) : isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    {initialData ? 'Actualizando...' : 'Creando...'}
+                  </>
+                ) : (
+                  `${initialData ? 'Actualizar' : 'Crear'} Actividad`
+                )}
+              </Button>
+            </div>
+          </form>
+
+          {/* Image Crop Modal */}
+          {selectedFile && (
+            <ImageCropper
+              selectedFile={selectedFile}
+              dialogOpen={dialogOpen}
+              setDialogOpen={setDialogOpen}
+              setSelectedFile={setSelectedFile}
+              onCrop={handleImageCrop}
+              aspect={cropConstraints.aspectRatio || 2}
+            />
+          )}
+
+          {/* Schedule Builder Modal */}
+          {showScheduleBuilder && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <div className="max-h-[90vh] overflow-y-auto">
+                <ScheduleBuilder
+                  initialData={getScheduleBuilderInitialData()}
+                  onSave={handleScheduleSave}
+                  onCancel={() => setShowScheduleBuilder(false)}
+                  isSubmitting={isSubmitting || isCreatingSchedule}
+                />
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </TooltipProvider>
   );
 }

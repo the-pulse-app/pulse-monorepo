@@ -5,6 +5,14 @@ import {
   FindActivitiesResponse,
 } from '@/activity/application/types/activity.types';
 
+export interface ActivityFilters {
+  organizerId?: string;
+  categoryId?: string;
+  activityTypeId?: string;
+  status?: string;
+  upcoming?: boolean;
+}
+
 @Injectable()
 export class FindActivityUseCase {
   constructor(
@@ -32,6 +40,14 @@ export class FindActivityUseCase {
     return { activities };
   }
 
+  async findByActivityType(
+    activityTypeId: string,
+  ): Promise<FindActivitiesResponse> {
+    const activities =
+      await this.activityRepository.findByActivityType(activityTypeId);
+    return { activities };
+  }
+
   async findByStatus(status: string): Promise<FindActivitiesResponse> {
     const activities = await this.activityRepository.findByStatus(status);
     return { activities };
@@ -50,6 +66,13 @@ export class FindActivityUseCase {
 
   async findUpcoming(highlighted?: boolean): Promise<FindActivitiesResponse> {
     const activities = await this.activityRepository.findUpcoming(highlighted);
+    return { activities };
+  }
+
+  async findWithFilters(
+    filters: ActivityFilters,
+  ): Promise<FindActivitiesResponse> {
+    const activities = await this.activityRepository.findWithFilters(filters);
     return { activities };
   }
 }

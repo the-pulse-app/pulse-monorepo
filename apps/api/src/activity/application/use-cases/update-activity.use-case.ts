@@ -55,6 +55,14 @@ export class UpdateActivityUseCase {
       delete updateData.categoryId;
     }
 
+    // Handle activity type connection if provided
+    if (normalizedUpdatePayload.activityTypeId) {
+      updateData.activityType = {
+        connect: { id: normalizedUpdatePayload.activityTypeId },
+      };
+      delete updateData.activityTypeId;
+    }
+
     // Handle location update if provided
     if (normalizedUpdatePayload.location) {
       updateData.location = {

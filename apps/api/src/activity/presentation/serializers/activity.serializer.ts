@@ -69,6 +69,7 @@ export class ActivitySerializer {
         .filter((sellable) => sellable.visible)
         .map((sellable) => SellableSerializer.toResponseDto(sellable)),
       schedules,
+      locationName: activity.locationName,
     };
   }
 

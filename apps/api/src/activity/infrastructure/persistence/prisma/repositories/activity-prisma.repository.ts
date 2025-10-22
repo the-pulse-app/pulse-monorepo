@@ -6,6 +6,7 @@ import {
 } from '@/activity/domain/interfaces/activity.repository-interface';
 import { ActivityStatus, Prisma } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
+import { ActivityFilters } from '@/activity/application/use-cases/find-activity.use-case';
 
 @Injectable()
 export class ActivityPrismaRepository implements ActivityRepositoryInterface {
@@ -20,6 +21,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        activityType: true,
         location: true,
         sellables: true,
         schedules: {
@@ -37,6 +39,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        activityType: true,
         location: true,
         sellables: true,
         schedules: {
@@ -54,6 +57,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        activityType: true,
         location: true,
         sellables: true,
         schedules: {
@@ -74,6 +78,28 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        activityType: true,
+        location: true,
+        sellables: true,
+        schedules: {
+          include: {
+            scheduleSlots: {
+              take: 1,
+            },
+          },
+        },
+      },
+      orderBy: { startDate: 'asc' },
+    });
+  }
+
+  findByActivityType(activityTypeId: string): Promise<ActivityWithRelations[]> {
+    return this.prisma.activity.findMany({
+      where: { activityTypeId },
+      include: {
+        organizer: true,
+        category: true,
+        activityType: true,
         location: true,
         sellables: true,
         schedules: {
@@ -94,6 +120,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        activityType: true,
         location: true,
         sellables: true,
         schedules: {
@@ -113,6 +140,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        activityType: true,
         location: true,
         sellables: true,
         schedules: {
@@ -140,6 +168,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        activityType: true,
         location: true,
         sellables: true,
         schedules: {
@@ -168,6 +197,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        activityType: true,
         location: true,
         sellables: true,
         schedules: {
@@ -197,6 +227,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       include: {
         organizer: true,
         category: true,
+        activityType: true,
         location: true,
         sellables: { where: { visible: true } },
         schedules: {
@@ -212,5 +243,56 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     });
 
     return activities;
+  }
+
+  async findWithFilters(
+    filters: ActivityFilters,
+  ): Promise<ActivityWithRelations[]> {
+    const where: Prisma.ActivityWhereInput = {};
+
+    // Apply filters conditionally
+    if (filters.organizerId) {
+      where.organizerId = filters.organizerId;
+    }
+
+    if (filters.categoryId) {
+      where.categoryId = filters.categoryId;
+    }
+
+    if (filters.activityTypeId) {
+      where.activityTypeId = filters.activityTypeId;
+    }
+
+    if (filters.status) {
+      where.status = filters.status as ActivityStatus;
+    }
+
+    if (filters.upcoming === true) {
+      const now = new Date();
+      where.OR = [
+        { startDate: { gt: now } },
+        { schedules: { some: { endDate: { gt: now } } } },
+      ];
+    }
+
+    return this.prisma.activity.findMany({
+      where,
+      include: {
+        organizer: true,
+        category: true,
+        activityType: true,
+        location: true,
+        sellables: { where: { visible: true } },
+        schedules: {
+          include: {
+            scheduleSlots: {
+              orderBy: { startDate: 'asc' },
+              take: 1,
+            },
+          },
+        },
+      },
+      orderBy: { startDate: 'asc' },
+    });
   }
 }

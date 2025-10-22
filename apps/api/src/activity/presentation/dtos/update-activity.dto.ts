@@ -25,6 +25,16 @@ export class UpdateActivityRequestDto {
   categoryId?: string;
 
   @ApiProperty({
+    description: 'Activity Type ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  @IsUUID(4, { message: 'Activity Type ID must be a valid UUID' })
+  activityTypeId?: string;
+
+  @ApiProperty({
     description: 'Activity title',
     example: 'Maratón de Buenos Aires 2024',
     required: false,
@@ -72,6 +82,15 @@ export class UpdateActivityRequestDto {
   @Type(() => LocationDto)
   @IsOptional()
   location?: LocationDto;
+
+  @ApiProperty({
+    description: 'Location name for display in the app',
+    example: 'Parque Central',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  locationName?: string;
 
   @ApiProperty({
     description: 'Activity start date and time',

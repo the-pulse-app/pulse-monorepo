@@ -231,6 +231,7 @@ model Activity {
   categoryId            String   @map("category_id") @db.Uuid
   activityTypeId        String?  @map("activity_type_id") @db.Uuid
   locationId            String?  @map("location_id") @db.Uuid
+  locationName          String?  @map("location_name")
   title                 String
   date                  DateTime
   description           String?

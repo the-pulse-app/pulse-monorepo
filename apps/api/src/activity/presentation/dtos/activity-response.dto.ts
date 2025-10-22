@@ -56,6 +56,13 @@ export class ActivityResponseDto {
   location: LocationResponseDto | null;
 
   @ApiProperty({
+    description: 'Location name for display in the app',
+    example: 'Parque Central',
+    required: false,
+  })
+  locationName: string | null;
+
+  @ApiProperty({
     description: 'Activity start date and time',
     example: '2024-06-15T10:00:00.000Z',
   })
