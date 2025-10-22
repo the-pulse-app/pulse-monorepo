@@ -7,6 +7,7 @@
 import type { ActivityResponseDtoDescription } from './activityResponseDtoDescription';
 import type { ActivityResponseDtoBanner } from './activityResponseDtoBanner';
 import type { LocationResponseDto } from './locationResponseDto';
+import type { ActivityResponseDtoLocationName } from './activityResponseDtoLocationName';
 import type { ActivityResponseDtoDuration } from './activityResponseDtoDuration';
 import type { ActivityResponseDtoRequiredItems } from './activityResponseDtoRequiredItems';
 import type { ActivityResponseDtoIncludedItems } from './activityResponseDtoIncludedItems';
@@ -34,6 +35,8 @@ export interface ActivityResponseDto {
   banner?: ActivityResponseDtoBanner;
   /** Activity location */
   location?: LocationResponseDto;
+  /** Location name for display in the app */
+  locationName?: ActivityResponseDtoLocationName;
   /** Activity start date and time */
   startDate: string;
   /** Activity end date and time */

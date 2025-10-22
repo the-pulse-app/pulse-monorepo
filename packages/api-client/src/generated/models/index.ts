@@ -23,6 +23,7 @@ export * from './activityResponseDtoDescription';
 export * from './activityResponseDtoDuration';
 export * from './activityResponseDtoIncludedItems';
 export * from './activityResponseDtoLocation';
+export * from './activityResponseDtoLocationName';
 export * from './activityResponseDtoOrganizer';
 export * from './activityResponseDtoRequiredItems';
 export * from './activityResponseDtoSellablesItem';

@@ -23,4 +23,8 @@ status?: ActivityControllerFindActivitiesStatus;
  * Get only upcoming activities
  */
 upcoming?: boolean;
+/**
+ * Filter by activity type ID
+ */
+activityTypeId?: string;
 };
