@@ -51,6 +51,11 @@ export class ActivityController {
     description: 'Get only upcoming activities',
     type: Boolean,
   })
+  @ApiQuery({
+    name: 'activityTypeId',
+    required: false,
+    description: 'Filter by activity type ID',
+  })
   @UseGuards(SupabaseAuthGuard)
   @BypassAuth(true)
   async findActivities(
@@ -58,20 +63,15 @@ export class ActivityController {
     @Query('categoryId') categoryId?: string,
     @Query('status') status?: string,
     @Query('upcoming') upcoming?: boolean,
+    @Query('activityTypeId') activityTypeId?: string,
   ): Promise<ActivityListResponseDto> {
-    let result;
-
-    if (upcoming === true) {
-      result = await this.findActivityUseCase.findUpcoming();
-    } else if (organizerId) {
-      result = await this.findActivityUseCase.findByOrganizer(organizerId);
-    } else if (categoryId) {
-      result = await this.findActivityUseCase.findByCategory(categoryId);
-    } else if (status) {
-      result = await this.findActivityUseCase.findByStatus(status);
-    } else {
-      result = await this.findActivityUseCase.findAll();
-    }
+    const result = await this.findActivityUseCase.findWithFilters({
+      organizerId,
+      categoryId,
+      activityTypeId,
+      status,
+      upcoming,
+    });
 
     return ActivitySerializer.toListResponseDto(result.activities);
   }
