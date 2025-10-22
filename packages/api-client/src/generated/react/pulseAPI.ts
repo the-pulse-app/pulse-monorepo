@@ -24,11 +24,15 @@ import type {
   ActivityListResponseDto,
   ActivityOrdersResponseDto,
   ActivityResponseDto,
+  ActivityTypeListResponseDto,
+  ActivityTypeResponseDto,
   AuthUserResponseDto,
   CategoryListResponseDto,
   CategoryResponseDto,
   CreateActivityRequestDto,
   CreateActivityResponseDto,
+  CreateActivityTypeRequestDto,
+  CreateActivityTypeResponseDto,
   CreateCategoryRequestDto,
   CreateCategoryResponseDto,
   CreateOrderRequestDto,
@@ -59,6 +63,8 @@ import type {
   SubscribeToWaitlistDto,
   UpdateActivityRequestDto,
   UpdateActivityResponseDto,
+  UpdateActivityTypeRequestDto,
+  UpdateActivityTypeResponseDto,
   UpdateCategoryRequestDto,
   UpdateCategoryResponseDto,
   UpdateOrderRequestDto,
@@ -1608,6 +1614,390 @@ export function useCategoryControllerFindAllCategories<TData = Awaited<ReturnTyp
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getCategoryControllerFindAllCategoriesQueryOptions(options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Create a new activity type
+ */
+export const activityTypeAdminControllerCreateActivityType = (
+    createActivityTypeRequestDto: CreateActivityTypeRequestDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<CreateActivityTypeResponseDto>(
+      {url: `/activity-types-admin`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createActivityTypeRequestDto, signal
+    },
+      );
+    }
+  
+
+
+export const getActivityTypeAdminControllerCreateActivityTypeMutationOptions = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityTypeAdminControllerCreateActivityType>>, TError,{data: CreateActivityTypeRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof activityTypeAdminControllerCreateActivityType>>, TError,{data: CreateActivityTypeRequestDto}, TContext> => {
+
+const mutationKey = ['activityTypeAdminControllerCreateActivityType'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityTypeAdminControllerCreateActivityType>>, {data: CreateActivityTypeRequestDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  activityTypeAdminControllerCreateActivityType(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActivityTypeAdminControllerCreateActivityTypeMutationResult = NonNullable<Awaited<ReturnType<typeof activityTypeAdminControllerCreateActivityType>>>
+    export type ActivityTypeAdminControllerCreateActivityTypeMutationBody = CreateActivityTypeRequestDto
+    export type ActivityTypeAdminControllerCreateActivityTypeMutationError = null
+
+    /**
+ * @summary Create a new activity type
+ */
+export const useActivityTypeAdminControllerCreateActivityType = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityTypeAdminControllerCreateActivityType>>, TError,{data: CreateActivityTypeRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof activityTypeAdminControllerCreateActivityType>>,
+        TError,
+        {data: CreateActivityTypeRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getActivityTypeAdminControllerCreateActivityTypeMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Get all activity types
+ */
+export const activityTypeAdminControllerFindAllActivityTypes = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ActivityTypeListResponseDto>(
+      {url: `/activity-types-admin`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getActivityTypeAdminControllerFindAllActivityTypesQueryKey = () => {
+    return [`/activity-types-admin`] as const;
+    }
+
+    
+export const getActivityTypeAdminControllerFindAllActivityTypesQueryOptions = <TData = Awaited<ReturnType<typeof activityTypeAdminControllerFindAllActivityTypes>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityTypeAdminControllerFindAllActivityTypes>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getActivityTypeAdminControllerFindAllActivityTypesQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityTypeAdminControllerFindAllActivityTypes>>> = ({ signal }) => activityTypeAdminControllerFindAllActivityTypes(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activityTypeAdminControllerFindAllActivityTypes>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ActivityTypeAdminControllerFindAllActivityTypesQueryResult = NonNullable<Awaited<ReturnType<typeof activityTypeAdminControllerFindAllActivityTypes>>>
+export type ActivityTypeAdminControllerFindAllActivityTypesQueryError = unknown
+
+
+/**
+ * @summary Get all activity types
+ */
+
+export function useActivityTypeAdminControllerFindAllActivityTypes<TData = Awaited<ReturnType<typeof activityTypeAdminControllerFindAllActivityTypes>>, TError = unknown>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityTypeAdminControllerFindAllActivityTypes>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getActivityTypeAdminControllerFindAllActivityTypesQueryOptions(options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Get activity type by ID
+ */
+export const activityTypeAdminControllerFindActivityType = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ActivityTypeResponseDto>(
+      {url: `/activity-types-admin/${id}`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getActivityTypeAdminControllerFindActivityTypeQueryKey = (id?: string,) => {
+    return [`/activity-types-admin/${id}`] as const;
+    }
+
+    
+export const getActivityTypeAdminControllerFindActivityTypeQueryOptions = <TData = Awaited<ReturnType<typeof activityTypeAdminControllerFindActivityType>>, TError = null>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityTypeAdminControllerFindActivityType>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getActivityTypeAdminControllerFindActivityTypeQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityTypeAdminControllerFindActivityType>>> = ({ signal }) => activityTypeAdminControllerFindActivityType(id, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activityTypeAdminControllerFindActivityType>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ActivityTypeAdminControllerFindActivityTypeQueryResult = NonNullable<Awaited<ReturnType<typeof activityTypeAdminControllerFindActivityType>>>
+export type ActivityTypeAdminControllerFindActivityTypeQueryError = null
+
+
+/**
+ * @summary Get activity type by ID
+ */
+
+export function useActivityTypeAdminControllerFindActivityType<TData = Awaited<ReturnType<typeof activityTypeAdminControllerFindActivityType>>, TError = null>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityTypeAdminControllerFindActivityType>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getActivityTypeAdminControllerFindActivityTypeQueryOptions(id,options)
+
+  const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Update activity type
+ */
+export const activityTypeAdminControllerUpdateActivityType = (
+    id: string,
+    updateActivityTypeRequestDto: UpdateActivityTypeRequestDto,
+ ) => {
+      
+      
+      return client<UpdateActivityTypeResponseDto>(
+      {url: `/activity-types-admin/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateActivityTypeRequestDto
+    },
+      );
+    }
+  
+
+
+export const getActivityTypeAdminControllerUpdateActivityTypeMutationOptions = <TError = null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityTypeAdminControllerUpdateActivityType>>, TError,{id: string;data: UpdateActivityTypeRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof activityTypeAdminControllerUpdateActivityType>>, TError,{id: string;data: UpdateActivityTypeRequestDto}, TContext> => {
+
+const mutationKey = ['activityTypeAdminControllerUpdateActivityType'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityTypeAdminControllerUpdateActivityType>>, {id: string;data: UpdateActivityTypeRequestDto}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  activityTypeAdminControllerUpdateActivityType(id,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActivityTypeAdminControllerUpdateActivityTypeMutationResult = NonNullable<Awaited<ReturnType<typeof activityTypeAdminControllerUpdateActivityType>>>
+    export type ActivityTypeAdminControllerUpdateActivityTypeMutationBody = UpdateActivityTypeRequestDto
+    export type ActivityTypeAdminControllerUpdateActivityTypeMutationError = null | null
+
+    /**
+ * @summary Update activity type
+ */
+export const useActivityTypeAdminControllerUpdateActivityType = <TError = null | null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityTypeAdminControllerUpdateActivityType>>, TError,{id: string;data: UpdateActivityTypeRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof activityTypeAdminControllerUpdateActivityType>>,
+        TError,
+        {id: string;data: UpdateActivityTypeRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getActivityTypeAdminControllerUpdateActivityTypeMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Delete activity type
+ */
+export const activityTypeAdminControllerDeleteActivityType = (
+    id: string,
+ ) => {
+      
+      
+      return client<null>(
+      {url: `/activity-types-admin/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+
+
+export const getActivityTypeAdminControllerDeleteActivityTypeMutationOptions = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityTypeAdminControllerDeleteActivityType>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof activityTypeAdminControllerDeleteActivityType>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['activityTypeAdminControllerDeleteActivityType'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityTypeAdminControllerDeleteActivityType>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  activityTypeAdminControllerDeleteActivityType(id,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActivityTypeAdminControllerDeleteActivityTypeMutationResult = NonNullable<Awaited<ReturnType<typeof activityTypeAdminControllerDeleteActivityType>>>
+    
+    export type ActivityTypeAdminControllerDeleteActivityTypeMutationError = null
+
+    /**
+ * @summary Delete activity type
+ */
+export const useActivityTypeAdminControllerDeleteActivityType = <TError = null,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityTypeAdminControllerDeleteActivityType>>, TError,{id: string}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof activityTypeAdminControllerDeleteActivityType>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getActivityTypeAdminControllerDeleteActivityTypeMutationOptions(options);
+
+      return useMutation(mutationOptions );
+    }
+    
+/**
+ * @summary Get all activity types
+ */
+export const activityTypeControllerFindAllActivityTypes = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ActivityTypeListResponseDto>(
+      {url: `/activity-types`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+export const getActivityTypeControllerFindAllActivityTypesQueryKey = () => {
+    return [`/activity-types`] as const;
+    }
+
+    
+export const getActivityTypeControllerFindAllActivityTypesQueryOptions = <TData = Awaited<ReturnType<typeof activityTypeControllerFindAllActivityTypes>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityTypeControllerFindAllActivityTypes>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getActivityTypeControllerFindAllActivityTypesQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityTypeControllerFindAllActivityTypes>>> = ({ signal }) => activityTypeControllerFindAllActivityTypes(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activityTypeControllerFindAllActivityTypes>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ActivityTypeControllerFindAllActivityTypesQueryResult = NonNullable<Awaited<ReturnType<typeof activityTypeControllerFindAllActivityTypes>>>
+export type ActivityTypeControllerFindAllActivityTypesQueryError = unknown
+
+
+/**
+ * @summary Get all activity types
+ */
+
+export function useActivityTypeControllerFindAllActivityTypes<TData = Awaited<ReturnType<typeof activityTypeControllerFindAllActivityTypes>>, TError = unknown>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityTypeControllerFindAllActivityTypes>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getActivityTypeControllerFindAllActivityTypesQueryOptions(options)
 
   const query = useQuery(queryOptions ) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

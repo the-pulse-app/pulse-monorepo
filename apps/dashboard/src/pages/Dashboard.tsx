@@ -3,12 +3,15 @@ import { useNavigate } from '@tanstack/react-router';
 import { useAuth } from '../contexts/AuthContext';
 import {
   useProfileAdminControllerGetMyProfile,
-  useProfileControllerGetMyProfile,
 } from '@pulse/api-client/react';
 import { Button } from '../components/ui/button';
 import { LoadingSpinner } from '../components/ui/loading-spinner';
 import { OnboardingForm } from '../components/onboarding';
-import { Expand } from 'lucide-react';
+import { DashboardHeader } from '../components/dashboard/DashboardHeader';
+import { KPICard } from '../components/dashboard/KPICard';
+import { ExperienceTable } from '../components/dashboard/ExperienceTable';
+import { useDashboardData } from '../hooks/useDashboardData';
+import { Expand, DollarSign, MapPin, Users, Star } from 'lucide-react';
 
 export function Dashboard() {
   const navigate = useNavigate();
@@ -22,6 +25,9 @@ export function Dashboard() {
 
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+
+  // Dashboard data
+  const { kpis, experiences, isLoading: dashboardLoading } = useDashboardData();
 
   useEffect(() => {
     const checkIfMobile = () => {
@@ -62,40 +68,56 @@ export function Dashboard() {
     navigate({ to: '/onboarding' });
   };
 
-  if (loading || profilePending) {
+  const handleCreateExperience = () => {
+    navigate({ to: '/activities' });
+  };
+
+  const handleManageExperience = (experienceId: string) => {
+    navigate({ to: `/activities/${experienceId}` });
+  };
+
+  if (loading || profilePending || dashboardLoading) {
     return <LoadingSpinner fullScreen />;
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <p className="text-muted-foreground">
-          Welcome to your dashboard overview
-        </p>
+      {/* Dashboard Header */}
+      <DashboardHeader onCreateExperience={handleCreateExperience} />
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <KPICard
+          title="Ganancias Totales"
+          value={kpis.totalRevenue.value}
+          subtitle="Total de ingresos"
+          icon={DollarSign}
+        />
+        <KPICard
+          title="Experiencias Activas"
+          value={kpis.activeExperiences.value}
+          subtitle={kpis.activeExperiences.subtitle}
+          icon={MapPin}
+        />
+        <KPICard
+          title="Participantes Totales"
+          value={kpis.totalParticipants.value}
+          subtitle="Participantes registrados"
+          icon={Users}
+        />
+        <KPICard
+          title="Valoración Promedio"
+          value={kpis.averageRating.value}
+          subtitle={kpis.averageRating.subtitle}
+          icon={Star}
+        />
       </div>
 
-      {/* Add dashboard content here */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div className="p-6 border rounded-lg">
-          <h3 className="font-semibold mb-2">Activities</h3>
-          <p className="text-sm text-muted-foreground">
-            Manage your activities and events
-          </p>
-        </div>
-        <div className="p-6 border rounded-lg">
-          <h3 className="font-semibold mb-2">Organizations</h3>
-          <p className="text-sm text-muted-foreground">
-            View and manage organizations
-          </p>
-        </div>
-        <div className="p-6 border rounded-lg">
-          <h3 className="font-semibold mb-2">Profile</h3>
-          <p className="text-sm text-muted-foreground">
-            Update your profile settings
-          </p>
-        </div>
-      </div>
+      {/* Experience Table */}
+      <ExperienceTable
+        experiences={experiences}
+        onManageExperience={handleManageExperience}
+      />
 
       {/* Onboarding Modal for Desktop */}
       {isOnboardingOpen && (

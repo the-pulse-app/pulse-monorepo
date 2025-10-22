@@ -4,6 +4,7 @@ import {
   useActivityAdminControllerCreateActivity,
   useActivityAdminControllerUpdateActivity,
   useCategoryControllerFindAllCategories,
+  useActivityTypeControllerFindAllActivityTypes,
   useUploadsControllerUploadImage,
 } from '@pulse/api-client/react';
 // Status types for API compatibility (matching Prisma enum)
@@ -46,6 +47,7 @@ interface ActivityFormData {
   banner: string; // Changed from 'image' to 'banner' to match schema
   title: string;
   categoryId: string; // Changed from 'category' to 'categoryId' to match schema
+  activityTypeId: string; // Added activity type field
   date: Date; // Added date field to match schema
   startDate: Date;
   endDate: Date;
@@ -89,6 +91,10 @@ export function ActivityForm({
   const { data: categoriesData, isLoading: categoriesLoading } =
     useCategoryControllerFindAllCategories();
 
+  // Get activity types from API
+  const { data: activityTypesData, isLoading: activityTypesLoading } =
+    useActivityTypeControllerFindAllActivityTypes();
+
   const createActivityMutation = useActivityAdminControllerCreateActivity();
   const updateActivityMutation = useActivityAdminControllerUpdateActivity();
   const uploadImageMutation = useUploadsControllerUploadImage();
@@ -119,6 +125,7 @@ export function ActivityForm({
       banner: initialData?.banner || mockBannerUrl,
       title: initialData?.title || '',
       categoryId: initialData?.categoryId || '',
+      activityTypeId: initialData?.activityTypeId || '',
       date: initialData?.date ? new Date(initialData.date) : new Date(),
       startDate: initialData?.startDate
         ? new Date(initialData.startDate)
@@ -292,6 +299,7 @@ export function ActivityForm({
       const activityData = {
         title: data.title,
         categoryId: data.categoryId,
+        activityTypeId: data.activityTypeId,
         date: data.date?.toISOString(),
         startDate: data.startDate?.toISOString(),
         endDate: data.endDate?.toISOString(),
@@ -480,6 +488,45 @@ export function ActivityForm({
             {errors.categoryId && (
               <p className="text-sm text-destructive">
                 {errors.categoryId.message}
+              </p>
+            )}
+          </div>
+
+          {/* Activity Type */}
+          <div className="space-y-2">
+            <Label>Tipo de Actividad</Label>
+            <Controller
+              name="activityTypeId"
+              control={control}
+              rules={{ required: 'El tipo de actividad es requerido' }}
+              render={({ field }) => (
+                <Select
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecciona un tipo de actividad" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {activityTypesLoading ? (
+                      <SelectItem value="loading" disabled>
+                        Cargando tipos de actividad...
+                      </SelectItem>
+                    ) : (
+                      activityTypesData?.activityTypes?.map((activityType) => (
+                        <SelectItem key={activityType.id} value={activityType.id}>
+                          {activityType.name}
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+            {errors.activityTypeId && (
+              <p className="text-sm text-destructive">
+                {errors.activityTypeId.message}
               </p>
             )}
           </div>

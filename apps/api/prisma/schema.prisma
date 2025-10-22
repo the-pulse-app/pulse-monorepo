@@ -61,7 +61,7 @@ model AuthUser {
 
   // Relations
   profiles UserProfile[]
-
+  
   @@map("auth_users_view")
 }
 
@@ -198,6 +198,18 @@ model Category {
   @@map("categories")
 }
 
+model ActivityType {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  activities Activity[]
+
+  @@map("activity_types")
+}
+
 model Location {
   id        String   @id @default(uuid()) @db.Uuid
   name      String?
@@ -217,6 +229,7 @@ model Activity {
   organizerId           String   @map("organizer_id") @db.Uuid
   // organizationId        String   @map("organization_id") @db.Uuid
   categoryId            String   @map("category_id") @db.Uuid
+  activityTypeId        String?  @map("activity_type_id") @db.Uuid
   locationId            String?  @map("location_id") @db.Uuid
   title                 String
   date                  DateTime
@@ -236,9 +249,10 @@ model Activity {
 
   // Relations
   // organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  organizer UserProfile @relation(fields: [organizerId], references: [id], onDelete: Cascade)
-  category  Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  location  Location?   @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  organizer    UserProfile   @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  activityType ActivityType? @relation(fields: [activityTypeId], references: [id], onDelete: SetNull)
+  location     Location?     @relation(fields: [locationId], references: [id], onDelete: SetNull)
   sellables Sellable[]
   orders    Order[]
   orderItems OrderItem[]

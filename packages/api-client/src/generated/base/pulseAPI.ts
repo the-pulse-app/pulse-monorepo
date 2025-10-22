@@ -10,11 +10,15 @@ import type {
   ActivityListResponseDto,
   ActivityOrdersResponseDto,
   ActivityResponseDto,
+  ActivityTypeListResponseDto,
+  ActivityTypeResponseDto,
   AuthUserResponseDto,
   CategoryListResponseDto,
   CategoryResponseDto,
   CreateActivityRequestDto,
   CreateActivityResponseDto,
+  CreateActivityTypeRequestDto,
+  CreateActivityTypeResponseDto,
   CreateCategoryRequestDto,
   CreateCategoryResponseDto,
   CreateOrderRequestDto,
@@ -44,6 +48,8 @@ import type {
   SubscribeToWaitlistDto,
   UpdateActivityRequestDto,
   UpdateActivityResponseDto,
+  UpdateActivityTypeRequestDto,
+  UpdateActivityTypeResponseDto,
   UpdateCategoryRequestDto,
   UpdateCategoryResponseDto,
   UpdateOrderRequestDto,
@@ -371,6 +377,83 @@ const categoryControllerFindAllCategories = (
  ) => {
       return client<CategoryListResponseDto>(
       {url: `/categories`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Create a new activity type
+ */
+const activityTypeAdminControllerCreateActivityType = (
+    createActivityTypeRequestDto: CreateActivityTypeRequestDto,
+ ) => {
+      return client<CreateActivityTypeResponseDto>(
+      {url: `/activity-types-admin`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createActivityTypeRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Get all activity types
+ */
+const activityTypeAdminControllerFindAllActivityTypes = (
+    
+ ) => {
+      return client<ActivityTypeListResponseDto>(
+      {url: `/activity-types-admin`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Get activity type by ID
+ */
+const activityTypeAdminControllerFindActivityType = (
+    id: string,
+ ) => {
+      return client<ActivityTypeResponseDto>(
+      {url: `/activity-types-admin/${id}`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Update activity type
+ */
+const activityTypeAdminControllerUpdateActivityType = (
+    id: string,
+    updateActivityTypeRequestDto: UpdateActivityTypeRequestDto,
+ ) => {
+      return client<UpdateActivityTypeResponseDto>(
+      {url: `/activity-types-admin/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateActivityTypeRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Delete activity type
+ */
+const activityTypeAdminControllerDeleteActivityType = (
+    id: string,
+ ) => {
+      return client<null>(
+      {url: `/activity-types-admin/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+/**
+ * @summary Get all activity types
+ */
+const activityTypeControllerFindAllActivityTypes = (
+    
+ ) => {
+      return client<ActivityTypeListResponseDto>(
+      {url: `/activity-types`, method: 'GET'
     },
       );
     }
@@ -763,7 +846,7 @@ const scheduleAdminControllerDeleteScheduleSlot = (
       );
     }
   
-return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,profileAdminControllerUpdateProfile,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable,orderAdminControllerCreateOrder,orderAdminControllerFindAllOrders,orderAdminControllerFindOrder,orderAdminControllerUpdateOrder,orderAdminControllerDeleteOrder,orderAdminControllerFindOrdersByUserId,orderControllerCreateOrder,orderControllerGetMyOrders,orderControllerGetMyActivities,orderControllerFindOrder,scheduleAdminControllerCreateSchedule,scheduleAdminControllerGetSchedulesByActivityId,scheduleAdminControllerGetScheduleById,scheduleAdminControllerUpdateSchedule,scheduleAdminControllerDeleteSchedule,scheduleAdminControllerUpdateScheduleSlot,scheduleAdminControllerDeleteScheduleSlot}};
+return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,profileAdminControllerUpdateProfile,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityTypeAdminControllerCreateActivityType,activityTypeAdminControllerFindAllActivityTypes,activityTypeAdminControllerFindActivityType,activityTypeAdminControllerUpdateActivityType,activityTypeAdminControllerDeleteActivityType,activityTypeControllerFindAllActivityTypes,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable,orderAdminControllerCreateOrder,orderAdminControllerFindAllOrders,orderAdminControllerFindOrder,orderAdminControllerUpdateOrder,orderAdminControllerDeleteOrder,orderAdminControllerFindOrdersByUserId,orderControllerCreateOrder,orderControllerGetMyOrders,orderControllerGetMyActivities,orderControllerFindOrder,scheduleAdminControllerCreateSchedule,scheduleAdminControllerGetSchedulesByActivityId,scheduleAdminControllerGetScheduleById,scheduleAdminControllerUpdateSchedule,scheduleAdminControllerDeleteSchedule,scheduleAdminControllerUpdateScheduleSlot,scheduleAdminControllerDeleteScheduleSlot}};
 export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
 export type AppControllerSubscribeToWaitlistResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerSubscribeToWaitlist']>>>
 export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
@@ -788,6 +871,12 @@ export type CategoryAdminControllerFindCategoryResult = NonNullable<Awaited<Retu
 export type CategoryAdminControllerUpdateCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryAdminControllerUpdateCategory']>>>
 export type CategoryAdminControllerDeleteCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryAdminControllerDeleteCategory']>>>
 export type CategoryControllerFindAllCategoriesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerFindAllCategories']>>>
+export type ActivityTypeAdminControllerCreateActivityTypeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityTypeAdminControllerCreateActivityType']>>>
+export type ActivityTypeAdminControllerFindAllActivityTypesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityTypeAdminControllerFindAllActivityTypes']>>>
+export type ActivityTypeAdminControllerFindActivityTypeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityTypeAdminControllerFindActivityType']>>>
+export type ActivityTypeAdminControllerUpdateActivityTypeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityTypeAdminControllerUpdateActivityType']>>>
+export type ActivityTypeAdminControllerDeleteActivityTypeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityTypeAdminControllerDeleteActivityType']>>>
+export type ActivityTypeControllerFindAllActivityTypesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityTypeControllerFindAllActivityTypes']>>>
 export type ActivityControllerFindActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivities']>>>
 export type ActivityControllerFindUpcomingActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindUpcomingActivities']>>>
 export type ActivityControllerFindActivitiesByCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivitiesByCategory']>>>

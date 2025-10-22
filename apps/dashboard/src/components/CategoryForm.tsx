@@ -21,7 +21,7 @@ interface CategoryFormData {
   id?: string;
   name: string;
   description?: string;
-  icon?: string;
+  banner?: string;
 }
 
 interface CategoryFormProps {
@@ -67,11 +67,11 @@ export function CategoryForm({
     defaultValues: {
       name: initialData?.name || '',
       description: initialData?.description || '',
-      icon: initialData?.icon || '',
+      banner: initialData?.banner || '',
     },
   });
 
-  const iconValue = watch('icon');
+  const bannerValue = watch('banner');
 
   // Utility functions
   const isBlobUrl = (url: string): boolean => url.startsWith('blob:');
@@ -134,7 +134,7 @@ export function CategoryForm({
   };
 
   const handleImageCrop = (croppedImageUrl: string) => {
-    setValue('icon', croppedImageUrl);
+    setValue('banner', croppedImageUrl);
     setDialogOpen(false);
     if (selectedFile) {
       URL.revokeObjectURL(selectedFile.preview);
@@ -143,7 +143,7 @@ export function CategoryForm({
   };
 
   const removeImage = () => {
-    setValue('icon', '');
+    setValue('banner', '');
   };
 
   const handleFormSubmit = async (data: CategoryFormData) => {
@@ -153,27 +153,27 @@ export function CategoryForm({
       setIsSubmitting(true);
       setUploadError(null);
 
-      let iconUrl = data.icon;
+      let bannerUrl = data.banner;
 
       // Upload image if it's a blob URL or data URL (cropped image)
-      if (data.icon && (isBlobUrl(data.icon) || isDataUrl(data.icon))) {
+      if (data.banner && (isBlobUrl(data.banner) || isDataUrl(data.banner))) {
         try {
           setIsUploading(true);
           let file: File;
 
-          if (isBlobUrl(data.icon)) {
-            file = await blobUrlToFile(data.icon, 'category-icon.jpg');
+          if (isBlobUrl(data.banner)) {
+            file = await blobUrlToFile(data.banner, 'category-banner.jpg');
           } else {
-            file = dataUrlToFile(data.icon, 'category-icon.jpg');
+            file = dataUrlToFile(data.banner, 'category-banner.jpg');
           }
 
           const uploadResult = await uploadImageMutation.mutateAsync({
             data: { file },
           });
-          iconUrl = uploadResult.publicUrl || '';
+          bannerUrl = uploadResult.publicUrl || '';
 
           // Update the form field with the uploaded URL to avoid re-uploading
-          setValue('icon', iconUrl);
+          setValue('banner', bannerUrl);
         } catch (uploadErr) {
           const errorMessage = 'Error al subir la imagen';
           setUploadError(errorMessage);
@@ -183,10 +183,11 @@ export function CategoryForm({
         }
       }
 
+      // Note: description is stored locally but not sent to API
+      // as the current API doesn't support description field
       const categoryData = {
         name: data.name,
-        description: data.description,
-        banner: iconUrl,
+        banner: bannerUrl,
       };
 
       if (initialData?.id) {
@@ -258,15 +259,15 @@ export function CategoryForm({
             )}
           </div>
 
-          {/* Icon Upload */}
+          {/* Banner Upload */}
           <div className="space-y-2">
-            <Label htmlFor="icon">Icono de la Categoría</Label>
-            {iconValue ? (
+            <Label htmlFor="banner">Banner de la Categoría</Label>
+            {bannerValue ? (
               <div className="relative">
                 <img
-                  src={iconValue}
+                  src={bannerValue}
                   alt="Preview"
-                  className="w-24 h-24 object-cover rounded-lg"
+                  className="w-full h-32 object-cover rounded-lg"
                 />
                 <Button
                   type="button"
@@ -285,10 +286,10 @@ export function CategoryForm({
                   <Upload className="mx-auto h-12 w-12 text-muted-foreground/50" />
                   <div className="mt-4">
                     <Label
-                      htmlFor="icon-upload"
+                      htmlFor="banner-upload"
                       className="cursor-pointer text-primary hover:text-primary/80"
                     >
-                      Haz clic para subir un icono
+                      Haz clic para subir un banner
                     </Label>
                     <p className="text-sm text-muted-foreground mt-1">
                       PNG, JPG, GIF hasta 2MB
@@ -301,7 +302,7 @@ export function CategoryForm({
               </div>
             )}
             <Input
-              id="icon-upload"
+              id="banner-upload"
               type="file"
               accept="image/*"
               onChange={handleImageUpload}
