@@ -5,7 +5,7 @@ interface HeroSectionProps {
 export function HeroSection({ onCtaClick }: HeroSectionProps) {
   return (
     <div className="mb-8 lg:mb-12">
-      <div className="min-h-[94vh] md:min-h-screen text-white relative overflow-hidden">
+      <div className="min-h-[98vh] md:min-h-screen text-white relative overflow-hidden">
         {/* Navigation */}
         <nav className="relative z-10 flex items-center justify-between px-6 py-16 max-w-7xl mx-auto ">
           {/* Logo */}
@@ -81,11 +81,16 @@ export function HeroSection({ onCtaClick }: HeroSectionProps) {
         <div className="relative z-10 flex flex-col items-center justify-between px-6 max-w-7xl mx-auto mt-8">
           {/* Left Side - Text Content */}
           <div className="w-full text-center mt-20">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-8 uppercase font-futura">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6 uppercase font-futura">
               <div className="text-white">DESCUBRÍ TU</div>
               <div className="text-white">PRÓXIMA</div>
               <div className="text-[#CDDC2A]">AVENTURA</div>
             </h1>
+
+            <p className="text-white text-base sm:text-lg lg:text-xl mb-8 max-w-3xl mx-auto px-4">
+              Explorá carreras, experiencias y desafíos cerca de vos. Reservá en
+              segundos, sin complicaciones, con gente que vibra igual.
+            </p>
 
             <button
               onClick={() => onCtaClick('Lista de Espera')}

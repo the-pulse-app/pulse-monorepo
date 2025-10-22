@@ -73,11 +73,11 @@ export function MissionSection({ onCtaClick }: MissionSectionProps) {
   return (
     <div className="text-white relative">
       {/* Bottom decorative image - outside hero section to overlap with next section */}
-      <div className="absolute pointer-events-none z-10 w-full -top-[350px] lg:-top-[800px]">
+      <div className="absolute pointer-events-none z-2 w-full -top-[100px] lg:-top-[800px]">
         <img
           src="/text1.png"
           alt="Decorative text"
-          className="w-full h-auto mx-auto opacity-60 lg:opacity-30"
+          className="w-full h-auto mx-auto opacity-50 lg:opacity-30"
         />
       </div>
       {/* Section content without background */}
