@@ -7,14 +7,13 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface ActivityTypeFormData {
   id?: string;
   name: string;
-  description?: string;
 }
 
 interface ActivityTypeFormProps {
@@ -31,8 +30,35 @@ export function ActivityTypeForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const createActivityTypeMutation = useActivityTypeAdminControllerCreateActivityType();
-  const updateActivityTypeMutation = useActivityTypeAdminControllerUpdateActivityType();
+  const createActivityTypeMutation = useActivityTypeAdminControllerCreateActivityType({
+    mutation: {
+      onSuccess: () => {
+        toast.success('Tipo de actividad creado exitosamente', {
+          description: 'El tipo de actividad ha sido añadido al sistema.',
+        });
+      },
+      onError: (error) => {
+        toast.error('Error al crear el tipo de actividad', {
+          description: 'Ha ocurrido un error al crear el tipo de actividad. Inténtalo de nuevo.',
+        });
+      },
+    },
+  });
+
+  const updateActivityTypeMutation = useActivityTypeAdminControllerUpdateActivityType({
+    mutation: {
+      onSuccess: () => {
+        toast.success('Tipo de actividad actualizado exitosamente', {
+          description: 'Los cambios han sido guardados.',
+        });
+      },
+      onError: (error) => {
+        toast.error('Error al actualizar el tipo de actividad', {
+          description: 'Ha ocurrido un error al actualizar el tipo de actividad. Inténtalo de nuevo.',
+        });
+      },
+    },
+  });
 
   const {
     register,
@@ -41,7 +67,6 @@ export function ActivityTypeForm({
   } = useForm<ActivityTypeFormData>({
     defaultValues: {
       name: initialData?.name || '',
-      description: initialData?.description || '',
     },
   });
 
@@ -69,7 +94,8 @@ export function ActivityTypeForm({
       }
       await onSubmit();
     } catch (error) {
-      setSubmitError('Error al procesar el formulario');
+      // Error handling is done by the mutation hooks with toasts
+      console.error('Form submission error:', error);
     } finally {
       setIsSubmitting(false);
     }
@@ -105,22 +131,6 @@ export function ActivityTypeForm({
             )}
           </div>
 
-          {/* Description */}
-          <div className="space-y-2">
-            <Label htmlFor="description">Descripción</Label>
-            <Textarea
-              id="description"
-              {...register('description')}
-              placeholder="Describe el tipo de actividad..."
-              rows={3}
-              disabled={isSubmitting}
-            />
-            {errors.description && (
-              <p className="text-sm text-destructive">
-                {errors.description.message}
-              </p>
-            )}
-          </div>
 
 
           {/* Form Actions */}

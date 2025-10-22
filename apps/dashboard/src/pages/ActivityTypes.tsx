@@ -18,7 +18,6 @@ import {
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -31,6 +30,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal } from 'lucide-react';
+import { toast } from 'sonner';
 
 import {
   useActivityTypeControllerFindAllActivityTypes,
@@ -53,8 +53,20 @@ export function ActivityTypes() {
     refetch: refetchActivityTypes,
   } = useActivityTypeControllerFindAllActivityTypes();
 
-  const deleteActivityTypeMutation =
-    useActivityTypeAdminControllerDeleteActivityType();
+  const deleteActivityTypeMutation = useActivityTypeAdminControllerDeleteActivityType({
+    mutation: {
+      onSuccess: () => {
+        toast.success('Tipo de actividad eliminado', {
+          description: 'El tipo de actividad ha sido eliminado exitosamente.',
+        });
+      },
+      onError: (error) => {
+        toast.error('Error al eliminar el tipo de actividad', {
+          description: 'Ha ocurrido un error al eliminar el tipo de actividad. Inténtalo de nuevo.',
+        });
+      },
+    },
+  });
 
   useEffect(() => {
     const checkIfMobile = () => {
@@ -67,12 +79,20 @@ export function ActivityTypes() {
     return () => window.removeEventListener('resize', checkIfMobile);
   }, []);
 
+  // Handle loading errors with toast
+  useEffect(() => {
+    if (activityTypesError) {
+      toast.error('Error al cargar los tipos de actividad', {
+        description: 'Ha ocurrido un error al cargar los tipos de actividad. Verifica tu conexión.',
+      });
+    }
+  }, [activityTypesError]);
+
   // Map API data to UI format
   const mappedActivityTypes =
     activityTypesData?.activityTypes?.map((activityType: any) => ({
       id: activityType.id,
       name: activityType.name,
-      description: 'Tipo de actividad',
     })) || [];
 
   // Filter activity types based on search term
@@ -116,22 +136,12 @@ export function ActivityTypes() {
         await deleteActivityTypeMutation.mutateAsync({ id: activityTypeId });
         await refetchActivityTypes();
       } catch (error) {
-        alert('Error al eliminar el tipo de actividad');
+        // Error handling is done by the mutation hook with toast
+        console.error('Delete error:', error);
       }
     }
   };
 
-  // Show error state
-  if (activityTypesError) {
-    return (
-      <div className="text-center p-8">
-        <p className="text-red-500">Error al cargar los tipos de actividad</p>
-        <Button onClick={() => refetchActivityTypes()} className="mt-4">
-          Reintentar
-        </Button>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6 p-4">
@@ -254,9 +264,6 @@ export function ActivityTypes() {
                       <CardTitle className="text-lg">
                         {activityType.name}
                       </CardTitle>
-                      <CardDescription className="text-sm mt-1">
-                        {activityType.description}
-                      </CardDescription>
                     </div>
                   </div>
                   <DropdownMenu>

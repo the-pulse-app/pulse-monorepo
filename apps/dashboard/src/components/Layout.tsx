@@ -33,6 +33,7 @@ import {
 import { Button } from './ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Logo } from './Logo';
+import { Toaster } from './ui/sonner';
 
 const navigation = [
   {
@@ -206,6 +207,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </header>
         <div className="flex flex-1 flex-col gap-4 p-4">{children}</div>
       </SidebarInset>
+      <Toaster />
     </SidebarProvider>
   );
 }
