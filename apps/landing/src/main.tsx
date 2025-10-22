@@ -24,10 +24,10 @@ const App = lazy(() => import('./App'));
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <Suspense fallback={<div>Loading...</div>}>
-        <App />
-      </Suspense>
-    </QueryClientProvider>
+    {/* <QueryClientProvider client={queryClient}> */}
+    <Suspense fallback={<div>Loading...</div>}>
+      <App />
+    </Suspense>
+    {/* </QueryClientProvider> */}
   </StrictMode>,
 );
