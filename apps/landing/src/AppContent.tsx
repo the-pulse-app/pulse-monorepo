@@ -41,8 +41,8 @@ function AppContent() {
         onClose={closeModal}
         title={modalTitle}
         onSubmit={handleWaitlistSubmit}
-        isLoading={mutate.isPending}
-        error={mutate.error ? String(mutate.error) : undefined}
+        // isLoading={mutate.isPending}
+        // error={mutate.error ? String(mutate.error) : undefined}
       />
     </div>
   );
