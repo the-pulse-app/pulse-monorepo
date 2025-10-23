@@ -88,8 +88,9 @@ export function HeroSection({ onCtaClick }: HeroSectionProps) {
             </h1>
 
             <p className="text-white text-base sm:text-lg lg:text-xl mb-8 max-w-3xl mx-auto px-4">
-              Explorá carreras, experiencias y desafíos cerca de vos. Reservá en
-              segundos, sin complicaciones, con gente que vibra igual.
+              Descubrí carreras, viajes y experiencias cerca tuyo. Reserva en
+              segundos, sin complicaciones. Y conecta con una comunidad
+              increíble.
             </p>
 
             <button
@@ -107,6 +108,14 @@ export function HeroSection({ onCtaClick }: HeroSectionProps) {
             src="/hero-running-blur.png"
             alt="Background decorative text"
             className="w-full h-full object-cover opacity-20"
+          />
+          {/* Gradient overlay for smooth transition */}
+          <div
+            className="absolute inset-0 w-full h-full"
+            style={{
+              background:
+                'linear-gradient(to bottom, transparent 0%, transparent 80%, rgba(0, 0, 0, 1) 100%)',
+            }}
           />
         </div>
       </div>

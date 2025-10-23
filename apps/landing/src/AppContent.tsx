@@ -33,7 +33,7 @@ function AppContent() {
         <MissionSection onCtaClick={openModal} />
         <BenefitsSection />
         <CategoriesSection />
-        <TrustUsSection />
+        {/* <TrustUsSection /> */}
         <CommunitySection onCtaClick={openModal} />
       </div>
 
