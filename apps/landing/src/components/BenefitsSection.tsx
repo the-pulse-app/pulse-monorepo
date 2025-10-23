@@ -52,12 +52,12 @@ export function BenefitsSection() {
             title="TICKET DIGITAL"
             description="Tickets transferibles, recordatorios automáticos y toda la info que necesitas en tu celular."
           />
-
+          {/* 
           <BenefitItem
             iconSrc="/icons/card.png"
             title="PRECIOS JUSTOS"
             description="Ofrecemos experiencias a distintos precios, sin comisiones abusivas y con valor real para partners y usuarios."
-          />
+          /> */}
         </div>
       </div>
     </div>
