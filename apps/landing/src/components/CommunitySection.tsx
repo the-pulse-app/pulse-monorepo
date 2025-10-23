@@ -6,7 +6,7 @@ export function CommunitySection({ onCtaClick }: CommunitySectionProps) {
   return (
     <div className="text-white relative overflow-hidden">
       {/* Background Image - Mobile only */}
-      <div className="absolute inset-0 md:hidden">
+      <div className="absolute inset-0 sm:hidden">
         <img
           src="/community.png"
           alt="Running community with motion blur"
@@ -21,12 +21,12 @@ export function CommunitySection({ onCtaClick }: CommunitySectionProps) {
             );
           }}
         />
-        <div className="absolute inset-0 bg-black/40"></div>
+        <div className="absolute inset-0 bg-black/50"></div>
       </div>
 
-      <div className="flex flex-col sm:flex-row max-w-7xl relative z-10 ">
+      <div className="flex flex-col sm:flex-row relative z-10">
         {/* Left Side - Community Image - Tablet/Desktop only */}
-        <div className="hidden sm:block w-full sm:w-1/2 h-64 lg:h-2/3 relative order-2 sm:order-1">
+        <div className="hidden sm:block w-full sm:w-1/2 relative order-2 sm:order-1">
           <img
             src="/community.png"
             alt="Running community with motion blur"
@@ -46,41 +46,43 @@ export function CommunitySection({ onCtaClick }: CommunitySectionProps) {
         </div>
 
         {/* Right Side - Text Content */}
-        <div className="w-full sm:flex-1 px-4 lg:px-12 py-8 lg:py-20 text-left order-1 sm:order-2 h-screen sm:h-auto flex sm:block items-center sm:items-start justify-center sm:justify-start">
-          <div className="max-w-xl mx-auto lg:mx-0">
-            <h2
-              className="text-5xl font-bold leading-tight mb-8"
-              style={{
-                fontFamily: "'Montserrat', 'Futura PT', sans-serif",
-                // fontSize: 'clamp(24px, 6vw, 40px)',
-                lineHeight: 'clamp(28px, 7vw, 36px)',
-              }}
-            >
-              <div className="flex items-center mb-2">
-                <span className="text-white">THE </span>
+        <div className="w-full sm:w-1/2 px-8 lg:px-16 py-12 lg:py-20 text-left order-1 sm:order-2 min-h-screen sm:min-h-[600px] flex items-center sm:bg-black">
+          <div className="max-w-2xl mx-auto lg:mx-0">
+            <div className="mb-10">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-white text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight">
+                  THE
+                </span>
                 <img
-                  src="/pulse-dot.png"
-                  alt="Pulse dot"
-                  className="w-8 h-8 mx-3"
+                  src="/logo2.png"
+                  alt="Pulse logo"
+                  className="h-12 md:h-16 lg:h-16 w-auto"
                 />
               </div>
-              <div className="text-[#CDDC2A] mb-2">PULSE</div>
-              <div className="text-white">COMMUNITY</div>
-            </h2>
+              <div className="text-white text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight">
+                COMMUNITY
+              </div>
+            </div>
 
-            <p
-              className="text-3xl text-white mb-12 leading-relaxed"
-              style={{
-                fontFamily: "'Inter', sans-serif",
-                fontSize: 'clamp(18px, 4vw, 36px)',
-                lineHeight: 'clamp(22px, 5vw, 44px)',
-                fontWeight: '700',
-              }}
-            >
-              Se parte de nuestra comunidad,
-              <br />
-              se parte del cambio.
+            <p className="text-base md:text-xl text-white mb-12 leading-tight">
+              Se parte de nuestra comunidad, se parte del cambio.
             </p>
+
+            {/* Statistics */}
+            <div className="flex gap-12 md:gap-20 mb-12">
+              <div>
+                <p className="text-gray-400 text-lg mb-2">Empresas</p>
+                <p className="text-[#CDDC2A] text-6xl md:text-7xl font-bold">
+                  +30
+                </p>
+              </div>
+              <div>
+                <p className="text-gray-400 text-lg mb-2">Embajadores</p>
+                <p className="text-[#CDDC2A] text-6xl md:text-7xl font-bold">
+                  +10
+                </p>
+              </div>
+            </div>
 
             <button
               onClick={() => onCtaClick('Lista de Espera')}
