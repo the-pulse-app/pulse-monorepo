@@ -17,5 +17,6 @@ export default defineConfig({
   target: 'es2022',
   outDir: 'dist',
   splitting: false,
-  minify: false
+  minify: false,
+  external: ['@tanstack/react-query']
 })
