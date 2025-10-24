@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import {
+  ActivityFilters,
   ActivityRepositoryInterface,
   ActivityWithRelations,
 } from '@/activity/domain/interfaces/activity.repository-interface';
@@ -212,5 +213,72 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     });
 
     return activities;
+  }
+
+  findByActivityType(activityTypeId: string): Promise<ActivityWithRelations[]> {
+    return this.prisma.activity.findMany({
+      where: { activityTypeId },
+      include: {
+        organizer: true,
+        category: true,
+        activityType: true,
+        location: true,
+        sellables: true,
+        schedules: {
+          include: {
+            scheduleSlots: {
+              take: 1,
+            },
+          },
+        },
+      },
+      orderBy: { startDate: 'asc' },
+    });
+  }
+
+  async findWithFilters(
+    filters: ActivityFilters,
+  ): Promise<ActivityWithRelations[]> {
+    const where: any = {};
+
+    if (filters.organizerId) {
+      where.organizerId = filters.organizerId;
+    }
+
+    if (filters.categoryId) {
+      where.categoryId = filters.categoryId;
+    }
+
+    if (filters.activityTypeId) {
+      where.activityTypeId = filters.activityTypeId;
+    }
+
+    if (filters.status) {
+      where.status = filters.status;
+    }
+
+    if (filters.upcoming) {
+      where.startDate = {
+        gte: new Date(),
+      };
+    }
+
+    return this.prisma.activity.findMany({
+      where,
+      include: {
+        organizer: true,
+        category: true,
+        location: true,
+        sellables: true,
+        schedules: {
+          include: {
+            scheduleSlots: {
+              take: 1,
+            },
+          },
+        },
+      },
+      orderBy: { startDate: 'asc' },
+    });
   }
 }

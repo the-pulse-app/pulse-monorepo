@@ -1,5 +1,13 @@
 import { Prisma } from '@prisma/client';
 
+export interface ActivityFilters {
+  organizerId?: string;
+  categoryId?: string;
+  activityTypeId?: string;
+  status?: string;
+  upcoming?: boolean;
+}
+
 export type ActivityWithRelations = Prisma.ActivityGetPayload<{
   include: {
     organizer: true;
@@ -36,5 +44,11 @@ export abstract class ActivityRepositoryInterface {
   ): Promise<ActivityWithRelations[]>;
   abstract findUpcoming(
     highlighted?: boolean,
+  ): Promise<ActivityWithRelations[]>;
+  abstract findByActivityType(
+    activityTypeId: string,
+  ): Promise<ActivityWithRelations[]>;
+  abstract findWithFilters(
+    filters: ActivityFilters,
   ): Promise<ActivityWithRelations[]>;
 }

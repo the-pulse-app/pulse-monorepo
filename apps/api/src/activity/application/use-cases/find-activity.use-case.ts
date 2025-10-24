@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
+import {
+  ActivityFilters,
+  ActivityRepositoryInterface,
+} from '@/activity/domain/interfaces/activity.repository-interface';
 import {
   FindActivityResponse,
   FindActivitiesResponse,
@@ -50,6 +53,21 @@ export class FindActivityUseCase {
 
   async findUpcoming(highlighted?: boolean): Promise<FindActivitiesResponse> {
     const activities = await this.activityRepository.findUpcoming(highlighted);
+    return { activities };
+  }
+
+  async findByActivityType(
+    activityTypeId: string,
+  ): Promise<FindActivitiesResponse> {
+    const activities =
+      await this.activityRepository.findByActivityType(activityTypeId);
+    return { activities };
+  }
+
+  async findWithFilters(
+    filters: ActivityFilters,
+  ): Promise<FindActivitiesResponse> {
+    const activities = await this.activityRepository.findWithFilters(filters);
     return { activities };
   }
 }
