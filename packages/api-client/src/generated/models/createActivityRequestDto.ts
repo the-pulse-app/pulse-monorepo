@@ -12,6 +12,8 @@ export interface CreateActivityRequestDto {
   organizerId: string;
   /** Category ID */
   categoryId: string;
+  /** Activity Type ID */
+  activityTypeId?: string;
   /** Activity title */
   title: string;
   /** Activity date */
@@ -22,6 +24,8 @@ export interface CreateActivityRequestDto {
   banner?: string;
   /** Activity location */
   location?: LocationDto;
+  /** Location name for display in the app */
+  locationName?: string;
   /** Activity start date and time */
   startDate: string;
   /** Activity end date and time */

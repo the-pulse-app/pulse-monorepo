@@ -1,27 +1,113 @@
-import React from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import {
-  activityControllerFindUpcomingActivities,
-  getActivityControllerFindUpcomingActivitiesQueryKey,
+  activityControllerFindActivities,
+  getActivityControllerFindActivitiesQueryKey,
 } from '@pulse/api-client/react';
 import { colors, spacing } from '../../design-system';
 import ActivityCard from '../../components/cards/ActivityCard';
 import { ActivityCardSkeleton } from '../../components/cards';
+import SearchBar from '../../components/ui/SearchBar';
+import FilterChipsContainer from '../../components/ui/FilterChipsContainer';
+import CategoryFilter from '../../components/filters/CategoryFilter';
+import ActivityTypeFilter from '../../components/filters/ActivityTypeFilter';
+import SortFilter from '../../components/filters/SortFilter';
+
+type SortOption = 'upcoming';
+
+interface FilterState {
+  searchTerm: string;
+  selectedCategories: string[];
+  selectedActivityTypes: string[];
+  sortOrder: SortOption;
+}
 
 export default function Explore() {
   const router = useRouter();
 
+  // Consolidated filter state
+  const [filters, setFilters] = useState<FilterState>({
+    searchTerm: '',
+    selectedCategories: [],
+    selectedActivityTypes: [],
+    sortOrder: 'upcoming',
+  });
+
+  // Build query parameters
+  const queryParams = useMemo(() => {
+    const params: any = {};
+
+    if (filters.selectedCategories.length > 0) {
+      // For now, use the first selected category (API supports single categoryId)
+      params.categoryId = filters.selectedCategories[0];
+    }
+
+    if (filters.selectedActivityTypes.length > 0) {
+      // For now, use the first selected activity type (API supports single activityTypeId)
+      params.activityTypeId = filters.selectedActivityTypes[0];
+    }
+
+    if (filters.sortOrder === 'upcoming') {
+      params.upcoming = true;
+    }
+
+    return params;
+  }, [filters.selectedCategories, filters.selectedActivityTypes, filters.sortOrder]);
+
   const {
-    data: upcomingActivitiesData,
-    isPending: upcomingLoading,
+    data: activitiesData,
+    isPending: activitiesLoading,
     refetch,
     isRefetching,
   } = useQuery({
-    queryKey: getActivityControllerFindUpcomingActivitiesQueryKey(),
-    queryFn: () => activityControllerFindUpcomingActivities(),
+    queryKey: getActivityControllerFindActivitiesQueryKey(queryParams),
+    queryFn: () => activityControllerFindActivities(queryParams),
   });
+
+  // Consolidated filter handler
+  const updateFilters = useCallback((updates: Partial<FilterState>) => {
+    setFilters((prev) => ({ ...prev, ...updates }));
+  }, []);
+
+  // Debounced search
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchTerm(filters.searchTerm);
+    }, 300);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [filters.searchTerm]);
+
+  // Client-side filtering for search term and activity types
+  const filteredActivities = useMemo(() => {
+    let activities = activitiesData?.activities || [];
+
+    // Filter by search term
+    if (debouncedSearchTerm.trim()) {
+      const searchLower = debouncedSearchTerm.toLowerCase();
+      activities = activities.filter(
+        (activity) =>
+          activity.title?.toLowerCase().includes(searchLower) ||
+          (activity.description &&
+            typeof activity.description === 'object' &&
+            'toString' in activity.description &&
+            activity.description
+              .toString()
+              .toLowerCase()
+              .includes(searchLower)),
+      );
+    }
+
+    // Note: Activity type filtering is now handled server-side via API
+
+    return activities;
+  }, [activitiesData?.activities, debouncedSearchTerm]);
 
   const handleActivityPress = (activityId: string) => {
     router.push(`/activity/${activityId}`);
@@ -36,8 +122,39 @@ export default function Explore() {
         <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} />
       }
     >
+      {/* Search Bar */}
+      <View style={styles.searchContainer}>
+        <SearchBar
+          value={filters.searchTerm}
+          onChangeText={(searchTerm) => updateFilters({ searchTerm })}
+          placeholder="Busca tu proxima aventura"
+        />
+      </View>
+
+      {/* Filter Chips */}
+      <FilterChipsContainer>
+        <SortFilter
+          selectedSort={filters.sortOrder}
+          onSortChange={(sortOrder) => updateFilters({ sortOrder })}
+        />
+        <CategoryFilter
+          selectedCategories={filters.selectedCategories}
+          onCategoriesChange={(selectedCategories) =>
+            updateFilters({ selectedCategories })
+          }
+        />
+        <ActivityTypeFilter
+          selectedActivityTypes={filters.selectedActivityTypes}
+          onActivityTypesChange={(selectedActivityTypes) =>
+            updateFilters({ selectedActivityTypes })
+          }
+        />
+        {/* <MapFilter showMap={showMap} onMapToggle={handleMapToggle} /> */}
+      </FilterChipsContainer>
+
+      {/* Activities List */}
       <View style={styles.activitiesContainer}>
-        {upcomingLoading ? (
+        {activitiesLoading ? (
           <>
             <ActivityCardSkeleton />
             <ActivityCardSkeleton />
@@ -46,12 +163,28 @@ export default function Explore() {
             <ActivityCardSkeleton />
           </>
         ) : (
-          upcomingActivitiesData?.activities?.map((activity) => (
+          filteredActivities?.map((activity) => (
             <ActivityCard
               key={activity.id}
               activity={{
-                ...activity,
+                id: activity.id,
+                title: activity.title,
+                banner:
+                  typeof activity.banner === 'string' ? activity.banner : '',
                 date: activity.startDate,
+                timeLeft: '', // TODO: Calculate time left
+                location: activity.location || {
+                  address: '',
+                  latitude: 0,
+                  longitude: 0,
+                },
+                price: undefined, // Not available in ActivityResponseDto
+                duration:
+                  typeof activity.duration === 'string'
+                    ? activity.duration
+                    : undefined,
+                distance: undefined, // Not available in ActivityResponseDto
+                offer: undefined, // Not available in ActivityResponseDto
               }}
               onPress={() => handleActivityPress(activity.id.toString())}
             />
@@ -66,10 +199,14 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
     backgroundColor: colors.neutral[1000],
-    paddingTop: spacing[14],
+    paddingTop: spacing[16],
   },
   scrollContent: {
     flexGrow: 1,
+  },
+  searchContainer: {
+    paddingHorizontal: spacing[6],
+    alignItems: 'center',
   },
   header: {
     paddingHorizontal: 20,
