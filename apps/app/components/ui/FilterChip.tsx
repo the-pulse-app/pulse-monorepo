@@ -18,7 +18,6 @@ export default function FilterChip({
   disabled = false,
 }: FilterChipProps) {
   const theme = useTheme();
-  console.log('🚀 ~ FilterChip ~ theme:', theme);
 
   const getChipColors = () => {
     if (disabled) {
