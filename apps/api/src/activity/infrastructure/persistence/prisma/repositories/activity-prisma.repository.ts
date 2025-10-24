@@ -3,10 +3,10 @@ import { PrismaService } from '@/prisma/prisma.service';
 import {
   ActivityRepositoryInterface,
   ActivityWithRelations,
+  ActivityFilters,
 } from '@/activity/domain/interfaces/activity.repository-interface';
 import { ActivityStatus, Prisma } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
-import { ActivityFilters } from '@/activity/application/use-cases/find-activity.use-case';
 
 @Injectable()
 export class ActivityPrismaRepository implements ActivityRepositoryInterface {

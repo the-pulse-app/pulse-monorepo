@@ -1,5 +1,12 @@
 import { Prisma } from '@prisma/client';
-import { ActivityFilters } from '@/activity/application/use-cases/find-activity.use-case';
+
+export interface ActivityFilters {
+  organizerId?: string;
+  categoryId?: string;
+  activityTypeId?: string;
+  status?: string;
+  upcoming?: boolean;
+}
 
 export type ActivityWithRelations = Prisma.ActivityGetPayload<{
   include: {

@@ -1,17 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
+import {
+  ActivityRepositoryInterface,
+  ActivityFilters,
+} from '@/activity/domain/interfaces/activity.repository-interface';
 import {
   FindActivityResponse,
   FindActivitiesResponse,
 } from '@/activity/application/types/activity.types';
-
-export interface ActivityFilters {
-  organizerId?: string;
-  categoryId?: string;
-  activityTypeId?: string;
-  status?: string;
-  upcoming?: boolean;
-}
 
 @Injectable()
 export class FindActivityUseCase {
