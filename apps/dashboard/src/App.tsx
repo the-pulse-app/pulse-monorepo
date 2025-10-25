@@ -15,16 +15,17 @@ import { AuthProvider } from './contexts/AuthContext';
 //     )
 //   : () => null;
 
-// Create a client
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      retry: false,
-    },
-  },
-});
-console.log('🚀 ~ queryClient:', queryClient);
+// // Create a client
+// const queryClient = new QueryClient({
+//   defaultOptions: {
+//     queries: {
+//       staleTime: 1000 * 60 * 5, // 5 minutes
+//       retry: false,
+//     },
+//   },
+// });
+// Create a client w/o params
+const queryClient = new QueryClient();
 
 // Create a new router instance
 const router = createRouter({ routeTree });
@@ -39,14 +40,9 @@ declare module '@tanstack/react-router' {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
+      {/* <AuthProvider>
         <RouterProvider router={router} />
-        {/* {import.meta.env.DEV && (
-          <Suspense fallback={null}>
-            <ReactQueryDevtools initialIsOpen={false} />
-          </Suspense>
-        )} */}
-      </AuthProvider>
+      </AuthProvider> */}
     </QueryClientProvider>
   );
 }
