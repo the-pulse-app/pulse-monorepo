@@ -40,7 +40,10 @@ declare module '@tanstack/react-router' {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>{/* <RouterProvider router={router} /> */}</AuthProvider>
+      <AuthProvider>
+        {/* <RouterProvider router={router} /> */}
+        <div>Hello World</div>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
