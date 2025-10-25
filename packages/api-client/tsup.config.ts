@@ -1,22 +1,20 @@
-import { defineConfig } from 'tsup'
+import { defineConfig } from 'tsup';
 
 export default defineConfig({
   entry: {
-    'index': 'src/index.ts',
-    'react': 'src/react/index.ts'
+    index: 'src/index.ts',
+    react: 'src/react/index.ts',
   },
   format: ['esm'],
   dts: {
     compilerOptions: {
       moduleResolution: 'bundler',
-      module: 'ESNext'
-    }
+      module: 'ESNext',
+    },
   },
   clean: true,
   sourcemap: true,
   target: 'es2022',
   outDir: 'dist',
   splitting: false,
-  minify: false,
-  external: ['@tanstack/react-query']
-})
+});
