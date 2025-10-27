@@ -31,6 +31,8 @@ function App() {
       }),
   );
 
+  console.log('🚀 ~ App ~ queryClient:', queryClient);
+
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
