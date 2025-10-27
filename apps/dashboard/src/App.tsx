@@ -41,8 +41,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        {/* <RouterProvider router={router} /> */}
-        <div>Hello World</div>
+        <RouterProvider router={router} />
       </AuthProvider>
     </QueryClientProvider>
   );
