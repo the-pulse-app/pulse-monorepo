@@ -26,6 +26,7 @@ import { AuthProvider } from './contexts/AuthContext';
 // });
 // Create a client w/o params
 const queryClient = new QueryClient();
+console.log('🚀 ~ queryClient:', queryClient);
 
 // Create a new router instance
 const router = createRouter({ routeTree });

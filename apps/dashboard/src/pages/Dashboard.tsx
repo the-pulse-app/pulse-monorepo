@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useAuth } from '../contexts/AuthContext';
-// import {
-//   useProfileAdminControllerGetMyProfile,
-// } from '@pulse/api-client/react';
+import { useProfileAdminControllerGetMyProfile } from '@pulse/api-client/react';
 import { Button } from '../components/ui/button';
 import { LoadingSpinner } from '../components/ui/loading-spinner';
 import { OnboardingForm } from '../components/onboarding';
@@ -12,17 +10,12 @@ import { Expand } from 'lucide-react';
 export function Dashboard() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
-  // const {
-  //   data: profileData,
-  //   isPending: profilePending,
-  //   refetch: refetchProfile,
-  //   error: profileError,
-  // } = useProfileAdminControllerGetMyProfile();
-
-  const profileData = null;
-  const profilePending = false;
-  const profileError = null;
-  const refetchProfile = () => Promise.resolve();
+  const {
+    data: profileData,
+    isPending: profilePending,
+    refetch: refetchProfile,
+    error: profileError,
+  } = useProfileAdminControllerGetMyProfile();
 
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);

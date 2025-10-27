@@ -17,6 +17,8 @@ export function initApi(options: {
   globalConfig = options;
   http.defaults.baseURL = options.baseURL;
 
+  console.log('🚀 ~ initApi ~ options:', options);
+  console.log('🚀 ~ initApi ~ http:', http);
   // idempotent interceptor init
   const key = 'pulse-auth-interceptor';
   if (!http.defaults.headers[key]) {
@@ -51,10 +53,10 @@ export function initApi(options: {
             status: error.response.status,
             statusText: error.response.statusText,
             data: error.response.data,
-            message: error.response.data?.message || error.message
-          }
+            message: error.response.data?.message || error.message,
+          },
         });
-      }
+      },
     );
     http.defaults.headers[responseKey] = true;
   }
