@@ -12,6 +12,7 @@ export default defineConfig({
     },
   },
   build: {
+    sourcemap: true,
     target: 'es2020',
     rollupOptions: {
       output: {
@@ -23,6 +24,8 @@ export default defineConfig({
       },
     },
     // Ensure devtools are excluded from production builds
+    // minify: false,
+
     minify: 'terser',
     terserOptions: {
       compress: {
