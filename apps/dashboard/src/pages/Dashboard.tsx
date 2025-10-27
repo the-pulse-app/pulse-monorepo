@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useAuth } from '../contexts/AuthContext';
-import {
-  useProfileAdminControllerGetMyProfile,
-} from '@pulse/api-client/react';
+// import {
+//   useProfileAdminControllerGetMyProfile,
+// } from '@pulse/api-client/react';
 import { Button } from '../components/ui/button';
 import { LoadingSpinner } from '../components/ui/loading-spinner';
 import { OnboardingForm } from '../components/onboarding';
@@ -12,16 +12,20 @@ import { Expand } from 'lucide-react';
 export function Dashboard() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
-  const {
-    data: profileData,
-    isPending: profilePending,
-    refetch: refetchProfile,
-    error: profileError,
-  } = useProfileAdminControllerGetMyProfile();
+  // const {
+  //   data: profileData,
+  //   isPending: profilePending,
+  //   refetch: refetchProfile,
+  //   error: profileError,
+  // } = useProfileAdminControllerGetMyProfile();
+
+  const profileData = null;
+  const profilePending = false;
+  const profileError = null;
+  const refetchProfile = () => Promise.resolve();
 
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-
 
   useEffect(() => {
     const checkIfMobile = () => {
@@ -62,14 +66,12 @@ export function Dashboard() {
     navigate({ to: '/onboarding' });
   };
 
-
   if (loading || profilePending) {
     return <LoadingSpinner fullScreen />;
   }
 
   return (
     <div className="space-y-6">
-
       {/* Onboarding Modal for Desktop */}
       {isOnboardingOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
