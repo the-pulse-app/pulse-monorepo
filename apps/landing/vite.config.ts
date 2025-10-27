@@ -25,12 +25,11 @@ export default defineConfig({
     },
     // Ensure devtools are excluded from production builds
     // minify: false,
-
     minify: 'terser',
     terserOptions: {
       compress: {
-        drop_console: true,
-        drop_debugger: true,
+        drop_console: false,
+        drop_debugger: false,
       },
     },
   },
