@@ -17,8 +17,6 @@ export function initApi(options: {
   globalConfig = options;
   http.defaults.baseURL = options.baseURL;
 
-  console.log('🚀 ~ initApi ~ options:', options);
-  console.log('🚀 ~ initApi ~ http:', http);
   // idempotent interceptor init
   const key = 'pulse-auth-interceptor';
   if (!http.defaults.headers[key]) {
