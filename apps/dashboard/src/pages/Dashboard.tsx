@@ -1,16 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useAuth } from '../contexts/AuthContext';
-import {
-  useProfileAdminControllerGetMyProfile,
-} from '@pulse/api-client/react';
+import { useProfileAdminControllerGetMyProfile } from '@pulse/api-client/react';
 import { Button } from '../components/ui/button';
 import { LoadingSpinner } from '../components/ui/loading-spinner';
 import { OnboardingForm } from '../components/onboarding';
-import { DashboardHeader } from '../components/dashboard/DashboardHeader';
-import { KPICard } from '../components/dashboard/KPICard';
-import { ExperienceTable } from '../components/dashboard/ExperienceTable';
-import { useDashboardData } from '../hooks/useDashboardData';
 import { Expand, DollarSign, MapPin, Users, Star } from 'lucide-react';
 
 export function Dashboard() {
@@ -25,9 +19,6 @@ export function Dashboard() {
 
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-
-  // Dashboard data
-  const { kpis, experiences, isLoading: dashboardLoading } = useDashboardData();
 
   useEffect(() => {
     const checkIfMobile = () => {
@@ -76,49 +67,12 @@ export function Dashboard() {
     navigate({ to: `/activities/${experienceId}` });
   };
 
-  if (loading || profilePending || dashboardLoading) {
+  if (loading || profilePending) {
     return <LoadingSpinner fullScreen />;
   }
 
   return (
     <div className="space-y-6">
-      {/* Dashboard Header */}
-      <DashboardHeader onCreateExperience={handleCreateExperience} />
-
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <KPICard
-          title="Ganancias Totales"
-          value={kpis.totalRevenue.value}
-          subtitle="Total de ingresos"
-          icon={DollarSign}
-        />
-        <KPICard
-          title="Experiencias Activas"
-          value={kpis.activeExperiences.value}
-          subtitle={kpis.activeExperiences.subtitle}
-          icon={MapPin}
-        />
-        <KPICard
-          title="Participantes Totales"
-          value={kpis.totalParticipants.value}
-          subtitle="Participantes registrados"
-          icon={Users}
-        />
-        <KPICard
-          title="Valoración Promedio"
-          value={kpis.averageRating.value}
-          subtitle={kpis.averageRating.subtitle}
-          icon={Star}
-        />
-      </div>
-
-      {/* Experience Table */}
-      <ExperienceTable
-        experiences={experiences}
-        onManageExperience={handleManageExperience}
-      />
-
       {/* Onboarding Modal for Desktop */}
       {isOnboardingOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
