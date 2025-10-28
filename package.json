@@ -5,6 +5,7 @@
     "build": "turbo run build",
     "build:cloudflare": "turbo run build:cloudflare --filter=...dashboard --filter=...app",
     "build:cloudflare:landing": "turbo run build:cloudflare --filter=...landing",
+    "build:cloudflare:dashboard": "turbo run build:cloudflare --filter=...dashboard",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
