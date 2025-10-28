@@ -7,7 +7,7 @@
     "dev": "pnpm run generate:routes && vite",
     "build": "pnpm run generate:routes && vite build",
     "build:production": "tsc -b && vite build",
-    "build:cloudflare": "pnpm run generate:routes && vite build --mode staging",
+    "build:cloudflare": "pnpm run generate:routes && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "generate:routes": "tsr generate"
