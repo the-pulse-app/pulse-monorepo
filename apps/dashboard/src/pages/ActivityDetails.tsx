@@ -5,6 +5,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -23,8 +31,13 @@ import {
   Circle,
   Clock,
   Trash2,
+  Users,
+  TrendingUp,
 } from 'lucide-react';
-import { useActivityControllerFindActivityById } from '@pulse/api-client/react';
+import {
+  useActivityAdminControllerGetActivityDetails,
+  useActivityAdminControllerGetActivityOrders,
+} from '@pulse/api-client/react';
 import { SellableForm } from '@/components/forms/SellableForm';
 import { SellableCard } from '@/components/SellableCard';
 import { ScheduleBuilder } from '@/components/ScheduleBuilder';
@@ -36,6 +49,7 @@ import {
 } from '@/hooks/useScheduleIntegration';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
 
 export function ActivityDetails() {
   const params = useParams({ from: '/activities/$activityId' });
@@ -47,12 +61,16 @@ export function ActivityDetails() {
   );
   const isMobile = useIsMobile();
 
-  // Get the activity data from API
+  // Get the activity data from API with aggregations
   const {
     data: activityData,
     isPending,
     error,
-  } = useActivityControllerFindActivityById(params.activityId);
+  } = useActivityAdminControllerGetActivityDetails(params.activityId);
+
+  // Get activity orders
+  const { data: ordersData, isPending: ordersLoading } =
+    useActivityAdminControllerGetActivityOrders(params.activityId);
 
   // Mock form interface for schedule integration (ActivityDetails doesn't have a form)
   const mockSetValue = () => {}; // No-op since we don't have a form to update
@@ -292,7 +310,9 @@ export function ActivityDetails() {
                   <div className="flex items-center gap-2">
                     <DollarSign className="h-4 w-4" />
                     <span className="font-semibold">
-                      ${activityData.sellables?.[0]?.price || '0'}
+                      {(
+                        (activityData.summary?.totalRevenue || 0) / 100
+                      ).toLocaleString('es-AR')}
                     </span>
                   </div>
                 </div>
@@ -350,7 +370,9 @@ export function ActivityDetails() {
                   <div className="flex items-center gap-2">
                     <DollarSign className="h-4 w-4" />
                     <span className="font-semibold">
-                      ${activityData.sellables?.[0]?.price || '0'}
+                      {(
+                        (activityData.summary?.totalRevenue || 0) / 100
+                      ).toLocaleString('es-AR')}
                     </span>
                   </div>
                 </div>
@@ -460,31 +482,110 @@ export function ActivityDetails() {
             </CardContent>
           </Card>
 
-          {/* Participants */}
+          {/* Orders */}
           <Card>
             <CardHeader>
               <CardTitle className="text-base">
-                Participantes (0/
-                {activityData.sellables?.reduce(
-                  (total: number, sellable: any) => total + sellable.quantity,
-                  0,
-                ) || 0}
-                )
+                Órdenes ({ordersData?.totalOrders || 0})
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
+              {ordersLoading ? (
+                <div className="space-y-3">
+                  {Array.from({ length: 3 }).map((_, index) => (
+                    <div key={index} className="flex items-center space-x-4">
+                      <Skeleton className="h-10 w-10 rounded-full" />
+                      <div className="space-y-2">
+                        <Skeleton className="h-4 w-[200px]" />
+                        <Skeleton className="h-4 w-[150px]" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : ordersData?.orders && ordersData.orders.length > 0 ? (
+                <div className="space-y-4">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Cliente</TableHead>
+                        <TableHead>Fecha</TableHead>
+                        <TableHead>Total</TableHead>
+                        <TableHead>Estado</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {ordersData.orders.map((order: any) => (
+                        <TableRow key={order.id}>
+                          <TableCell>
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                                <Users className="h-4 w-4 text-primary" />
+                              </div>
+                              <div>
+                                <div className="font-medium">
+                                  {order.user.name || 'Cliente sin nombre'}
+                                </div>
+                                <div className="text-sm text-muted-foreground">
+                                  {order.items.length} items
+                                </div>
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm">
+                              {new Date(order.createdAt).toLocaleDateString(
+                                'es-AR',
+                                {
+                                  day: 'numeric',
+                                  month: 'short',
+                                  year: 'numeric',
+                                },
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="font-medium">
+                              ${(order.total / 100).toLocaleString('es-AR')}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant={
+                                order.status === 'approved'
+                                  ? 'default'
+                                  : 'secondary'
+                              }
+                              className={
+                                order.status === 'approved'
+                                  ? 'bg-green-100 text-green-800'
+                                  : ''
+                              }
+                            >
+                              {order.status === 'approved'
+                                ? 'Aprobado'
+                                : order.status}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              ) : (
                 <div className="text-center py-8">
+                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
+                    <Users className="h-8 w-8 text-muted-foreground" />
+                  </div>
                   <p className="text-sm text-muted-foreground">
-                    Aún no hay participantes registrados
+                    Aún no hay órdenes para esta actividad
                   </p>
                 </div>
-              </div>
+              )}
             </CardContent>
-        </Card>
-      </div>
+          </Card>
+        </div>
 
-      {/* Sidebar */}
+        {/* Sidebar */}
         <div className="w-full lg:w-80 space-y-6">
           {/* Quick Statistics */}
           <Card>
@@ -497,30 +598,62 @@ export function ActivityDetails() {
                   Participantes
                 </span>
                 <span className="font-medium">
-                  0/
-                  {activityData.sellables?.reduce(
-                    (total: number, sellable: any) => total + sellable.quantity,
-                    0,
-                  ) || 0}
+                  {activityData.summary?.participantCount || 0}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">
-                  Ingresos estimados
-                </span>
-                <span className="font-medium">$0</span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">
-                  Disponibilidad
+                  Ingresos totales
                 </span>
                 <span className="font-medium">
-                  {activityData.status === 'published'
-                    ? 'Disponible'
-                    : 'No disponible'}
+                  $
+                  {(
+                    (activityData.summary?.totalRevenue || 0) / 100
+                  ).toLocaleString('es-AR')}
                 </span>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">
+                  Órdenes aprobadas
+                </span>
+                <span className="font-medium">
+                  {activityData.summary?.approvedOrdersCount || 0}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Ocupación</span>
+                <div className="flex items-center gap-1">
+                  <TrendingUp
+                    className={cn(
+                      'h-4 w-4',
+                      (activityData.summary?.occupationPercentage || 0) >= 75
+                        ? 'text-green-600'
+                        : (activityData.summary?.occupationPercentage || 0) >=
+                            50
+                          ? 'text-yellow-600'
+                          : 'text-muted-foreground',
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      'font-medium',
+                      (activityData.summary?.occupationPercentage || 0) >= 75
+                        ? 'text-green-600'
+                        : (activityData.summary?.occupationPercentage || 0) >=
+                            50
+                          ? 'text-yellow-600'
+                          : 'text-muted-foreground',
+                    )}
+                  >
+                    {(activityData.summary?.occupationPercentage || 0).toFixed(
+                      1,
+                    )}
+                    %
+                  </span>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -929,6 +1062,11 @@ function ActivityDetailsSkeleton() {
               <div className="flex items-center justify-between">
                 <Skeleton className="h-4 w-20" />
                 <Skeleton className="h-4 w-16" />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-4 w-14" />
               </div>
             </CardContent>
           </Card>

@@ -3,6 +3,7 @@ import { ActivityController } from '@/activity/presentation/controllers/activity
 import { ActivityAdminController } from '@/activity/presentation/controllers/activity.admin.controller';
 import { CreateActivityUseCase } from '@/activity/application/use-cases/create-activity.use-case';
 import { FindActivityUseCase } from '@/activity/application/use-cases/find-activity.use-case';
+import { FindActivityAdminUseCase } from '@/activity/application/use-cases/find-activity-admin.use-case';
 import { UpdateActivityUseCase } from '@/activity/application/use-cases/update-activity.use-case';
 import { DeleteActivityUseCase } from '@/activity/application/use-cases/delete-activity.use-case';
 import { ActivityDomainService } from '@/activity/domain/services/activity.domain-service';
@@ -19,6 +20,7 @@ import { SupabaseModule } from '@/supabase/supabase.module';
     // Use Cases
     CreateActivityUseCase,
     FindActivityUseCase,
+    FindActivityAdminUseCase,
     UpdateActivityUseCase,
     DeleteActivityUseCase,
     // Domain Services

@@ -22,13 +22,17 @@ import {
   UpdateActivityRequestDto,
   UpdateActivityResponseDto,
 } from '@/activity/presentation/dtos/update-activity.dto';
+import { DeleteActivityResponseDto } from '@/activity/presentation/dtos/activity-response.dto';
 import {
-  ActivityListResponseDto,
-  DeleteActivityResponseDto,
-} from '@/activity/presentation/dtos/activity-response.dto';
+  ActivityAdminListResponseDto,
+  ActivityAdminResponseDto,
+} from '@/activity/presentation/dtos/activity-admin-response.dto';
+import { ActivityOrdersAdminResponseDto } from '@/activity/presentation/dtos/activity-orders-admin.dto';
 import { ActivitySerializer } from '@/activity/presentation/serializers/activity.serializer';
+import { ActivityAdminSerializer } from '@/activity/presentation/serializers/activity-admin.serializer';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { FindActivityUseCase } from '@/activity/application/use-cases/find-activity.use-case';
+import { FindActivityAdminUseCase } from '@/activity/application/use-cases/find-activity-admin.use-case';
 import type { RequestUser } from '@/auth/types/request-user.interface';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 
@@ -41,25 +45,116 @@ export class ActivityAdminController {
     private readonly updateActivityUseCase: UpdateActivityUseCase,
     private readonly deleteActivityUseCase: DeleteActivityUseCase,
     private readonly findActivityUseCase: FindActivityUseCase,
+    private readonly findActivityAdminUseCase: FindActivityAdminUseCase,
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Get activites for user' })
+  @ApiOperation({ summary: 'Get activities with aggregated data for admin' })
   @ApiResponse({
     status: 200,
-    description: 'Activities retrieved successfully',
-    type: ActivityListResponseDto,
+    description: 'Activities with aggregated data retrieved successfully',
+    type: ActivityAdminListResponseDto,
   })
   async findActivitiesByOrganizer(
     @CurrentUser() user: RequestUser,
-  ): Promise<ActivityListResponseDto> {
+  ): Promise<ActivityAdminListResponseDto> {
     const organizerId = user.profiles.organizer.id;
 
-    const result = organizerId
-      ? await this.findActivityUseCase.findByOrganizer(organizerId)
-      : await this.findActivityUseCase.findAll();
+    const activities = organizerId
+      ? await this.findActivityAdminUseCase.findByOrganizerWithAggregations(
+          organizerId,
+        )
+      : await this.findActivityAdminUseCase.findAllWithAggregations();
 
-    return ActivitySerializer.toListResponseDto(result.activities);
+    return ActivityAdminSerializer.toAdminListResponseDto(activities);
+  }
+
+  @Get(':id/details')
+  @ApiOperation({ summary: 'Get activity details with aggregated data' })
+  @ApiParam({
+    name: 'id',
+    description: 'Activity ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Activity details with aggregated data retrieved successfully',
+    type: ActivityAdminResponseDto,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Activity not found',
+  })
+  async getActivityDetails(
+    @Param('id') id: string,
+  ): Promise<ActivityAdminResponseDto | null> {
+    const activity =
+      await this.findActivityAdminUseCase.findByIdWithAggregations(id);
+    return activity
+      ? ActivityAdminSerializer.toAdminResponseDto(activity)
+      : null;
+  }
+
+  @Get(':id/orders')
+  @ApiOperation({ summary: 'Get activity orders for admin table view' })
+  @ApiParam({
+    name: 'id',
+    description: 'Activity ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Activity orders retrieved successfully',
+    type: ActivityOrdersAdminResponseDto,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Activity not found',
+  })
+  async getActivityOrders(
+    @Param('id') id: string,
+  ): Promise<ActivityOrdersAdminResponseDto | null> {
+    const [activity, orders] = await Promise.all([
+      this.findActivityAdminUseCase.findByIdWithAggregations(id),
+      this.findActivityAdminUseCase.findActivityOrders(id),
+    ]);
+
+    if (!activity) return null;
+
+    return {
+      activityId: activity.id,
+      activityTitle: activity.title,
+      totalOrders: activity._aggregations.approvedOrdersCount,
+      totalRevenue: activity._aggregations.totalRevenue,
+      participantCount: activity._aggregations.participantCount,
+      orders: orders.map((order) => ({
+        id: order.id,
+        subtotal: Number(order.subtotal),
+        service: Number(order.service),
+        total: Number(order.total),
+        status: order.status,
+        date: order.date,
+        createdAt: order.createdAt,
+        updatedAt: order.updatedAt,
+        user: {
+          id: order.user.id,
+          name: order.user.name,
+          avatar: order.user.avatar,
+          userId: order.user.userId,
+        },
+        items: order.items.map((item) => ({
+          id: item.id,
+          quantity: item.quantity,
+          unitPrice: Number(item.unitPrice),
+          totalPrice: Number(item.totalPrice),
+          sellable: {
+            id: item.sellable.id,
+            name: item.sellable.name,
+            type: item.sellable.type,
+          },
+        })),
+      })),
+    };
   }
 
   @Post()
