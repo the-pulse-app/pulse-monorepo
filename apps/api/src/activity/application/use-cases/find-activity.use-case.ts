@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
-  ActivityFilters,
   ActivityRepositoryInterface,
+  ActivityFilters,
 } from '@/activity/domain/interfaces/activity.repository-interface';
 import {
   FindActivityResponse,
@@ -35,6 +35,14 @@ export class FindActivityUseCase {
     return { activities };
   }
 
+  async findByActivityType(
+    activityTypeId: string,
+  ): Promise<FindActivitiesResponse> {
+    const activities =
+      await this.activityRepository.findByActivityType(activityTypeId);
+    return { activities };
+  }
+
   async findByStatus(status: string): Promise<FindActivitiesResponse> {
     const activities = await this.activityRepository.findByStatus(status);
     return { activities };
@@ -53,14 +61,6 @@ export class FindActivityUseCase {
 
   async findUpcoming(highlighted?: boolean): Promise<FindActivitiesResponse> {
     const activities = await this.activityRepository.findUpcoming(highlighted);
-    return { activities };
-  }
-
-  async findByActivityType(
-    activityTypeId: string,
-  ): Promise<FindActivitiesResponse> {
-    const activities =
-      await this.activityRepository.findByActivityType(activityTypeId);
     return { activities };
   }
 

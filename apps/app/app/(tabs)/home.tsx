@@ -69,6 +69,10 @@ export default function Home() {
     router.push(`/activity/${activityId}`);
   };
 
+  const handleCategoryPress = (categoryId: string) => {
+    router.push(`/(tabs)/explore?categoryId=${categoryId}`);
+  };
+
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
@@ -189,6 +193,7 @@ export default function Home() {
                   title: category.name,
                   image: category.banner || categories[0].image,
                 }}
+                onPress={() => handleCategoryPress(category.id)}
               />
             ))
           )}
@@ -221,6 +226,7 @@ export default function Home() {
                       latitude: 0,
                       longitude: 0,
                     },
+                    locationName: activity.locationName,
                     timeLeft:
                       new Date(activity.date) > new Date()
                         ? `${Math.ceil((new Date(activity.date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} días`

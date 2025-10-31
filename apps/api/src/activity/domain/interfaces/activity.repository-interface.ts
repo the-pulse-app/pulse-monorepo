@@ -10,8 +10,13 @@ export interface ActivityFilters {
 
 export type ActivityWithRelations = Prisma.ActivityGetPayload<{
   include: {
-    organizer: true;
+    organizer: {
+      include: {
+        organization: true;
+      };
+    };
     category: true;
+    activityType: true;
     location: true;
     sellables: true;
     schedules: {
@@ -31,6 +36,9 @@ export abstract class ActivityRepositoryInterface {
     organizerId: string,
   ): Promise<ActivityWithRelations[]>;
   abstract findByCategory(categoryId: string): Promise<ActivityWithRelations[]>;
+  abstract findByActivityType(
+    activityTypeId: string,
+  ): Promise<ActivityWithRelations[]>;
   abstract findByStatus(status: string): Promise<ActivityWithRelations[]>;
   abstract findAll(): Promise<ActivityWithRelations[]>;
   abstract update(
@@ -44,9 +52,6 @@ export abstract class ActivityRepositoryInterface {
   ): Promise<ActivityWithRelations[]>;
   abstract findUpcoming(
     highlighted?: boolean,
-  ): Promise<ActivityWithRelations[]>;
-  abstract findByActivityType(
-    activityTypeId: string,
   ): Promise<ActivityWithRelations[]>;
   abstract findWithFilters(
     filters: ActivityFilters,

@@ -29,6 +29,7 @@ export class ActivitySerializer {
       id: activity.id,
       organizerId: activity.organizerId,
       categoryId: activity.categoryId,
+      activityTypeId: activity.activityTypeId,
       title: activity.title,
       date: activity.date,
       description: activity.description,
@@ -55,7 +56,17 @@ export class ActivitySerializer {
       createdAt: activity.createdAt,
       updatedAt: activity.updatedAt,
       highlighted: activity.highlighted,
-      organizer: {
+      organizer: activity.organizer.organization ? {
+        id: activity.organizer.organization.id,
+        name: activity.organizer.organization.name,
+        avatar: activity.organizer.organization.avatar as string,
+        phone: activity.organizer.organization.phone as string,
+        contactEmail: activity.organizer.organization.contactEmail as string,
+        website: activity.organizer.organization.website as string,
+        address: activity.organizer.organization.address as string,
+        description: activity.organizer.organization.description as string,
+        socialLinks: activity.organizer.organization.socialLinks as Record<string, string>,
+      } : {
         id: activity.organizer.id,
         userType: activity.organizer.type,
         name: activity.organizer.name as string,
@@ -65,10 +76,17 @@ export class ActivitySerializer {
         id: activity.category.id,
         name: activity.category.name,
       },
+      activityType: activity.activityType
+        ? {
+            id: activity.activityType.id,
+            name: activity.activityType.name,
+          }
+        : null,
       sellables: activity.sellables
         .filter((sellable) => sellable.visible)
         .map((sellable) => SellableSerializer.toResponseDto(sellable)),
       schedules,
+      locationName: activity.locationName,
     };
   }
 

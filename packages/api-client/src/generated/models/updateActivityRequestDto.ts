@@ -10,6 +10,8 @@ import type { UpdateActivityRequestDtoStatus } from './updateActivityRequestDtoS
 export interface UpdateActivityRequestDto {
   /** Category ID */
   categoryId?: string;
+  /** Activity Type ID */
+  activityTypeId?: string;
   /** Activity title */
   title?: string;
   /** Activity date */
@@ -20,6 +22,8 @@ export interface UpdateActivityRequestDto {
   banner?: string;
   /** Activity location */
   location?: LocationDto;
+  /** Location name for display in the app */
+  locationName?: string;
   /** Activity start date and time */
   startDate?: string;
   /** Activity end date and time */

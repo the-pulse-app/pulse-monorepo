@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import {
   activityControllerFindActivities,
@@ -26,11 +26,12 @@ interface FilterState {
 
 export default function Explore() {
   const router = useRouter();
+  const { categoryId } = useLocalSearchParams<{ categoryId?: string }>();
 
   // Consolidated filter state
   const [filters, setFilters] = useState<FilterState>({
     searchTerm: '',
-    selectedCategories: [],
+    selectedCategories: categoryId ? [categoryId] : [],
     selectedActivityTypes: [],
     sortOrder: 'upcoming',
   });
@@ -49,12 +50,16 @@ export default function Explore() {
       params.activityTypeId = filters.selectedActivityTypes[0];
     }
 
-    if (filters.sortOrder === 'upcoming') {
-      params.upcoming = true;
-    }
+    // if (filters.sortOrder === 'upcoming') {
+    //   params.upcoming = true;
+    // }
 
     return params;
-  }, [filters.selectedCategories, filters.selectedActivityTypes, filters.sortOrder]);
+  }, [
+    filters.selectedCategories,
+    filters.selectedActivityTypes,
+    // filters.sortOrder,
+  ]);
 
   const {
     data: activitiesData,
@@ -83,6 +88,16 @@ export default function Explore() {
       clearTimeout(handler);
     };
   }, [filters.searchTerm]);
+
+  // Update filters when URL parameter changes
+  useEffect(() => {
+    if (categoryId) {
+      setFilters((prev) => ({
+        ...prev,
+        selectedCategories: [categoryId],
+      }));
+    }
+  }, [categoryId]);
 
   // Client-side filtering for search term and activity types
   const filteredActivities = useMemo(() => {
@@ -133,10 +148,10 @@ export default function Explore() {
 
       {/* Filter Chips */}
       <FilterChipsContainer>
-        <SortFilter
+        {/* <SortFilter
           selectedSort={filters.sortOrder}
           onSortChange={(sortOrder) => updateFilters({ sortOrder })}
-        />
+        /> */}
         <CategoryFilter
           selectedCategories={filters.selectedCategories}
           onCategoriesChange={(selectedCategories) =>
@@ -178,6 +193,7 @@ export default function Explore() {
                   latitude: 0,
                   longitude: 0,
                 },
+                locationName: activity.locationName,
                 price: undefined, // Not available in ActivityResponseDto
                 duration:
                   typeof activity.duration === 'string'

@@ -16,6 +16,7 @@ interface ActivityCardProps {
       latitude: number;
       longitude: number;
     };
+    locationName?: string;
     price?: string;
     distance?: string;
     duration?: string;
@@ -49,10 +50,16 @@ export default function ActivityCard({ activity, onPress }: ActivityCardProps) {
 
         <View style={styles.info}>
           <Text variant="h2" color="brand">
-            {activity.title}
+            {activity.title.toUpperCase()}
           </Text>
           <Text variant="body2" color="inverse" style={styles.location}>
-            {activity.location.address}
+            {(activity.locationName ||
+              activity.location.address
+                .split(',')
+                .slice(-4)
+                .join(',')
+                .trim()
+            ).toUpperCase()}
           </Text>
         </View>
       </View>
