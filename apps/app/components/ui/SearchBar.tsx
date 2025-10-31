@@ -1,19 +1,22 @@
-import React from "react";
-import { View, TextInput, TouchableOpacity, StyleSheet } from "react-native";
-import { useTheme, Text } from "../../design-system";
+import React from 'react';
+import { View, TextInput, StyleSheet } from 'react-native';
+import {
+  useTheme,
+  spacing,
+  borderRadius,
+  borderWidths,
+} from '../../design-system';
 
 interface SearchBarProps {
   value: string;
   onChangeText: (text: string) => void;
   placeholder?: string;
-  onSearch?: () => void;
 }
 
 export default function SearchBar({
   value,
   onChangeText,
-  placeholder = "¿Qué estás buscando?",
-  onSearch,
+  placeholder = '¿Qué estás buscando?',
 }: SearchBarProps) {
   const theme = useTheme();
 
@@ -22,9 +25,10 @@ export default function SearchBar({
       style={[
         styles.searchContainer,
         {
-          backgroundColor: theme.colors.overlay.light,
-          borderRadius: theme.borderRadius.full,
-          ...theme.shadows.md,
+          backgroundColor: theme.colors.neutral[1000],
+          borderColor: theme.colors.neutral[300],
+          borderWidth: borderWidths[1],
+          borderRadius: borderRadius.lg,
         },
       ]}
     >
@@ -32,8 +36,8 @@ export default function SearchBar({
         style={[
           styles.searchInput,
           {
-            ...theme.typography.body.medium,
-            color: theme.colors.neutral[800],
+            ...theme.typography.body.body2,
+            color: theme.colors.neutral[100],
           },
         ]}
         placeholder={placeholder}
@@ -41,39 +45,20 @@ export default function SearchBar({
         value={value}
         onChangeText={onChangeText}
       />
-      <TouchableOpacity
-        style={[
-          styles.searchButton,
-          {
-            backgroundColor: theme.colors.primary[500],
-          },
-        ]}
-        onPress={onSearch}
-      >
-        <Text variant="button-medium" color="inverse">
-          Buscar
-        </Text>
-      </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   searchContainer: {
-    flexDirection: "row",
-    width: "100%",
-    maxWidth: 600,
-    marginBottom: 40,
-    overflow: "hidden",
+    marginBottom: spacing[4],
+    flexDirection: 'row',
+    width: '100%',
+    overflow: 'hidden',
   },
   searchInput: {
     flex: 1,
-    height: 56,
-    paddingHorizontal: 24,
-  },
-  searchButton: {
-    paddingHorizontal: 32,
-    justifyContent: "center",
-    alignItems: "center",
+    height: spacing[9],
+    paddingHorizontal: spacing[4],
   },
 });

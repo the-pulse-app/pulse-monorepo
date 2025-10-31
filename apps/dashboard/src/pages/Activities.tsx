@@ -66,18 +66,20 @@ export function Activities() {
             : activity.status === 'cancelled'
               ? 'Cancelada'
               : 'Completada',
-      price: '$0', // Price will come from sellables later
+      price: `$${((activity.summary?.totalRevenue || 0) / 100).toLocaleString('es-AR')}`,
       location: activity.location || 'Sin ubicación',
       date: new Date(activity.startDate).toLocaleDateString('es-ES', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
       }),
-      participants: '0/0', // Will be calculated from sellables
+      participants: `${activity.summary?.participantCount || 0}`,
       rating: 0, // Will be calculated from reviews later
       banner:
         activity.banner ||
         'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400&h=200&fit=crop&crop=center',
+      // Pass through the summary data for the card to use
+      summary: activity.summary,
     })) || [];
 
   const handleCreateClick = () => {

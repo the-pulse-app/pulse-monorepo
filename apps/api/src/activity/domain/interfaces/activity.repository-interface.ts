@@ -49,6 +49,9 @@ export abstract class ActivityRepositoryInterface {
   abstract findUpcoming(
     highlighted?: boolean,
   ): Promise<ActivityWithRelations[]>;
+  abstract findByActivityType(
+    activityTypeId: string,
+  ): Promise<ActivityWithRelations[]>;
   abstract findWithFilters(
     filters: ActivityFilters,
   ): Promise<ActivityWithRelations[]>;

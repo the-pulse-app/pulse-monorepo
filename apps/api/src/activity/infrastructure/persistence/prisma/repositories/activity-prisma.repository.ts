@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import {
+  ActivityFilters,
   ActivityRepositoryInterface,
   ActivityWithRelations,
-  ActivityFilters,
 } from '@/activity/domain/interfaces/activity.repository-interface';
 import { ActivityStatus, Prisma } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
@@ -62,9 +62,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         sellables: true,
         schedules: {
           include: {
-            scheduleSlots: {
-              take: 1,
-            },
+            scheduleSlots: true,
           },
         },
       },
@@ -104,9 +102,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         sellables: true,
         schedules: {
           include: {
-            scheduleSlots: {
-              take: 1,
-            },
+            scheduleSlots: true,
           },
         },
       },
@@ -125,9 +121,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         sellables: true,
         schedules: {
           include: {
-            scheduleSlots: {
-              take: 1,
-            },
+            scheduleSlots: true,
           },
         },
       },
@@ -145,9 +139,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         sellables: true,
         schedules: {
           include: {
-            scheduleSlots: {
-              take: 1,
-            },
+            scheduleSlots: true,
           },
         },
       },
@@ -202,9 +194,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         sellables: true,
         schedules: {
           include: {
-            scheduleSlots: {
-              take: 1,
-            },
+            scheduleSlots: true,
           },
         },
       },
@@ -234,7 +224,6 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
           include: {
             scheduleSlots: {
               orderBy: { startDate: 'asc' },
-              take: 1,
             },
           },
         },
@@ -250,7 +239,6 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
   ): Promise<ActivityWithRelations[]> {
     const where: Prisma.ActivityWhereInput = {};
 
-    // Apply filters conditionally
     if (filters.organizerId) {
       where.organizerId = filters.organizerId;
     }

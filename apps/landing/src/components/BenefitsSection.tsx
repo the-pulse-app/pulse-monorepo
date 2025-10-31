@@ -18,9 +18,9 @@ export function BenefitsSection() {
         </h2>
       </div>
 
-      {/* Benefits grid */}
+      {/* Benefits flex */}
       <div className="relative z-10 px-4 md:px-8 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12 lg:gap-16">
+        <div className="flex flex-col md:flex-row md:flex-wrap lg:flex-row lg:flex-wrap justify-center gap-8 [&>*]:lg:basis-[calc(25.25%-1rem)]">
           {/* First row */}
           <BenefitItem
             iconSrc="/icons/pinpoint.png"
@@ -52,12 +52,12 @@ export function BenefitsSection() {
             title="TICKET DIGITAL"
             description="Tickets transferibles, recordatorios automáticos y toda la info que necesitas en tu celular."
           />
-
+          {/*
           <BenefitItem
             iconSrc="/icons/card.png"
             title="PRECIOS JUSTOS"
             description="Ofrecemos experiencias a distintos precios, sin comisiones abusivas y con valor real para partners y usuarios."
-          />
+          /> */}
         </div>
       </div>
     </div>
