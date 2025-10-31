@@ -64,14 +64,6 @@ export class FindActivityUseCase {
     return { activities };
   }
 
-  async findByActivityType(
-    activityTypeId: string,
-  ): Promise<FindActivitiesResponse> {
-    const activities =
-      await this.activityRepository.findByActivityType(activityTypeId);
-    return { activities };
-  }
-
   async findWithFilters(
     filters: ActivityFilters,
   ): Promise<FindActivitiesResponse> {

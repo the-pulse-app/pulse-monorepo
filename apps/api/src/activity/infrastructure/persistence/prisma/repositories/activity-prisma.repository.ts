@@ -19,7 +19,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         ...data,
       },
       include: {
-        organizer: true,
+        organizer: {
+          include: {
+            organization: true,
+          },
+        },
         category: true,
         activityType: true,
         location: true,
@@ -37,7 +41,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     return this.prisma.activity.findUnique({
       where: { id },
       include: {
-        organizer: true,
+        organizer: {
+          include: {
+            organization: true,
+          },
+        },
         category: true,
         activityType: true,
         location: true,
@@ -55,7 +63,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     return this.prisma.activity.findMany({
       where: { organizerId },
       include: {
-        organizer: true,
+        organizer: {
+          include: {
+            organization: true,
+          },
+        },
         category: true,
         activityType: true,
         location: true,
@@ -74,7 +86,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     return this.prisma.activity.findMany({
       where: { categoryId },
       include: {
-        organizer: true,
+        organizer: {
+          include: {
+            organization: true,
+          },
+        },
         category: true,
         activityType: true,
         location: true,
@@ -95,7 +111,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     return this.prisma.activity.findMany({
       where: { activityTypeId },
       include: {
-        organizer: true,
+        organizer: {
+          include: {
+            organization: true,
+          },
+        },
         category: true,
         activityType: true,
         location: true,
@@ -114,7 +134,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     return this.prisma.activity.findMany({
       where: { status: status as ActivityStatus },
       include: {
-        organizer: true,
+        organizer: {
+          include: {
+            organization: true,
+          },
+        },
         category: true,
         activityType: true,
         location: true,
@@ -132,7 +156,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
   findAll(): Promise<ActivityWithRelations[]> {
     return this.prisma.activity.findMany({
       include: {
-        organizer: true,
+        organizer: {
+          include: {
+            organization: true,
+          },
+        },
         category: true,
         activityType: true,
         location: true,
@@ -158,7 +186,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         updatedAt: new Date(),
       },
       include: {
-        organizer: true,
+        organizer: {
+          include: {
+            organization: true,
+          },
+        },
         category: true,
         activityType: true,
         location: true,
@@ -187,7 +219,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         AND: [{ startDate: { gte: startDate } }, { endDate: { lte: endDate } }],
       },
       include: {
-        organizer: true,
+        organizer: {
+          include: {
+            organization: true,
+          },
+        },
         category: true,
         activityType: true,
         location: true,
@@ -215,7 +251,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         // highlighted,
       },
       include: {
-        organizer: true,
+        organizer: {
+          include: {
+            organization: true,
+          },
+        },
         category: true,
         activityType: true,
         location: true,
@@ -266,7 +306,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     return this.prisma.activity.findMany({
       where,
       include: {
-        organizer: true,
+        organizer: {
+          include: {
+            organization: true,
+          },
+        },
         category: true,
         activityType: true,
         location: true,

@@ -4,9 +4,11 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { ActivityResponseDtoActivityTypeId } from './activityResponseDtoActivityTypeId';
 import type { ActivityResponseDtoDescription } from './activityResponseDtoDescription';
 import type { ActivityResponseDtoBanner } from './activityResponseDtoBanner';
 import type { LocationResponseDto } from './locationResponseDto';
+import type { ActivityResponseDtoLocationName } from './activityResponseDtoLocationName';
 import type { ActivityResponseDtoDuration } from './activityResponseDtoDuration';
 import type { ActivityResponseDtoRequiredItems } from './activityResponseDtoRequiredItems';
 import type { ActivityResponseDtoIncludedItems } from './activityResponseDtoIncludedItems';
@@ -14,6 +16,7 @@ import type { ActivityResponseDtoStatus } from './activityResponseDtoStatus';
 import type { ActivityResponseDtoBadge } from './activityResponseDtoBadge';
 import type { ActivityResponseDtoOrganizer } from './activityResponseDtoOrganizer';
 import type { ActivityResponseDtoCategory } from './activityResponseDtoCategory';
+import type { ActivityResponseDtoActivityType } from './activityResponseDtoActivityType';
 import type { ActivityResponseDtoSellablesItem } from './activityResponseDtoSellablesItem';
 import type { ScheduleResponseDto } from './scheduleResponseDto';
 
@@ -24,6 +27,8 @@ export interface ActivityResponseDto {
   organizerId: string;
   /** Category ID */
   categoryId: string;
+  /** Activity Type ID */
+  activityTypeId?: ActivityResponseDtoActivityTypeId;
   /** Activity title */
   title: string;
   /** Activity date */
@@ -34,6 +39,8 @@ export interface ActivityResponseDto {
   banner?: ActivityResponseDtoBanner;
   /** Activity location */
   location?: LocationResponseDto;
+  /** Location name for display in the app */
+  locationName?: ActivityResponseDtoLocationName;
   /** Activity start date and time */
   startDate: string;
   /** Activity end date and time */
@@ -58,6 +65,8 @@ export interface ActivityResponseDto {
   organizer: ActivityResponseDtoOrganizer;
   /** Activity category */
   category: ActivityResponseDtoCategory;
+  /** Activity type */
+  activityType?: ActivityResponseDtoActivityType;
   /** Whether the activity is highlighted */
   highlighted: boolean;
   /** Available sellables for this activity */

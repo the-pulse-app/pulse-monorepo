@@ -22,7 +22,6 @@ import {
   ArrowLeft,
   Share2,
   Edit,
-  Settings,
   MessageSquare,
   Calendar,
   MapPin,
@@ -172,9 +171,6 @@ export function ActivityDetails() {
     navigate({ to: `/activities/${params.activityId}/edit` });
   };
 
-  const handleSettings = () => {
-    // Open settings
-  };
 
   const handleSendGroupMessage = () => {};
 
@@ -241,14 +237,6 @@ export function ActivityDetails() {
               className="sm:hidden h-8 w-8 p-0"
             >
               <Edit className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleSettings}
-              className="h-8 w-8 p-0"
-            >
-              <Settings className="h-4 w-4" />
             </Button>
           </div>
         </div>
@@ -583,7 +571,7 @@ export function ActivityDetails() {
               )}
             </CardContent>
           </Card>
-        </div>
+          </div>
 
         {/* Sidebar */}
         <div className="w-full lg:w-80 space-y-6">

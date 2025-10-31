@@ -346,13 +346,14 @@ export function ActivityForm({
         activityId = createResult.activity.id as string;
       }
 
-      // Create schedule after activity is saved (if schedule data exists)
+      // // Create schedule after activity is saved (if schedule data exists)
       if (scheduleData) {
         await createScheduleForActivity(activityId, scheduleData);
       }
 
       await onSubmit();
-    } catch {
+    } catch (error) {
+      console.error('Error submitting activity form:', error);
       if (!uploadError) {
         // Only set a generic error if we don't already have an upload error
         setUploadError('Error al procesar el formulario');

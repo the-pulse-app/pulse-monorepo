@@ -178,7 +178,7 @@ export class OrganizationController {
     const user = req.user as RequestUser;
     return this.updateOrganizationUseCase.execute(
       id,
-      user.id,
+      user?.profiles?.organizer?.id,
       updateOrganizationDto,
     );
   }

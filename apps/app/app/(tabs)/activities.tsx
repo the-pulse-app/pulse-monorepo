@@ -95,6 +95,7 @@ export default function Activities() {
               key={order.activity.id}
               activity={{
                 ...order.activity,
+                locationName: order.activity.locationName,
                 date: order.activity.startDate,
               }}
               onPress={() => handleActivityPress(order.activity.id)}

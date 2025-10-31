@@ -17,7 +17,6 @@ export class UpdateOrganizationUseCase {
     updateOrganizationDto: UpdateOrganizationDto,
   ): Promise<UpdateOrganizationResponse> {
     const organization = await this.organizationRepository.findById(id);
-
     if (!organization) {
       throw new HttpException('Organization not found', HttpStatus.NOT_FOUND);
     }

@@ -23,6 +23,13 @@ export class ActivityResponseDto {
   categoryId: string;
 
   @ApiProperty({
+    description: 'Activity Type ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+    required: false,
+  })
+  activityTypeId: string | null;
+
+  @ApiProperty({
     description: 'Activity title',
     example: 'Maratón de Buenos Aires 2024',
   })
@@ -128,17 +135,33 @@ export class ActivityResponseDto {
   updatedAt: Date;
 
   @ApiProperty({
-    description: 'Activity organizer',
+    description: 'Activity organizer - organization data if available, otherwise user data',
     example: {
       id: '123e4567-e89b-12d3-a456-426614174000',
-      userType: 'organizer',
+      name: 'Mountain Adventures Club',
+      avatar: 'https://example.com/org-avatar.jpg',
+      phone: '+1234567890',
+      contactEmail: 'contact@mountainadventures.com',
+      website: 'https://mountainadventures.com',
+      address: '123 Mountain View St, Colorado, USA',
+      description: 'We organize outdoor adventures',
+      socialLinks: {
+        instagram: 'https://instagram.com/mountainadventures',
+        facebook: 'https://facebook.com/mountainadventures'
+      }
     },
   })
   organizer: {
     id: string;
-    userType: string;
     name: string;
     avatar: string;
+    phone?: string;
+    contactEmail?: string;
+    website?: string;
+    address?: string;
+    description?: string;
+    socialLinks?: Record<string, string>;
+    userType?: string; // Only present for fallback user data
   };
 
   @ApiProperty({
@@ -152,6 +175,19 @@ export class ActivityResponseDto {
     id: string;
     name: string;
   };
+
+  @ApiProperty({
+    description: 'Activity type',
+    example: {
+      id: '123e4567-e89b-12d3-a456-426614174000',
+      name: 'Adventure',
+    },
+    required: false,
+  })
+  activityType: {
+    id: string;
+    name: string;
+  } | null;
 
   @ApiProperty({
     description: 'Whether the activity is highlighted',

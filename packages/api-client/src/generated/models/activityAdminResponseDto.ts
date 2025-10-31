@@ -4,9 +4,11 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { ActivityAdminResponseDtoActivityTypeId } from './activityAdminResponseDtoActivityTypeId';
 import type { ActivityAdminResponseDtoDescription } from './activityAdminResponseDtoDescription';
 import type { ActivityAdminResponseDtoBanner } from './activityAdminResponseDtoBanner';
 import type { LocationResponseDto } from './locationResponseDto';
+import type { ActivityAdminResponseDtoLocationName } from './activityAdminResponseDtoLocationName';
 import type { ActivityAdminResponseDtoDuration } from './activityAdminResponseDtoDuration';
 import type { ActivityAdminResponseDtoRequiredItems } from './activityAdminResponseDtoRequiredItems';
 import type { ActivityAdminResponseDtoIncludedItems } from './activityAdminResponseDtoIncludedItems';
@@ -14,6 +16,7 @@ import type { ActivityAdminResponseDtoStatus } from './activityAdminResponseDtoS
 import type { ActivityAdminResponseDtoBadge } from './activityAdminResponseDtoBadge';
 import type { ActivityAdminResponseDtoOrganizer } from './activityAdminResponseDtoOrganizer';
 import type { ActivityAdminResponseDtoCategory } from './activityAdminResponseDtoCategory';
+import type { ActivityAdminResponseDtoActivityType } from './activityAdminResponseDtoActivityType';
 import type { ActivityAdminResponseDtoSellablesItem } from './activityAdminResponseDtoSellablesItem';
 import type { ScheduleResponseDto } from './scheduleResponseDto';
 import type { ActivityAdminSummaryDto } from './activityAdminSummaryDto';
@@ -25,6 +28,8 @@ export interface ActivityAdminResponseDto {
   organizerId: string;
   /** Category ID */
   categoryId: string;
+  /** Activity Type ID */
+  activityTypeId?: ActivityAdminResponseDtoActivityTypeId;
   /** Activity title */
   title: string;
   /** Activity date */
@@ -35,6 +40,8 @@ export interface ActivityAdminResponseDto {
   banner?: ActivityAdminResponseDtoBanner;
   /** Activity location */
   location?: LocationResponseDto;
+  /** Location name for display in the app */
+  locationName?: ActivityAdminResponseDtoLocationName;
   /** Activity start date and time */
   startDate: string;
   /** Activity end date and time */
@@ -59,6 +66,8 @@ export interface ActivityAdminResponseDto {
   organizer: ActivityAdminResponseDtoOrganizer;
   /** Activity category */
   category: ActivityAdminResponseDtoCategory;
+  /** Activity type */
+  activityType?: ActivityAdminResponseDtoActivityType;
   /** Whether the activity is highlighted */
   highlighted: boolean;
   /** Available sellables for this activity */
