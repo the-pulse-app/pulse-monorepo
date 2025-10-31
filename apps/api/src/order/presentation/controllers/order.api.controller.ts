@@ -72,6 +72,7 @@ export class OrderController {
     @CurrentUser() user: RequestUser,
   ): Promise<OrderListResponseDto> {
     const orders = await this.findOrderUseCase.findByUserId(user.id);
+    console.log('🚀 ~ OrderController ~ getMyOrders ~ orders:', orders);
     return OrderSerializer.toListResponseDto(orders);
   }
 

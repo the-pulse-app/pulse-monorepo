@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -7,33 +7,30 @@ import {
   RefreshControl,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
 import { colors, spacing, Text, useTheme } from '../../design-system';
-import { ActivityCard } from '../../components/cards';
-
-import {
-  getOrderControllerGetMyActivitiesQueryKey,
-  orderControllerGetMyActivities,
-} from '@pulse/api-client/react';
+import { OrderActivityCard } from '../../components/cards';
+import { SegmentedControl } from '../../components/SegmentedControl';
+import { useMyActivities, type ActivityFromOrder } from '../../hooks/useMyActivities';
 
 export default function Activities() {
   const router = useRouter();
   const theme = useTheme();
+  const [selectedSegment, setSelectedSegment] = useState(1);
 
-  const handleActivityPress = (activityId: string) => {
-    router.push(`/activity/${activityId}`);
+  const handleActivityPress = (activity: ActivityFromOrder) => {
+    router.push(`/order/${activity.orderId}`);
   };
 
   const {
-    data: myActivities = [],
+    upcoming,
+    past,
     isLoading,
     error,
     refetch,
     isRefetching,
-  } = useQuery({
-    queryKey: getOrderControllerGetMyActivitiesQueryKey(),
-    queryFn: () => orderControllerGetMyActivities(),
-  });
+  } = useMyActivities();
+
+  const currentActivities = selectedSegment === 0 ? past : upcoming;
 
   if (isLoading) {
     return (
@@ -74,30 +71,42 @@ export default function Activities() {
       {/* Header */}
       <View style={styles.header}>
         <Text variant="h1" color="inverse" style={styles.title}>
-          Mis proximas aventuras
+          Mis aventuras
         </Text>
+
+        {/* Segmented Control */}
+        <View style={styles.segmentedContainer}>
+          <SegmentedControl
+            options={['Pasadas', 'Próximas']}
+            selectedIndex={selectedSegment}
+            onSelectionChange={setSelectedSegment}
+          />
+        </View>
       </View>
 
       {/* Activities List*/}
       <View style={styles.activitiesContainer}>
-        {myActivities?.length === 0 ? (
+        {currentActivities.length === 0 ? (
           <View style={styles.emptyState}>
             <Text variant="h2" color="inverse" style={styles.emptyTitle}>
-              No tienes aventuras registradas
+              {selectedSegment === 0
+                ? 'No tienes aventuras pasadas'
+                : 'No tienes aventuras próximas'
+              }
             </Text>
             <Text variant="body1" color="inverse" style={styles.emptyText}>
-              Explora nuevas actividades y reserva tu próxima aventura
+              {selectedSegment === 0
+                ? 'Cuando completes actividades aparecerán aquí'
+                : 'Explora nuevas actividades y reserva tu próxima aventura'
+              }
             </Text>
           </View>
         ) : (
-          myActivities?.map((order: any) => (
-            <ActivityCard
-              key={order.activity.id}
-              activity={{
-                ...order.activity,
-                date: order.activity.startDate,
-              }}
-              onPress={() => handleActivityPress(order.activity.id)}
+          currentActivities.map((activity) => (
+            <OrderActivityCard
+              key={activity.orderId}
+              activity={activity}
+              onPress={() => handleActivityPress(activity)}
             />
           ))
         )}
@@ -124,7 +133,10 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: spacing[3],
-    paddingBottom: spacing[2],
+    paddingBottom: spacing[4],
+  },
+  segmentedContainer: {
+    marginTop: spacing[3],
   },
   title: {
     marginBottom: 4,
