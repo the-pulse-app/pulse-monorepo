@@ -18,6 +18,17 @@ export interface ActivityFromOrder {
   orderDate: string;
 }
 
+export interface GroupedActivity {
+  activityId: string;
+  activityTitle: string;
+  activityBanner?: string;
+  startDate?: string;
+  endDate?: string;
+  orders: ActivityFromOrder[];
+  orderCount: number;
+  totalAmount: number;
+}
+
 export function useMyActivities() {
   const {
     data: ordersResponse,
@@ -81,9 +92,45 @@ export function useMyActivities() {
     return { upcoming, past };
   }, [ordersResponse?.orders]);
 
+  // Group activities by activityId
+  const groupedActivities = useMemo(() => {
+    const upcoming = processedActivities.upcoming;
+    const past = processedActivities.past;
+
+    const groupByActivity = (activities: ActivityFromOrder[]): GroupedActivity[] => {
+      const grouped = activities.reduce((acc, activity) => {
+        if (!acc[activity.activityId]) {
+          acc[activity.activityId] = {
+            activityId: activity.activityId,
+            activityTitle: activity.activityTitle,
+            activityBanner: activity.activityBanner,
+            startDate: activity.startDate,
+            endDate: activity.endDate,
+            orders: [],
+            orderCount: 0,
+            totalAmount: 0,
+          };
+        }
+        acc[activity.activityId].orders.push(activity);
+        acc[activity.activityId].orderCount += 1;
+        acc[activity.activityId].totalAmount += activity.orderTotal;
+        return acc;
+      }, {} as Record<string, GroupedActivity>);
+
+      return Object.values(grouped);
+    };
+
+    return {
+      upcoming: groupByActivity(upcoming),
+      past: groupByActivity(past),
+    };
+  }, [processedActivities]);
+
   return {
     upcoming: processedActivities.upcoming,
     past: processedActivities.past,
+    groupedUpcoming: groupedActivities.upcoming,
+    groupedPast: groupedActivities.past,
     isLoading,
     error,
     refetch,

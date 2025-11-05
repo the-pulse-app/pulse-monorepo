@@ -8,29 +8,31 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { colors, spacing, Text, useTheme } from '../../design-system';
-import { OrderActivityCard } from '../../components/cards';
+import { GroupedActivityCard } from '../../components/cards';
 import { SegmentedControl } from '../../components/SegmentedControl';
-import { useMyActivities, type ActivityFromOrder } from '../../hooks/useMyActivities';
+import { useMyActivities, type GroupedActivity } from '../../hooks/useMyActivities';
 
 export default function Activities() {
   const router = useRouter();
   const theme = useTheme();
   const [selectedSegment, setSelectedSegment] = useState(1);
 
-  const handleActivityPress = (activity: ActivityFromOrder) => {
-    router.push(`/order/${activity.orderId}`);
+  const handleActivityPress = (activity: GroupedActivity) => {
+    // Navigate to activity orders screen to show all orders for this activity
+    // If only one order exists, it will auto-navigate to order details
+    router.push(`/activity/${activity.activityId}/orders`);
   };
 
   const {
-    upcoming,
-    past,
+    groupedUpcoming,
+    groupedPast,
     isLoading,
     error,
     refetch,
     isRefetching,
   } = useMyActivities();
 
-  const currentActivities = selectedSegment === 0 ? past : upcoming;
+  const currentActivities = selectedSegment === 0 ? groupedPast : groupedUpcoming;
 
   if (isLoading) {
     return (
@@ -103,8 +105,8 @@ export default function Activities() {
           </View>
         ) : (
           currentActivities.map((activity) => (
-            <OrderActivityCard
-              key={activity.orderId}
+            <GroupedActivityCard
+              key={activity.activityId}
               activity={activity}
               onPress={() => handleActivityPress(activity)}
             />
