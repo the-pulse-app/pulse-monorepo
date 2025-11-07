@@ -33,6 +33,7 @@ import {
   Trash2,
   Users,
   TrendingUp,
+  QrCode,
 } from 'lucide-react';
 import {
   useActivityAdminControllerGetActivityDetails,
@@ -183,6 +184,10 @@ export function ActivityDetails() {
   const handleUpdateLocation = () => {};
 
   const handleCancelExperience = () => {};
+
+  const handleScanQR = () => {
+    navigate({ to: '/scanner' });
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -689,6 +694,15 @@ export function ActivityDetails() {
               >
                 <MapPin className="h-4 w-4 mr-3" />
                 Actualizar ubicación
+              </Button>
+
+              <Button
+                variant="outline"
+                className="w-full justify-start"
+                onClick={handleScanQR}
+              >
+                <QrCode className="h-4 w-4 mr-3" />
+                Escanear QR
               </Button>
 
               <Button

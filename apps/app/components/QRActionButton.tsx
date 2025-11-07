@@ -27,7 +27,7 @@ export function QRActionButton({
           </Text>
           <Text variant="body2" color="inverse" style={styles.ticketCount}>
             {ticketCount}{' '}
-            {ticketCount === 1 ? 'ticket disponible' : 'tickets disponibles'}
+            {ticketCount === 1 ? 'QR disponible' : 'QRs disponibles'}
           </Text>
         </View>
         <View style={styles.iconContainer}>
@@ -48,9 +48,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: spacing[4],
   },
-  buttonDisabled: {
-    opacity: 0.5,
-  },
+  // buttonDisabled: {
+  //   opacity: 0.5,
+  // },
   content: {
     flexDirection: 'row',
     justifyContent: 'space-between',

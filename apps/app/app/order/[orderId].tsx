@@ -102,28 +102,15 @@ export default function OrderDetails() {
         <View style={styles.content}>
           {/* Activity Header */}
           <View style={styles.header}>
-            <View style={styles.titleRow}>
-              <Text variant="h1" color="inverse" style={styles.activityTitle}>
-                {activity?.title || 'Actividad'}
-              </Text>
-              <View style={styles.statusChip}>
-                <View
-                  style={[
-                    styles.statusDot,
-                    order.status === 'paid' && styles.statusDotPaid,
-                  ]}
-                />
-                <Text variant="body2" color="inverse" style={styles.statusText}>
-                  {order.status === 'paid' ? 'Pagado' : 'Pendiente'}
-                </Text>
-              </View>
-            </View>
+            <Text variant="h1" color="inverse" style={styles.activityTitle}>
+              {activity?.title || 'Actividad'}
+            </Text>
 
             {(activity?.location?.name || activity?.startDate) && (
               <View style={styles.infoRow}>
                 <Text variant="body1" color="secondary">
                   {[
-                    activity?.location?.name,
+                    activity?.locationName,
                     activity?.startDate &&
                       new Date(activity.startDate).toLocaleDateString('es-AR', {
                         day: 'numeric',
@@ -136,6 +123,18 @@ export default function OrderDetails() {
                 </Text>
               </View>
             )}
+
+            <View style={styles.statusChip}>
+              <View
+                style={[
+                  styles.statusDot,
+                  order.status === 'approved' && styles.statusDotPaid,
+                ]}
+              />
+              <Text variant="body2" color="inverse" style={styles.statusText}>
+                {order.status === 'approved' ? 'Pagado' : 'Pendiente'}
+              </Text>
+            </View>
           </View>
 
           {/* Order Summary */}
@@ -199,15 +198,8 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: spacing[6],
   },
-  titleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: spacing[2],
-  },
   activityTitle: {
-    flex: 1,
-    marginRight: spacing[3],
+    marginBottom: spacing[2],
   },
   statusChip: {
     flexDirection: 'row',
@@ -216,6 +208,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: spacing[2],
     paddingVertical: spacing[1],
+    alignSelf: 'flex-start',
+    marginTop: spacing[2],
   },
   infoRow: {
     marginBottom: spacing[3],

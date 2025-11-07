@@ -16,76 +16,36 @@ export default function GroupedActivityCard({
   const startDate = activity.startDate ? new Date(activity.startDate) : null;
 
   return (
-    <TouchableOpacity style={styles.container} onPress={onPress}>
-      {/* Banner Image */}
-      <View style={styles.imageContainer}>
-        {activity.activityBanner ? (
-          <Image
-            source={{ uri: activity.activityBanner }}
-            style={styles.image}
-          />
-        ) : (
-          <View style={styles.placeholderImage}>
-            <Text variant="body2" color="secondary">
-              Sin imagen
-            </Text>
-          </View>
-        )}
+    <TouchableOpacity style={styles.card} onPress={onPress}>
+      <Image
+        source={{
+          uri: activity.activityBanner || 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=400&fit=crop'
+        }}
+        style={styles.image}
+        resizeMode="cover"
+      />
 
-        {/* Date Badge */}
+      {/* Activity Info Overlay */}
+      <View style={styles.overlay}>
         {startDate && (
           <View style={styles.dateBadge}>
-            <Text variant="caption" color="inverse" style={styles.dayNumber}>
+            <Text variant="h1" color="inverse" style={styles.dateDay}>
               {formatDayNumber(startDate)}
             </Text>
-            <Text variant="caption" color="inverse" style={styles.month}>
+            <Text variant="h2" color="inverse" style={styles.dateMonth}>
               {formatMonthShort(startDate)}
             </Text>
           </View>
         )}
-      </View>
 
-      {/* Content */}
-      <View style={styles.content}>
-        <Text
-          variant="h3"
-          color="inverse"
-          style={styles.title}
-          numberOfLines={2}
-        >
-          {activity.activityTitle}
-        </Text>
-
-        <View style={styles.infoRow}>
-          <Text variant="body2" color="secondary">
-            {activity.orderCount}{' '}
-            {activity.orderCount === 1 ? 'orden' : 'órdenes'}
+        <View style={styles.info}>
+          <Text variant="h2" color="brand" numberOfLines={2}>
+            {activity.activityTitle}
           </Text>
-          <Text variant="body2" color="secondary">
-            ${activity.totalAmount.toFixed(2)}
-          </Text>
-        </View>
-
-        {/* Show status of orders */}
-        <View style={styles.statusContainer}>
-          {activity?.orders?.every((o) => o.orderStatus === 'paid') ? (
-            <View style={[styles.statusBadge, styles.statusPaid]}>
-              <Text variant="caption" style={styles.statusTextPaid}>
-                Todas pagadas
-              </Text>
-            </View>
-          ) : activity?.orders?.some((o) => o.orderStatus === 'paid') ? (
-            <View style={[styles.statusBadge, styles.statusMixed]}>
-              <Text variant="caption" style={styles.statusTextMixed}>
-                Parcialmente pagado
-              </Text>
-            </View>
-          ) : (
-            <View style={[styles.statusBadge, styles.statusPending]}>
-              <Text variant="caption" style={styles.statusTextPending}>
-                Pendiente
-              </Text>
-            </View>
+          {activity.activityLocation && (
+            <Text variant="body2" color="inverse" style={styles.location}>
+              {activity.activityLocation}
+            </Text>
           )}
         </View>
       </View>
@@ -94,95 +54,44 @@ export default function GroupedActivityCard({
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.neutral[1000],
-    borderRadius: 16,
-    marginBottom: spacing[3],
+  card: {
+    height: 200,
+    marginBottom: 16,
+    borderRadius: 14,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: colors.neutral[800],
-  },
-  imageContainer: {
     position: 'relative',
-    height: 180,
   },
   image: {
     width: '100%',
     height: '100%',
-    resizeMode: 'cover',
   },
-  placeholderImage: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: colors.neutral[900],
-    justifyContent: 'center',
-    alignItems: 'center',
+  overlay: {
+    flexDirection: 'row',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: colors.overlay.black.stronger,
+    paddingHorizontal: spacing[2],
+    paddingVertical: spacing[4],
   },
   dateBadge: {
-    position: 'absolute',
-    top: spacing[2],
-    right: spacing[2],
-    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    paddingHorizontal: 12,
     borderRadius: 8,
-    paddingHorizontal: spacing[2],
-    paddingVertical: spacing[1],
     alignItems: 'center',
-    minWidth: 40,
+    justifyContent: 'center',
+    minWidth: 60,
   },
-  dayNumber: {
-    fontWeight: 'bold',
-    fontSize: 16,
-    lineHeight: 18,
-  },
-  month: {
-    fontSize: 11,
-    lineHeight: 12,
+  dateDay: {},
+  dateMonth: {
     opacity: 0.9,
+    marginTop: -2,
   },
-  content: {
-    padding: spacing[3],
+  info: {
+    flex: 1,
+    marginLeft: spacing[6],
   },
-  title: {
-    marginBottom: spacing[2],
-    lineHeight: 24,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing[2],
-  },
-  statusContainer: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-  },
-  statusBadge: {
-    paddingHorizontal: spacing[2],
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  statusPaid: {
-    backgroundColor: colors.success[900],
-  },
-  statusPending: {
-    backgroundColor: colors.warning[900],
-  },
-  statusMixed: {
-    backgroundColor: colors.neutral[700],
-  },
-  statusTextPaid: {
-    fontSize: 12,
+  location: {
     fontWeight: '600',
-    color: colors.success[400],
-  },
-  statusTextPending: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.warning[400],
-  },
-  statusTextMixed: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.neutral[300],
   },
 });

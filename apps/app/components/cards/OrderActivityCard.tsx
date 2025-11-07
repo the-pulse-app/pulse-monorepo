@@ -1,11 +1,12 @@
 import React from 'react';
-import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { spacing, colors, Text } from '../../design-system';
 import {
   formatDayNumber,
   formatMonthShort,
 } from '../../utils/date';
 import type { OrderResponseDto } from '@pulse/api-client/react';
+import { OrderStatusChip } from '../OrderStatusChip';
 
 interface OrderActivityCardProps {
   order: OrderResponseDto;
@@ -13,22 +14,28 @@ interface OrderActivityCardProps {
 }
 
 export default function OrderActivityCard({ order, onPress }: OrderActivityCardProps) {
-  const startDate = order.activity?.startDate ? new Date(order.activity.startDate) : null;
+  // Use schedule slot date if available, otherwise fall back to activity start date
+  const getDisplayDate = () => {
+    // Check if any order item has a schedule slot with a start date
+    const scheduleSlotDate = order.items?.find(item => item.scheduleSlot?.startDate)?.scheduleSlot?.startDate;
+    if (scheduleSlotDate) {
+      return new Date(scheduleSlotDate);
+    }
+
+    // Fall back to activity start date
+    if (order.activity?.startDate) {
+      return new Date(order.activity.startDate);
+    }
+
+    return null;
+  };
+
+  const startDate = getDisplayDate();
 
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
-      {/* Banner Image */}
-      <View style={styles.imageContainer}>
-        {order.activity?.banner ? (
-          <Image source={{ uri: order.activity.banner }} style={styles.image} />
-        ) : (
-          <View style={styles.placeholderImage}>
-            <Text variant="body2" color="secondary">
-              Sin imagen
-            </Text>
-          </View>
-        )}
-
+      {/* Content */}
+      <View style={styles.content}>
         {/* Date Badge */}
         {startDate && (
           <View style={styles.dateBadge}>
@@ -40,39 +47,21 @@ export default function OrderActivityCard({ order, onPress }: OrderActivityCardP
             </Text>
           </View>
         )}
-      </View>
-
-      {/* Content */}
-      <View style={styles.content}>
-        <Text variant="h3" color="inverse" style={styles.title} numberOfLines={2}>
+        <Text variant="h2" color="inverse" style={styles.title} numberOfLines={2}>
           {order.activity?.title}
         </Text>
 
         <View style={styles.orderInfo}>
-          <Text variant="body2" color="secondary">
+          <Text variant="body1" color="secondary">
             Orden #{order.id.slice(-8)}
           </Text>
-          <Text variant="body2" color="secondary">
+          <Text variant="body1" color="secondary">
             ${order.total.toFixed(2)}
           </Text>
         </View>
 
         <View style={styles.statusContainer}>
-          <View style={[
-            styles.statusBadge,
-            order.status === 'paid' && styles.statusPaid,
-            order.status === 'pending' && styles.statusPending,
-          ]}>
-            <Text
-              variant="caption"
-              style={[
-                styles.statusText,
-                order.status === 'paid' && styles.statusTextPaid,
-              ]}
-            >
-              {order.status === 'paid' ? 'Pagado' : 'Pendiente'}
-            </Text>
-          </View>
+          <OrderStatusChip status={order.status} variant="small" />
         </View>
       </View>
     </TouchableOpacity>
@@ -88,26 +77,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.neutral[800],
   },
-  imageContainer: {
-    position: 'relative',
-    height: 180,
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-    resizeMode: 'cover',
-  },
-  placeholderImage: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: colors.neutral[900],
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   dateBadge: {
     position: 'absolute',
-    top: spacing[2],
-    right: spacing[2],
+    top: spacing[3],
+    right: spacing[3],
     backgroundColor: 'rgba(0, 0, 0, 0.8)',
     borderRadius: 8,
     paddingHorizontal: spacing[2],
@@ -126,40 +99,21 @@ const styles = StyleSheet.create({
     opacity: 0.9,
   },
   content: {
-    padding: spacing[3],
+    padding: spacing[4],
+    position: 'relative',
   },
   title: {
-    marginBottom: spacing[2],
-    lineHeight: 24,
+    marginBottom: spacing[3],
+    lineHeight: 28,
   },
   orderInfo: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: spacing[2],
+    marginBottom: spacing[3],
   },
   statusContainer: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-  },
-  statusBadge: {
-    paddingHorizontal: spacing[2],
-    paddingVertical: 4,
-    borderRadius: 12,
-    backgroundColor: colors.neutral[700],
-  },
-  statusPaid: {
-    backgroundColor: colors.success[900],
-  },
-  statusPending: {
-    backgroundColor: colors.warning[900],
-  },
-  statusText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.neutral[300],
-  },
-  statusTextPaid: {
-    color: colors.success[400],
   },
 });
