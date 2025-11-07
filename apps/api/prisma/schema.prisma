@@ -97,15 +97,17 @@ model Organization {
   updatedAt DateTime          @updatedAt
   status    UserProfileStatus @default(pending)
 
-  avatar       String? @map("avatar")
-  phone        String? @map("phone")
-  contactEmail String? @map("contact_email")
-  website      String? @map("website")
-  address      String? @map("address")
-  description  String? @map("description")
-  socialLinks  Json?   @map("social_links") // Store social media links
+  avatar            String? @map("avatar")
+  phone             String? @map("phone")
+  contactEmail      String? @map("contact_email")
+  website           String? @map("website")
+  address           String? @map("address")
+  description       String? @map("description")
+  socialLinks       Json?   @map("social_links") // Store social media links
+favoriteCategoryId String? @map("favorite_category_id") @db.Uuid
 
-  owner UserProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner            UserProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  favoriteCategory Category?   @relation("OrganizationFavoriteCategory", fields: [favoriteCategoryId], references: [id], onDelete: SetNull)
 
   @@map("organizations")
   // Activity Activity[]
@@ -193,7 +195,8 @@ model Category {
   banner    String?
 
   // Relations
-  activities Activity[]
+  activities           Activity[]
+  favoriteOrganizations Organization[] @relation("OrganizationFavoriteCategory")
 
   @@map("categories")
 }
@@ -231,6 +234,7 @@ model Activity {
   categoryId            String   @map("category_id") @db.Uuid
   activityTypeId        String?  @map("activity_type_id") @db.Uuid
   locationId            String?  @map("location_id") @db.Uuid
+  locationName          String?  @map("location_name")
   title                 String
   date                  DateTime
   description           String?

@@ -370,6 +370,7 @@ export function useScheduleIntegration({
   return {
     scheduleData,
     scheduleSlots,
+    createScheduleForActivity,
     showScheduleBuilder,
     setShowScheduleBuilder,
     handleScheduleSave,

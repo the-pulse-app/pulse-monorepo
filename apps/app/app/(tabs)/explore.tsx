@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import {
   activityControllerFindActivities,
@@ -22,11 +22,12 @@ interface FilterState {
 
 export default function Explore() {
   const router = useRouter();
+  const { categoryId } = useLocalSearchParams<{ categoryId?: string }>();
 
   // Consolidated filter state
   const [filters, setFilters] = useState<FilterState>({
     searchTerm: '',
-    selectedCategories: [],
+    selectedCategories: categoryId ? [categoryId] : [],
     selectedActivityTypes: [],
   });
 
@@ -74,6 +75,16 @@ export default function Explore() {
       clearTimeout(handler);
     };
   }, [filters.searchTerm]);
+
+  // Update filters when URL parameter changes
+  useEffect(() => {
+    if (categoryId) {
+      setFilters((prev) => ({
+        ...prev,
+        selectedCategories: [categoryId],
+      }));
+    }
+  }, [categoryId]);
 
   // Client-side filtering for search term and activity types
   const filteredActivities = useMemo(() => {
@@ -165,6 +176,7 @@ export default function Explore() {
                   latitude: 0,
                   longitude: 0,
                 },
+                locationName: activity.locationName,
                 price: undefined, // Not available in ActivityResponseDto
                 duration:
                   typeof activity.duration === 'string'

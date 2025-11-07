@@ -10,7 +10,10 @@ import { useRouter } from 'expo-router';
 import { colors, spacing, Text, useTheme } from '../../design-system';
 import { GroupedActivityCard } from '../../components/cards';
 import { SegmentedControl } from '../../components/SegmentedControl';
-import { useMyActivities, type GroupedActivity } from '../../hooks/useMyActivities';
+import {
+  useMyActivities,
+  type GroupedActivity,
+} from '../../hooks/useMyActivities';
 
 export default function Activities() {
   const router = useRouter();
@@ -32,7 +35,7 @@ export default function Activities() {
     isRefetching,
     total,
   } = useMyActivities({
-    type: selectedSegment === 0 ? 'past' : 'upcoming'
+    type: selectedSegment === 0 ? 'past' : 'upcoming',
   });
 
   console.log('🚀 ~ Activities ~ Debug Info:', {
@@ -47,12 +50,12 @@ export default function Activities() {
   console.log('🚀 ~ Activities ~ currentActivities:', {
     segment: selectedSegment === 0 ? 'past' : 'upcoming',
     count: currentActivities?.length,
-    activities: currentActivities?.map(a => ({
+    activities: currentActivities?.map((a) => ({
       id: a.activityId,
       title: a.activityTitle,
       orderCount: a.orderCount,
       totalAmount: a.totalAmount,
-    }))
+    })),
   });
 
   if (isLoading) {
@@ -114,14 +117,12 @@ export default function Activities() {
             <Text variant="h2" color="inverse" style={styles.emptyTitle}>
               {selectedSegment === 0
                 ? 'No tienes aventuras pasadas'
-                : 'No tienes aventuras próximas'
-              }
+                : 'No tienes aventuras próximas'}
             </Text>
             <Text variant="body1" color="inverse" style={styles.emptyText}>
               {selectedSegment === 0
                 ? 'Cuando completes actividades aparecerán aquí'
-                : 'Explora nuevas actividades y reserva tu próxima aventura'
-              }
+                : 'Explora nuevas actividades y reserva tu próxima aventura'}
             </Text>
           </View>
         ) : (

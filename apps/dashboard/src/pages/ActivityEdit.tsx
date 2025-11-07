@@ -45,7 +45,6 @@ export function ActivityEdit() {
   };
 
   const handleSubmit = async () => {
-    // Navigate back to activity details after successful update
     navigate({ to: `/activities/${params.activityId}` });
   };
 

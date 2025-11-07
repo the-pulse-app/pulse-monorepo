@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import {
   View,
   StyleSheet,
@@ -8,6 +8,8 @@ import {
   Dimensions,
   Linking,
   Platform,
+  Modal,
+  Pressable,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -43,83 +45,83 @@ export default function ActivityId() {
     queryFn: () => activityControllerFindActivityById(activityId),
   });
 
-  if (isPending || !activityData) {
-    return <ActivityDetailsSkeleton />;
-  }
-
-  let formattedStartDate = '';
-  if (activityData.startDate) {
+  // Memoized computations that need to be called on every render
+  const formattedStartDate = React.useMemo(() => {
+    if (!activityData?.startDate) return '';
     try {
-      formattedStartDate = formatTimeDayMonthLong(activityData.startDate);
+      return formatTimeDayMonthLong(activityData.startDate);
     } catch (error) {
       console.warn('Failed to format activity start date', error);
+      return '';
     }
-  }
+  }, [activityData?.startDate]);
 
-  const formattedLocation = activityData?.location?.address;
+  const formattedLocation = React.useMemo(() => {
+    return activityData?.locationName || activityData?.location?.address || '';
+  }, [activityData?.locationName, activityData?.location?.address]);
 
-  const eventDetails = [formattedStartDate, formattedLocation]
-    .filter(Boolean)
-    .join(', ');
+  const eventDetails = React.useMemo(() => {
+    return [formattedStartDate, formattedLocation]
+      .filter(Boolean)
+      .join(', ');
+  }, [formattedStartDate, formattedLocation]);
 
-  const latitude = activityData.location?.latitude;
-  const longitude = activityData.location?.longitude;
+  const coordinateData = React.useMemo(() => {
+    const latitude = activityData?.location?.latitude;
+    const longitude = activityData?.location?.longitude;
 
-  const hasValidCoordinates =
-    typeof latitude === 'number' &&
-    !Number.isNaN(latitude) &&
-    typeof longitude === 'number' &&
-    !Number.isNaN(longitude);
+    const hasValidCoordinates =
+      typeof latitude === 'number' &&
+      !Number.isNaN(latitude) &&
+      typeof longitude === 'number' &&
+      !Number.isNaN(longitude);
 
-  const coordinateLatitude = hasValidCoordinates ? (latitude as number) : null;
-  const coordinateLongitude = hasValidCoordinates
-    ? (longitude as number)
-    : null;
+    return {
+      latitude: hasValidCoordinates ? (latitude as number) : null,
+      longitude: hasValidCoordinates ? (longitude as number) : null,
+      hasValidCoordinates,
+    };
+  }, [activityData?.location?.latitude, activityData?.location?.longitude]);
 
   const mapRegion = React.useMemo<MapRegion | null>(() => {
-    if (coordinateLatitude === null || coordinateLongitude === null) {
+    if (coordinateData.latitude === null || coordinateData.longitude === null) {
       return null;
     }
 
     return {
-      latitude: coordinateLatitude,
-      longitude: coordinateLongitude,
+      latitude: coordinateData.latitude,
+      longitude: coordinateData.longitude,
       latitudeDelta: 0.01,
       longitudeDelta: 0.01,
     };
-  }, [coordinateLatitude, coordinateLongitude]);
+  }, [coordinateData.latitude, coordinateData.longitude]);
 
   const staticMapPreviewUrl = React.useMemo(() => {
-    if (coordinateLatitude === null || coordinateLongitude === null) {
+    if (coordinateData.latitude === null || coordinateData.longitude === null) {
       return null;
     }
 
-    const lat = coordinateLatitude.toFixed(6);
-    const lon = coordinateLongitude.toFixed(6);
+    const lat = coordinateData.latitude.toFixed(6);
+    const lon = coordinateData.longitude.toFixed(6);
     const params = `center=${lat},${lon}&zoom=15&size=600x300&maptype=mapnik&markers=${lat},${lon},lightblue1`;
 
     return `https://staticmap.openstreetmap.de/staticmap.php?${params}`;
-  }, [coordinateLatitude, coordinateLongitude]);
+  }, [coordinateData.latitude, coordinateData.longitude]);
 
-  const heroImageSource =
-    typeof activityData.banner === 'string' && activityData.banner.length > 0
+  const heroImageSource = React.useMemo(() => {
+    return typeof activityData?.banner === 'string' && activityData.banner.length > 0
       ? { uri: activityData.banner as string }
       : undefined;
+  }, [activityData?.banner]);
 
   const handleOpenInMaps = React.useCallback(() => {
-    if (
-      typeof latitude !== 'number' ||
-      Number.isNaN(latitude) ||
-      typeof longitude !== 'number' ||
-      Number.isNaN(longitude)
-    ) {
+    if (!coordinateData.hasValidCoordinates || coordinateData.latitude === null || coordinateData.longitude === null) {
       return;
     }
 
-    const lat = latitude.toFixed(6);
-    const lon = longitude.toFixed(6);
-    const labelRaw =
-      activityData.location?.address || activityData.title || 'Ubicación';
+    const lat = coordinateData.latitude.toFixed(6);
+    const lon = coordinateData.longitude.toFixed(6);
+    const labelRaw = formattedLocation || activityData?.title || 'Ubicación';
     const iosLabel = encodeURIComponent(labelRaw);
     const androidLabel = encodeURIComponent(`${lat},${lon} (${labelRaw})`);
 
@@ -136,7 +138,11 @@ export default function ActivityId() {
         console.warn('Failed to open map URL', error);
       });
     });
-  }, [activityData.location?.address, activityData.title, latitude, longitude]);
+  }, [coordinateData.hasValidCoordinates, coordinateData.latitude, coordinateData.longitude, formattedLocation, activityData?.title]);
+
+  if (isPending || !activityData) {
+    return <ActivityDetailsSkeleton />;
+  }
 
   return (
     <View style={styles.container}>
@@ -190,33 +196,20 @@ export default function ActivityId() {
         {/* Host Information */}
         <View style={styles.hostSection}>
           <View style={styles.hostInfo}>
-            <Image
-              source={{ uri: (activityData?.organizer.avatar as string) || '' }}
-              style={styles.hostProfileImage}
-              resizeMode="cover"
-            />
-            <View style={styles.hostDetails}>
+            {activityData?.organizer.avatar && (
+              <Image
+                source={{ uri: activityData.organizer.avatar as string }}
+                style={styles.hostProfileImage}
+                resizeMode="cover"
+              />
+            )}
+            <View style={[styles.hostDetails, !activityData?.organizer.avatar && styles.hostDetailsNoAvatar]}>
               <Text variant="h2" color="inverse" style={styles.hostName}>
                 {activityData?.organizer.name as string}
               </Text>
             </View>
           </View>
-          <View style={styles.contactIcons}>
-            <TouchableOpacity onPress={() => {}} style={styles.contactButton}>
-              <Ionicons
-                name="call-outline"
-                size={24}
-                color={colors.neutral[0]}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => {}} style={styles.contactButton}>
-              <Ionicons
-                name="mail-outline"
-                size={24}
-                color={colors.neutral[0]}
-              />
-            </TouchableOpacity>
-          </View>
+          <ContactActions organizer={activityData.organizer} />
         </View>
 
         {/* Event Description */}
@@ -243,7 +236,7 @@ export default function ActivityId() {
         <MapSection
           region={mapRegion}
           staticPreviewUrl={staticMapPreviewUrl}
-          formattedAddress={formattedLocation}
+          formattedAddress={activityData?.location?.address}
           onOpenMaps={handleOpenInMaps}
         />
       </ScrollView>
@@ -301,6 +294,211 @@ export default function ActivityId() {
           style={styles.ctaButton}
         />
       </View>
+    </View>
+  );
+}
+
+interface ContactAction {
+  icon: string;
+  label: string;
+  onPress: () => void;
+}
+
+interface ContactActionsProps {
+  organizer: {
+    phone?: string;
+    contactEmail?: string;
+    website?: string;
+    socialLinks?: Record<string, string>;
+  };
+}
+
+function ContactActions({ organizer }: ContactActionsProps) {
+  const [showPopover, setShowPopover] = useState(false);
+  const [popoverPosition, setPopoverPosition] = useState({
+    top: 0,
+    right: 0,
+  });
+  const moreButtonRef = useRef<TouchableOpacity>(null);
+
+  const contactActions: ContactAction[] = React.useMemo(() => {
+    const actions: ContactAction[] = [];
+
+    if (organizer.phone) {
+      actions.push({
+        icon: 'call-outline',
+        label: 'Llamar',
+        onPress: () => {
+          const phoneUrl = `tel:${organizer.phone}`;
+          Linking.openURL(phoneUrl).catch((error) => {
+            console.warn('Failed to open phone URL', error);
+          });
+        },
+      });
+    }
+
+    if (organizer.socialLinks?.instagram) {
+      actions.push({
+        icon: 'logo-instagram',
+        label: 'Instagram',
+        onPress: () => {
+          Linking.openURL(organizer.socialLinks.instagram).catch((error) => {
+            console.warn('Failed to open Instagram URL', error);
+          });
+        },
+      });
+    }
+
+    if (organizer.contactEmail) {
+      actions.push({
+        icon: 'mail-outline',
+        label: 'Email',
+        onPress: () => {
+          const emailUrl = `mailto:${organizer.contactEmail}`;
+          Linking.openURL(emailUrl).catch((error) => {
+            console.warn('Failed to open email URL', error);
+          });
+        },
+      });
+    }
+
+    if (organizer.socialLinks?.facebook) {
+      actions.push({
+        icon: 'logo-facebook',
+        label: 'Facebook',
+        onPress: () => {
+          Linking.openURL(organizer.socialLinks.facebook).catch((error) => {
+            console.warn('Failed to open Facebook URL', error);
+          });
+        },
+      });
+    }
+
+    if (organizer.socialLinks?.twitter) {
+      actions.push({
+        icon: 'logo-twitter',
+        label: 'Twitter',
+        onPress: () => {
+          Linking.openURL(organizer.socialLinks.twitter).catch((error) => {
+            console.warn('Failed to open Twitter URL', error);
+          });
+        },
+      });
+    }
+
+    if (organizer.website) {
+      actions.push({
+        icon: 'globe-outline',
+        label: 'Sitio Web',
+        onPress: () => {
+          Linking.openURL(organizer.website).catch((error) => {
+            console.warn('Failed to open website URL', error);
+          });
+        },
+      });
+    }
+
+    return actions;
+  }, [organizer]);
+
+  const primaryActions = contactActions.slice(0, 2);
+  const remainingActions = contactActions.slice(2);
+
+  const handleMorePress = useCallback(() => {
+    if (remainingActions.length > 0 && moreButtonRef.current) {
+      moreButtonRef.current.measure((fx, fy, width, height, px, py) => {
+        const screenWidth = Dimensions.get('window').width;
+
+        // Position the popover to appear above the button, aligned to the right
+        setPopoverPosition({
+          top: py - (remainingActions.length * 56 + 24), // Adjust based on items count
+          right: screenWidth - (px + width),
+        });
+        setShowPopover(true);
+      });
+    }
+  }, [remainingActions.length]);
+
+  const handlePopoverClose = () => {
+    setShowPopover(false);
+  };
+
+  return (
+    <View style={styles.contactIcons}>
+      {primaryActions.map((action, index) => (
+        <TouchableOpacity
+          key={index}
+          onPress={action.onPress}
+          style={styles.contactButton}
+        >
+          <Ionicons
+            name={action.icon as any}
+            size={24}
+            color={colors.neutral[0]}
+          />
+        </TouchableOpacity>
+      ))}
+
+      {remainingActions.length > 0 && (
+        <TouchableOpacity
+          ref={moreButtonRef}
+          onPress={handleMorePress}
+          style={styles.contactButton}
+        >
+          <Ionicons
+            name="ellipsis-horizontal"
+            size={24}
+            color={colors.neutral[0]}
+          />
+        </TouchableOpacity>
+      )}
+
+      <Modal
+        visible={showPopover}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={handlePopoverClose}
+      >
+        <Pressable
+          style={styles.popoverOverlay}
+          onPress={handlePopoverClose}
+        >
+          <View
+            style={[
+              styles.popover,
+              {
+                position: 'absolute',
+                top: popoverPosition.top,
+                right: popoverPosition.right,
+              },
+            ]}
+          >
+            {remainingActions.map((action, index) => (
+              <TouchableOpacity
+                key={index}
+                onPress={() => {
+                  action.onPress();
+                  handlePopoverClose();
+                }}
+                style={[
+                  styles.popoverItem,
+                  index === remainingActions.length - 1 && styles.popoverItemLast,
+                ]}
+              >
+                <Ionicons
+                  name={action.icon as any}
+                  size={20}
+                  color={colors.neutral[0]}
+                  style={styles.popoverIcon}
+                />
+                <Text variant="label-medium" color="inverse">
+                  {action.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -443,6 +641,9 @@ const styles = StyleSheet.create({
   hostDetails: {
     flex: 1,
   },
+  hostDetailsNoAvatar: {
+    marginLeft: 0,
+  },
   hostName: {
     marginBottom: spacing[1],
   },
@@ -549,5 +750,32 @@ const styles = StyleSheet.create({
     height: 48,
     backgroundColor: colors.neutral[700],
     borderRadius: borderRadius.lg,
+  },
+  popoverOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+  },
+  popover: {
+    backgroundColor: colors.neutral[800],
+    borderRadius: borderRadius.lg,
+    paddingVertical: spacing[2],
+    minWidth: 160,
+    ...shadows.lg,
+    borderWidth: 1,
+    borderColor: colors.neutral[700],
+  },
+  popoverItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: spacing[3],
+    paddingHorizontal: spacing[4],
+    borderBottomWidth: 1,
+    borderBottomColor: colors.neutral[700],
+  },
+  popoverItemLast: {
+    borderBottomWidth: 0,
+  },
+  popoverIcon: {
+    marginRight: spacing[3],
   },
 });

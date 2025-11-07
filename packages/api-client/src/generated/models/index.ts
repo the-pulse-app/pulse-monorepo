@@ -7,12 +7,15 @@
 
 export * from './activityAdminListResponseDto';
 export * from './activityAdminResponseDto';
+export * from './activityAdminResponseDtoActivityType';
+export * from './activityAdminResponseDtoActivityTypeId';
 export * from './activityAdminResponseDtoBadge';
 export * from './activityAdminResponseDtoBanner';
 export * from './activityAdminResponseDtoCategory';
 export * from './activityAdminResponseDtoDescription';
 export * from './activityAdminResponseDtoDuration';
 export * from './activityAdminResponseDtoIncludedItems';
+export * from './activityAdminResponseDtoLocationName';
 export * from './activityAdminResponseDtoOrganizer';
 export * from './activityAdminResponseDtoRequiredItems';
 export * from './activityAdminResponseDtoSellablesItem';
@@ -38,6 +41,8 @@ export * from './activityOrderUserDtoName';
 export * from './activityOrdersAdminResponseDto';
 export * from './activityOrdersResponseDto';
 export * from './activityResponseDto';
+export * from './activityResponseDtoActivityType';
+export * from './activityResponseDtoActivityTypeId';
 export * from './activityResponseDtoBadge';
 export * from './activityResponseDtoBanner';
 export * from './activityResponseDtoCategory';
