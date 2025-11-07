@@ -22,6 +22,7 @@ import { CreateOrderUseCase } from '@/order/application/use-cases/create-order.u
 import { FindOrderUseCase } from '@/order/application/use-cases/find-order.use-case';
 import { UpdateOrderUseCase } from '@/order/application/use-cases/update-order.use-case';
 import { DeleteOrderUseCase } from '@/order/application/use-cases/delete-order.use-case';
+import { ScanTicketUseCase } from '@/order/application/use-cases/scan-ticket.use-case';
 import {
   CreateOrderRequestDto,
   CreateOrderResponseDto,
@@ -34,10 +35,16 @@ import {
   OrderResponseDto,
   OrderListResponseDto,
 } from '@/order/presentation/dtos/order-response.dto';
+import { ScanTicketRequestDto } from '@/order/presentation/dtos/scan-ticket-request.dto';
+import {
+  ScanTicketSuccessResponseDto,
+  ScanTicketErrorResponseDto,
+} from '@/order/presentation/dtos/scan-ticket-response.dto';
 import { OrderSerializer } from '@/order/presentation/serializers/order.serializer';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { RolesGuard } from '@/auth/guards/roles.guard';
 import { Roles } from '@/auth/decorators/roles.decorator';
+import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 import { UserProfileType } from '@prisma/client';
 
 @ApiTags('Admin - Orders')
@@ -50,6 +57,7 @@ export class OrderAdminController {
     private readonly findOrderUseCase: FindOrderUseCase,
     private readonly updateOrderUseCase: UpdateOrderUseCase,
     private readonly deleteOrderUseCase: DeleteOrderUseCase,
+    private readonly scanTicketUseCase: ScanTicketUseCase,
   ) {}
 
   @Post()
@@ -208,5 +216,35 @@ export class OrderAdminController {
   })
   async deleteOrder(@Param('id') id: string): Promise<void> {
     await this.deleteOrderUseCase.execute(id);
+  }
+
+  @Post('dashboard/:activityId/scanner')
+  @ApiOperation({ summary: 'Scan ticket QR code' })
+  @ApiParam({
+    name: 'activityId',
+    description: 'Activity UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Ticket scanned successfully',
+    type: ScanTicketSuccessResponseDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Ticket already scanned or invalid QR data',
+    type: ScanTicketErrorResponseDto,
+  })
+  @ApiResponse({ status: 404, description: 'Order or ticket not found' })
+  async scanTicket(
+    @Param('activityId') activityId: string,
+    @Body() scanData: ScanTicketRequestDto,
+    @CurrentUser() currentUser: any,
+  ): Promise<ScanTicketSuccessResponseDto> {
+    return await this.scanTicketUseCase.execute(
+      activityId,
+      scanData,
+      currentUser.id,
+    );
   }
 }

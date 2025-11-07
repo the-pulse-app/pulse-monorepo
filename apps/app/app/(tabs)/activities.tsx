@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -7,32 +7,55 @@ import {
   RefreshControl,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
 import { colors, spacing, Text, useTheme } from '../../design-system';
-import { ActivityCard } from '../../components/cards';
-
+import { GroupedActivityCard } from '../../components/cards';
+import { SegmentedControl } from '../../components/SegmentedControl';
 import {
-  getOrderControllerGetMyActivitiesQueryKey,
-  orderControllerGetMyActivities,
-} from '@pulse/api-client/react';
+  useMyActivities,
+  type GroupedActivity,
+} from '../../hooks/useMyActivities';
 
 export default function Activities() {
   const router = useRouter();
   const theme = useTheme();
+  const [selectedSegment, setSelectedSegment] = useState(1);
 
-  const handleActivityPress = (activityId: string) => {
-    router.push(`/activity/${activityId}`);
+  const handleActivityPress = (activity: GroupedActivity) => {
+    // Navigate to activity orders screen to show all orders for this activity
+    // If only one order exists, it will auto-navigate to order details
+    router.push(`/activity/${activity.activityId}/orders`);
   };
 
+  // Get activities based on selected segment
   const {
-    data: myActivities = [],
+    activities: currentActivities,
     isLoading,
     error,
     refetch,
     isRefetching,
-  } = useQuery({
-    queryKey: getOrderControllerGetMyActivitiesQueryKey(),
-    queryFn: () => orderControllerGetMyActivities(),
+    total,
+  } = useMyActivities({
+    type: selectedSegment === 0 ? 'past' : 'upcoming',
+  });
+
+  console.log('🚀 ~ Activities ~ Debug Info:', {
+    isLoading,
+    error: error?.message,
+    total,
+    activitiesCount: currentActivities?.length,
+    selectedSegment,
+    type: selectedSegment === 0 ? 'past' : 'upcoming',
+  });
+
+  console.log('🚀 ~ Activities ~ currentActivities:', {
+    segment: selectedSegment === 0 ? 'past' : 'upcoming',
+    count: currentActivities?.length,
+    activities: currentActivities?.map((a) => ({
+      id: a.activityId,
+      title: a.activityTitle,
+      orderCount: a.orderCount,
+      totalAmount: a.totalAmount,
+    })),
   });
 
   if (isLoading) {
@@ -74,31 +97,40 @@ export default function Activities() {
       {/* Header */}
       <View style={styles.header}>
         <Text variant="h1" color="inverse" style={styles.title}>
-          Mis proximas aventuras
+          Mis aventuras
         </Text>
+
+        {/* Segmented Control */}
+        <View style={styles.segmentedContainer}>
+          <SegmentedControl
+            options={['Pasadas', 'Próximas']}
+            selectedIndex={selectedSegment}
+            onSelectionChange={setSelectedSegment}
+          />
+        </View>
       </View>
 
       {/* Activities List*/}
       <View style={styles.activitiesContainer}>
-        {myActivities?.length === 0 ? (
+        {currentActivities.length === 0 ? (
           <View style={styles.emptyState}>
             <Text variant="h2" color="inverse" style={styles.emptyTitle}>
-              No tienes aventuras registradas
+              {selectedSegment === 0
+                ? 'No tienes aventuras pasadas'
+                : 'No tienes aventuras próximas'}
             </Text>
             <Text variant="body1" color="inverse" style={styles.emptyText}>
-              Explora nuevas actividades y reserva tu próxima aventura
+              {selectedSegment === 0
+                ? 'Cuando completes actividades aparecerán aquí'
+                : 'Explora nuevas actividades y reserva tu próxima aventura'}
             </Text>
           </View>
         ) : (
-          myActivities?.map((order: any) => (
-            <ActivityCard
-              key={order.activity.id}
-              activity={{
-                ...order.activity,
-                locationName: order.activity.locationName,
-                date: order.activity.startDate,
-              }}
-              onPress={() => handleActivityPress(order.activity.id)}
+          currentActivities.map((activity) => (
+            <GroupedActivityCard
+              key={activity.activityId}
+              activity={activity}
+              onPress={() => handleActivityPress(activity)}
             />
           ))
         )}
@@ -125,7 +157,10 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: spacing[3],
-    paddingBottom: spacing[2],
+    paddingBottom: spacing[4],
+  },
+  segmentedContainer: {
+    marginTop: spacing[3],
   },
   title: {
     marginBottom: 4,

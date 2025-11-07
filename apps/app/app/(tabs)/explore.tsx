@@ -13,15 +13,11 @@ import SearchBar from '../../components/ui/SearchBar';
 import FilterChipsContainer from '../../components/ui/FilterChipsContainer';
 import CategoryFilter from '../../components/filters/CategoryFilter';
 import ActivityTypeFilter from '../../components/filters/ActivityTypeFilter';
-import SortFilter from '../../components/filters/SortFilter';
-
-type SortOption = 'upcoming';
 
 interface FilterState {
   searchTerm: string;
   selectedCategories: string[];
   selectedActivityTypes: string[];
-  sortOrder: SortOption;
 }
 
 export default function Explore() {
@@ -33,7 +29,6 @@ export default function Explore() {
     searchTerm: '',
     selectedCategories: categoryId ? [categoryId] : [],
     selectedActivityTypes: [],
-    sortOrder: 'upcoming',
   });
 
   // Build query parameters
@@ -50,16 +45,8 @@ export default function Explore() {
       params.activityTypeId = filters.selectedActivityTypes[0];
     }
 
-    // if (filters.sortOrder === 'upcoming') {
-    //   params.upcoming = true;
-    // }
-
     return params;
-  }, [
-    filters.selectedCategories,
-    filters.selectedActivityTypes,
-    // filters.sortOrder,
-  ]);
+  }, [filters.selectedCategories, filters.selectedActivityTypes]);
 
   const {
     data: activitiesData,
@@ -148,10 +135,6 @@ export default function Explore() {
 
       {/* Filter Chips */}
       <FilterChipsContainer>
-        {/* <SortFilter
-          selectedSort={filters.sortOrder}
-          onSortChange={(sortOrder) => updateFilters({ sortOrder })}
-        /> */}
         <CategoryFilter
           selectedCategories={filters.selectedCategories}
           onCategoriesChange={(selectedCategories) =>

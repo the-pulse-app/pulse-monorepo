@@ -5,6 +5,7 @@ import { CreateOrderUseCase } from '@/order/application/use-cases/create-order.u
 import { FindOrderUseCase } from '@/order/application/use-cases/find-order.use-case';
 import { UpdateOrderUseCase } from '@/order/application/use-cases/update-order.use-case';
 import { DeleteOrderUseCase } from '@/order/application/use-cases/delete-order.use-case';
+import { ScanTicketUseCase } from '@/order/application/use-cases/scan-ticket.use-case';
 import { OrderDomainService } from '@/order/domain/services/order.domain-service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import { OrderPrismaRepository } from '@/order/infrastructure/persistence/prisma/repositories/order-prisma.repository';
@@ -32,6 +33,7 @@ import { ScheduleModule } from '@/schedule/schedule.module';
     FindOrderUseCase,
     UpdateOrderUseCase,
     DeleteOrderUseCase,
+    ScanTicketUseCase,
     // Domain Services
     OrderDomainService,
     SellableDomainService,
@@ -48,6 +50,7 @@ import { ScheduleModule } from '@/schedule/schedule.module';
     FindOrderUseCase,
     UpdateOrderUseCase,
     DeleteOrderUseCase,
+    ScanTicketUseCase,
   ],
 })
 export class OrderModule {}

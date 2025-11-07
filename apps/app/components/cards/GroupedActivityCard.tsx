@@ -1,0 +1,97 @@
+import React from 'react';
+import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { spacing, colors, Text } from '../../design-system';
+import { formatDayNumber, formatMonthShort } from '../../utils/date';
+import type { GroupedActivity } from '../../hooks/useMyActivities';
+
+interface GroupedActivityCardProps {
+  activity: GroupedActivity;
+  onPress?: () => void;
+}
+
+export default function GroupedActivityCard({
+  activity,
+  onPress,
+}: GroupedActivityCardProps) {
+  const startDate = activity.startDate ? new Date(activity.startDate) : null;
+
+  return (
+    <TouchableOpacity style={styles.card} onPress={onPress}>
+      <Image
+        source={{
+          uri: activity.activityBanner || 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=400&fit=crop'
+        }}
+        style={styles.image}
+        resizeMode="cover"
+      />
+
+      {/* Activity Info Overlay */}
+      <View style={styles.overlay}>
+        {startDate && (
+          <View style={styles.dateBadge}>
+            <Text variant="h1" color="inverse" style={styles.dateDay}>
+              {formatDayNumber(startDate)}
+            </Text>
+            <Text variant="h2" color="inverse" style={styles.dateMonth}>
+              {formatMonthShort(startDate)}
+            </Text>
+          </View>
+        )}
+
+        <View style={styles.info}>
+          <Text variant="h2" color="brand" numberOfLines={2}>
+            {activity.activityTitle}
+          </Text>
+          {activity.activityLocation && (
+            <Text variant="body2" color="inverse" style={styles.location}>
+              {activity.activityLocation}
+            </Text>
+          )}
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    height: 200,
+    marginBottom: 16,
+    borderRadius: 14,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+  },
+  overlay: {
+    flexDirection: 'row',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: colors.overlay.black.stronger,
+    paddingHorizontal: spacing[2],
+    paddingVertical: spacing[4],
+  },
+  dateBadge: {
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 60,
+  },
+  dateDay: {},
+  dateMonth: {
+    opacity: 0.9,
+    marginTop: -2,
+  },
+  info: {
+    flex: 1,
+    marginLeft: spacing[6],
+  },
+  location: {
+    fontWeight: '600',
+  },
+});

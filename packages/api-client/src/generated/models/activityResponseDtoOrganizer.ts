@@ -6,6 +6,6 @@
  */
 
 /**
- * Activity organizer
+ * Activity organizer - organization data if available, otherwise user data
  */
 export type ActivityResponseDtoOrganizer = { [key: string]: unknown };
