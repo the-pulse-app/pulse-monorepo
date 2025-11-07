@@ -30,4 +30,17 @@ export class FindOrderUseCase {
   async findActivitiesByUserId(userId: string): Promise<OrderWithItems[]> {
     return await this.orderRepository.findActivitiesByUserId(userId);
   }
+
+  async findUserActivities(
+    userId: string,
+    type?: 'upcoming' | 'past',
+  ): Promise<OrderWithItems[]> {
+    if (type === 'upcoming') {
+      return await this.orderRepository.findUpcomingActivitiesByUserId(userId);
+    } else if (type === 'past') {
+      return await this.orderRepository.findPastActivitiesByUserId(userId);
+    } else {
+      return await this.orderRepository.findActivitiesByUserId(userId);
+    }
+  }
 }

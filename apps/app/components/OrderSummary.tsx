@@ -18,9 +18,11 @@ export function OrderSummary({ order }: OrderSummaryProps) {
     order.items?.forEach((item) => {
       // Assuming the first item is "Entrada" and others are "Complementos"
       // You might need to adjust this logic based on your actual data structure
-      if (item.sellableName.toLowerCase().includes('entrada') ||
-          item.sellableName.toLowerCase().includes('ticket') ||
-          item.sellableName.toLowerCase().includes('general')) {
+      if (
+        item.sellableName.toLowerCase().includes('entrada') ||
+        item.sellableName.toLowerCase().includes('ticket') ||
+        item.sellableName.toLowerCase().includes('general')
+      ) {
         summary.entrada += item.quantity;
       } else {
         summary.complementos += item.quantity;
@@ -67,11 +69,24 @@ export function OrderSummary({ order }: OrderSummaryProps) {
 
       {/* Total */}
       <View style={styles.totalRow}>
-        <Text variant="h3" color="inverse" style={styles.totalLabel}>
+        <Text variant="h2" color="inverse" style={styles.totalLabel}>
           Total
         </Text>
-        <Text variant="h3" color="inverse" style={styles.totalAmount}>
+        <Text variant="h2" color="inverse" style={styles.totalAmount}>
           ${order.total.toLocaleString('es-AR')}
+        </Text>
+      </View>
+
+      {/* Purchase Date */}
+      <View style={styles.dateRow}>
+        <Text variant="body2" color="secondary" style={styles.purchaseDate}>
+          {new Date(order.date).toLocaleDateString('es-AR', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
         </Text>
       </View>
     </View>
@@ -83,8 +98,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.neutral[1000],
     borderRadius: 16,
     padding: spacing[4],
-    borderWidth: 1,
-    borderColor: colors.neutral[800],
   },
   lineItem: {
     flexDirection: 'row',
@@ -108,5 +121,13 @@ const styles = StyleSheet.create({
   },
   totalAmount: {
     fontWeight: '700',
+    fontSize: 20,
+  },
+  dateRow: {
+    marginTop: spacing[3],
+  },
+  purchaseDate: {
+    opacity: 0.7,
+    fontSize: 13,
   },
 });

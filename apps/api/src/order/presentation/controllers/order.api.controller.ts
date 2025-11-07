@@ -6,8 +6,15 @@ import {
   Param,
   UseGuards,
   BadRequestException,
+  Query,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { CreateOrderUseCase } from '@/order/application/use-cases/create-order.use-case';
 import { FindOrderUseCase } from '@/order/application/use-cases/find-order.use-case';
 import {
@@ -18,8 +25,8 @@ import {
   OrderResponseDto,
   OrderListResponseDto,
 } from '@/order/presentation/dtos/order-response.dto';
-import { ActivityOrdersResponseDto } from '@/order/presentation/dtos/order-activity-response.dto';
-import { OrderActivitySerializer } from '@/order/presentation/serializers/order-activity.serializer';
+import { UserActivitiesResponseDto } from '@/order/presentation/dtos/user-activities-response.dto';
+import { UserActivitiesSerializer } from '@/order/presentation/serializers/user-activities.serializer';
 import { OrderSerializer } from '@/order/presentation/serializers/order.serializer';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
@@ -61,35 +68,89 @@ export class OrderController {
     return OrderSerializer.toCreateResponseDto(result);
   }
 
-  @Get('my-orders')
-  @ApiOperation({ summary: 'Get current user orders' })
-  @ApiResponse({
-    status: 200,
-    description: 'Orders retrieved successfully',
-    type: OrderListResponseDto,
-  })
-  async getMyOrders(
-    @CurrentUser() user: RequestUser,
-  ): Promise<OrderListResponseDto> {
-    const orders = await this.findOrderUseCase.findByUserId(user.id);
-    console.log('🚀 ~ OrderController ~ getMyOrders ~ orders:', orders);
-    return OrderSerializer.toListResponseDto(orders);
-  }
-
   @Get('my-activities')
-  @ApiOperation({ summary: 'Get current user activities from orders' })
+  @ApiOperation({ summary: 'Get current user purchased activities' })
+  @ApiQuery({
+    name: 'type',
+    required: false,
+    enum: ['upcoming', 'past'],
+    description: 'Filter activities by time (upcoming or past)',
+  })
   @ApiResponse({
     status: 200,
     description: 'Activities retrieved successfully',
-    type: [ActivityOrdersResponseDto],
+    type: UserActivitiesResponseDto,
   })
   async getMyActivities(
     @CurrentUser() user: RequestUser,
-  ): Promise<ActivityOrdersResponseDto[]> {
-    const orders = await this.findOrderUseCase.findActivitiesByUserId(
+    @Query('type') type?: 'upcoming' | 'past',
+  ): Promise<UserActivitiesResponseDto> {
+    const orders = await this.findOrderUseCase.findUserActivities(
+      user.profiles.customer.id,
+      type,
+    );
+
+    const response = UserActivitiesSerializer.toUserActivitiesResponse(orders);
+
+    console.log('🚀 ~ OrderController ~ getMyActivities ~ Final response:', {
+      type,
+      total: response.total,
+      activitiesCount: response.activities.length,
+    });
+
+    return response;
+  }
+
+  @Get('activity/:activityId')
+  @ApiOperation({ summary: 'Get current user orders for specific activity' })
+  @ApiParam({
+    name: 'activityId',
+    description: 'Activity UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Activity orders retrieved successfully',
+    type: OrderListResponseDto,
+  })
+  async getActivityOrders(
+    @Param('activityId') activityId: string,
+    @CurrentUser() user: RequestUser,
+  ): Promise<OrderListResponseDto> {
+    console.log('🚀 ~ OrderController ~ getActivityOrders ~ params:', {
+      activityId,
+      userId: user.profiles.customer.id,
+    });
+
+    const orders = await this.findOrderUseCase.findByUserId(
       user.profiles.customer.id,
     );
-    return OrderActivitySerializer.toActivityOrdersResponse(orders);
+
+    // Filter orders for the specific activity
+    const activityOrders = orders.filter(
+      (order) => order.activityId === activityId,
+    );
+
+    console.log('🚀 ~ OrderController ~ getActivityOrders ~ Filtered orders:', {
+      totalOrders: orders.length,
+      activityOrders: activityOrders.length,
+      activityId,
+      orders: activityOrders.map((o) => ({
+        id: o.id,
+        activityId: o.activityId,
+        status: o.status,
+        total: o.total,
+      })),
+    });
+
+    const response = OrderSerializer.toListResponseDto(activityOrders);
+
+    console.log('🚀 ~ OrderController ~ getActivityOrders ~ Response:', {
+      total: response.total,
+      ordersCount: response.orders?.length || 0,
+    });
+
+    return response;
   }
 
   @Get(':id')

@@ -5,22 +5,22 @@ import {
   formatDayNumber,
   formatMonthShort,
 } from '../../utils/date';
-import type { ActivityFromOrder } from '../../hooks/useMyActivities';
+import type { OrderResponseDto } from '@pulse/api-client/react';
 
 interface OrderActivityCardProps {
-  activity: ActivityFromOrder;
+  order: OrderResponseDto;
   onPress?: () => void;
 }
 
-export default function OrderActivityCard({ activity, onPress }: OrderActivityCardProps) {
-  const startDate = activity.startDate ? new Date(activity.startDate) : null;
+export default function OrderActivityCard({ order, onPress }: OrderActivityCardProps) {
+  const startDate = order.activity?.startDate ? new Date(order.activity.startDate) : null;
 
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
       {/* Banner Image */}
       <View style={styles.imageContainer}>
-        {activity.activityBanner ? (
-          <Image source={{ uri: activity.activityBanner }} style={styles.image} />
+        {order.activity?.banner ? (
+          <Image source={{ uri: order.activity.banner }} style={styles.image} />
         ) : (
           <View style={styles.placeholderImage}>
             <Text variant="body2" color="secondary">
@@ -45,32 +45,32 @@ export default function OrderActivityCard({ activity, onPress }: OrderActivityCa
       {/* Content */}
       <View style={styles.content}>
         <Text variant="h3" color="inverse" style={styles.title} numberOfLines={2}>
-          {activity.activityTitle}
+          {order.activity?.title}
         </Text>
 
         <View style={styles.orderInfo}>
           <Text variant="body2" color="secondary">
-            Orden #{activity.orderId.slice(-8)}
+            Orden #{order.id.slice(-8)}
           </Text>
           <Text variant="body2" color="secondary">
-            ${activity.orderTotal.toFixed(2)}
+            ${order.total.toFixed(2)}
           </Text>
         </View>
 
         <View style={styles.statusContainer}>
           <View style={[
             styles.statusBadge,
-            activity.orderStatus === 'paid' && styles.statusPaid,
-            activity.orderStatus === 'pending' && styles.statusPending,
+            order.status === 'paid' && styles.statusPaid,
+            order.status === 'pending' && styles.statusPending,
           ]}>
             <Text
               variant="caption"
               style={[
                 styles.statusText,
-                activity.orderStatus === 'paid' && styles.statusTextPaid,
+                order.status === 'paid' && styles.statusTextPaid,
               ]}
             >
-              {activity.orderStatus === 'paid' ? 'Pagado' : 'Pendiente'}
+              {order.status === 'paid' ? 'Pagado' : 'Pendiente'}
             </Text>
           </View>
         </View>

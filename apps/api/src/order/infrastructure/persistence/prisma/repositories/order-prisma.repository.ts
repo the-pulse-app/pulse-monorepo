@@ -208,6 +208,158 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
+  async findUpcomingActivitiesByUserId(
+    userId: string,
+  ): Promise<OrderWithItems[]> {
+    const now = new Date();
+
+    return this.prisma.order.findMany({
+      where: {
+        userId,
+        OR: [
+          {
+            items: {
+              some: {
+                scheduleSlot: {
+                  startDate: {
+                    gt: now,
+                  },
+                },
+              },
+            },
+          },
+          {
+            AND: [
+              {
+                items: {
+                  none: {
+                    scheduleSlot: {
+                      isNot: null,
+                    },
+                  },
+                },
+              },
+              {
+                activity: {
+                  startDate: {
+                    gte: now,
+                  },
+                },
+              },
+            ],
+          },
+        ],
+      },
+      include: {
+        items: {
+          include: {
+            sellable: true,
+            scheduleSlot: true,
+          },
+        },
+        activity: {
+          include: {
+            category: true,
+            location: true,
+          },
+        },
+        user: true,
+        ambassador: true,
+        payments: true,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
+  async findPastActivitiesByUserId(userId: string): Promise<OrderWithItems[]> {
+    const now = new Date();
+
+    return this.prisma.order.findMany({
+      where: {
+        userId,
+        OR: [
+          {
+            AND: [
+              {
+                items: {
+                  some: {
+                    scheduleSlot: {
+                      endDate: {
+                        lt: now,
+                      },
+                    },
+                  },
+                },
+              },
+              {
+                items: {
+                  none: {
+                    scheduleSlot: {
+                      startDate: {
+                        gt: now,
+                      },
+                    },
+                  },
+                },
+              },
+            ],
+          },
+          {
+            AND: [
+              {
+                items: {
+                  none: {
+                    scheduleSlot: {
+                      isNot: null,
+                    },
+                  },
+                },
+              },
+              {
+                OR: [
+                  {
+                    activity: {
+                      startDate: {
+                        lte: now,
+                      },
+                    },
+                  },
+                  {
+                    activity: {
+                      startDate: undefined,
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      include: {
+        items: {
+          include: {
+            sellable: true,
+            scheduleSlot: true,
+          },
+        },
+        activity: {
+          include: {
+            category: true,
+            location: true,
+          },
+        },
+        user: true,
+        ambassador: true,
+        payments: true,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
   async update(id: string, order: Partial<Order>): Promise<Order> {
     return this.prisma.order.update({
       where: { id },

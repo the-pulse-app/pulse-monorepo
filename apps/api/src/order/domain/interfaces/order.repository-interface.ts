@@ -15,6 +15,8 @@ export abstract class OrderRepositoryInterface {
   abstract findAll(options?: FindOrdersOptions): Promise<OrderWithItems[]>;
   abstract findByUserId(userId: string): Promise<OrderWithItems[]>;
   abstract findActivitiesByUserId(userId: string): Promise<OrderWithItems[]>;
+  abstract findUpcomingActivitiesByUserId(userId: string): Promise<OrderWithItems[]>;
+  abstract findPastActivitiesByUserId(userId: string): Promise<OrderWithItems[]>;
   abstract update(id: string, order: Partial<Order>): Promise<Order>;
   abstract delete(id: string): Promise<void>;
   abstract addOrderItem(orderItem: Partial<OrderItem>): Promise<OrderItem>;

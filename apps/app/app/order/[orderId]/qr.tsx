@@ -7,7 +7,8 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import {
   orderControllerFindOrder,
@@ -20,6 +21,7 @@ const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 export default function QRView() {
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
+  const router = useRouter();
   const theme = useTheme();
   const [currentTicketIndex, setCurrentTicketIndex] = useState(0);
 
@@ -69,25 +71,45 @@ export default function QRView() {
 
   if (isLoading) {
     return (
-      <View style={[styles.container, styles.centerContent]}>
-        <ActivityIndicator size="large" color={theme.colors.primary[400]} />
-        <Text variant="body1" color="inverse" style={styles.loadingText}>
-          Cargando tickets...
-        </Text>
+      <View style={styles.container}>
+        <View style={styles.headerNav}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.headerButton}
+          >
+            <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.centerContent}>
+          <ActivityIndicator size="large" color={theme.colors.primary[400]} />
+          <Text variant="body1" color="inverse" style={styles.loadingText}>
+            Cargando tickets...
+          </Text>
+        </View>
       </View>
     );
   }
 
   if (error || !order || tickets.length === 0) {
     return (
-      <View style={[styles.container, styles.centerContent]}>
-        <View style={styles.errorContainer}>
-          <Text variant="h2" color="inverse" style={styles.errorTitle}>
-            Error al cargar QR
-          </Text>
-          <Text variant="body1" color="inverse" style={styles.errorText}>
-            No se pudieron cargar los códigos QR.
-          </Text>
+      <View style={styles.container}>
+        <View style={styles.headerNav}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.headerButton}
+          >
+            <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.centerContent}>
+          <View style={styles.errorContainer}>
+            <Text variant="h2" color="inverse" style={styles.errorTitle}>
+              Error al cargar QR
+            </Text>
+            <Text variant="body1" color="inverse" style={styles.errorText}>
+              No se pudieron cargar los códigos QR.
+            </Text>
+          </View>
         </View>
       </View>
     );
@@ -96,12 +118,22 @@ export default function QRView() {
   const currentTicket = tickets[currentTicketIndex];
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.scrollContent}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.content}>
+    <View style={styles.container}>
+      <View style={styles.headerNav}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.headerButton}
+        >
+          <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.content}>
         {/* Header */}
         <View style={styles.header}>
           <Text variant="h2" color="inverse" style={styles.activityTitle}>
@@ -194,9 +226,10 @@ export default function QRView() {
           <Text variant="body2" color="secondary" style={styles.instruction}>
             Presenta este código QR en la entrada del evento
           </Text>
+          </View>
         </View>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -205,16 +238,38 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.neutral[1000],
   },
+  headerNav: {
+    position: 'absolute',
+    top: spacing[14],
+    left: spacing[3],
+    right: spacing[3],
+    zIndex: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  headerButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  scrollView: {
+    flex: 1,
+  },
   scrollContent: {
     flexGrow: 1,
   },
   centerContent: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
   content: {
     flex: 1,
-    paddingTop: spacing[14],
+    paddingTop: spacing[20],
     paddingHorizontal: spacing[4],
     paddingBottom: spacing[6],
   },

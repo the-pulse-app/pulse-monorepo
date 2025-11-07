@@ -1,150 +1,67 @@
-import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
-  getOrderControllerGetMyOrdersQueryKey,
-  orderControllerGetMyOrders,
-  type OrderResponseDto,
+  getOrderControllerGetMyActivitiesQueryKey,
+  orderControllerGetMyActivities,
+  type UserActivitiesResponseDto,
+  type UserActivitySummaryDto,
+  type OrderControllerGetMyActivitiesParams,
 } from '@pulse/api-client/react';
 
-export interface ActivityFromOrder {
-  orderId: string;
-  activityId: string;
-  activityTitle: string;
-  activityBanner?: string;
-  startDate?: string;
-  endDate?: string;
-  orderStatus: string;
-  orderTotal: number;
-  orderDate: string;
+export interface UseMyActivitiesParams {
+  type?: 'upcoming' | 'past';
 }
 
-export interface GroupedActivity {
-  activityId: string;
-  activityTitle: string;
-  activityBanner?: string;
-  startDate?: string;
-  endDate?: string;
-  orders: ActivityFromOrder[];
-  orderCount: number;
-  totalAmount: number;
-}
+// Export the API types for use in other components
+export type { UserActivitySummaryDto as GroupedActivity };
+export type { UserActivitiesResponseDto };
 
-export function useMyActivities() {
+export function useMyActivities(params: UseMyActivitiesParams = {}) {
+  const { type } = params;
+
+  const apiParams: OrderControllerGetMyActivitiesParams | undefined = type ? { type } : undefined;
+
   const {
-    data: ordersResponse,
+    data: activitiesResponse,
     isLoading,
     error,
     refetch,
     isRefetching,
   } = useQuery({
-    queryKey: getOrderControllerGetMyOrdersQueryKey(),
-    queryFn: () => orderControllerGetMyOrders(),
+    queryKey: getOrderControllerGetMyActivitiesQueryKey(apiParams),
+    queryFn: () => orderControllerGetMyActivities(apiParams),
   });
-  console.log('🚀 ~ useMyActivities ~ ordersResponse:', ordersResponse);
 
-  const processedActivities = useMemo(() => {
-    if (!ordersResponse?.orders) return { upcoming: [], past: [] };
+  const activities = activitiesResponse?.activities || [];
+  const total = activitiesResponse?.total || 0;
 
-    const now = new Date();
-    const upcoming: ActivityFromOrder[] = [];
-    const past: ActivityFromOrder[] = [];
-
-    ordersResponse.orders.forEach((order: OrderResponseDto) => {
-      if (!order.activity) return;
-
-      const activity: ActivityFromOrder = {
-        orderId: order.id,
-        activityId: order.activityId,
-        activityTitle: order.activity.title,
-        activityBanner: order.activity.banner?.url,
-        startDate: order.activity.startDate?.value,
-        endDate: order.activity.endDate?.value,
-        orderStatus: order.status,
-        orderTotal: order.total,
-        orderDate: order.date,
-      };
-
-      const activityStartDate = order.activity.startDate?.value
-        ? new Date(order.activity.startDate.value)
-        : null;
-
-      if (activityStartDate && activityStartDate >= now) {
-        upcoming.push(activity);
-      } else {
-        past.push(activity);
-      }
-    });
-
-    // Sort upcoming by start date (earliest first)
-    upcoming.sort((a, b) => {
-      const dateA = a.startDate ? new Date(a.startDate).getTime() : 0;
-      const dateB = b.startDate ? new Date(b.startDate).getTime() : 0;
-      return dateA - dateB;
-    });
-
-    // Sort past by start date (most recent first)
-    past.sort((a, b) => {
-      const dateA = a.startDate ? new Date(a.startDate).getTime() : 0;
-      const dateB = b.startDate ? new Date(b.startDate).getTime() : 0;
-      return dateB - dateA;
-    });
-
-    return { upcoming, past };
-  }, [ordersResponse?.orders]);
-
-  // Group activities by activityId
-  const groupedActivities = useMemo(() => {
-    const upcoming = processedActivities.upcoming;
-    const past = processedActivities.past;
-
-    const groupByActivity = (activities: ActivityFromOrder[]): GroupedActivity[] => {
-      const grouped = activities.reduce((acc, activity) => {
-        if (!acc[activity.activityId]) {
-          acc[activity.activityId] = {
-            activityId: activity.activityId,
-            activityTitle: activity.activityTitle,
-            activityBanner: activity.activityBanner,
-            startDate: activity.startDate,
-            endDate: activity.endDate,
-            orders: [],
-            orderCount: 0,
-            totalAmount: 0,
-          };
-        }
-        acc[activity.activityId].orders.push(activity);
-        acc[activity.activityId].orderCount += 1;
-        acc[activity.activityId].totalAmount += activity.orderTotal;
-        return acc;
-      }, {} as Record<string, GroupedActivity>);
-
-      return Object.values(grouped);
-    };
-
-    return {
-      upcoming: groupByActivity(upcoming),
-      past: groupByActivity(past),
-    };
-  }, [processedActivities]);
+  console.log('🚀 ~ useMyActivities ~ Final data:', {
+    type,
+    activitiesCount: activities.length,
+    total,
+    activities: activities.map(a => ({
+      activityId: a.activityId,
+      title: a.activityTitle,
+      orderCount: a.orderCount,
+      totalAmount: a.totalAmount,
+    }))
+  });
 
   return {
-    upcoming: processedActivities.upcoming,
-    past: processedActivities.past,
-    groupedUpcoming: groupedActivities.upcoming,
-    groupedPast: groupedActivities.past,
+    activities,
+    total,
     isLoading,
     error,
     refetch,
     isRefetching,
-    totalOrders: ordersResponse?.total ?? 0,
   };
 }
 
 export function useMyUpcomingActivities() {
-  const { upcoming, isLoading, error, refetch, isRefetching } =
-    useMyActivities();
-  console.log('🚀 ~ useMyUpcomingActivities ~ upcoming:', upcoming);
+  const { activities, isLoading, error, refetch, isRefetching } =
+    useMyActivities({ type: 'upcoming' });
+  console.log('🚀 ~ useMyUpcomingActivities ~ activities:', activities);
   return {
-    data: upcoming,
+    data: activities,
     isLoading,
     error,
     refetch,
@@ -153,10 +70,11 @@ export function useMyUpcomingActivities() {
 }
 
 export function useMyPastActivities() {
-  const { past, isLoading, error, refetch, isRefetching } = useMyActivities();
-  console.log('🚀 ~ useMyPastActivities ~ past:', past);
+  const { activities, isLoading, error, refetch, isRefetching } =
+    useMyActivities({ type: 'past' });
+  console.log('🚀 ~ useMyPastActivities ~ activities:', activities);
   return {
-    data: past,
+    data: activities,
     isLoading,
     error,
     refetch,

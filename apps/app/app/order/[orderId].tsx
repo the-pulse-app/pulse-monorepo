@@ -4,14 +4,12 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
-  Image,
+  TouchableOpacity,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
-import {
-  orderControllerFindOrder,
-  getOrderControllerFindOrderQueryOptions,
-} from '@pulse/api-client/react';
+import { getOrderControllerFindOrderQueryOptions } from '@pulse/api-client/react';
 import { colors, spacing, Text, useTheme } from '../../design-system';
 import { OrderSummary } from '../../components/OrderSummary';
 import { QRActionButton } from '../../components/QRActionButton';
@@ -21,7 +19,11 @@ export default function OrderDetails() {
   const router = useRouter();
   const theme = useTheme();
 
-  const { data: order, isLoading, error } = useQuery({
+  const {
+    data: order,
+    isLoading,
+    error,
+  } = useQuery({
     ...getOrderControllerFindOrderQueryOptions(orderId || ''),
   });
 
@@ -31,32 +33,50 @@ export default function OrderDetails() {
 
   // Calculate total tickets
   const totalTickets = React.useMemo(() => {
-    return (
-      order?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0
-    );
+    return order?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
   }, [order?.items]);
 
   if (isLoading) {
     return (
-      <View style={[styles.container, styles.centerContent]}>
-        <ActivityIndicator size="large" color={theme.colors.primary[400]} />
-        <Text variant="body1" color="inverse" style={styles.loadingText}>
-          Cargando detalles...
-        </Text>
+      <View style={styles.container}>
+        <View style={styles.headerNav}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.headerButton}
+          >
+            <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.centerContent}>
+          <ActivityIndicator size="large" color={theme.colors.primary[400]} />
+          <Text variant="body1" color="inverse" style={styles.loadingText}>
+            Cargando detalles...
+          </Text>
+        </View>
       </View>
     );
   }
 
   if (error || !order) {
     return (
-      <View style={[styles.container, styles.centerContent]}>
-        <View style={styles.errorContainer}>
-          <Text variant="h2" color="inverse" style={styles.errorTitle}>
-            Error al cargar orden
-          </Text>
-          <Text variant="body1" color="inverse" style={styles.errorText}>
-            No se pudieron cargar los detalles de la orden.
-          </Text>
+      <View style={styles.container}>
+        <View style={styles.headerNav}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.headerButton}
+          >
+            <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.centerContent}>
+          <View style={styles.errorContainer}>
+            <Text variant="h2" color="inverse" style={styles.errorTitle}>
+              Error al cargar orden
+            </Text>
+            <Text variant="body1" color="inverse" style={styles.errorText}>
+              No se pudieron cargar los detalles de la orden.
+            </Text>
+          </View>
         </View>
       </View>
     );
@@ -65,104 +85,78 @@ export default function OrderDetails() {
   const activity = order.activity;
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      <View style={styles.content}>
-        {/* Activity Header */}
-        <View style={styles.header}>
-          <Text variant="h1" color="inverse" style={styles.activityTitle}>
-            {activity?.title || 'Actividad'}
-          </Text>
-
-          {activity?.startDate && (
-            <View style={styles.infoRow}>
-              <Text variant="body1" color="secondary">
-                {new Date(activity.startDate).toLocaleDateString('es-AR', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })}
-              </Text>
-            </View>
-          )}
-
-          {/* Activity Banner */}
-          {activity?.banner && (
-            <View style={styles.bannerContainer}>
-              <Image
-                source={{ uri: activity.banner }}
-                style={styles.banner}
-                resizeMode="cover"
-              />
-            </View>
-          )}
-        </View>
-
-        {/* Order Summary */}
-        <View style={styles.section}>
-          <OrderSummary order={order} />
-        </View>
-
-        {/* QR Action Button */}
-        <View style={styles.section}>
-          <QRActionButton
-            ticketCount={totalTickets}
-            onPress={handleViewQR}
-            disabled={order.status !== 'paid'}
-          />
-        </View>
-
-        {/* Order Info */}
-        <View style={styles.section}>
-          <View style={styles.infoCard}>
-            <Text variant="body2" color="secondary" style={styles.infoLabel}>
-              Número de orden
-            </Text>
-            <Text variant="body1" color="inverse" style={styles.infoValue}>
-              {orderId?.slice(-8).toUpperCase()}
-            </Text>
-
-            <View style={styles.infoDivider} />
-
-            <Text variant="body2" color="secondary" style={styles.infoLabel}>
-              Estado
-            </Text>
-            <View style={styles.statusBadge}>
-              <View
-                style={[
-                  styles.statusDot,
-                  order.status === 'paid' && styles.statusDotPaid,
-                ]}
-              />
-              <Text
-                variant="body2"
-                color="inverse"
-                style={styles.statusText}
-              >
-                {order.status === 'paid' ? 'Pagado' : 'Pendiente'}
-              </Text>
-            </View>
-
-            <View style={styles.infoDivider} />
-
-            <Text variant="body2" color="secondary" style={styles.infoLabel}>
-              Fecha de compra
-            </Text>
-            <Text variant="body1" color="inverse" style={styles.infoValue}>
-              {new Date(order.date).toLocaleDateString('es-AR', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </Text>
-          </View>
-        </View>
-
-        {/* Bottom Padding */}
-        <View style={styles.bottomPadding} />
+    <View style={styles.container}>
+      <View style={styles.headerNav}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.headerButton}
+        >
+          <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
+        </TouchableOpacity>
       </View>
-    </ScrollView>
+
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.content}>
+          {/* Activity Header */}
+          <View style={styles.header}>
+            <View style={styles.titleRow}>
+              <Text variant="h1" color="inverse" style={styles.activityTitle}>
+                {activity?.title || 'Actividad'}
+              </Text>
+              <View style={styles.statusChip}>
+                <View
+                  style={[
+                    styles.statusDot,
+                    order.status === 'paid' && styles.statusDotPaid,
+                  ]}
+                />
+                <Text variant="body2" color="inverse" style={styles.statusText}>
+                  {order.status === 'paid' ? 'Pagado' : 'Pendiente'}
+                </Text>
+              </View>
+            </View>
+
+            {(activity?.location?.name || activity?.startDate) && (
+              <View style={styles.infoRow}>
+                <Text variant="body1" color="secondary">
+                  {[
+                    activity?.location?.name,
+                    activity?.startDate &&
+                      new Date(activity.startDate).toLocaleDateString('es-AR', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                      }),
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
+                </Text>
+              </View>
+            )}
+          </View>
+
+          {/* Order Summary */}
+          <View style={styles.section}>
+            <OrderSummary order={order} />
+          </View>
+
+          {/* QR Action Button */}
+          <View style={styles.section}>
+            <QRActionButton
+              ticketCount={totalTickets}
+              onPress={handleViewQR}
+              disabled={order.status !== 'paid'}
+            />
+          </View>
+
+          {/* Bottom Padding */}
+          <View style={styles.bottomPadding} />
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -171,61 +165,63 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.neutral[1000],
   },
-  centerContent: {
+  headerNav: {
+    position: 'absolute',
+    top: spacing[14],
+    left: spacing[3],
+    right: spacing[3],
+    zIndex: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  headerButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
   },
+  centerContent: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  scrollView: {
+    flex: 1,
+  },
   content: {
     flex: 1,
-    paddingTop: spacing[14],
+    paddingTop: spacing[24],
     paddingHorizontal: spacing[3],
   },
   header: {
     marginBottom: spacing[6],
   },
-  activityTitle: {
+  titleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
     marginBottom: spacing[2],
+  },
+  activityTitle: {
+    flex: 1,
+    marginRight: spacing[3],
+  },
+  statusChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.neutral[900],
+    borderRadius: 12,
+    paddingHorizontal: spacing[2],
+    paddingVertical: spacing[1],
   },
   infoRow: {
     marginBottom: spacing[3],
   },
-  bannerContainer: {
-    width: '100%',
-    height: 200,
-    borderRadius: 16,
-    overflow: 'hidden',
-    marginTop: spacing[3],
-  },
-  banner: {
-    width: '100%',
-    height: '100%',
-  },
   section: {
     marginBottom: spacing[4],
-  },
-  infoCard: {
-    backgroundColor: colors.neutral[900],
-    borderRadius: 16,
-    padding: spacing[4],
-    borderWidth: 1,
-    borderColor: colors.neutral[800],
-  },
-  infoLabel: {
-    marginBottom: spacing[1],
-    opacity: 0.7,
-  },
-  infoValue: {
-    marginBottom: spacing[3],
-  },
-  infoDivider: {
-    height: 1,
-    backgroundColor: colors.neutral[800],
-    marginVertical: spacing[3],
-  },
-  statusBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing[3],
   },
   statusDot: {
     width: 8,

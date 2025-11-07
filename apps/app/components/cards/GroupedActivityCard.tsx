@@ -1,10 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { spacing, colors, Text } from '../../design-system';
-import {
-  formatDayNumber,
-  formatMonthShort,
-} from '../../utils/date';
+import { formatDayNumber, formatMonthShort } from '../../utils/date';
 import type { GroupedActivity } from '../../hooks/useMyActivities';
 
 interface GroupedActivityCardProps {
@@ -12,7 +9,10 @@ interface GroupedActivityCardProps {
   onPress?: () => void;
 }
 
-export default function GroupedActivityCard({ activity, onPress }: GroupedActivityCardProps) {
+export default function GroupedActivityCard({
+  activity,
+  onPress,
+}: GroupedActivityCardProps) {
   const startDate = activity.startDate ? new Date(activity.startDate) : null;
 
   return (
@@ -20,7 +20,10 @@ export default function GroupedActivityCard({ activity, onPress }: GroupedActivi
       {/* Banner Image */}
       <View style={styles.imageContainer}>
         {activity.activityBanner ? (
-          <Image source={{ uri: activity.activityBanner }} style={styles.image} />
+          <Image
+            source={{ uri: activity.activityBanner }}
+            style={styles.image}
+          />
         ) : (
           <View style={styles.placeholderImage}>
             <Text variant="body2" color="secondary">
@@ -44,13 +47,19 @@ export default function GroupedActivityCard({ activity, onPress }: GroupedActivi
 
       {/* Content */}
       <View style={styles.content}>
-        <Text variant="h3" color="inverse" style={styles.title} numberOfLines={2}>
+        <Text
+          variant="h3"
+          color="inverse"
+          style={styles.title}
+          numberOfLines={2}
+        >
           {activity.activityTitle}
         </Text>
 
         <View style={styles.infoRow}>
           <Text variant="body2" color="secondary">
-            {activity.orderCount} {activity.orderCount === 1 ? 'orden' : 'órdenes'}
+            {activity.orderCount}{' '}
+            {activity.orderCount === 1 ? 'orden' : 'órdenes'}
           </Text>
           <Text variant="body2" color="secondary">
             ${activity.totalAmount.toFixed(2)}
@@ -59,13 +68,13 @@ export default function GroupedActivityCard({ activity, onPress }: GroupedActivi
 
         {/* Show status of orders */}
         <View style={styles.statusContainer}>
-          {activity.orders.every(o => o.orderStatus === 'paid') ? (
+          {activity?.orders?.every((o) => o.orderStatus === 'paid') ? (
             <View style={[styles.statusBadge, styles.statusPaid]}>
               <Text variant="caption" style={styles.statusTextPaid}>
                 Todas pagadas
               </Text>
             </View>
-          ) : activity.orders.some(o => o.orderStatus === 'paid') ? (
+          ) : activity?.orders?.some((o) => o.orderStatus === 'paid') ? (
             <View style={[styles.statusBadge, styles.statusMixed]}>
               <Text variant="caption" style={styles.statusTextMixed}>
                 Parcialmente pagado

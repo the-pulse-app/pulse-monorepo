@@ -23,16 +23,37 @@ export default function Activities() {
     router.push(`/activity/${activity.activityId}/orders`);
   };
 
+  // Get activities based on selected segment
   const {
-    groupedUpcoming,
-    groupedPast,
+    activities: currentActivities,
     isLoading,
     error,
     refetch,
     isRefetching,
-  } = useMyActivities();
+    total,
+  } = useMyActivities({
+    type: selectedSegment === 0 ? 'past' : 'upcoming'
+  });
 
-  const currentActivities = selectedSegment === 0 ? groupedPast : groupedUpcoming;
+  console.log('🚀 ~ Activities ~ Debug Info:', {
+    isLoading,
+    error: error?.message,
+    total,
+    activitiesCount: currentActivities?.length,
+    selectedSegment,
+    type: selectedSegment === 0 ? 'past' : 'upcoming',
+  });
+
+  console.log('🚀 ~ Activities ~ currentActivities:', {
+    segment: selectedSegment === 0 ? 'past' : 'upcoming',
+    count: currentActivities?.length,
+    activities: currentActivities?.map(a => ({
+      id: a.activityId,
+      title: a.activityTitle,
+      orderCount: a.orderCount,
+      totalAmount: a.totalAmount,
+    }))
+  });
 
   if (isLoading) {
     return (
