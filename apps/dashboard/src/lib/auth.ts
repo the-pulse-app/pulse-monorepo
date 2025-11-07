@@ -4,7 +4,6 @@ export class AuthService {
   // Send magic link for email authentication
   static async sendMagicLink(email: string) {
     const redirectTo = `${window.location.origin}/auth/callback`;
-    console.log('🚀 ~ AuthService ~ sendMagicLink ~ redirectTo:', redirectTo);
 
     const { error } = await supabase.auth.signInWithOtp({
       email,

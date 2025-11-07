@@ -56,6 +56,9 @@ import type {
   OrderResponseDto,
   OrganizationSerializer,
   ProfileSerializer,
+  ScanTicketErrorResponseDto,
+  ScanTicketRequestDto,
+  ScanTicketSuccessResponseDto,
   ScheduleAdminControllerGetSchedulesByActivityIdParams,
   ScheduleListResponseDto,
   ScheduleResponseDto,
@@ -3467,6 +3470,72 @@ export function useOrderAdminControllerFindOrdersByUserId<TData = Awaited<Return
 
 
 
+/**
+ * @summary Scan ticket QR code
+ */
+export const orderAdminControllerScanTicket = (
+    activityId: string,
+    scanTicketRequestDto: ScanTicketRequestDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ScanTicketSuccessResponseDto>(
+      {url: `/orders-admin/dashboard/${activityId}/scanner`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: scanTicketRequestDto, signal
+    },
+      );
+    }
+  
+
+
+export const getOrderAdminControllerScanTicketMutationOptions = <TError = ScanTicketErrorResponseDto | void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerScanTicket>>, TError,{activityId: string;data: ScanTicketRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerScanTicket>>, TError,{activityId: string;data: ScanTicketRequestDto}, TContext> => {
+
+const mutationKey = ['orderAdminControllerScanTicket'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof orderAdminControllerScanTicket>>, {activityId: string;data: ScanTicketRequestDto}> = (props) => {
+          const {activityId,data} = props ?? {};
+
+          return  orderAdminControllerScanTicket(activityId,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OrderAdminControllerScanTicketMutationResult = NonNullable<Awaited<ReturnType<typeof orderAdminControllerScanTicket>>>
+    export type OrderAdminControllerScanTicketMutationBody = ScanTicketRequestDto
+    export type OrderAdminControllerScanTicketMutationError = ScanTicketErrorResponseDto | void
+
+    /**
+ * @summary Scan ticket QR code
+ */
+export const useOrderAdminControllerScanTicket = <TError = ScanTicketErrorResponseDto | void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerScanTicket>>, TError,{activityId: string;data: ScanTicketRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof orderAdminControllerScanTicket>>,
+        TError,
+        {activityId: string;data: ScanTicketRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getOrderAdminControllerScanTicketMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
 /**
  * @summary Create a new order
  */

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -6,10 +6,12 @@ import {
   Dimensions,
   TouchableOpacity,
   ScrollView,
+  ImageBackground,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
+import { BlurView } from 'expo-blur';
 import {
   orderControllerFindOrder,
   getOrderControllerFindOrderQueryOptions,
@@ -24,6 +26,7 @@ export default function QRView() {
   const router = useRouter();
   const theme = useTheme();
   const [currentTicketIndex, setCurrentTicketIndex] = useState(0);
+  const scrollViewRef = useRef<ScrollView>(null);
 
   const { data: order, isLoading, error } = useQuery({
     ...getOrderControllerFindOrderQueryOptions(orderId || ''),
@@ -62,11 +65,26 @@ export default function QRView() {
   }, [order]);
 
   const handlePreviousTicket = () => {
-    setCurrentTicketIndex((prev) => (prev > 0 ? prev - 1 : tickets.length - 1));
+    const newIndex = currentTicketIndex > 0 ? currentTicketIndex - 1 : tickets.length - 1;
+    setCurrentTicketIndex(newIndex);
+    scrollViewRef.current?.scrollTo({
+      x: newIndex * SCREEN_WIDTH,
+      animated: true,
+    });
   };
 
   const handleNextTicket = () => {
-    setCurrentTicketIndex((prev) => (prev < tickets.length - 1 ? prev + 1 : 0));
+    const newIndex = currentTicketIndex < tickets.length - 1 ? currentTicketIndex + 1 : 0;
+    setCurrentTicketIndex(newIndex);
+    scrollViewRef.current?.scrollTo({
+      x: newIndex * SCREEN_WIDTH,
+      animated: true,
+    });
+  };
+
+  const onScrollEnd = (event: any) => {
+    const pageIndex = Math.round(event.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+    setCurrentTicketIndex(pageIndex);
   };
 
   if (isLoading) {
@@ -116,119 +134,118 @@ export default function QRView() {
   }
 
   const currentTicket = tickets[currentTicketIndex];
+  const activityBanner = typeof order?.activity?.banner === 'string'
+    ? order.activity.banner
+    : (order?.activity?.banner as any)?.url || 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=400&fit=crop';
+
+  console.log('QR View Debug:', {
+    isLoading,
+    error: error ? String(error) : null,
+    orderExists: !!order,
+    ticketsLength: tickets.length,
+    currentTicketIndex,
+    activityBanner,
+  });
 
   return (
     <View style={styles.container}>
-      <View style={styles.headerNav}>
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={styles.headerButton}
-        >
-          <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
-        </TouchableOpacity>
-      </View>
-
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
+      {/* Background with Blur */}
+      <ImageBackground
+        source={{ uri: activityBanner }}
+        style={styles.backgroundImage}
+        resizeMode="cover"
       >
-        <View style={styles.content}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Text variant="h2" color="inverse" style={styles.activityTitle}>
-            {order.activity?.title || 'Tu Ticket'}
-          </Text>
-          {order.activity?.startDate && (
-            <Text variant="body1" color="secondary" style={styles.activityDate}>
-              {new Date(order.activity.startDate).toLocaleDateString('es-AR', {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              })}
-            </Text>
-          )}
-        </View>
-
-        {/* QR Code Display */}
-        <View style={styles.qrSection}>
-          <View style={styles.qrWrapper}>
-            <QRCodeDisplay
-              data={currentTicket.qrData}
-              size={Math.min(SCREEN_WIDTH * 0.7, 300)}
-              showLabel={false}
-            />
+        <View style={styles.overlay}>
+          {/* Header Navigation */}
+          <View style={styles.headerNav}>
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={styles.headerButton}
+            >
+              <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
+            </TouchableOpacity>
           </View>
 
-          {/* Ticket Info */}
-          <View style={styles.ticketInfo}>
-            <Text variant="h3" color="inverse" style={styles.ticketName}>
-              {currentTicket.sellableName}
-            </Text>
-            <Text variant="body2" color="secondary" style={styles.ticketNumber}>
-              Ticket #{currentTicket.ticketNumber}
+          {/* Activity Title */}
+          <View style={styles.titleSection}>
+            <Text variant="h1" color="inverse" style={styles.activityTitle}>
+              {order?.activity?.title || 'Tu Ticket'}
             </Text>
           </View>
 
-          {/* Ticket Counter */}
+          {/* QR Carousel */}
+          <View style={styles.carouselContainer}>
+            <ScrollView
+              ref={scrollViewRef}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={onScrollEnd}
+              style={styles.carousel}
+              contentContainerStyle={styles.carouselContent}
+            >
+              {tickets.map((ticket, index) => (
+                <View key={ticket.id} style={styles.qrPage}>
+                  <View style={styles.qrContainer}>
+                    <View style={styles.qrBorder}>
+                      <QRCodeDisplay
+                        data={ticket.qrData}
+                        size={Math.min(SCREEN_WIDTH * 0.65, 280)}
+                        showLabel={false}
+                      />
+                    </View>
+                  </View>
+                </View>
+              ))}
+            </ScrollView>
+
+            {/* Navigation Arrows (only show if more than one ticket) */}
+            {tickets.length > 1 && (
+              <>
+                <TouchableOpacity
+                  style={[styles.navArrow, styles.navArrowLeft]}
+                  onPress={handlePreviousTicket}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="chevron-back" size={28} color={colors.neutral[0]} />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.navArrow, styles.navArrowRight]}
+                  onPress={handleNextTicket}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="chevron-forward" size={28} color={colors.neutral[0]} />
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+
+          {/* Pagination Dots */}
           {tickets.length > 1 && (
-            <View style={styles.counterContainer}>
-              <TouchableOpacity
-                style={styles.navButton}
-                onPress={handlePreviousTicket}
-                activeOpacity={0.7}
-              >
-                <Text variant="body1" color="inverse" style={styles.navButtonText}>
-                  ←
-                </Text>
-              </TouchableOpacity>
-
-              <View style={styles.counterText}>
-                <Text variant="body1" color="inverse">
-                  {currentTicketIndex + 1} de {tickets.length}
-                </Text>
-              </View>
-
-              <TouchableOpacity
-                style={styles.navButton}
-                onPress={handleNextTicket}
-                activeOpacity={0.7}
-              >
-                <Text variant="body1" color="inverse" style={styles.navButtonText}>
-                  →
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {/* Dots Indicator */}
-          {tickets.length > 1 && (
-            <View style={styles.dotsContainer}>
+            <View style={styles.pagination}>
               {tickets.map((_, index) => (
                 <View
                   key={index}
                   style={[
-                    styles.dot,
-                    index === currentTicketIndex && styles.dotActive,
+                    styles.paginationDot,
+                    index === currentTicketIndex && styles.paginationDotActive,
                   ]}
                 />
               ))}
             </View>
           )}
-        </View>
 
-        {/* Order ID */}
-        <View style={styles.footer}>
-          <Text variant="body2" color="secondary" style={styles.orderId}>
-            Orden: {orderId?.slice(-8).toUpperCase()}
-          </Text>
-          <Text variant="body2" color="secondary" style={styles.instruction}>
-            Presenta este código QR en la entrada del evento
-          </Text>
+          {/* Bottom Action Button */}
+          <View style={styles.bottomSection}>
+            <TouchableOpacity style={styles.actionButton}>
+              <View style={styles.actionButtonContent}>
+                <Ionicons name="qr-code" size={24} color={colors.neutral[1000]} />
+              </View>
+            </TouchableOpacity>
           </View>
         </View>
-      </ScrollView>
+      </ImageBackground>
     </View>
   );
 }
@@ -238,6 +255,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.neutral[1000],
   },
+  backgroundImage: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+  },
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+  },
   headerNav: {
     position: 'absolute',
     top: spacing[14],
@@ -245,121 +271,121 @@ const styles = StyleSheet.create({
     right: spacing[3],
     zIndex: 10,
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     alignItems: 'center',
   },
   headerButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  scrollView: {
+  titleSection: {
+    paddingTop: spacing[20],
+    paddingHorizontal: spacing[4],
+    alignItems: 'center',
+  },
+  activityTitle: {
+    textAlign: 'center',
+    fontWeight: 'bold',
+    textShadowColor: 'rgba(0, 0, 0, 0.75)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
+  },
+  carouselContainer: {
+    flex: 1,
+    marginTop: spacing[8],
+  },
+  carousel: {
     flex: 1,
   },
-  scrollContent: {
-    flexGrow: 1,
+  carouselContent: {
+    alignItems: 'center',
+  },
+  qrPage: {
+    width: SCREEN_WIDTH,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing[6],
+  },
+  qrContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  qrBorder: {
+    backgroundColor: colors.neutral[0],
+    padding: spacing[4],
+    borderRadius: 16,
+    borderWidth: 4,
+    borderColor: colors.primary[400],
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 8,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 16,
+    elevation: 8,
+  },
+  navArrow: {
+    position: 'absolute',
+    top: '50%',
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 5,
+  },
+  navArrowLeft: {
+    left: spacing[4],
+  },
+  navArrowRight: {
+    right: spacing[4],
+  },
+  pagination: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: spacing[4],
+    gap: spacing[2],
+  },
+  paginationDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.4)',
+  },
+  paginationDotActive: {
+    width: 24,
+    backgroundColor: colors.neutral[0],
+  },
+  bottomSection: {
+    paddingBottom: spacing[10],
+    paddingHorizontal: spacing[6],
+    alignItems: 'center',
+  },
+  actionButton: {
+    backgroundColor: '#D4FF00',
+    borderRadius: 50,
+    paddingVertical: spacing[4],
+    paddingHorizontal: spacing[8],
+    width: '100%',
+    maxWidth: 300,
+  },
+  actionButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing[2],
   },
   centerContent: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  content: {
-    flex: 1,
-    paddingTop: spacing[20],
-    paddingHorizontal: spacing[4],
-    paddingBottom: spacing[6],
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: spacing[6],
-  },
-  activityTitle: {
-    textAlign: 'center',
-    marginBottom: spacing[2],
-  },
-  activityDate: {
-    textAlign: 'center',
-    opacity: 0.8,
-  },
-  qrSection: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: spacing[6],
-  },
-  qrWrapper: {
-    marginBottom: spacing[6],
-  },
-  ticketInfo: {
-    alignItems: 'center',
-    marginBottom: spacing[4],
-  },
-  ticketName: {
-    textAlign: 'center',
-    marginBottom: spacing[1],
-  },
-  ticketNumber: {
-    textAlign: 'center',
-    opacity: 0.7,
-  },
-  counterContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing[3],
-    gap: spacing[4],
-  },
-  navButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.neutral[900],
-    borderWidth: 1,
-    borderColor: colors.neutral[800],
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  navButtonText: {
-    fontSize: 20,
-    fontWeight: '600',
-  },
-  counterText: {
-    minWidth: 80,
-    alignItems: 'center',
-  },
-  dotsContainer: {
-    flexDirection: 'row',
-    gap: spacing[2],
-    marginTop: spacing[2],
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.neutral[700],
-  },
-  dotActive: {
-    backgroundColor: colors.primary[400],
-    width: 24,
-  },
-  footer: {
-    alignItems: 'center',
-    paddingTop: spacing[4],
-    borderTopWidth: 1,
-    borderTopColor: colors.neutral[800],
-  },
-  orderId: {
-    marginBottom: spacing[2],
-    opacity: 0.7,
-  },
-  instruction: {
-    textAlign: 'center',
-    opacity: 0.6,
-    fontSize: 13,
   },
   loadingText: {
     marginTop: spacing[3],

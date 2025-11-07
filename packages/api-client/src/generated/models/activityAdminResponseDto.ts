@@ -62,7 +62,7 @@ export interface ActivityAdminResponseDto {
   createdAt: string;
   /** Last update date */
   updatedAt: string;
-  /** Activity organizer */
+  /** Activity organizer - organization data if available, otherwise user data */
   organizer: ActivityAdminResponseDtoOrganizer;
   /** Activity category */
   category: ActivityAdminResponseDtoCategory;

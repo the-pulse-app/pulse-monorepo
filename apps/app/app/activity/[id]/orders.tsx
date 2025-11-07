@@ -5,6 +5,7 @@ import {
   ScrollView,
   ActivityIndicator,
   TouchableOpacity,
+  Platform,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -119,26 +120,29 @@ export default function ActivityOrders() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.content}>
           <View style={styles.header}>
             <Text variant="h1" color="inverse" style={styles.title}>
               Selecciona una orden
             </Text>
             <Text variant="body1" color="secondary" style={styles.subtitle}>
-              Tienes {orders.length} {orders.length === 1 ? 'orden' : 'órdenes'} para
-              esta actividad
+              Tienes {orders.length} {orders.length === 1 ? 'orden' : 'órdenes'}{' '}
+              para esta actividad
             </Text>
           </View>
 
-        <View style={styles.ordersList}>
-          {orders.map((order) => (
-            <OrderActivityCard
-              key={order.id}
-              order={order}
-              onPress={() => handleOrderPress(order.id)}
-            />
-          ))}
+          <View style={styles.ordersList}>
+            {orders.map((order) => (
+              <OrderActivityCard
+                key={order.id}
+                order={order}
+                onPress={() => handleOrderPress(order.id)}
+              />
+            ))}
           </View>
         </View>
       </ScrollView>
@@ -179,7 +183,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingTop: spacing[20],
+    paddingTop: spacing[24],
     paddingHorizontal: spacing[3],
     paddingBottom: spacing[6],
   },

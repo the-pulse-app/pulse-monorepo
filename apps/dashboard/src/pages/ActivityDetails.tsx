@@ -182,7 +182,7 @@ export function ActivityDetails() {
   const handleCancelExperience = () => {};
 
   const handleScanQR = () => {
-    navigate({ to: '/scanner' });
+    navigate({ to: `/${params.activityId}/scanner` });
   };
 
   return (

@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createRouter } from '@tanstack/react-router';
-import React, { Suspense } from 'react';
 
 // Import the generated route tree
 import { routeTree } from './routeTree.gen';
@@ -24,7 +23,6 @@ const queryClient = new QueryClient({
     },
   },
 });
-console.log('🚀 ~ queryClient:', queryClient);
 
 // Create a new router instance
 const router = createRouter({ routeTree });

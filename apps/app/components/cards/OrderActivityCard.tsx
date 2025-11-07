@@ -39,29 +39,30 @@ export default function OrderActivityCard({ order, onPress }: OrderActivityCardP
         {/* Date Badge */}
         {startDate && (
           <View style={styles.dateBadge}>
-            <Text variant="caption" color="inverse" style={styles.dayNumber}>
+            <Text variant="h2" color="inverse" style={styles.dayNumber}>
               {formatDayNumber(startDate)}
             </Text>
-            <Text variant="caption" color="inverse" style={styles.month}>
+            <Text variant="body2" color="inverse" style={styles.month}>
               {formatMonthShort(startDate)}
             </Text>
           </View>
         )}
-        <Text variant="h2" color="inverse" style={styles.title} numberOfLines={2}>
-          {order.activity?.title}
-        </Text>
-
-        <View style={styles.orderInfo}>
-          <Text variant="body1" color="secondary">
-            Orden #{order.id.slice(-8)}
+        <View style={styles.titleRow}>
+          <Text variant="h2" color="inverse" style={styles.title} numberOfLines={2}>
+            {order.activity?.title}
           </Text>
-          <Text variant="body1" color="secondary">
-            ${order.total.toFixed(2)}
-          </Text>
+          <OrderStatusChip status={order.status} variant="medium" />
         </View>
 
-        <View style={styles.statusContainer}>
-          <OrderStatusChip status={order.status} variant="small" />
+        <View style={styles.orderInfo}>
+          <View style={styles.orderIdAndAmount}>
+            <Text variant="h3" color="inverse" style={styles.orderText}>
+              Orden #{order.id.slice(-8)}
+            </Text>
+            <Text variant="h3" color="inverse" style={styles.amountText}>
+              ${order.total.toFixed(2)}
+            </Text>
+          </View>
         </View>
       </View>
     </TouchableOpacity>
@@ -82,29 +83,34 @@ const styles = StyleSheet.create({
     top: spacing[3],
     right: spacing[3],
     backgroundColor: 'rgba(0, 0, 0, 0.8)',
-    borderRadius: 8,
-    paddingHorizontal: spacing[2],
-    paddingVertical: spacing[1],
+    borderRadius: 12,
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[2],
     alignItems: 'center',
-    minWidth: 40,
+    minWidth: 60,
   },
   dayNumber: {
     fontWeight: 'bold',
-    fontSize: 16,
-    lineHeight: 18,
+    lineHeight: 24,
   },
   month: {
-    fontSize: 11,
-    lineHeight: 12,
     opacity: 0.9,
+    marginTop: -2,
   },
   content: {
     padding: spacing[4],
     position: 'relative',
   },
-  title: {
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     marginBottom: spacing[3],
+    gap: spacing[2],
+    marginRight: spacing[16], // Add margin to avoid overlap with date badge
+  },
+  title: {
     lineHeight: 28,
+    flexShrink: 1,
   },
   orderInfo: {
     flexDirection: 'row',
@@ -112,8 +118,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing[3],
   },
-  statusContainer: {
+  orderIdAndAmount: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    alignItems: 'center',
+    gap: spacing[3],
+  },
+  orderText: {
+    fontWeight: '600',
+  },
+  amountText: {
+    fontWeight: '700',
   },
 });

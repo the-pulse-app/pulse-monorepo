@@ -15,7 +15,7 @@ export function QRActionButton({
 }: QRActionButtonProps) {
   return (
     <TouchableOpacity
-      style={[styles.button, disabled && styles.buttonDisabled]}
+      style={[styles.button, disabled && { opacity: 0.5 }]}
       onPress={onPress}
       disabled={disabled}
       activeOpacity={0.7}
@@ -48,9 +48,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: spacing[4],
   },
-  // buttonDisabled: {
-  //   opacity: 0.5,
-  // },
   content: {
     flexDirection: 'row',
     justifyContent: 'space-between',

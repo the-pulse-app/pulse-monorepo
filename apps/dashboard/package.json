@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "pnpm run generate:routes && vite",
+    "dev": "pnpm run generate:routes && vite --host",
     "build": "pnpm run generate:routes && vite build",
     "build:production": "tsc -b && vite build",
     "build:cloudflare": "pnpm run generate:routes && vite build",

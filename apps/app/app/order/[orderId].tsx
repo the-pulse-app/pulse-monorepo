@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -13,11 +13,14 @@ import { getOrderControllerFindOrderQueryOptions } from '@pulse/api-client/react
 import { colors, spacing, Text, useTheme } from '../../design-system';
 import { OrderSummary } from '../../components/OrderSummary';
 import { QRActionButton } from '../../components/QRActionButton';
+import { OrderStatusChip } from '../../components/OrderStatusChip';
+import { QRGalleryModal } from '../../components/QRGalleryModal';
 
 export default function OrderDetails() {
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const router = useRouter();
   const theme = useTheme();
+  const [isQRModalVisible, setIsQRModalVisible] = useState(false);
 
   const {
     data: order,
@@ -28,7 +31,11 @@ export default function OrderDetails() {
   });
 
   const handleViewQR = () => {
-    router.push(`/order/${orderId}/qr`);
+    setIsQRModalVisible(true);
+  };
+
+  const handleCloseQRModal = () => {
+    setIsQRModalVisible(false);
   };
 
   // Calculate total tickets
@@ -102,9 +109,12 @@ export default function OrderDetails() {
         <View style={styles.content}>
           {/* Activity Header */}
           <View style={styles.header}>
-            <Text variant="h1" color="inverse" style={styles.activityTitle}>
-              {activity?.title || 'Actividad'}
-            </Text>
+            <View style={styles.titleRow}>
+              <Text variant="h1" color="inverse" style={styles.activityTitle}>
+                {activity?.title || 'Actividad'}
+              </Text>
+              <OrderStatusChip status={order.status} variant="medium" />
+            </View>
 
             {(activity?.location?.name || activity?.startDate) && (
               <View style={styles.infoRow}>
@@ -123,18 +133,6 @@ export default function OrderDetails() {
                 </Text>
               </View>
             )}
-
-            <View style={styles.statusChip}>
-              <View
-                style={[
-                  styles.statusDot,
-                  order.status === 'approved' && styles.statusDotPaid,
-                ]}
-              />
-              <Text variant="body2" color="inverse" style={styles.statusText}>
-                {order.status === 'approved' ? 'Pagado' : 'Pendiente'}
-              </Text>
-            </View>
           </View>
 
           {/* Order Summary */}
@@ -147,7 +145,7 @@ export default function OrderDetails() {
             <QRActionButton
               ticketCount={totalTickets}
               onPress={handleViewQR}
-              disabled={order.status !== 'paid'}
+              disabled={order.status !== 'approved'}
             />
           </View>
 
@@ -155,6 +153,15 @@ export default function OrderDetails() {
           <View style={styles.bottomPadding} />
         </View>
       </ScrollView>
+
+      {/* QR Gallery Modal */}
+      {order && (
+        <QRGalleryModal
+          visible={isQRModalVisible}
+          onClose={handleCloseQRModal}
+          order={order}
+        />
+      )}
     </View>
   );
 }
@@ -198,37 +205,20 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: spacing[6],
   },
-  activityTitle: {
-    marginBottom: spacing[2],
-  },
-  statusChip: {
+  titleRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.neutral[900],
-    borderRadius: 12,
-    paddingHorizontal: spacing[2],
-    paddingVertical: spacing[1],
-    alignSelf: 'flex-start',
-    marginTop: spacing[2],
+    alignItems: 'flex-start',
+    marginBottom: spacing[2],
+    gap: spacing[2],
+  },
+  activityTitle: {
+    flexShrink: 1,
   },
   infoRow: {
     marginBottom: spacing[3],
   },
   section: {
     marginBottom: spacing[4],
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.neutral[600],
-    marginRight: spacing[2],
-  },
-  statusDotPaid: {
-    backgroundColor: '#4ADE80',
-  },
-  statusText: {
-    fontSize: 15,
   },
   loadingText: {
     marginTop: spacing[3],
