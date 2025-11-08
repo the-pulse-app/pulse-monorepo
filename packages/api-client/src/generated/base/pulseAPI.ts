@@ -737,11 +737,10 @@ const orderAdminControllerFindOrdersByUserId = (
  * @summary Scan ticket QR code
  */
 const orderAdminControllerScanTicket = (
-    activityId: string,
     scanTicketRequestDto: ScanTicketRequestDto,
  ) => {
       return client<ScanTicketSuccessResponseDto>(
-      {url: `/orders-admin/dashboard/${activityId}/scanner`, method: 'POST',
+      {url: `/orders-admin/scanner`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: scanTicketRequestDto
     },

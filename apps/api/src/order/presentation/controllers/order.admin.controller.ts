@@ -218,7 +218,7 @@ export class OrderAdminController {
     await this.deleteOrderUseCase.execute(id);
   }
 
-  @Post('dashboard/:activityId/scanner')
+  @Post('scanner')
   @ApiOperation({ summary: 'Scan ticket QR code' })
   @ApiParam({
     name: 'activityId',
@@ -237,14 +237,13 @@ export class OrderAdminController {
   })
   @ApiResponse({ status: 404, description: 'Order or ticket not found' })
   async scanTicket(
-    @Param('activityId') activityId: string,
     @Body() scanData: ScanTicketRequestDto,
     @CurrentUser() currentUser: any,
   ): Promise<ScanTicketSuccessResponseDto> {
     return await this.scanTicketUseCase.execute(
-      activityId,
       scanData,
-      currentUser.id,
+      //todo move to amore dynamic approach
+      currentUser.profiles.organizer.id,
     );
   }
 }

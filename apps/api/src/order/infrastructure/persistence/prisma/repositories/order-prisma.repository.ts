@@ -412,11 +412,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
   }
 
   async markTicketAsScanned(
-    itemId: string,
+    orderItemId: string,
     scannerId: string,
   ): Promise<OrderItem> {
     return await this.prisma.orderItem.update({
-      where: { id: itemId },
+      where: { id: orderItemId },
       data: {
         scannedAt: new Date(),
         scannedBy: scannerId,

@@ -31,7 +31,7 @@ export abstract class OrderRepositoryInterface {
   ): Promise<OrderItem>;
   abstract findOrderItems(orderId: string): Promise<OrderItem[]>;
   abstract markTicketAsScanned(
-    itemId: string,
+    orderItemId: string,
     scannerId: string,
   ): Promise<OrderItem>;
 }

@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsUUID, IsString, IsInt, IsOptional } from 'class-validator';
+import { IsUUID } from 'class-validator';
 
 export class ScanTicketRequestDto {
   @ApiProperty({
@@ -14,14 +14,7 @@ export class ScanTicketRequestDto {
     example: '123e4567-e89b-12d3-a456-426614174001',
   })
   @IsUUID()
-  itemId: string;
-
-  @ApiProperty({
-    description: 'Ticket number from QR code',
-    example: 1,
-  })
-  @IsInt()
-  ticketNumber: number;
+  orderItemId: string;
 
   @ApiProperty({
     description: 'Sellable UUID from QR code',
