@@ -9,7 +9,7 @@ export interface ScannedTicketDetailsDto {
   /** Order UUID */
   orderId: string;
   /** Order item UUID */
-  itemId: string;
+  orderItemId: string;
   /** Sellable name */
   sellableName: string;
   /** Scan timestamp */

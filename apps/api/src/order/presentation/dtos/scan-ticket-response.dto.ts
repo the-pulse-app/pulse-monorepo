@@ -11,7 +11,7 @@ export class ScannedTicketDetailsDto {
     description: 'Order item UUID',
     example: '123e4567-e89b-12d3-a456-426614174001',
   })
-  itemId: string;
+  orderItemId: string;
 
   @ApiProperty({
     description: 'Sellable name',

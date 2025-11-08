@@ -9,9 +9,7 @@ export interface ScanTicketRequestDto {
   /** Order UUID from QR code */
   orderId: string;
   /** Order item UUID from QR code */
-  itemId: string;
-  /** Ticket number from QR code */
-  ticketNumber: number;
+  orderItemId: string;
   /** Sellable UUID from QR code */
   sellableId: string;
   /** User UUID from QR code */

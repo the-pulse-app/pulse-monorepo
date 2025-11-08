@@ -12,15 +12,9 @@ export class ScanTicketUseCase {
   constructor(private readonly orderRepository: OrderRepositoryInterface) {}
 
   async execute(
-    activityId: string,
     scanData: ScanTicketRequestDto,
     scannerId: string,
   ): Promise<ScanTicketSuccessResponseDto> {
-    // Validate that QR activity ID matches route activity ID
-    if (scanData.activityId !== activityId) {
-      throw new BadRequestException('QR code does not belong to this activity');
-    }
-
     // Find the order and validate it exists
     const order = await this.orderRepository.findById(scanData.orderId);
     if (!order) {
@@ -35,7 +29,10 @@ export class ScanTicketUseCase {
     }
 
     // Find the specific order item
-    const orderItem = order.items?.find((item) => item.id === scanData.itemId);
+    const orderItem = order.items?.find(
+      (item) => item.id === scanData.orderItemId,
+    );
+
     if (!orderItem) {
       throw new NotFoundException('Order item not found');
     }
@@ -56,26 +53,26 @@ export class ScanTicketUseCase {
       throw new BadRequestException(`Ticket already scanned at ${scannedDate}`);
     }
 
+    if (order.userId !== scanData.userId) {
+      throw new BadRequestException('User ID does not match the order');
+    }
+
+    if (orderItem.activityId && orderItem.activityId !== scanData.activityId) {
+      throw new BadRequestException('Activity ID does not match the ticket');
+    }
+
     // Mark ticket as scanned
     const scannedOrderItem = await this.orderRepository.markTicketAsScanned(
-      scanData.itemId,
+      scanData.orderItemId,
       scannerId,
     );
-
-    console.log('🎫 Ticket scanned successfully:', {
-      orderId: scanData.orderId,
-      itemId: scanData.itemId,
-      sellableName: orderItem.sellable?.name,
-      scannedBy: scannerId,
-      scannedAt: scannedOrderItem.scannedAt,
-    });
 
     return {
       success: true,
       message: 'Ticket scanned successfully',
       ticket: {
         orderId: scanData.orderId,
-        itemId: scanData.itemId,
+        orderItemId: scanData.orderItemId,
         sellableName: orderItem.sellable?.name || 'Unknown',
         scannedAt: scannedOrderItem.scannedAt!.toISOString(),
       },
