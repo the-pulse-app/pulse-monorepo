@@ -12,7 +12,7 @@
     "primaryColor": "#000000",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.pulse.app",
+      "bundleIdentifier": "com.thepulseapp",
       "buildNumber": "1",
       "icon": "./assets/icon.png",
       "infoPlist": {
@@ -23,7 +23,9 @@
         "CFBundleURLTypes": [
           {
             "CFBundleURLName": "pulse",
-            "CFBundleURLSchemes": ["pulse"]
+            "CFBundleURLSchemes": [
+              "pulse"
+            ]
           }
         ]
       },
@@ -48,7 +50,10 @@
               "scheme": "pulse"
             }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
@@ -79,7 +84,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "952d5797-0da5-4fbe-9294-2348d877a7b0"
+        "projectId": "56bfd63a-cfea-4621-b645-5061b2ff7298"
       }
     }
   }
