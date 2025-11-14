@@ -19,7 +19,9 @@ export default function GroupedActivityCard({
     <TouchableOpacity style={styles.card} onPress={onPress}>
       <Image
         source={{
-          uri: activity.activityBanner || 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=400&fit=crop'
+          uri:
+            activity.activityBanner ||
+            'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=400&fit=crop',
         }}
         style={styles.image}
         resizeMode="cover"
@@ -39,12 +41,12 @@ export default function GroupedActivityCard({
         )}
 
         <View style={styles.info}>
-          <Text variant="h2" color="brand" numberOfLines={2}>
-            {activity.activityTitle}
+          <Text variant="h2" color="inverse" numberOfLines={2}>
+            {activity.activityTitle?.toUpperCase()}
           </Text>
-          {activity.activityLocation && (
+          {activity.locationName && (
             <Text variant="body2" color="inverse" style={styles.location}>
-              {activity.activityLocation}
+              {activity.locationName}
             </Text>
           )}
         </View>
@@ -73,7 +75,7 @@ const styles = StyleSheet.create({
     right: 0,
     backgroundColor: colors.overlay.black.stronger,
     paddingHorizontal: spacing[2],
-    paddingVertical: spacing[4],
+    paddingVertical: spacing[2],
   },
   dateBadge: {
     paddingHorizontal: 12,
@@ -84,12 +86,13 @@ const styles = StyleSheet.create({
   },
   dateDay: {},
   dateMonth: {
-    opacity: 0.9,
-    marginTop: -2,
+    opacity: 0.8,
+    marginTop: -spacing[2],
   },
   info: {
     flex: 1,
-    marginLeft: spacing[6],
+    marginLeft: spacing[2],
+    marginTop: spacing[1],
   },
   location: {
     fontWeight: '600',

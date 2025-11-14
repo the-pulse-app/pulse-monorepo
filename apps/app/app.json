@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pulse",
     "slug": "pulse",
-    "version": "1.0.0",
+    "version": "0.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -23,9 +23,7 @@
         "CFBundleURLTypes": [
           {
             "CFBundleURLName": "pulse",
-            "CFBundleURLSchemes": [
-              "pulse"
-            ]
+            "CFBundleURLSchemes": ["pulse"]
           }
         ]
       },
@@ -50,10 +48,7 @@
               "scheme": "pulse"
             }
           ],
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ]
+          "category": ["BROWSABLE", "DEFAULT"]
         }
       ]
     },
@@ -84,7 +79,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "56bfd63a-cfea-4621-b645-5061b2ff7298"
+        "projectId": "e2180bf2-6670-4c13-a123-41c8dbc66f63"
       }
     }
   }

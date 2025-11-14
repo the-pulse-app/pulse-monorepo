@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { colors, spacing, Text } from '../design-system';
 import { QRCodeDisplay } from './QRCodeDisplay';
+import Button from './ui/Button';
 import type { OrderResponseDto } from '@pulse/api-client/react';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -185,18 +186,22 @@ export function QRGalleryModal({
 
           {/* Transfer Button */}
           <View style={styles.bottomSection}>
-            <TouchableOpacity style={styles.transferButton}>
-              <View style={styles.transferButtonContent}>
+            <Button
+              title="Transferir"
+              onPress={() => {}}
+              variant="primary"
+              size="large"
+              fullWidth
+              style={styles.transferButton}
+              textStyle={styles.transferButtonText}
+              icon={
                 <Ionicons
                   name="swap-horizontal"
                   size={24}
                   color={colors.neutral[1000]}
                 />
-                <Text variant="h3" style={styles.transferButtonText}>
-                  Transferir
-                </Text>
-              </View>
-            </TouchableOpacity>
+              }
+            />
           </View>
         </BlurView>
       </View>

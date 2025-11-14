@@ -49,17 +49,14 @@ export default function ActivityCard({ activity, onPress }: ActivityCardProps) {
         </View>
 
         <View style={styles.info}>
-          <Text variant="h2" color="brand">
+          <Text variant="h2" color="inverse">
             {activity.title.toUpperCase()}
           </Text>
-          <Text variant="body2" color="inverse" style={styles.location}>
-            {(activity.locationName ||
-              activity.location.address
-                .split(',')
-                .slice(-4)
-                .join(',')
-                .trim()
-            ).toUpperCase()}
+          <Text variant="body1" color="muted" style={styles.location}>
+            {(
+              activity.locationName ||
+              activity.location.address.split(',').slice(-4).join(',').trim()
+            ).toLowerCase()}
           </Text>
         </View>
       </View>
@@ -87,7 +84,7 @@ const styles = StyleSheet.create({
     right: 0,
     backgroundColor: colors.overlay.black.stronger,
     paddingHorizontal: spacing[2],
-    paddingVertical: spacing[4],
+    paddingVertical: spacing[2],
   },
   dateBadge: {
     paddingHorizontal: 12,
@@ -98,12 +95,13 @@ const styles = StyleSheet.create({
   },
   dateDay: {},
   dateMonth: {
-    opacity: 0.9,
-    marginTop: -2,
+    opacity: 0.8,
+    marginTop: -spacing[2],
   },
   info: {
     flex: 1,
-    marginLeft: spacing[6],
+    marginLeft: spacing[2],
+    marginTop: spacing[1],
   },
   location: {
     fontWeight: '600',
