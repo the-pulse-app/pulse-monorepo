@@ -2,7 +2,7 @@
   "build": {
     "development": {
       "node": "22.18.0",
-      "yarn": "4.5.0",
+      "pnpm": "9.0.0",
       "env": {
         "COREPACK_ENABLE_STRICT": "0"
       },
@@ -12,14 +12,14 @@
     },
     "preview": {
       "node": "22.18.0",
-      "yarn": "4.5.0",
+      "pnpm": "9.0.0",
       "env": {
         "COREPACK_ENABLE_STRICT": "0"
       }
     },
     "production": {
       "node": "22.18.0",
-      "yarn": "4.5.0",
+      "pnpm": "9.0.0",
       "env": {
         "COREPACK_ENABLE_STRICT": "0"
       }
