@@ -11,20 +11,29 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
 import { colors, spacing, Text, TextInput } from '../design-system';
 import { profileControllerCreate } from '@pulse/api-client/react';
+import type { CreateProfileDto, CreateProfileDtoType } from '@pulse/api-client';
 import { useAuth } from '../contexts/AuthContext';
 import { useMutation } from '@tanstack/react-query';
 
 interface OnboardingFormData {
   name: string;
-  type: any;
+  type: CreateProfileDtoType;
+  avatar?: string;
+}
+
+interface UserProfile {
+  id?: string;
+  name?: string;
+  type?: CreateProfileDtoType;
   avatar?: string;
 }
 
 interface OnboardingScreenProps {
   isEditMode?: boolean;
-  existingProfile?: any;
+  existingProfile?: UserProfile | null;
   onClose?: () => void;
 }
 
@@ -34,18 +43,24 @@ interface FormErrors {
 
 const profileTypes = [
   {
-    value: 'customer',
+    value: 'customer' as const,
     label: 'Participante',
     description: 'Quiero participar en actividades',
     icon: 'person' as const,
   },
-];
+] satisfies {
+  value: CreateProfileDtoType;
+  label: string;
+  description: string;
+  icon: keyof typeof import('@expo/vector-icons').Ionicons.glyphMap;
+}[];
 
 export default function Onboarding({
   isEditMode = false,
   existingProfile = null,
   onClose,
 }: OnboardingScreenProps = {}) {
+  const router = useRouter();
   const { signOut, session } = useAuth();
   const insets = useSafeAreaInsets();
 
@@ -62,24 +77,56 @@ export default function Onboarding({
   const [errors, setErrors] = useState<FormErrors>({});
 
   const createProfileMutation = useMutation({
-    mutationFn: (data: any) => profileControllerCreate(data),
+    mutationFn: (data: CreateProfileDto) => profileControllerCreate(data),
+    onSuccess: () => {
+      if (!isEditMode) {
+        router.replace('/(tabs)/home');
+      }
+    },
+    onError: (error) => {
+      console.error('Profile creation failed:', error);
+    },
   });
 
+  const validateImageFile = (
+    asset: ImagePicker.ImagePickerAsset,
+  ): string | null => {
+    const maxSize = 5 * 1024 * 1024;
+    if (asset.fileSize && asset.fileSize > maxSize) {
+      return 'La imagen es demasiado grande. El tamaño máximo es 5MB.';
+    }
+
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    if (
+      asset.mimeType &&
+      !allowedTypes.includes(asset.mimeType.toLowerCase())
+    ) {
+      return 'Formato de imagen no válido. Usa JPG, PNG o WebP.';
+    }
+
+    if (asset.width && asset.height) {
+      const maxDimension = 2048;
+      if (asset.width > maxDimension || asset.height > maxDimension) {
+        return `Las dimensiones de la imagen son demasiado grandes. Máximo ${maxDimension}x${maxDimension} píxeles.`;
+      }
+    }
+
+    return null;
+  };
+
   const handleImagePicker = async () => {
+    if (isUploading) {
+      return;
+    }
+
     try {
-      // Request permissions
       const { status } =
         await ImagePicker.requestMediaLibraryPermissionsAsync();
 
       if (status !== 'granted') {
-        Alert.alert(
-          'Permisos requeridos',
-          'Necesitamos acceso a tu galería para seleccionar una foto de perfil.',
-        );
         return;
       }
 
-      // Launch image picker
       const result = await ImagePicker.launchImageLibraryAsync({
         allowsEditing: true,
         aspect: [1, 1], // Square aspect ratio
@@ -89,24 +136,33 @@ export default function Onboarding({
 
       if (!result.canceled && result.assets[0]) {
         const asset = result.assets[0];
+
+        const validationError = validateImageFile(asset);
+        if (validationError) {
+          return;
+        }
+
         setSelectedImage(asset.uri);
 
-        // Upload image immediately
         try {
           setIsUploading(true);
 
-          // Create FormData for React Native
           const formData = new FormData();
-          formData.append('file', {
+
+          const fileObject: {
+            uri: string;
+            type: string;
+            name: string;
+          } = {
             uri: asset.uri,
             type: asset.mimeType || 'image/jpeg',
-            name: asset.fileName || 'avatar.jpg',
-          } as any);
+            name: asset.fileName || `avatar-${Date.now()}.jpg`,
+          };
 
-          // Use fetch directly instead of the generated client for file uploads
+          formData.append('file', fileObject as any);
+
           const headers: Record<string, string> = {};
 
-          // Add authorization header if we have a session
           if (session?.access_token) {
             headers['Authorization'] = `Bearer ${session.access_token}`;
           }
@@ -131,17 +187,13 @@ export default function Onboarding({
             avatar: uploadResult.publicUrl || '',
           }));
         } catch (error) {
-          Alert.alert(
-            'Error',
-            'No se pudo subir la imagen. Inténtalo de nuevo.',
-          );
-          setSelectedImage(null);
+          console.error('Image upload failed:', error);
         } finally {
           setIsUploading(false);
         }
       }
     } catch (error) {
-      Alert.alert('Error', 'No se pudo abrir el selector de imágenes.');
+      console.error('Image picker failed:', error);
     }
   };
 
@@ -163,28 +215,22 @@ export default function Onboarding({
       return;
     }
 
+    setIsSubmitting(true);
+
+    const profileData: CreateProfileDto = {
+      name: formData.name.trim(),
+      type: formData.type,
+      avatar: formData.avatar,
+    };
+
     try {
-      setIsSubmitting(true);
-
-      const profileData = {
-        name: formData.name.trim(),
-        type: formData.type,
-        avatar: formData.avatar,
-      };
-
       if (isEditMode) {
-        // TODO: Add update profile API call here
         onClose?.();
       } else {
         await createProfileMutation.mutateAsync(profileData);
-        // Redirect to home after successful profile creation
-        // router.replace('/(tabs)/home');
       }
     } catch (error) {
-      Alert.alert(
-        'Error',
-        'No se pudo crear tu perfil. Por favor inténtalo de nuevo.',
-      );
+      console.error('Submit error:', error);
     } finally {
       setIsSubmitting(false);
     }
@@ -201,7 +247,7 @@ export default function Onboarding({
           onPress: async () => {
             await signOut();
           },
-          style: 'destructive'
+          style: 'destructive',
         },
       ],
     );
@@ -359,7 +405,8 @@ export default function Onboarding({
             (!formData.name.trim() ||
               formData.name.trim().length < 2 ||
               isSubmitting ||
-              isUploading) &&
+              isUploading ||
+              createProfileMutation.isPending) &&
               styles.continueButtonDisabled,
           ]}
           onPress={handleSubmit}
@@ -367,11 +414,21 @@ export default function Onboarding({
             !formData.name.trim() ||
             formData.name.trim().length < 2 ||
             isSubmitting ||
-            isUploading
+            isUploading ||
+            createProfileMutation.isPending
           }
         >
-          {isSubmitting ? (
-            <ActivityIndicator size="small" color={colors.neutral[900]} />
+          {isSubmitting || createProfileMutation.isPending ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="small" color={colors.neutral[900]} />
+              <Text
+                variant="button1"
+                color="inverse"
+                style={styles.loadingText}
+              >
+                {isEditMode ? 'Guardando...' : 'Creando perfil...'}
+              </Text>
+            </View>
           ) : (
             <Text variant="button1" color="inverse">
               {isEditMode ? 'Guardar Cambios' : 'Continuar'}
@@ -381,10 +438,7 @@ export default function Onboarding({
 
         {/* Logout Button at Bottom */}
         {!isEditMode && (
-          <TouchableOpacity
-            style={styles.logoutButton}
-            onPress={handleSignOut}
-          >
+          <TouchableOpacity style={styles.logoutButton} onPress={handleSignOut}>
             <Text variant="button1" color="inverse">
               Cerrar sesión
             </Text>
@@ -515,5 +569,13 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[4], // 16px
     alignItems: 'center',
     marginTop: spacing[4], // 16px
+  },
+  loadingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingText: {
+    marginLeft: spacing[2], // 8px
   },
 });
