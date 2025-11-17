@@ -46,7 +46,7 @@ export class CreateOrderUseCase {
     const selectedMethod = paymentMethod ?? PaymentMethod.MERCADOPAGO;
     const currentNodeEnv = (process.env.NODE_ENV || '').toLowerCase();
     const shouldAutoApproveOrder = true; // Force auto-approve for now
-      // currentNodeEnv === 'development' || currentNodeEnv === 'local';
+    // currentNodeEnv === 'development' || currentNodeEnv === 'local';
     const orderStatus = shouldAutoApproveOrder
       ? OrderStatus.approved
       : OrderStatus.pending;
@@ -122,7 +122,7 @@ export class CreateOrderUseCase {
             id: sellable!.id,
             title: sellable!.name,
             quantity: item.quantity,
-            unitPrice: CurrencyService.centsToDollars(Number(sellable!.price)),
+            unitPrice: Number(sellable!.price),
             currency: 'ARS',
           };
         });

@@ -36,7 +36,7 @@ const normalizedEnv = (
   ''
 ).toLowerCase();
 const shouldBypassPayment = true; // Force bypass payment for now
-  // normalizedEnv === 'development' || normalizedEnv === 'local';
+// normalizedEnv === 'development' || normalizedEnv === 'local';
 
 type Step = 'schedule' | 'sellables' | 'payment';
 
@@ -405,21 +405,23 @@ export default function Checkout() {
 
     setIsProcessingPayment(true);
 
-    const orderItems = cartItems.map((item) => {
-      const payload: {
-        sellableId: string;
-        quantity: number;
-        scheduleSlotId?: string;
-      } = {
-        sellableId: item.id,
-        quantity: item.quantity,
-      };
+    const orderItems = cartItems.flatMap((item) => {
+      return Array.from({ length: item.quantity }, () => {
+        const payload: {
+          sellableId: string;
+          quantity: number;
+          scheduleSlotId?: string;
+        } = {
+          sellableId: item.id,
+          quantity: 1,
+        };
 
-      if (item.scheduleSlotId) {
-        payload.scheduleSlotId = item.scheduleSlotId;
-      }
+        if (item.scheduleSlotId) {
+          payload.scheduleSlotId = item.scheduleSlotId;
+        }
 
-      return payload;
+        return payload;
+      });
     });
 
     const orderRequest = {
