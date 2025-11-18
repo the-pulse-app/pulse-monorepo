@@ -1,8 +1,14 @@
 {
+  "cli": {
+    "version": ">=1.0.0"
+  },
   "build": {
-    "development": {
+    "base": {
       "node": "22.18.0",
-      "pnpm": "9.0.0",
+      "pnpm": "9.0.0"
+    },
+    "development": {
+      "extends": "base",
       "env": {
         "COREPACK_ENABLE_STRICT": "0"
       },
@@ -11,15 +17,13 @@
       }
     },
     "preview": {
-      "node": "22.18.0",
-      "pnpm": "9.0.0",
+      "extends": "base",
       "env": {
         "COREPACK_ENABLE_STRICT": "0"
       }
     },
     "production": {
-      "node": "22.18.0",
-      "pnpm": "9.0.0",
+      "extends": "base",
       "env": {
         "COREPACK_ENABLE_STRICT": "0"
       }
