@@ -31,7 +31,7 @@ export function BenefitsSection() {
           <BenefitItem
             iconSrc="/icons/lightning.png"
             title="RESERVA"
-            description="Sistema de reservas ultra-rápido. Desde la búsqueda hasta la confirmación en menso de 2 minutos"
+            description="Sistema de reservas ultra-rápido. Desde la búsqueda hasta la confirmación en menos de 2 minutos"
           />
 
           <BenefitItem
