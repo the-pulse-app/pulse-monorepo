@@ -25,12 +25,15 @@ dist
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-lock.yaml
+/pnpm-lock.yaml
+/apps/dashboard/pnpm-lock.yaml
+/apps/landing/pnpm-lock.yaml
+/apps/api/pnpm-lock.yaml
+/apps/mcp/pnpm-lock.yaml
 
 # Misc
 .DS_Store
 *.pem
-pnpm-lock.yaml
 
 # Orval
 packages/api-client/dist/**

@@ -5,28 +5,25 @@
   "build": {
     "base": {
       "node": "22.18.0",
-      "pnpm": "9.0.0"
-    },
-    "development": {
-      "extends": "base",
+      "pnpm": "9.0.0",
       "env": {
         "COREPACK_ENABLE_STRICT": "0"
       },
+      "cache": {
+        "disabled": true
+      }
+    },
+    "development": {
+      "extends": "base",
       "ios": {
         "simulator": true
       }
     },
     "preview": {
-      "extends": "base",
-      "env": {
-        "COREPACK_ENABLE_STRICT": "0"
-      }
+      "extends": "base"
     },
     "production": {
-      "extends": "base",
-      "env": {
-        "COREPACK_ENABLE_STRICT": "0"
-      }
+      "extends": "base"
     }
   }
 }
