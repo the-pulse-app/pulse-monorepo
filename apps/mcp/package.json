@@ -13,8 +13,7 @@
     "lint": "eslint src --ext .ts"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
-    "@pulse/shared": "*"
+    "@modelcontextprotocol/sdk": "^1.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.31.0",

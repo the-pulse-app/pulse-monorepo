@@ -17,7 +17,6 @@ import {
 } from '../components/ui/card';
 import { ActivityCard, ActivityCardSkeleton } from '../components/ActivityCard';
 import { Skeleton } from '../components/ui/skeleton';
-import { Badge } from '../components/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -154,12 +153,14 @@ export function Dashboard() {
   const kpis = [
     {
       title: 'Ganancias Totales',
-      value: calculatedKpis.totalRevenue > 0
-        ? `$${(calculatedKpis.totalRevenue / 100).toLocaleString('es-AR')}`
-        : '$0',
-      change: calculatedKpis.totalRevenue > 0
-        ? 'Total de todas las experiencias'
-        : 'Sin ganancias aún',
+      value:
+        calculatedKpis.totalRevenue > 0
+          ? `$${(calculatedKpis.totalRevenue / 100).toLocaleString('es-AR')}`
+          : '$0',
+      change:
+        calculatedKpis.totalRevenue > 0
+          ? 'Total de todas las experiencias'
+          : 'Sin ganancias aún',
       icon: DollarSign,
     },
     {
@@ -200,39 +201,39 @@ export function Dashboard() {
 
       {/* KPI Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {activitiesLoading ? (
-          // KPI Loading Skeletons
-          [...Array(4)].map((_, index) => (
-            <Card key={index}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-4 w-4 rounded" />
-              </CardHeader>
-              <CardContent>
-                <Skeleton className="h-8 w-32 mb-2" />
-                <Skeleton className="h-3 w-40" />
-              </CardContent>
-            </Card>
-          ))
-        ) : (
-          kpis.map((kpi, index) => {
-            const Icon = kpi.icon;
-            return (
+        {activitiesLoading
+          ? // KPI Loading Skeletons
+            [...Array(4)].map((_, index) => (
               <Card key={index}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">
-                    {kpi.title}
-                  </CardTitle>
-                  <Icon className="h-4 w-4 text-primary" />
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-4 w-4 rounded" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{kpi.value}</div>
-                  <p className="text-xs text-muted-foreground">{kpi.change}</p>
+                  <Skeleton className="h-8 w-32 mb-2" />
+                  <Skeleton className="h-3 w-40" />
                 </CardContent>
               </Card>
-            );
-          })
-        )}
+            ))
+          : kpis.map((kpi, index) => {
+              const Icon = kpi.icon;
+              return (
+                <Card key={index}>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">
+                      {kpi.title}
+                    </CardTitle>
+                    <Icon className="h-4 w-4 text-primary" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">{kpi.value}</div>
+                    <p className="text-xs text-muted-foreground">
+                      {kpi.change}
+                    </p>
+                  </CardContent>
+                </Card>
+              );
+            })}
       </div>
 
       {/* Experiences Table Section */}
@@ -296,14 +297,16 @@ export function Dashboard() {
               <ActivityCardSkeleton key={index} variant="horizontal" />
             ))
           ) : filteredActivities.length > 0 ? (
-            filteredActivities.slice(0, 6).map((activity) => (
-              <ActivityCard
-                key={activity.id}
-                activity={activity}
-                variant="horizontal"
-                onClick={() => navigate({ to: `/activities/${activity.id}` })}
-              />
-            ))
+            filteredActivities
+              .slice(0, 6)
+              .map((activity) => (
+                <ActivityCard
+                  key={activity.id}
+                  activity={activity}
+                  variant="horizontal"
+                  onClick={() => navigate({ to: `/activities/${activity.id}` })}
+                />
+              ))
           ) : (
             <div className="col-span-full text-center py-12">
               <div className="flex flex-col items-center gap-4">

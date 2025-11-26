@@ -31,7 +31,7 @@ yarn-error.log*
 # /apps/landing/pnpm-lock.yaml
 # /apps/api/pnpm-lock.yaml
 # /apps/mcp/pnpm-lock.yaml
-
+package-lock.json
 # Misc
 .DS_Store
 *.pem
