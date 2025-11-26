@@ -119,6 +119,7 @@ export class FindActivityAdminUseCase {
         total: true,
       },
     });
+    console.dir(approvedAggregations, { depth: null });
 
     // Get unique participant counts for approved orders
     const participantCounts = await Promise.all(
@@ -159,7 +160,8 @@ export class FindActivityAdminUseCase {
         const participantCount = participantCountMap.get(activity.id) || 0;
 
         // Calculate occupation percentage
-        const occupationPercentage = await this.calculateOccupationPercentage(activity);
+        const occupationPercentage =
+          await this.calculateOccupationPercentage(activity);
 
         return {
           ...activity,
@@ -177,7 +179,9 @@ export class FindActivityAdminUseCase {
     return enrichedActivities;
   }
 
-  private async calculateOccupationPercentage(activity: ActivityWithRelations): Promise<number> {
+  private async calculateOccupationPercentage(
+    activity: ActivityWithRelations,
+  ): Promise<number> {
     // Check if activity uses schedules
     if (activity.schedules && activity.schedules.length > 0) {
       return this.calculateScheduleOccupation(activity);
@@ -215,7 +219,9 @@ export class FindActivityAdminUseCase {
     return Math.round((soldOccupancy / totalMaxOccupancy) * 100 * 100) / 100; // Round to 2 decimals
   }
 
-  private async calculateSellableOccupation(activity: ActivityWithRelations): Promise<number> {
+  private async calculateSellableOccupation(
+    activity: ActivityWithRelations,
+  ): Promise<number> {
     if (!activity.sellables || activity.sellables.length === 0) {
       return 0;
     }

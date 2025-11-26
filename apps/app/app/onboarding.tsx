@@ -246,6 +246,7 @@ export default function Onboarding({
           text: 'Cerrar sesión',
           onPress: async () => {
             await signOut();
+            router.replace('/landing');
           },
           style: 'destructive',
         },

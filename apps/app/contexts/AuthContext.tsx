@@ -5,7 +5,8 @@ import {
   getProfileControllerGetMyProfileQueryKey,
   profileControllerGetMyProfile,
 } from '@pulse/api-client/react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import AuthPromptSheet from '../components/auth/AuthPromptSheet';
 import { getAuthRedirectUrls } from '../lib/auth-redirects';
 
@@ -32,6 +33,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAuthPromptVisible, setIsAuthPromptVisible] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data: userProfile, isLoading: profileLoading } = useQuery({
     queryKey: getProfileControllerGetMyProfileQueryKey(),
@@ -68,7 +70,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signUp = async (email: string, password: string) => {
-    console.log('SignUp attempt with:', { email, passwordLength: password.length });
     const redirectUrls = getAuthRedirectUrls();
 
     const { data, error } = await supabase.auth.signUp({
@@ -78,8 +79,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         emailRedirectTo: redirectUrls.emailVerification,
       },
     });
-    console.log('SignUp response:', { data, error });
-    return { error };
+
+    // Return both the data and error so we can check if email confirmation is needed
+    return { data, error };
   };
 
   const resetPassword = async (email: string) => {
@@ -105,7 +107,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    try {
+      // Clear React Query cache
+      queryClient.clear();
+
+      // Clear AsyncStorage data
+      await Promise.all([
+        AsyncStorage.removeItem('userProfile'),
+        AsyncStorage.removeItem('checkoutData'),
+        // Add any other AsyncStorage keys used in the app
+      ]);
+
+      // Sign out from Supabase (this will clear session and trigger auth state change)
+      await supabase.auth.signOut();
+
+      console.log('Successfully cleared all user data and signed out');
+    } catch (error) {
+      console.error('Error during sign out:', error);
+      // Still attempt to sign out from Supabase even if cache clearing fails
+      await supabase.auth.signOut();
+    }
   };
 
   const showAuthPrompt = () => {

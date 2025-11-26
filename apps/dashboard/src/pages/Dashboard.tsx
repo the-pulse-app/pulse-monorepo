@@ -155,7 +155,7 @@ export function Dashboard() {
       title: 'Ganancias Totales',
       value:
         calculatedKpis.totalRevenue > 0
-          ? `$${(calculatedKpis.totalRevenue / 100).toLocaleString('es-AR')}`
+          ? `$${calculatedKpis.totalRevenue.toLocaleString('es-AR')}`
           : '$0',
       change:
         calculatedKpis.totalRevenue > 0

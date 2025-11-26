@@ -76,7 +76,7 @@ export default function AuthPromptSheet({
 
   const handleSignUp = () => {
     onClose();
-    router.push('/sign-in'); // You might want to create a separate sign-up route
+    router.push('/sign-in?mode=sign-up');
   };
 
   const handleBackdropPress = () => {

@@ -19,10 +19,7 @@ export default function Index() {
 
   // Redirect based on authentication state
   if (session && session.user) {
-    // If user is authenticated but has no profile, redirect to onboarding
-    if (!userProfile) {
-      return <Redirect href="/onboarding" />;
-    }
+    // Always redirect authenticated users to home, let home handle profile checks
     return <Redirect href="/(tabs)/home" />;
   } else {
     // Show landing page for non-authenticated users (handled by useEffect)

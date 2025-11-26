@@ -28,7 +28,11 @@ export default function QRView() {
   const [currentTicketIndex, setCurrentTicketIndex] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
 
-  const { data: order, isLoading, error } = useQuery({
+  const {
+    data: order,
+    isLoading,
+    error,
+  } = useQuery({
     ...getOrderControllerFindOrderQueryOptions(orderId || ''),
   });
 
@@ -65,7 +69,8 @@ export default function QRView() {
   }, [order]);
 
   const handlePreviousTicket = () => {
-    const newIndex = currentTicketIndex > 0 ? currentTicketIndex - 1 : tickets.length - 1;
+    const newIndex =
+      currentTicketIndex > 0 ? currentTicketIndex - 1 : tickets.length - 1;
     setCurrentTicketIndex(newIndex);
     scrollViewRef.current?.scrollTo({
       x: newIndex * SCREEN_WIDTH,
@@ -74,7 +79,8 @@ export default function QRView() {
   };
 
   const handleNextTicket = () => {
-    const newIndex = currentTicketIndex < tickets.length - 1 ? currentTicketIndex + 1 : 0;
+    const newIndex =
+      currentTicketIndex < tickets.length - 1 ? currentTicketIndex + 1 : 0;
     setCurrentTicketIndex(newIndex);
     scrollViewRef.current?.scrollTo({
       x: newIndex * SCREEN_WIDTH,
@@ -83,7 +89,9 @@ export default function QRView() {
   };
 
   const onScrollEnd = (event: any) => {
-    const pageIndex = Math.round(event.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+    const pageIndex = Math.round(
+      event.nativeEvent.contentOffset.x / SCREEN_WIDTH,
+    );
     setCurrentTicketIndex(pageIndex);
   };
 
@@ -134,18 +142,11 @@ export default function QRView() {
   }
 
   const currentTicket = tickets[currentTicketIndex];
-  const activityBanner = typeof order?.activity?.banner === 'string'
-    ? order.activity.banner
-    : (order?.activity?.banner as any)?.url || 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=400&fit=crop';
-
-  console.log('QR View Debug:', {
-    isLoading,
-    error: error ? String(error) : null,
-    orderExists: !!order,
-    ticketsLength: tickets.length,
-    currentTicketIndex,
-    activityBanner,
-  });
+  const activityBanner =
+    typeof order?.activity?.banner === 'string'
+      ? order.activity.banner
+      : (order?.activity?.banner as any)?.url ||
+        'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=400&fit=crop';
 
   return (
     <View style={styles.container}>
@@ -207,7 +208,11 @@ export default function QRView() {
                   onPress={handlePreviousTicket}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="chevron-back" size={28} color={colors.neutral[0]} />
+                  <Ionicons
+                    name="chevron-back"
+                    size={28}
+                    color={colors.neutral[0]}
+                  />
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -215,7 +220,11 @@ export default function QRView() {
                   onPress={handleNextTicket}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="chevron-forward" size={28} color={colors.neutral[0]} />
+                  <Ionicons
+                    name="chevron-forward"
+                    size={28}
+                    color={colors.neutral[0]}
+                  />
                 </TouchableOpacity>
               </>
             )}
@@ -240,7 +249,11 @@ export default function QRView() {
           <View style={styles.bottomSection}>
             <TouchableOpacity style={styles.actionButton}>
               <View style={styles.actionButtonContent}>
-                <Ionicons name="qr-code" size={24} color={colors.neutral[1000]} />
+                <Ionicons
+                  name="qr-code"
+                  size={24}
+                  color={colors.neutral[1000]}
+                />
               </View>
             </TouchableOpacity>
           </View>

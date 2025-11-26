@@ -38,26 +38,6 @@ export default function Activities() {
     type: selectedSegment === 0 ? 'past' : 'upcoming',
   });
 
-  console.log('🚀 ~ Activities ~ Debug Info:', {
-    isLoading,
-    error: error?.message,
-    total,
-    activitiesCount: currentActivities?.length,
-    selectedSegment,
-    type: selectedSegment === 0 ? 'past' : 'upcoming',
-  });
-
-  console.log('🚀 ~ Activities ~ currentActivities:', {
-    segment: selectedSegment === 0 ? 'past' : 'upcoming',
-    count: currentActivities?.length,
-    activities: currentActivities?.map((a) => ({
-      id: a.activityId,
-      title: a.activityTitle,
-      orderCount: a.orderCount,
-      totalAmount: a.totalAmount,
-    })),
-  });
-
   if (isLoading) {
     return (
       <View style={[styles.container, styles.centerContent]}>

@@ -92,12 +92,6 @@ export class OrderController {
 
     const response = UserActivitiesSerializer.toUserActivitiesResponse(orders);
 
-    console.log('🚀 ~ OrderController ~ getMyActivities ~ Final response:', {
-      type,
-      total: response.total,
-      activitiesCount: response.activities.length,
-    });
-
     return response;
   }
 
@@ -117,11 +111,6 @@ export class OrderController {
     @Param('activityId') activityId: string,
     @CurrentUser() user: RequestUser,
   ): Promise<OrderListResponseDto> {
-    console.log('🚀 ~ OrderController ~ getActivityOrders ~ params:', {
-      activityId,
-      userId: user.profiles.customer.id,
-    });
-
     const orders = await this.findOrderUseCase.findByUserId(
       user.profiles.customer.id,
     );
@@ -131,24 +120,7 @@ export class OrderController {
       (order) => order.activityId === activityId,
     );
 
-    console.log('🚀 ~ OrderController ~ getActivityOrders ~ Filtered orders:', {
-      totalOrders: orders.length,
-      activityOrders: activityOrders.length,
-      activityId,
-      orders: activityOrders.map((o) => ({
-        id: o.id,
-        activityId: o.activityId,
-        status: o.status,
-        total: o.total,
-      })),
-    });
-
     const response = OrderSerializer.toListResponseDto(activityOrders);
-
-    console.log('🚀 ~ OrderController ~ getActivityOrders ~ Response:', {
-      total: response.total,
-      ordersCount: response.orders?.length || 0,
-    });
 
     return response;
   }

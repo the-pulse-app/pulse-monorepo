@@ -53,12 +53,13 @@ export function TrustUsSection() {
                            filter brightness-110 contrast-120"
                 loading="lazy"
                 onError={(e) => {
-                  console.log(`Failed to load image: ${image}`);
                   e.currentTarget.style.display = 'none';
                 }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent
-                              rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div
+                className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent
+                              rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+              />
             </div>
           ))}
         </div>

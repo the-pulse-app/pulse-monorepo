@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAuth } from '../../contexts/AuthContext';
 import {
   categoryControllerFindAllCategories,
   getCategoryControllerFindAllCategoriesQueryKey,
@@ -23,6 +24,7 @@ import { useQuery } from '@tanstack/react-query';
 
 export default function Home() {
   const router = useRouter();
+  const { session } = useAuth();
   const [refreshing, setRefreshing] = useState(false);
 
   // TODO: Review why this query needs to be called separately
@@ -54,16 +56,30 @@ export default function Home() {
   });
 
   // Get and cache user profile
-  const { data: userProfile, refetch: refetchProfile } = useQuery({
+  const {
+    data: userProfile,
+    error: profileError,
+    isLoading: profileLoading,
+    refetch: refetchProfile,
+  } = useQuery({
     queryKey: getProfileControllerGetMyProfileQueryKey(),
     queryFn: () => profileControllerGetMyProfile(),
+    retry: false, // Don't retry on 404 (no profile)
   });
 
-  // Cache user profile when it loads
+  // Handle profile state - redirect based on authentication and profile status
   React.useEffect(() => {
-    if (!userProfile) return;
-    AsyncStorage.setItem('userProfile', JSON.stringify(userProfile));
-  }, [userProfile]);
+    if (profileLoading) return; // Still loading
+
+    if (profileError && !userProfile && session) {
+      router.replace('/onboarding');
+      return;
+    }
+
+    if (userProfile && session) {
+      AsyncStorage.setItem('userProfile', JSON.stringify(userProfile));
+    }
+  }, [userProfile, profileError, profileLoading, session, router]);
 
   const handleActivityPress = (activityId: string) => {
     router.push(`/activity/${activityId}`);

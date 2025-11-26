@@ -303,9 +303,9 @@ export function ActivityDetails() {
                   <div className="flex items-center gap-2">
                     <DollarSign className="h-4 w-4" />
                     <span className="font-semibold">
-                      {(
-                        (activityData.summary?.totalRevenue || 0) / 100
-                      ).toLocaleString('es-AR')}
+                      {(activityData.summary?.totalRevenue || 0).toLocaleString(
+                        'es-AR',
+                      )}
                     </span>
                   </div>
                 </div>
@@ -363,9 +363,9 @@ export function ActivityDetails() {
                   <div className="flex items-center gap-2">
                     <DollarSign className="h-4 w-4" />
                     <span className="font-semibold">
-                      {(
-                        (activityData.summary?.totalRevenue || 0) / 100
-                      ).toLocaleString('es-AR')}
+                      {(activityData.summary?.totalRevenue || 0).toLocaleString(
+                        'es-AR',
+                      )}
                     </span>
                   </div>
                 </div>
@@ -538,7 +538,7 @@ export function ActivityDetails() {
                           </TableCell>
                           <TableCell>
                             <div className="font-medium">
-                              ${(order.total / 100).toLocaleString('es-AR')}
+                              ${order.total.toLocaleString('es-AR')}
                             </div>
                           </TableCell>
                           <TableCell>
@@ -601,9 +601,9 @@ export function ActivityDetails() {
                 </span>
                 <span className="font-medium">
                   $
-                  {(
-                    (activityData.summary?.totalRevenue || 0) / 100
-                  ).toLocaleString('es-AR')}
+                  {(activityData.summary?.totalRevenue || 0).toLocaleString(
+                    'es-AR',
+                  )}
                 </span>
               </div>
 

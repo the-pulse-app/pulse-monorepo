@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Alert } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { supabase } from '../lib/supabase';
 import Button from '../components/ui/Button';
 import { Text, colors, spacing } from '../design-system';
@@ -8,16 +8,23 @@ import { useAuth } from '../contexts/AuthContext';
 
 export default function EmailVerification() {
   const router = useRouter();
+  const { email: paramEmail, action } = useLocalSearchParams<{
+    email?: string;
+    action?: string;
+  }>();
   const { resendVerification } = useAuth();
   const [loading, setLoading] = useState(false);
   const [verificationStatus, setVerificationStatus] = useState<
-    'checking' | 'verified' | 'error'
-  >('checking');
-  const [userEmail, setUserEmail] = useState<string>('');
+    'checking' | 'verified' | 'error' | 'pending'
+  >(action === 'signup' ? 'pending' : 'checking');
+  const [userEmail, setUserEmail] = useState<string>(paramEmail || '');
 
   useEffect(() => {
-    handleEmailVerification();
-  }, []);
+    // Only check verification if we're not in pending state (coming from signup)
+    if (verificationStatus !== 'pending') {
+      handleEmailVerification();
+    }
+  }, [verificationStatus]);
 
   const handleEmailVerification = async () => {
     try {
@@ -79,7 +86,7 @@ export default function EmailVerification() {
     if (!userEmail) {
       Alert.alert(
         'Error',
-        'No email address found. Please try signing up again.',
+        'No se encontró dirección de email. Por favor intenta registrarte de nuevo.',
       );
       return;
     }
@@ -92,14 +99,14 @@ export default function EmailVerification() {
         Alert.alert('Error', error.message);
       } else {
         Alert.alert(
-          'Verification Email Sent',
-          "We've sent a new verification link to your email address.",
+          'Email de verificación enviado',
+          'Te hemos enviado un nuevo enlace de verificación a tu dirección de email.',
         );
       }
     } catch (error) {
       Alert.alert(
         'Error',
-        'Failed to resend verification email. Please try again.',
+        'Falló el reenvío del email de verificación. Por favor intenta de nuevo.',
       );
     } finally {
       setLoading(false);
@@ -115,11 +122,44 @@ export default function EmailVerification() {
       <View style={styles.container}>
         <View style={styles.header}>
           <Text variant="h1" color="inverse" style={styles.title}>
-            Verifying Email...
+            Verificando email...
           </Text>
           <Text variant="body1" color="muted" style={styles.subtitle}>
-            Please wait while we verify your email address.
+            Por favor espera mientras verificamos tu dirección de email.
           </Text>
+        </View>
+      </View>
+    );
+  }
+
+  if (verificationStatus === 'pending') {
+    return (
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <Text variant="h1" color="inverse" style={styles.title}>
+            Revisa tu email 📧
+          </Text>
+          <Text variant="body1" color="muted" style={styles.subtitle}>
+            Te enviamos un enlace de verificación a {userEmail}. Haz clic en el enlace de tu email para activar tu cuenta.
+          </Text>
+        </View>
+
+        <View style={styles.form}>
+          <Button
+            title={loading ? 'Enviando...' : 'Reenviar email de verificación'}
+            disabled={loading}
+            onPress={handleResendVerification}
+            fullWidth
+            style={styles.button}
+          />
+
+          <Button
+            title="Volver al inicio"
+            variant="ghost"
+            onPress={() => router.replace('/landing')}
+            fullWidth
+            style={styles.button}
+          />
         </View>
       </View>
     );
@@ -130,17 +170,16 @@ export default function EmailVerification() {
       <View style={styles.container}>
         <View style={styles.header}>
           <Text variant="h1" color="inverse" style={styles.title}>
-            Email Verified! ✅
+            ¡Email verificado! ✅
           </Text>
           <Text variant="body1" color="muted" style={styles.subtitle}>
-            Your email has been successfully verified. You'll be redirected to
-            the app shortly.
+            Tu email ha sido verificado exitosamente. Serás redirigido a la app en breve.
           </Text>
         </View>
 
         <View style={styles.form}>
           <Button
-            title="Continue to App"
+            title="Continuar a la app"
             onPress={() => router.replace('/')}
             fullWidth
           />
@@ -154,18 +193,17 @@ export default function EmailVerification() {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text variant="h1" color="inverse" style={styles.title}>
-          Verification Failed
+          Verificación fallida
         </Text>
         <Text variant="body1" color="muted" style={styles.subtitle}>
-          This verification link is invalid or has expired. You can request a
-          new verification email or go back to sign in.
+          Este enlace de verificación es inválido o ha expirado. Puedes solicitar un nuevo email de verificación o volver a iniciar sesión.
         </Text>
       </View>
 
       <View style={styles.form}>
         {userEmail && (
           <Button
-            title={loading ? 'Sending...' : 'Resend Verification Email'}
+            title={loading ? 'Enviando...' : 'Reenviar email de verificación'}
             disabled={loading}
             onPress={handleResendVerification}
             fullWidth
@@ -174,7 +212,7 @@ export default function EmailVerification() {
         )}
 
         <Button
-          title="Back to Sign In"
+          title="Volver a iniciar sesión"
           variant="ghost"
           onPress={handleGoToSignIn}
           fullWidth
@@ -189,11 +227,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.neutral[1000],
-    padding: spacing[6],
+    paddingHorizontal: spacing[6],
+    paddingVertical: spacing[8],
     justifyContent: 'center',
-    maxWidth: 400,
-    alignSelf: 'center',
-    width: '100%',
   },
   header: {
     alignItems: 'center',

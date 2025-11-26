@@ -18,7 +18,9 @@ export type { UserActivitiesResponseDto };
 export function useMyActivities(params: UseMyActivitiesParams = {}) {
   const { type } = params;
 
-  const apiParams: OrderControllerGetMyActivitiesParams | undefined = type ? { type } : undefined;
+  const apiParams: OrderControllerGetMyActivitiesParams | undefined = type
+    ? { type }
+    : undefined;
 
   const {
     data: activitiesResponse,
@@ -34,18 +36,6 @@ export function useMyActivities(params: UseMyActivitiesParams = {}) {
   const activities = activitiesResponse?.activities || [];
   const total = activitiesResponse?.total || 0;
 
-  console.log('🚀 ~ useMyActivities ~ Final data:', {
-    type,
-    activitiesCount: activities.length,
-    total,
-    activities: activities.map(a => ({
-      activityId: a.activityId,
-      title: a.activityTitle,
-      orderCount: a.orderCount,
-      totalAmount: a.totalAmount,
-    }))
-  });
-
   return {
     activities,
     total,
@@ -59,7 +49,6 @@ export function useMyActivities(params: UseMyActivitiesParams = {}) {
 export function useMyUpcomingActivities() {
   const { activities, isLoading, error, refetch, isRefetching } =
     useMyActivities({ type: 'upcoming' });
-  console.log('🚀 ~ useMyUpcomingActivities ~ activities:', activities);
   return {
     data: activities,
     isLoading,
@@ -72,7 +61,6 @@ export function useMyUpcomingActivities() {
 export function useMyPastActivities() {
   const { activities, isLoading, error, refetch, isRefetching } =
     useMyActivities({ type: 'past' });
-  console.log('🚀 ~ useMyPastActivities ~ activities:', activities);
   return {
     data: activities,
     isLoading,

@@ -5,8 +5,11 @@ import {
   View,
   KeyboardAvoidingView,
   Platform,
+  TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, spacing, borderRadius, Text } from '../../design-system';
 import Button from '../ui/Button';
 import { Input } from '../ui/Input';
@@ -64,11 +67,16 @@ const subtitles: Record<AuthMode, string> = {
   reset: 'Te enviaremos un enlace para restablecerla',
 };
 
-export default function EmailAuthScreen() {
+interface EmailAuthScreenProps {
+  initialMode?: AuthMode;
+}
+
+export default function EmailAuthScreen({ initialMode = AUTH_MODES.signIn }: EmailAuthScreenProps) {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { signIn, signUp, resetPassword } = useAuth();
 
-  const [mode, setMode] = useState<AuthMode>(AUTH_MODES.signIn);
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -174,23 +182,60 @@ export default function EmailAuthScreen() {
         return;
       }
 
-      const action = mode === AUTH_MODES.signUp ? signUp : signIn;
-      const { error } = await action(email.trim(), password.trim());
+      if (mode === AUTH_MODES.signUp) {
+        const { data, error } = await signUp(email.trim(), password.trim());
 
-      if (error) {
-        setFeedback({ tone: 'error', text: error.message });
-        return;
+        if (error) {
+          setFeedback({ tone: 'error', text: error.message });
+          return;
+        }
+
+        // Check if email confirmation is required
+        if (data?.user && !data.session) {
+          // Email confirmation required - redirect to email verification screen
+          setFeedback({
+            tone: 'success',
+            text: 'Cuenta creada con éxito. Te enviamos un email de verificación.',
+          });
+
+          // Navigate to email verification screen with user email
+          setTimeout(() => {
+            router.replace(`/email-verification?email=${encodeURIComponent(email.trim())}&action=signup`);
+          }, 2000);
+        } else if (data?.session) {
+          // User is automatically logged in (no email confirmation required)
+          setFeedback({
+            tone: 'success',
+            text: 'Cuenta creada con éxito. ¡Bienvenido a Pulse!',
+          });
+
+          handleSuccessNavigation();
+        } else {
+          // Fallback - show success and navigate to email verification
+          setFeedback({
+            tone: 'success',
+            text: 'Cuenta creada con éxito. Te enviamos un email de verificación.',
+          });
+
+          setTimeout(() => {
+            router.replace(`/email-verification?email=${encodeURIComponent(email.trim())}&action=signup`);
+          }, 2000);
+        }
+      } else {
+        const { error } = await signIn(email.trim(), password.trim());
+
+        if (error) {
+          setFeedback({ tone: 'error', text: error.message });
+          return;
+        }
+
+        setFeedback({
+          tone: 'success',
+          text: '¡Bienvenido de vuelta!',
+        });
+
+        handleSuccessNavigation();
       }
-
-      setFeedback({
-        tone: 'success',
-        text:
-          mode === AUTH_MODES.signUp
-            ? 'Cuenta creada con éxito. ¡Bienvenido a Pulse!'
-            : '¡Bienvenido de vuelta!',
-      });
-
-      handleSuccessNavigation();
     } catch (error: any) {
       const message =
         error?.message ?? 'Ocurrió un problema inesperado. Intenta de nuevo.';
@@ -208,12 +253,33 @@ export default function EmailAuthScreen() {
     }
   };
 
+  const handleGoBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  };
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={styles.safeArea}
+      style={[styles.safeArea, { paddingTop: insets.top }]}
     >
       <View style={styles.inner}>
+        {/* Back Button */}
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={handleGoBack}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
+          <Ionicons
+            name="arrow-back"
+            size={24}
+            color={colors.neutral[0]}
+          />
+        </TouchableOpacity>
+
         <View style={styles.header}>
           <Text variant="h1" color="inverse" style={styles.title}>
             {titles[mode]}
@@ -362,6 +428,18 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: spacing[6],
+  },
+  backButton: {
+    position: 'absolute',
+    top: spacing[4],
+    left: spacing[6],
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.neutral[900],
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1,
   },
   header: {
     marginBottom: spacing[6],

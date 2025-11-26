@@ -16,8 +16,29 @@ export default function Landing() {
   const player = useVideoPlayer(DEFAULT_BG_VIDEO, (player) => {
     player.loop = true;
     player.muted = true;
-    player.play();
+    player.playbackRate = 1;
   });
+
+  // Handle autoplay with useEffect for better web compatibility
+  React.useEffect(() => {
+    const startVideo = async () => {
+      try {
+        await player.play();
+      } catch (error) {
+        console.log(
+          'Autoplay failed, will attempt on user interaction:',
+          error,
+        );
+      }
+    };
+
+    // Add a delay to ensure the video element is ready
+    const timer = setTimeout(() => {
+      startVideo();
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [player]);
 
   const handleEmpezar = () => {
     router.push('/sign-in');
@@ -33,6 +54,11 @@ export default function Landing() {
         player={player}
         style={styles.videoBackground}
         contentFit="cover"
+        allowsFullscreen={false}
+        allowsPictureInPicture={false}
+        showsTimecodes={false}
+        requiresLinearPlayback={false}
+        nativeControls={false}
       />
       <View style={styles.overlay} />
 
@@ -94,6 +120,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.neutral[1000],
     position: 'relative',
+    height: '100%',
+    overflow: 'hidden',
   },
   videoBackground: {
     position: 'absolute',

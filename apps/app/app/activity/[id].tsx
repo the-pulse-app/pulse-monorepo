@@ -61,9 +61,7 @@ export default function ActivityId() {
   }, [activityData?.locationName, activityData?.location?.address]);
 
   const eventDetails = React.useMemo(() => {
-    return [formattedStartDate, formattedLocation]
-      .filter(Boolean)
-      .join(', ');
+    return [formattedStartDate, formattedLocation].filter(Boolean).join(', ');
   }, [formattedStartDate, formattedLocation]);
 
   const coordinateData = React.useMemo(() => {
@@ -109,13 +107,18 @@ export default function ActivityId() {
   }, [coordinateData.latitude, coordinateData.longitude]);
 
   const heroImageSource = React.useMemo(() => {
-    return typeof activityData?.banner === 'string' && activityData.banner.length > 0
+    return typeof activityData?.banner === 'string' &&
+      activityData.banner.length > 0
       ? { uri: activityData.banner as string }
       : undefined;
   }, [activityData?.banner]);
 
   const handleOpenInMaps = React.useCallback(() => {
-    if (!coordinateData.hasValidCoordinates || coordinateData.latitude === null || coordinateData.longitude === null) {
+    if (
+      !coordinateData.hasValidCoordinates ||
+      coordinateData.latitude === null ||
+      coordinateData.longitude === null
+    ) {
       return;
     }
 
@@ -138,7 +141,13 @@ export default function ActivityId() {
         console.warn('Failed to open map URL', error);
       });
     });
-  }, [coordinateData.hasValidCoordinates, coordinateData.latitude, coordinateData.longitude, formattedLocation, activityData?.title]);
+  }, [
+    coordinateData.hasValidCoordinates,
+    coordinateData.latitude,
+    coordinateData.longitude,
+    formattedLocation,
+    activityData?.title,
+  ]);
 
   if (isPending || !activityData) {
     return <ActivityDetailsSkeleton />;
@@ -203,7 +212,12 @@ export default function ActivityId() {
                 resizeMode="cover"
               />
             )}
-            <View style={[styles.hostDetails, !activityData?.organizer.avatar && styles.hostDetailsNoAvatar]}>
+            <View
+              style={[
+                styles.hostDetails,
+                !activityData?.organizer.avatar && styles.hostDetailsNoAvatar,
+              ]}
+            >
               <Text variant="h2" color="inverse" style={styles.hostName}>
                 {activityData?.organizer.name as string}
               </Text>
@@ -279,7 +293,6 @@ export default function ActivityId() {
               schedules: activityData.schedules || [],
             };
 
-            console.log(checkoutData.sellables);
             // Store checkout data
             await AsyncStorage.setItem(
               'checkoutData',
@@ -459,10 +472,7 @@ function ContactActions({ organizer }: ContactActionsProps) {
         animationType="fade"
         onRequestClose={handlePopoverClose}
       >
-        <Pressable
-          style={styles.popoverOverlay}
-          onPress={handlePopoverClose}
-        >
+        <Pressable style={styles.popoverOverlay} onPress={handlePopoverClose}>
           <View
             style={[
               styles.popover,
@@ -482,7 +492,8 @@ function ContactActions({ organizer }: ContactActionsProps) {
                 }}
                 style={[
                   styles.popoverItem,
-                  index === remainingActions.length - 1 && styles.popoverItemLast,
+                  index === remainingActions.length - 1 &&
+                    styles.popoverItemLast,
                 ]}
               >
                 <Ionicons
