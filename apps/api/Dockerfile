@@ -4,31 +4,29 @@ FROM node:20-alpine AS builder
 # Set working directory
 WORKDIR /app
 
-# Install pnpm globally
-RUN npm install -g pnpm
+# pnpm not needed - using npm
 
 # Copy package files
 COPY ./apps/api/package.json ./
 
 # Install dependencies
-RUN pnpm install
+RUN npm install
 
 # Copy source code and prisma files
 COPY ./apps/api/ .
 
 # Generate Prisma Client
-RUN pnpm db:generate
+RUN npm run db:generate
 
 # Build the application
-RUN pnpm build
+RUN npm run build
 
 # Production stage
 FROM node:20-alpine
 
 WORKDIR /app
 
-# Install pnpm globally in production
-RUN npm install -g pnpm
+# pnpm not needed - using npm
 
 # Copy built assets from builder stage
 COPY --from=builder /app/dist ./dist
@@ -40,4 +38,4 @@ COPY --from=builder /app/prisma ./prisma
 EXPOSE 8080
 
 # Start the application
-CMD ["pnpm", "start:prod"]
+CMD ["npm", "run", "start:prod"]

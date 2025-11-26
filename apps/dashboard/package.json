@@ -4,17 +4,17 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "pnpm run generate:routes && vite --host",
-    "build": "pnpm run generate:routes && vite build",
+    "dev": "npm run generate:routes && vite --host",
+    "build": "npm run generate:routes && vite build",
     "build:production": "tsc -b && vite build",
-    "build:cloudflare": "pnpm run generate:routes && vite build",
+    "build:cloudflare": "npm run generate:routes && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "generate:routes": "tsr generate"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",
-    "@pulse/api-client": "workspace:*",
+    "@pulse/api-client": "*",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-aspect-ratio": "^1.1.7",

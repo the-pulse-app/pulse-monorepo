@@ -7,7 +7,7 @@ A full-stack application monorepo built with Turborepo, featuring API, web dashb
 Install all dependencies for the entire monorepo:
 
 ```bash
-pnpm install
+npm install
 ```
 
 ## Development Commands
@@ -15,44 +15,44 @@ pnpm install
 ### Start All Apps
 ```bash
 # Start all apps in development mode
-pnpm dev
+npm run dev
 ```
 
 ### Start Individual Apps
 ```bash
 # API (NestJS)
-pnpm dev --filter=api
+npm run dev --workspace=api
 
 # Dashboard (React + Vite)
-pnpm dev --filter=dashboard
+npm run dev --workspace=dashboard
 
 # Mobile App (React Native + Expo)
-pnpm dev --filter=app
+npm run dev --workspace=app
 
 # MCP Server
-pnpm dev --filter=mcp
+npm run dev --workspace=mcp
 ```
 
 ### Build Commands
 ```bash
 # Build all apps
-pnpm build
+npm run build
 
 # Build specific app
-pnpm build --filter=api
-pnpm build --filter=dashboard
+npm run build --workspace=api
+npm run build --workspace=dashboard
 ```
 
 ### Other Commands
 ```bash
 # Lint all apps
-pnpm lint
+npm run lint
 
 # Type checking
-pnpm check-types
+npm run check-types
 
 # Format code
-pnpm format
+npm run format
 ```
 
 ## What's inside?
@@ -94,7 +94,7 @@ turbo build
 # Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
 npx turbo build
 yarn dlx turbo build
-pnpm exec turbo build
+npm exec turbo build
 ```
 
 You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
@@ -106,7 +106,7 @@ turbo build --filter=docs
 # Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
 npx turbo build --filter=docs
 yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+npm exec turbo build --filter=docs
 ```
 
 ### Develop
@@ -122,7 +122,7 @@ turbo dev
 # Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
 npx turbo dev
 yarn exec turbo dev
-pnpm exec turbo dev
+npm exec turbo dev
 ```
 
 You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
@@ -134,7 +134,7 @@ turbo dev --filter=web
 # Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
 npx turbo dev --filter=web
 yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+npm exec turbo dev --filter=web
 ```
 
 ### Remote Caching
@@ -155,7 +155,7 @@ turbo login
 # Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
 npx turbo login
 yarn exec turbo login
-pnpm exec turbo login
+npm exec turbo login
 ```
 
 This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
@@ -169,7 +169,7 @@ turbo link
 # Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
 npx turbo link
 yarn exec turbo link
-pnpm exec turbo link
+npm exec turbo link
 ```
 
 ## Useful Links

@@ -12,7 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@pulse/api-client": "workspace:*",
+    "@pulse/api-client": "*",
     "@tanstack/react-query": "^5.85.5",
     "@tanstack/react-query-devtools": "^5.85.5",
     "class-variance-authority": "^0.7.1",

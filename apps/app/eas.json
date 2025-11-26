@@ -5,7 +5,6 @@
   "build": {
     "base": {
       "node": "22.18.0",
-      "pnpm": "9.0.0",
       "env": {
         "COREPACK_ENABLE_STRICT": "0"
       },
@@ -19,11 +18,17 @@
         "simulator": true
       }
     },
-    "preview": {
-      "extends": "base"
-    },
     "production": {
       "extends": "base"
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleId": "santiagoalejadiaz@gmail.com",
+        "ascAppId": "6755154527",
+        "appleTeamId": "2Z8ALQWK52"
+      }
     }
   }
 }

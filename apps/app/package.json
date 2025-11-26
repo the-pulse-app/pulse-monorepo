@@ -16,14 +16,15 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "check:appstore": "node check-app-store-readiness.js",
+    "postinstall": "cd ../.. && npm run build:api-client",
     "build:ios:production": "eas build --platform ios --profile production",
     "submit:ios": "eas submit --platform ios --latest"
   },
   "dependencies": {
     "@expo/metro-runtime": "~6.1.2",
     "@expo/vector-icons": "^15.0.2",
-    "@pulse/api-client": "workspace:*",
-    "@pulse/shared": "workspace:*",
+    "@pulse/api-client": "*",
+    "@pulse/shared": "*",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-navigation/bottom-tabs": "^7.4.0",
     "@react-navigation/elements": "^2.6.3",
@@ -65,6 +66,5 @@
     "eslint-config-expo": "~10.0.0",
     "typescript": "~5.9.2"
   },
-  "packageManager": "pnpm@9.0.0",
   "private": true
 }

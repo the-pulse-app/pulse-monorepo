@@ -1,6 +1,10 @@
 {
   "name": "pulse",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "build": "turbo run build",
     "build:cloudflare": "turbo run build:cloudflare --filter=...dashboard --filter=...app",
@@ -12,7 +16,8 @@
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
     "orval:client": "orval --config orval.config.ts",
-    "refresh:orval:client": "pnpm run orval:client && pnpm --filter @pulse/api-client build"
+    "refresh:orval:client": "npm run orval:client && npm run build:api-client",
+    "build:api-client": "cd packages/api-client && npm run build"
   },
   "devDependencies": {
     "orval": "^7.11.2",
@@ -20,7 +25,7 @@
     "turbo": "^2.5.5",
     "typescript": "5.8.3"
   },
-  "packageManager": "pnpm@9.0.0",
+  "packageManager": "npm@10.9.0",
   "engines": {
     "node": ">=20.19.0"
   },

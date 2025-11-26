@@ -42,29 +42,23 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version-file: '.nvmrc'
 
-      - name: Get pnpm store directory
-        shell: bash
-        run: |
-          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-      - name: Setup pnpm cache
+      - name: Setup npm cache
         uses: actions/cache@v3
         with:
-          path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-pnpm-store-
+            ${{ runner.os }}-node-
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: npm ci
 
       # ====== PR Overview Section (conditional) ======
 
@@ -438,7 +432,7 @@ jobs:
 
       # - name: Dependency Security Audit
       #   run: |
-      #     pnpm audit --audit-level moderate --json > audit-results.json || echo '{}' > audit-results.json
+      #     npm audit --audit-level moderate --json > audit-results.json || echo '{}' > audit-results.json
 
       # - name: Comment security findings
       #   uses: actions/github-script@v7
@@ -460,7 +454,7 @@ jobs:
       #                     `- Critical: ${v.critical||0}\n` +
       #                     `- High: ${v.high||0}\n` +
       #                     `- Moderate: ${v.moderate||0}\n\n` +
-      #                     `Run \`pnpm audit fix\` to automatically fix some issues.`
+      #                     `Run \`npm audit fix\` to automatically fix some issues.`
       #             });
       #           }
       #         }
@@ -468,11 +462,11 @@ jobs:
 
       # ====== Code Quality Check ======
       - name: Run linting
-        run: pnpm run lint:strict
+        run: npm run lint
         continue-on-error: true
 
       - name: Check TypeScript compilation
-        run: pnpm run build
+        run: npm run build
         continue-on-error: true
 
       # ====== AI-Powered Code Review Section ======
