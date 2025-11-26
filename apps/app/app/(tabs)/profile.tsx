@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Modal, Alert } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Modal, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { Text, colors, spacing, borderRadius } from '../../design-system';
@@ -11,6 +11,7 @@ import { router } from 'expo-router';
 export default function Profile() {
   const { userProfile, signOut } = useAuth();
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   const handleEditPress = () => {
     setShowEditModal(true);
@@ -21,20 +22,32 @@ export default function Profile() {
   };
 
   const handleLogout = () => {
-    Alert.alert('Cerrar sesión', '¿Quieres cerrar sesión en Pulse?', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Cerrar sesión',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await signOut();
-          } finally {
-            router.replace('/landing');
-          }
-        },
-      },
-    ]);
+    if (Platform.OS === 'web') {
+      // For web, use browser confirm dialog
+      if (confirm('¿Quieres cerrar sesión en Pulse?')) {
+        performLogout();
+      }
+    } else {
+      // For mobile, show custom modal
+      setShowLogoutConfirm(true);
+    }
+  };
+
+  const performLogout = async () => {
+    try {
+      await signOut();
+    } finally {
+      router.replace('/landing');
+    }
+  };
+
+  const handleLogoutConfirm = () => {
+    setShowLogoutConfirm(false);
+    performLogout();
+  };
+
+  const handleLogoutCancel = () => {
+    setShowLogoutConfirm(false);
   };
 
   if (!userProfile) {
@@ -174,6 +187,42 @@ export default function Profile() {
         />
       </Modal>
 
+      {/* Logout Confirmation Modal */}
+      <Modal
+        visible={showLogoutConfirm}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={handleLogoutCancel}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.logoutModal}>
+            <Text variant="h2" color="inverse" style={styles.logoutModalTitle}>
+              Cerrar sesión
+            </Text>
+            <Text variant="body1" color="inverse" style={styles.logoutModalText}>
+              ¿Quieres cerrar sesión en Pulse?
+            </Text>
+            <View style={styles.logoutModalButtons}>
+              <Button
+                title="Cancelar"
+                variant="outline"
+                size="small"
+                onPress={handleLogoutCancel}
+                style={styles.logoutModalButton}
+              />
+              <Button
+                title="Cerrar sesión"
+                variant="primary"
+                size="small"
+                onPress={handleLogoutConfirm}
+                style={[styles.logoutModalButton, styles.logoutModalConfirmButton]}
+                textStyle={styles.logoutModalConfirmText}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
+
     </View>
   );
 }
@@ -303,5 +352,43 @@ const styles = StyleSheet.create({
   },
   logoutButtonText: {
     color: colors.error[500],
+  },
+  // Logout Modal Styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing[6],
+  },
+  logoutModal: {
+    backgroundColor: colors.neutral[900],
+    borderRadius: borderRadius.lg,
+    padding: spacing[6],
+    width: '100%',
+    maxWidth: 400,
+  },
+  logoutModalTitle: {
+    textAlign: 'center',
+    marginBottom: spacing[3],
+  },
+  logoutModalText: {
+    textAlign: 'center',
+    marginBottom: spacing[6],
+    opacity: 0.8,
+  },
+  logoutModalButtons: {
+    flexDirection: 'row',
+    gap: spacing[3],
+  },
+  logoutModalButton: {
+    flex: 1,
+  },
+  logoutModalConfirmButton: {
+    backgroundColor: colors.error[500],
+    borderColor: colors.error[500],
+  },
+  logoutModalConfirmText: {
+    color: colors.neutral[0],
   },
 });

@@ -24,6 +24,7 @@ interface AuthContextType {
   resetPassword: (email: string) => Promise<{ error: any }>;
   resendVerification: (email: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
+  getGreeting: () => string;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -137,6 +138,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsAuthPromptVisible(false);
   };
 
+  const getGreeting = () => {
+    const userName = userProfile?.name;
+    return userName ? `Hola ${userName}!` : 'PULSER';
+  };
+
   const value = {
     session,
     user,
@@ -151,6 +157,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     resetPassword,
     resendVerification,
     signOut,
+    getGreeting,
   };
 
   return (

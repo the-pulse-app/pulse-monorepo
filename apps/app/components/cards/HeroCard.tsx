@@ -5,6 +5,7 @@ import {
   Image,
   TouchableOpacity,
   Dimensions,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, Text } from '../../design-system';
@@ -99,7 +100,7 @@ export function HeroCardSkeleton() {
 
 const styles = StyleSheet.create({
   card: {
-    width: width * 0.85,
+    width: Platform.OS === 'web' ? Math.min(400, width * 0.85) : width - 56,
     height: 280,
     marginRight: 16,
     borderRadius: 20,

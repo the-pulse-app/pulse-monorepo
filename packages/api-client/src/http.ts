@@ -42,6 +42,10 @@ export function initApi(options: {
           return Promise.reject(error);
         }
 
+        if (error.response.status === 401) {
+          return Promise.reject(error);
+        }
+
         // For 4xx client errors, return the error response instead of throwing
         // This allows the application to handle these errors gracefully
         return Promise.resolve({
@@ -51,10 +55,10 @@ export function initApi(options: {
             status: error.response.status,
             statusText: error.response.statusText,
             data: error.response.data,
-            message: error.response.data?.message || error.message
-          }
+            message: error.response.data?.message || error.message,
+          },
         });
-      }
+      },
     );
     http.defaults.headers[responseKey] = true;
   }

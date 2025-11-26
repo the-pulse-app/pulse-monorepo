@@ -1,6 +1,13 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  RefreshControl,
+  Platform,
+} from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import {
   activityControllerFindActivities,
@@ -23,6 +30,7 @@ interface FilterState {
 export default function Explore() {
   const router = useRouter();
   const { categoryId } = useLocalSearchParams<{ categoryId?: string }>();
+  const insets = useSafeAreaInsets();
 
   // Consolidated filter state
   const [filters, setFilters] = useState<FilterState>({
@@ -115,90 +123,105 @@ export default function Explore() {
     router.push(`/activity/${activityId}`);
   };
 
+  // Calculate appropriate top padding based on platform and safe area
+  const topPadding =
+    Platform.OS === 'web' ? spacing[6] : insets.top + spacing[4];
+
   return (
-    <ScrollView
-      style={styles.scrollView}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.scrollContent}
-      refreshControl={
-        <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} />
-      }
-    >
-      {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <SearchBar
-          value={filters.searchTerm}
-          onChangeText={(searchTerm) => updateFilters({ searchTerm })}
-          placeholder="Busca tu proxima aventura"
-        />
+    <View style={[styles.container, { paddingTop: topPadding }]}>
+      {/* Sticky Header with Search and Filters */}
+      <View style={styles.stickyHeader}>
+        {/* Search Bar */}
+        <View style={styles.searchContainer}>
+          <SearchBar
+            value={filters.searchTerm}
+            onChangeText={(searchTerm) => updateFilters({ searchTerm })}
+            placeholder="Busca tu proxima aventura"
+          />
+        </View>
+
+        {/* Filter Chips */}
+        <FilterChipsContainer>
+          <CategoryFilter
+            selectedCategories={filters.selectedCategories}
+            onCategoriesChange={(selectedCategories) =>
+              updateFilters({ selectedCategories })
+            }
+          />
+          <ActivityTypeFilter
+            selectedActivityTypes={filters.selectedActivityTypes}
+            onActivityTypesChange={(selectedActivityTypes) =>
+              updateFilters({ selectedActivityTypes })
+            }
+          />
+          {/* <MapFilter showMap={showMap} onMapToggle={handleMapToggle} /> */}
+        </FilterChipsContainer>
       </View>
 
-      {/* Filter Chips */}
-      <FilterChipsContainer>
-        <CategoryFilter
-          selectedCategories={filters.selectedCategories}
-          onCategoriesChange={(selectedCategories) =>
-            updateFilters({ selectedCategories })
-          }
-        />
-        <ActivityTypeFilter
-          selectedActivityTypes={filters.selectedActivityTypes}
-          onActivityTypesChange={(selectedActivityTypes) =>
-            updateFilters({ selectedActivityTypes })
-          }
-        />
-        {/* <MapFilter showMap={showMap} onMapToggle={handleMapToggle} /> */}
-      </FilterChipsContainer>
-
-      {/* Activities List */}
-      <View style={styles.activitiesContainer}>
-        {activitiesLoading ? (
-          <>
-            <ActivityCardSkeleton />
-            <ActivityCardSkeleton />
-            <ActivityCardSkeleton />
-            <ActivityCardSkeleton />
-            <ActivityCardSkeleton />
-          </>
-        ) : (
-          filteredActivities?.map((activity) => (
-            <ActivityCard
-              key={activity.id}
-              activity={{
-                id: activity.id,
-                title: activity.title,
-                banner:
-                  typeof activity.banner === 'string' ? activity.banner : '',
-                date: activity.startDate,
-                timeLeft: '', // TODO: Calculate time left
-                location: activity.location || {
-                  address: '',
-                  latitude: 0,
-                  longitude: 0,
-                },
-                locationName: activity.locationName,
-                price: undefined, // Not available in ActivityResponseDto
-                duration:
-                  typeof activity.duration === 'string'
-                    ? activity.duration
-                    : undefined,
-                distance: undefined, // Not available in ActivityResponseDto
-                offer: undefined, // Not available in ActivityResponseDto
-              }}
-              onPress={() => handleActivityPress(activity.id.toString())}
-            />
-          ))
-        )}
-      </View>
-    </ScrollView>
+      {/* Scrollable Activities List */}
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => refetch()}
+          />
+        }
+      >
+        <View style={styles.activitiesContainer}>
+          {activitiesLoading ? (
+            <>
+              <ActivityCardSkeleton />
+              <ActivityCardSkeleton />
+              <ActivityCardSkeleton />
+              <ActivityCardSkeleton />
+              <ActivityCardSkeleton />
+            </>
+          ) : (
+            filteredActivities?.map((activity) => (
+              <ActivityCard
+                key={activity.id}
+                activity={{
+                  id: activity.id,
+                  title: activity.title,
+                  banner:
+                    typeof activity.banner === 'string' ? activity.banner : '',
+                  date: activity.startDate,
+                  timeLeft: '', // TODO: Calculate time left
+                  location: activity.location || {
+                    address: '',
+                    latitude: 0,
+                    longitude: 0,
+                  },
+                  locationName: activity.locationName,
+                  price: undefined, // Not available in ActivityResponseDto
+                  duration:
+                    typeof activity.duration === 'string'
+                      ? activity.duration
+                      : undefined,
+                  distance: undefined, // Not available in ActivityResponseDto
+                  offer: undefined, // Not available in ActivityResponseDto
+                }}
+                onPress={() => handleActivityPress(activity.id.toString())}
+              />
+            ))
+          )}
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
+  container: {
     flex: 1,
     backgroundColor: colors.neutral[1000],
-    paddingTop: spacing[16],
+  },
+
+  scrollView: {
+    flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
@@ -206,6 +229,11 @@ const styles = StyleSheet.create({
   searchContainer: {
     paddingHorizontal: spacing[6],
     alignItems: 'center',
+    marginBottom: spacing[2],
+  },
+  activitiesContainer: {
+    paddingHorizontal: spacing[3],
+    paddingBottom: 60,
   },
   header: {
     paddingHorizontal: 20,
@@ -219,10 +247,6 @@ const styles = StyleSheet.create({
   subtitle: {
     textAlign: 'center',
     opacity: 0.8,
-  },
-  activitiesContainer: {
-    paddingHorizontal: 20,
-    paddingBottom: 60,
   },
   loading: {
     textAlign: 'center',

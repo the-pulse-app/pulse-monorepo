@@ -119,7 +119,6 @@ export class FindActivityAdminUseCase {
         total: true,
       },
     });
-    console.dir(approvedAggregations, { depth: null });
 
     // Get unique participant counts for approved orders
     const participantCounts = await Promise.all(

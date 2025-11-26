@@ -1,5 +1,11 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  RefreshControl,
+  Platform,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../../contexts/AuthContext';
@@ -24,7 +30,7 @@ import { useQuery } from '@tanstack/react-query';
 
 export default function Home() {
   const router = useRouter();
-  const { session } = useAuth();
+  const { session, getGreeting } = useAuth();
   const [refreshing, setRefreshing] = useState(false);
 
   // TODO: Review why this query needs to be called separately
@@ -131,7 +137,7 @@ export default function Home() {
       {/* Header Section */}
       <View style={styles.header}>
         <Text variant="h1" color="inverse" style={styles.greeting}>
-          Hola, Eloisa!
+          {getGreeting()}
         </Text>
         <Text variant="body1" color="inverse" style={styles.subtitle}>
           Eventos destacados cerca de ti
@@ -143,7 +149,6 @@ export default function Home() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          pagingEnabled
           style={styles.heroScroll}
           contentContainerStyle={styles.heroContent}
         >
@@ -290,7 +295,8 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
   },
   heroContent: {
-    paddingRight: 40, // Increased padding to allow scrolling to the very end
+    // paddingRight: Platform.OS === 'web' ? 20 : 20,
+    // paddingLeft: 0,
   },
   section: {
     marginBottom: 32,

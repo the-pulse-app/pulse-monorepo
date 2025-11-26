@@ -3,9 +3,10 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../design-system';
+import { TabBarAvatar } from '../../components/ui/TabBarAvatar';
 
 export default function TabsLayout() {
-  const { session, showAuthPrompt } = useAuth();
+  const { session, showAuthPrompt, userProfile } = useAuth();
   const theme = useTheme();
 
   return (
@@ -76,8 +77,13 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <TabBarAvatar
+              avatarUrl={userProfile?.avatar}
+              color={color}
+              size={size}
+              focused={focused}
+            />
           ),
         }}
         listeners={{
