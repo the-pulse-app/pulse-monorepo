@@ -22,6 +22,7 @@ import {
   borderRadius,
 } from '../../design-system';
 import { Button } from '../../components';
+import { InfoBox } from '../../components/ui/InfoBox';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   activityControllerFindActivityById,
@@ -47,12 +48,23 @@ export default function ActivityId() {
 
   // Memoized computations that need to be called on every render
   const formattedStartDate = React.useMemo(() => {
-    if (!activityData?.startDate) return '';
+    if (!activityData?.startDate) return { dayDate: '', time: '' };
     try {
-      return formatTimeDayMonthLong(activityData.startDate);
+      const date = new Date(activityData.startDate);
+      const dayDate = date.toLocaleDateString('es-ES', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+      const time = date.toLocaleTimeString('es-ES', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      return { dayDate, time };
     } catch (error) {
       console.warn('Failed to format activity start date', error);
-      return '';
+      return { dayDate: '', time: '' };
     }
   }, [activityData?.startDate]);
 
@@ -61,7 +73,9 @@ export default function ActivityId() {
   }, [activityData?.locationName, activityData?.location?.address]);
 
   const eventDetails = React.useMemo(() => {
-    return [formattedStartDate, formattedLocation].filter(Boolean).join(', ');
+    return [formattedStartDate.dayDate, formattedLocation]
+      .filter(Boolean)
+      .join(', ');
   }, [formattedStartDate, formattedLocation]);
 
   const coordinateData = React.useMemo(() => {
@@ -170,7 +184,7 @@ export default function ActivityId() {
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
       >
-        {/* Hero Image */}
+        {/* Hero Image - Edge to Edge */}
         <View style={styles.heroContainer}>
           {heroImageSource ? (
             <Image
@@ -181,25 +195,38 @@ export default function ActivityId() {
           ) : (
             <View style={[styles.heroImage, styles.heroImagePlaceholder]} />
           )}
+        </View>
 
-          {/* Event Info Card Overlay */}
-          <View style={styles.eventCard}>
-            <View style={styles.eventInfo}>
-              <View style={styles.eventLeft}>
-                <Text variant="h1" color="inverse">
-                  {activityData.title}
-                </Text>
-                <Text variant="label-medium" color="muted">
-                  {eventDetails}
-                </Text>
-                <Text variant="h2" color="brand">
-                  {activityData.sellables && activityData.sellables.length > 0
-                    ? `$${activityData.sellables[0].price}`
-                    : 'N/A'}
-                </Text>
-              </View>
-            </View>
-          </View>
+        {/* Title Section */}
+        <View style={styles.titleSection}>
+          <Text variant="h0" color="inverse">
+            {activityData.title}
+          </Text>
+        </View>
+
+        {/* Info Boxes */}
+        <View style={styles.infoBoxesContainer}>
+          <InfoBox
+            icon="calendar-outline"
+            primaryLabel={formattedStartDate.dayDate}
+            secondaryLabel={formattedStartDate.time}
+          />
+
+          <InfoBox
+            icon="location-outline"
+            primaryLabel={activityData?.locationName || 'Por definir'}
+            secondaryLabel={activityData?.location?.address || ''}
+          />
+
+          <InfoBox
+            icon="ticket-outline"
+            primaryLabel={`Desde ${
+              activityData.sellables && activityData.sellables.length > 0
+                ? `$${activityData.sellables[0].price}`
+                : 'N/A'
+            }`}
+            secondaryLabel=""
+          />
         </View>
 
         {/* Host Information */}
@@ -218,7 +245,11 @@ export default function ActivityId() {
                 !activityData?.organizer.avatar && styles.hostDetailsNoAvatar,
               ]}
             >
-              <Text variant="h2" color="inverse" style={styles.hostName}>
+              <Text
+                variant="label-large"
+                color="inverse"
+                style={styles.hostName}
+              >
                 {activityData?.organizer.name as string}
               </Text>
             </View>
@@ -594,49 +625,31 @@ const styles = StyleSheet.create({
   },
   heroContainer: {
     position: 'relative',
-    height: height * 0.5,
+    height: height * 0.35,
+    marginBottom: spacing[4],
   },
   heroImage: {
     width: '100%',
-    height: '82%',
-    paddingHorizontal: spacing[3],
-    borderRadius: borderRadius['3xl'],
+    height: '100%',
   },
   heroImagePlaceholder: {
     backgroundColor: colors.neutral[900],
   },
-  eventCard: {
-    position: 'absolute',
-    bottom: spacing[12],
-    left: spacing[7],
-    right: spacing[7],
-    backgroundColor: colors.overlay.black.strong,
-    borderRadius: 38,
-    paddingHorizontal: spacing[6],
-    paddingVertical: spacing[3],
-    ...shadows.md,
+  titleSection: {
+    paddingHorizontal: spacing[5],
+    marginBottom: spacing[2],
   },
-  eventInfo: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  eventLeft: {
-    flex: 1,
-  },
-  eventRight: {
-    marginLeft: spacing[4],
-  },
-  locationText: {
-    textAlign: 'right',
+  infoBoxesContainer: {
+    paddingHorizontal: spacing[3],
+    gap: spacing[4],
+    marginBottom: spacing[8],
   },
   hostSection: {
-    marginTop: -spacing[8],
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: spacing[5],
-    paddingBottom: spacing[5],
+    paddingBottom: spacing[8],
   },
   hostInfo: {
     flexDirection: 'row',
@@ -644,10 +657,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   hostProfileImage: {
-    width: spacing[12],
-    height: spacing[12],
+    width: spacing[10],
+    height: spacing[10],
     borderRadius: borderRadius.full,
-    marginRight: spacing[3],
+    marginRight: spacing[4],
   },
   hostDetails: {
     flex: 1,

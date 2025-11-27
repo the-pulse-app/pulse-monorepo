@@ -72,6 +72,12 @@ export const letterSpacing = {
 export const typography = {
   // Heading text styles - using Futura Now Headline (primary font)
   heading: {
+    h0: {
+      fontFamily: fontFamilies.primary,
+      fontSize: 28, // Heading 0: Bold 32
+      fontWeight: fontWeights.bold,
+      letterSpacing: letterSpacing.tight,
+    },
     h1: {
       fontFamily: fontFamilies.primary,
       fontSize: 24, // Heading 1: Bold 24

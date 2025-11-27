@@ -4,6 +4,7 @@ import { useTheme } from '../ThemeProvider';
 
 // Text variant types based on style guide
 type TextVariant =
+  | 'h0'
   | 'h1'
   | 'h2'
   | 'body1'
@@ -45,7 +46,7 @@ export default function Text({
   // Get typography style based on variant
   let typographyStyle = {};
 
-  if (variant === 'h1' || variant === 'h2') {
+  if (variant === 'h0' || variant === 'h1' || variant === 'h2') {
     typographyStyle = theme.typography.heading[variant];
   } else if (variant === 'body1' || variant === 'body2') {
     typographyStyle = theme.typography.body[variant];
