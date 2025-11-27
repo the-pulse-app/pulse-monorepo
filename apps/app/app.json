@@ -14,7 +14,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.thepulseapp",
-      "buildNumber": "3",
+      "buildNumber": "4",
       "icon": "./assets/icon.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
@@ -24,9 +24,7 @@
         "CFBundleURLTypes": [
           {
             "CFBundleURLName": "pulse",
-            "CFBundleURLSchemes": [
-              "pulse"
-            ]
+            "CFBundleURLSchemes": ["pulse"]
           }
         ]
       },
@@ -51,10 +49,7 @@
               "scheme": "pulse"
             }
           ],
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ]
+          "category": ["BROWSABLE", "DEFAULT"]
         }
       ]
     },
@@ -75,10 +70,7 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
-          "dark": {
-            "backgroundColor": "#000000"
-          }
+          "backgroundColor": "#000000"
         }
       ]
     ],
