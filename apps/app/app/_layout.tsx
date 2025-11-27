@@ -1,7 +1,7 @@
 import React from 'react';
 import { Stack } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Dimensions, Platform } from 'react-native';
+import { Dimensions, Platform, Alert } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initApi } from '@pulse/api-client';
 import { ThemeProvider, SnackbarProvider, useSnackbar } from '../design-system';
@@ -19,17 +19,19 @@ const queryClient = new QueryClient({
 });
 
 function UpdatesHandler() {
-  const { showInfo } = useSnackbar();
-
   useExpoUpdates((reload) => {
-    showInfo('A new update is available!', {
-      duration: 0,
-      action: {
-        label: 'UPDATE',
-        onPress: reload,
-      },
-      showCloseButton: true,
-    });
+    Alert.alert(
+      'Nueva actualización disponible',
+      '¿Quieres actualizar la aplicación ahora?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Actualizar',
+          onPress: reload,
+          style: 'default',
+        },
+      ],
+    );
   });
 
   return null;
