@@ -9,10 +9,13 @@ WORKDIR /app
 # Copy package files
 COPY ./apps/api/package.json ./
 
+# Copy prisma directory first (needed for generate step)
+COPY ./apps/api/prisma ./prisma
+
 # Install dependencies
 RUN npm install
 
-# Copy source code and prisma files
+# Copy remaining source code
 COPY ./apps/api/ .
 
 # Generate Prisma Client
