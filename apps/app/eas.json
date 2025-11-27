@@ -19,7 +19,12 @@
       }
     },
     "production": {
-      "extends": "base"
+      "extends": "base",
+      "channel": "production",
+      "env": {
+        "COREPACK_ENABLE_STRICT": "0",
+        "NPM_CONFIG_PACKAGE_MANAGER": "npm"
+      }
     }
   },
   "submit": {

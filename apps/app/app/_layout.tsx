@@ -4,9 +4,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Dimensions, Platform } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initApi } from '@pulse/api-client';
-import { ThemeProvider, SnackbarProvider } from '../design-system';
+import { ThemeProvider, SnackbarProvider, useSnackbar } from '../design-system';
 import { AuthProvider } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
+import { useExpoUpdates } from '../hooks/useExpoUpdates';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -16,6 +17,23 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+function UpdatesHandler() {
+  const { showInfo } = useSnackbar();
+
+  useExpoUpdates((reload) => {
+    showInfo('A new update is available!', {
+      duration: 0,
+      action: {
+        label: 'UPDATE',
+        onPress: reload,
+      },
+      showCloseButton: true,
+    });
+  });
+
+  return null;
+}
 
 export default function RootLayout() {
   const [, setCurrentToken] = React.useState<string | null>(null);
@@ -77,6 +95,7 @@ export default function RootLayout() {
         <AuthProvider>
           <ThemeProvider>
             <SnackbarProvider>
+              <UpdatesHandler />
               <Stack
                 screenOptions={{
                   headerShown: false,

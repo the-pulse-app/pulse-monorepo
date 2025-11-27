@@ -14,7 +14,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.thepulseapp",
-      "buildNumber": "2",
+      "buildNumber": "3",
       "icon": "./assets/icon.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
@@ -24,7 +24,9 @@
         "CFBundleURLTypes": [
           {
             "CFBundleURLName": "pulse",
-            "CFBundleURLSchemes": ["pulse"]
+            "CFBundleURLSchemes": [
+              "pulse"
+            ]
           }
         ]
       },
@@ -49,7 +51,10 @@
               "scheme": "pulse"
             }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
@@ -82,6 +87,12 @@
       "eas": {
         "projectId": "e2180bf2-6670-4c13-a123-41c8dbc66f63"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/e2180bf2-6670-4c13-a123-41c8dbc66f63"
     }
   }
 }
