@@ -193,7 +193,7 @@ export default function Feedback() {
       <TouchableOpacity
         style={styles.closeButton}
         onPress={() => {
-          router.push('/(tabs)/home');
+          router.replace('/(tabs)/home');
         }}
       >
         <Ionicons name="close" size={24} color={theme.colors.neutral[0]} />
@@ -202,6 +202,7 @@ export default function Feedback() {
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
+        bounces={false}
       >
         {/* Main content based on order status */}
         {isLoading || isPending || isOrderPending
@@ -216,7 +217,7 @@ export default function Feedback() {
         <Button
           title="Ir a mis aventuras"
           onPress={() => {
-            router.push('/(tabs)/activities');
+            router.replace('/(tabs)/activities');
           }}
           variant="primary"
           size="medium"
@@ -238,7 +239,7 @@ export default function Feedback() {
           <Button
             title="Ir a pantalla principal"
             onPress={() => {
-              router.push('/(tabs)/home');
+              router.replace('/(tabs)/home');
             }}
             variant="ghost"
             size="medium"

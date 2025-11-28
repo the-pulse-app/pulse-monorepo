@@ -51,7 +51,7 @@ const validatePassword = (password: string): PasswordValidation => {
 
   return {
     isValid: errors.length === 0,
-    errors
+    errors,
   };
 };
 
@@ -71,7 +71,9 @@ interface EmailAuthScreenProps {
   initialMode?: AuthMode;
 }
 
-export default function EmailAuthScreen({ initialMode = AUTH_MODES.signIn }: EmailAuthScreenProps) {
+export default function EmailAuthScreen({
+  initialMode = AUTH_MODES.signIn,
+}: EmailAuthScreenProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { signIn, signUp, resetPassword } = useAuth();
@@ -84,7 +86,8 @@ export default function EmailAuthScreen({ initialMode = AUTH_MODES.signIn }: Ema
   const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(
     null,
   );
-  const [passwordValidation, setPasswordValidation] = useState<PasswordValidation>({ isValid: false, errors: [] });
+  const [passwordValidation, setPasswordValidation] =
+    useState<PasswordValidation>({ isValid: false, errors: [] });
 
   useEffect(() => {
     const listener = AppState.addEventListener('change', (state) => {
@@ -147,7 +150,7 @@ export default function EmailAuthScreen({ initialMode = AUTH_MODES.signIn }: Ema
   const handleSuccessNavigation = () => {
     setPassword('');
     setFeedback(null);
-    router.replace('/');
+    router.replace('/home');
   };
 
   const handleSubmit = async () => {
@@ -177,7 +180,7 @@ export default function EmailAuthScreen({ initialMode = AUTH_MODES.signIn }: Ema
       if (mode === AUTH_MODES.signUp && !passwordValidation.isValid) {
         setFeedback({
           tone: 'error',
-          text: 'Por favor, completa los requisitos de la contraseña.'
+          text: 'Por favor, completa los requisitos de la contraseña.',
         });
         return;
       }
@@ -200,7 +203,9 @@ export default function EmailAuthScreen({ initialMode = AUTH_MODES.signIn }: Ema
 
           // Navigate to email verification screen with user email
           setTimeout(() => {
-            router.replace(`/email-verification?email=${encodeURIComponent(email.trim())}&action=signup`);
+            router.replace(
+              `/email-verification?email=${encodeURIComponent(email.trim())}&action=signup`,
+            );
           }, 2000);
         } else if (data?.session) {
           // User is automatically logged in (no email confirmation required)
@@ -218,7 +223,9 @@ export default function EmailAuthScreen({ initialMode = AUTH_MODES.signIn }: Ema
           });
 
           setTimeout(() => {
-            router.replace(`/email-verification?email=${encodeURIComponent(email.trim())}&action=signup`);
+            router.replace(
+              `/email-verification?email=${encodeURIComponent(email.trim())}&action=signup`,
+            );
           }, 2000);
         }
       } else {
@@ -273,11 +280,7 @@ export default function EmailAuthScreen({ initialMode = AUTH_MODES.signIn }: Ema
           onPress={handleGoBack}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons
-            name="arrow-back"
-            size={24}
-            color={colors.neutral[0]}
-          />
+          <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
         </TouchableOpacity>
 
         <View style={styles.header}>
@@ -300,9 +303,11 @@ export default function EmailAuthScreen({ initialMode = AUTH_MODES.signIn }: Ema
               autoCapitalize="none"
               autoCorrect={false}
               onFocus={() => setFocusedField('email')}
-              onBlur={() => setFocusedField((current) =>
-                current === 'email' ? null : current,
-              )}
+              onBlur={() =>
+                setFocusedField((current) =>
+                  current === 'email' ? null : current,
+                )
+              }
               style={[
                 styles.input,
                 focusedField === 'email' && styles.inputFocused,
@@ -321,9 +326,11 @@ export default function EmailAuthScreen({ initialMode = AUTH_MODES.signIn }: Ema
                   secureTextEntry
                   autoCapitalize="none"
                   onFocus={() => setFocusedField('password')}
-                  onBlur={() => setFocusedField((current) =>
-                    current === 'password' ? null : current,
-                  )}
+                  onBlur={() =>
+                    setFocusedField((current) =>
+                      current === 'password' ? null : current,
+                    )
+                  }
                   style={[
                     styles.input,
                     focusedField === 'password' && styles.inputFocused,
@@ -332,18 +339,29 @@ export default function EmailAuthScreen({ initialMode = AUTH_MODES.signIn }: Ema
                   placeholderTextColor={colors.neutral[500]}
                 />
 
-                {mode === AUTH_MODES.signUp && password && passwordValidation.errors.length > 0 && (
-                  <View style={styles.passwordValidation}>
-                    <Text variant="caption" color="muted" style={styles.validationTitle}>
-                      La contraseña debe tener:
-                    </Text>
-                    {passwordValidation.errors.map((error, index) => (
-                      <Text key={index} variant="caption" color="error" style={styles.validationError}>
-                        • {error}
+                {mode === AUTH_MODES.signUp &&
+                  password &&
+                  passwordValidation.errors.length > 0 && (
+                    <View style={styles.passwordValidation}>
+                      <Text
+                        variant="caption"
+                        color="muted"
+                        style={styles.validationTitle}
+                      >
+                        La contraseña debe tener:
                       </Text>
-                    ))}
-                  </View>
-                )}
+                      {passwordValidation.errors.map((error, index) => (
+                        <Text
+                          key={index}
+                          variant="caption"
+                          color="error"
+                          style={styles.validationError}
+                        >
+                          • {error}
+                        </Text>
+                      ))}
+                    </View>
+                  )}
               </>
             )}
           </View>

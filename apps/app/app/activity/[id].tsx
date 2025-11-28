@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -10,6 +10,7 @@ import {
   Platform,
   Modal,
   Pressable,
+  Animated,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -34,6 +35,49 @@ import MapSection from '../../components/activity/MapSection';
 import type { MapRegion } from '../../components/activity/MapSection.types';
 
 const { height } = Dimensions.get('window');
+
+function SkeletonBox({ width, height, style }: { width: string | number; height: number; style?: any }) {
+  const animatedValue = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(animatedValue, {
+          toValue: 1,
+          duration: 1500,
+          useNativeDriver: false,
+        }),
+        Animated.timing(animatedValue, {
+          toValue: 0,
+          duration: 1500,
+          useNativeDriver: false,
+        }),
+      ])
+    );
+    animation.start();
+    return () => animation.stop();
+  }, []);
+
+  const opacity = animatedValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.3, 0.7],
+  });
+
+  return (
+    <Animated.View
+      style={[
+        {
+          width,
+          height,
+          backgroundColor: colors.neutral[600],
+          borderRadius: 4,
+          opacity,
+        },
+        style,
+      ]}
+    />
+  );
+}
 
 export default function ActivityId() {
   const router = useRouter();
@@ -183,6 +227,7 @@ export default function ActivityId() {
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
+        bounces={false}
       >
         {/* Hero Image - Edge to Edge */}
         <View style={styles.heroContainer}>
@@ -550,46 +595,61 @@ function ActivityDetailsSkeleton() {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.headerButton}>
-          <View style={styles.skeletonHeaderIcon} />
+          <SkeletonBox width={24} height={24} style={{ borderRadius: 12 }} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.headerButton}>
-          <View style={styles.skeletonHeaderIcon} />
+          <SkeletonBox width={24} height={24} style={{ borderRadius: 12 }} />
         </TouchableOpacity>
       </View>
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
+        bounces={false}
       >
+        {/* Hero Image */}
         <View style={styles.heroContainer}>
-          <View style={[styles.heroImage, styles.skeleton]} />
-          <View style={styles.eventCard}>
-            <View style={styles.eventInfo}>
-              <View style={styles.eventLeft}>
-                <View style={styles.skeletonTitle} />
-                <View style={styles.skeletonSubtitle} />
-                <View style={styles.skeletonPrice} />
-              </View>
-            </View>
-          </View>
+          <SkeletonBox width="100%" height={height * 0.35} style={{ borderRadius: 0 }} />
         </View>
+
+        {/* Title Section */}
+        <View style={styles.titleSection}>
+          <SkeletonBox width="80%" height={32} style={{ marginBottom: spacing[2] }} />
+        </View>
+
+        {/* Info Boxes */}
+        <View style={styles.infoBoxesContainer}>
+          <SkeletonBox width="100%" height={60} style={{ marginBottom: spacing[4], borderRadius: 8 }} />
+          <SkeletonBox width="100%" height={60} style={{ marginBottom: spacing[4], borderRadius: 8 }} />
+          <SkeletonBox width="100%" height={60} style={{ borderRadius: 8 }} />
+        </View>
+
+        {/* Host Section */}
         <View style={styles.hostSection}>
           <View style={styles.hostInfo}>
-            <View style={[styles.hostProfileImage, styles.skeleton]} />
+            <SkeletonBox width={40} height={40} style={{ borderRadius: 20, marginRight: spacing[4] }} />
             <View style={styles.hostDetails}>
-              <View style={styles.skeletonHostName} />
-              <View style={styles.skeletonPublishedDate} />
+              <SkeletonBox width="70%" height={20} style={{ marginBottom: spacing[1] }} />
             </View>
           </View>
         </View>
+
+        {/* Description Section */}
         <View style={styles.descriptionSection}>
-          <View style={styles.skeletonSectionTitle} />
-          <View style={styles.skeletonDescriptionLine1} />
-          <View style={styles.skeletonDescriptionLine2} />
+          <SkeletonBox width="60%" height={24} style={{ marginBottom: spacing[4] }} />
+          <SkeletonBox width="95%" height={16} style={{ marginBottom: spacing[2] }} />
+          <SkeletonBox width="90%" height={16} style={{ marginBottom: spacing[2] }} />
+          <SkeletonBox width="85%" height={16} style={{ marginBottom: spacing[4] }} />
         </View>
+
+        {/* Map Section */}
+        <View style={{ paddingHorizontal: spacing[5], marginBottom: spacing[6] }}>
+          <SkeletonBox width="100%" height={200} style={{ borderRadius: 12 }} />
+        </View>
+
         <View style={styles.bottomSpacing} />
       </ScrollView>
       <View style={styles.ctaContainer}>
-        <View style={[styles.ctaButton, styles.skeletonCTAButton]} />
+        <SkeletonBox width="100%" height={48} style={{ borderRadius: borderRadius.lg }} />
       </View>
     </View>
   );

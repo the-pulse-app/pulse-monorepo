@@ -132,7 +132,7 @@ export default function Checkout() {
       }
 
       showSuccess('¡Orden creada exitosamente!');
-      router.push(`/feedback?orderId=${response.order.id}`);
+      router.replace(`/feedback?orderId=${response.order.id}`);
     },
     onError: (error) => {
       setIsProcessingPayment(false);
@@ -574,6 +574,7 @@ export default function Checkout() {
           paddingBottom: currentStep === 'payment' ? spacing[28] : spacing[24],
         }}
         showsVerticalScrollIndicator={false}
+        bounces={false}
       >
         <View style={styles.header}>
           <TouchableOpacity

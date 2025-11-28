@@ -130,6 +130,7 @@ export default function Home() {
       style={styles.container}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.scrollContent}
+      bounces={false}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
@@ -137,7 +138,7 @@ export default function Home() {
       {/* Header Section */}
       <View style={styles.header}>
         <Text variant="h1" color="inverse" style={styles.greeting}>
-          {getGreeting()}!!
+          {getGreeting()}
         </Text>
         <Text variant="body1" color="inverse" style={styles.subtitle}>
           Eventos destacados cerca de ti
