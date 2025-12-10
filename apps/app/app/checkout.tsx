@@ -29,15 +29,6 @@ import SellableItem from '../components/SellableItem';
 import ScheduleSlotSelector from '../components/checkout/ScheduleSlotSelector';
 import ScheduleSlotSummary from '../components/checkout/ScheduleSlotSummary';
 
-const normalizedEnv = (
-  process.env.EXPO_PUBLIC_APP_ENV ||
-  process.env.NODE_ENV ||
-  (__DEV__ ? 'development' : '') ||
-  ''
-).toLowerCase();
-const shouldBypassPayment = true; // Force bypass payment for now
-// normalizedEnv === 'development' || normalizedEnv === 'local';
-
 type Step = 'schedule' | 'sellables' | 'payment';
 
 const stepLabels: Record<Step, string> = {
@@ -124,11 +115,13 @@ export default function Checkout() {
         return;
       }
 
-      if (response.order.paymentUrl && !shouldBypassPayment) {
+      if (response.order.paymentUrl) {
         await Linking.openURL(response.order.paymentUrl).catch((err) => {
           console.error('Failed to open payment URL:', err);
           showError('No se pudo abrir el enlace de pago');
         });
+        // Ensure the webview/browser opens externally on mobile
+        // We don't wait for payment completion here; webhook will update order
       }
 
       showSuccess('¡Orden creada exitosamente!');

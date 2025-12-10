@@ -111,41 +111,39 @@ export class CreateOrderUseCase {
     }
 
     let checkoutUrl: string | undefined;
-    if (!shouldAutoApproveOrder) {
-      try {
-        const paymentItems: PaymentItemPayload[] = items.map((item) => {
-          const sellable = sellables.find((s) => s.id === item.sellableId);
+    try {
+      const paymentItems: PaymentItemPayload[] = items.map((item) => {
+        const sellable = sellables.find((s) => s.id === item.sellableId);
 
-          return {
-            id: sellable!.id,
-            title: sellable!.name,
-            quantity: item.quantity,
-            unitPrice: Number(sellable!.price),
-            currency: 'ARS',
-          };
-        });
-
-        const paymentPayload: OrderPaymentPayload = {
-          userId,
-          activityId,
-          subtotal,
-          service,
-          total,
-          ambassadorId,
-          items: paymentItems,
-          externalReference: uuid(),
+        return {
+          id: sellable!.id,
+          title: sellable!.name,
+          quantity: item.quantity,
+          unitPrice: Number(sellable!.price),
           currency: 'ARS',
         };
+      });
 
-        const paymentResult = await this.paymentProcessorsService.payWith(
-          paymentPayload,
-          selectedMethod,
-        );
-        checkoutUrl = paymentResult.checkoutUrl;
-      } catch (error) {
-        console.error('Error initiating payment checkout:', error);
-        throw new BadRequestException('Unable to initiate payment checkout');
-      }
+      const paymentPayload: OrderPaymentPayload = {
+        userId,
+        activityId,
+        subtotal,
+        service,
+        total,
+        ambassadorId,
+        items: paymentItems,
+        externalReference: uuid(),
+        currency: 'ARS',
+      };
+
+      const paymentResult = await this.paymentProcessorsService.payWith(
+        paymentPayload,
+        selectedMethod,
+      );
+      checkoutUrl = paymentResult.checkoutUrl;
+    } catch (error) {
+      console.error('Error initiating payment checkout:', error);
+      throw new BadRequestException('Unable to initiate payment checkout');
     }
 
     // Save order with items (includes atomic stock updates)

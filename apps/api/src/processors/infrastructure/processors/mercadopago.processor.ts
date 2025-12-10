@@ -60,6 +60,21 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
         MercadoPagoProcessor.DEFAULT_CURRENCY,
     }));
 
+    const serviceAmount =
+      parsedPayload.service ??
+      Number((parsedPayload.subtotal * 0.15).toFixed(2));
+
+    if (serviceAmount > 0) {
+      items.push({
+        id: 'service_fee',
+        title: 'Service Fee',
+        quantity: 1,
+        unit_price: serviceAmount,
+        currency_id:
+          parsedPayload.currency || MercadoPagoProcessor.DEFAULT_CURRENCY,
+      });
+    }
+
     const body: PreferenceRequest = {
       items,
       external_reference: externalReference,
