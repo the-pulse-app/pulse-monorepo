@@ -22,39 +22,32 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
 
   async pay(payload: PaymentPayload): Promise<PaymentResult> {
     const parsedPayload = this.parsePayload(payload);
-    const accessToken = this.configService.get<string>('MERCADOPAGO_TOKEN');
-
-    if (!accessToken) {
-      throw new Error('Mercado Pago access token is not configured.');
-    }
+    const accessToken =
+      this.configService.getOrThrow<string>('MERCADOPAGO_TOKEN');
 
     const client = new MercadoPagoConfig({ accessToken });
     const preference = new Preference(client);
 
     const externalReference = parsedPayload.externalReference ?? uuid();
-    const baseUrl = this.configService.get<string>('BASE_URL');
+    const apiUrl = this.configService.getOrThrow<string>('API_URL');
 
-    if (!baseUrl) {
-      throw new Error('BASE_URL environment variable is not configured.');
-    }
-
-    // Use BASE_URL to construct notification and redirect URLs
+    // Build URLs using API_URL
     const notificationUrl =
-      parsedPayload.notificationUrl ||
-      this.configService.get<string>('MERCADOPAGO_NOTIFICATION_URL') ||
-      `${baseUrl}/api/orders/webhooks/mercadopago`;
+      parsedPayload.notificationUrl || `${apiUrl}/orders/webhooks/mercadopago`;
+
+    const backUrlBase = `${apiUrl}/orders/payment`;
 
     const successUrl =
       this.configService.get<string>('MERCADOPAGO_SUCCESS_URL') ||
-      `${baseUrl}/payment/success`;
+      `${backUrlBase}/success`;
 
     const failureUrl =
       this.configService.get<string>('MERCADOPAGO_FAILURE_URL') ||
-      `${baseUrl}/payment/failure`;
+      `${backUrlBase}/failure`;
 
     const pendingUrl =
       this.configService.get<string>('MERCADOPAGO_PENDING_URL') ||
-      `${baseUrl}/payment/pending`;
+      `${backUrlBase}/pending`;
 
     const items: Items[] = parsedPayload.items.map((item) => ({
       id: item.id,

@@ -10,6 +10,7 @@ import {
   HttpCode,
   HttpStatus,
   Logger,
+  Res,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -19,6 +20,7 @@ import {
   ApiQuery,
   ApiExcludeEndpoint,
 } from '@nestjs/swagger';
+import { ConfigService } from '@nestjs/config';
 import { CreateOrderUseCase } from '@/order/application/use-cases/create-order.use-case';
 import { FindOrderUseCase } from '@/order/application/use-cases/find-order.use-case';
 import { ProcessWebhookPaymentUseCase } from '@/order/application/use-cases/process-webhook-payment.use-case';
@@ -37,6 +39,8 @@ import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 import type { RequestUser } from '@/auth/types/request-user.interface';
 import { WebhookResponseDto } from '@/order/presentation/dtos/webhook-mercadopago.dto';
+import { OrderStatus } from '@prisma/client';
+import type { Response } from 'express';
 
 @ApiTags('Orders')
 @Controller('orders')
@@ -47,6 +51,7 @@ export class OrderController {
     private readonly createOrderUseCase: CreateOrderUseCase,
     private readonly findOrderUseCase: FindOrderUseCase,
     private readonly processWebhookPaymentUseCase: ProcessWebhookPaymentUseCase,
+    private readonly configService: ConfigService,
   ) {}
 
   @Post('webhooks/mercadopago')
@@ -58,7 +63,7 @@ export class OrderController {
     this.logger.log('MercadoPago webhook received', {
       type: webhookData.type,
       action: webhookData.action,
-      dataId: webhookData.data?.id
+      dataId: webhookData.data?.id,
     });
 
     try {
@@ -85,19 +90,48 @@ export class OrderController {
 
         return {
           message: result.message,
-          status: result.success ? 'ok' : 'error'
+          status: result.success ? 'ok' : 'error',
         };
       } else {
         this.logger.debug('Non-payment webhook ignored', webhookData);
         return {
           message: 'Webhook received but not processed (non-payment type)',
-          status: 'ok'
+          status: 'ok',
         };
       }
     } catch (error) {
       this.logger.error('Error processing MercadoPago webhook', error);
       throw new BadRequestException('Error processing webhook');
     }
+  }
+
+  @Get('payment/:status')
+  @ApiExcludeEndpoint()
+  async paymentReturn(
+    @Param('status') status: 'success' | 'failure' | 'pending',
+    @Query('payment_id') paymentId?: string,
+    @Query('collection_id') collectionId?: string,
+    @Query('type') type?: string,
+  ): Promise<{ status: string; message: string }> {
+    if (!['success', 'failure', 'pending'].includes(status)) {
+      throw new BadRequestException('Invalid payment status');
+    }
+
+    const resolvedPaymentId = paymentId || collectionId;
+
+    if (!resolvedPaymentId) {
+      throw new BadRequestException('Invalid payment ID');
+    }
+
+    await this.processWebhookPaymentUseCase.execute(
+      resolvedPaymentId,
+      status,
+      type ?? 'payment',
+    );
+    return {
+      status,
+      message: `MercadoPago payment ${status}`,
+    };
   }
 
   @Post()
