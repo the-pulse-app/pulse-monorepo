@@ -32,13 +32,29 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
     const preference = new Preference(client);
 
     const externalReference = parsedPayload.externalReference ?? uuid();
+    const baseUrl = this.configService.get<string>('BASE_URL');
+
+    if (!baseUrl) {
+      throw new Error('BASE_URL environment variable is not configured.');
+    }
+
+    // Use BASE_URL to construct notification and redirect URLs
     const notificationUrl =
       parsedPayload.notificationUrl ||
-      this.configService.get<string>('MERCADOPAGO_NOTIFICATION_URL');
+      this.configService.get<string>('MERCADOPAGO_NOTIFICATION_URL') ||
+      `${baseUrl}/api/orders/webhooks/mercadopago`;
 
-    const backUrl =
-      parsedPayload.backUrl ||
-      this.configService.get<string>('MERCADOPAGO_BACK_URL');
+    const successUrl =
+      this.configService.get<string>('MERCADOPAGO_SUCCESS_URL') ||
+      `${baseUrl}/payment/success`;
+
+    const failureUrl =
+      this.configService.get<string>('MERCADOPAGO_FAILURE_URL') ||
+      `${baseUrl}/payment/failure`;
+
+    const pendingUrl =
+      this.configService.get<string>('MERCADOPAGO_PENDING_URL') ||
+      `${baseUrl}/payment/pending`;
 
     const items: Items[] = parsedPayload.items.map((item) => ({
       id: item.id,
@@ -70,11 +86,12 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
       body.notification_url = notificationUrl;
     }
 
-    if (backUrl) {
-      body.back_urls = {
-        success: backUrl,
-      };
-    }
+    // Set all back URLs for different payment states
+    body.back_urls = {
+      success: successUrl,
+      failure: failureUrl,
+      pending: pendingUrl,
+    };
 
     const preferenceResponse = await preference.create({ body });
 

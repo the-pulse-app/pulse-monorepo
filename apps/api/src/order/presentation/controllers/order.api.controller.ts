@@ -7,6 +7,12 @@ import {
   UseGuards,
   BadRequestException,
   Query,
+  HttpCode,
+  HttpStatus,
+  Logger,
+  Headers,
+  RawBodyRequest,
+  Req,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -14,9 +20,11 @@ import {
   ApiResponse,
   ApiParam,
   ApiQuery,
+  ApiExcludeEndpoint,
 } from '@nestjs/swagger';
 import { CreateOrderUseCase } from '@/order/application/use-cases/create-order.use-case';
 import { FindOrderUseCase } from '@/order/application/use-cases/find-order.use-case';
+import { ProcessWebhookPaymentUseCase } from '@/order/application/use-cases/process-webhook-payment.use-case';
 import {
   CreateOrderRequestDto,
   CreateOrderResponseDto,
@@ -31,17 +39,120 @@ import { OrderSerializer } from '@/order/presentation/serializers/order.serializ
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 import type { RequestUser } from '@/auth/types/request-user.interface';
+import { MercadoPagoWebhookDto, WebhookResponseDto } from '@/order/presentation/dtos/webhook-mercadopago.dto';
+import { MercadoPagoWebhookVerifierService } from '@/order/infrastructure/services/mercadopago-webhook-verifier.service';
+import type { Request } from 'express';
 
 @ApiTags('Orders')
 @Controller('orders')
-@UseGuards(SupabaseAuthGuard)
 export class OrderController {
+  private readonly logger = new Logger(OrderController.name);
+
   constructor(
     private readonly createOrderUseCase: CreateOrderUseCase,
     private readonly findOrderUseCase: FindOrderUseCase,
+    private readonly processWebhookPaymentUseCase: ProcessWebhookPaymentUseCase,
+    private readonly webhookVerifier: MercadoPagoWebhookVerifierService,
   ) {}
 
+  @Post('webhooks/mercadopago')
+  @HttpCode(HttpStatus.OK)
+  @ApiExcludeEndpoint()
+  async mercadoPagoWebhook(
+    @Body() webhookData: any,
+    @Headers() headers: Record<string, string>,
+    @Req() req: RawBodyRequest<Request>,
+  ): Promise<WebhookResponseDto> {
+    this.logger.log('MercadoPago webhook received', {
+      type: webhookData.type,
+      action: webhookData.action,
+      dataId: webhookData.data?.id
+    });
+
+    try {
+      // Verify webhook signature
+      const rawBody = req.rawBody ? req.rawBody.toString('utf8') : JSON.stringify(webhookData);
+      const isSignatureValid = this.webhookVerifier.verifySignature(headers, rawBody);
+
+      if (!isSignatureValid) {
+        this.logger.warn('Webhook signature verification failed', {
+          type: webhookData.type,
+          dataId: webhookData.data?.id,
+        });
+        throw new BadRequestException('Invalid webhook signature');
+      }
+
+      // Validate timestamp if available in headers
+      const xSignature = headers['x-signature'];
+      if (xSignature) {
+        const signatureParts = this.parseSignatureHeader(xSignature);
+        if (signatureParts?.ts) {
+          const isTimestampValid = this.webhookVerifier.validateTimestamp(signatureParts.ts);
+          if (!isTimestampValid) {
+            this.logger.warn('Webhook timestamp validation failed', {
+              timestamp: signatureParts.ts,
+            });
+            throw new BadRequestException('Webhook timestamp outside acceptable range');
+          }
+        }
+      }
+
+      // Only process payment-related webhooks
+      if (webhookData.type === 'payment' && webhookData.data?.id) {
+        const result = await this.processWebhookPaymentUseCase.execute(
+          webhookData.data.id,
+          webhookData.action,
+          webhookData.type,
+        );
+
+        if (!result.success) {
+          this.logger.warn('Webhook processing failed', {
+            paymentId: webhookData.data.id,
+            reason: result.message,
+          });
+        } else {
+          this.logger.log('Webhook processed successfully', {
+            paymentId: webhookData.data.id,
+            orderId: result.orderId,
+            orderStatus: result.orderStatus,
+          });
+        }
+
+        return {
+          message: result.message,
+          status: result.success ? 'ok' : 'error'
+        };
+      } else {
+        this.logger.debug('Non-payment webhook ignored', webhookData);
+        return {
+          message: 'Webhook received but not processed (non-payment type)',
+          status: 'ok'
+        };
+      }
+    } catch (error) {
+      this.logger.error('Error processing MercadoPago webhook', error);
+      throw new BadRequestException('Error processing webhook');
+    }
+  }
+
+  private parseSignatureHeader(xSignature: string): { ts: string; v1: string } | null {
+    const parts = xSignature.split(',');
+    const result: Partial<{ ts: string; v1: string }> = {};
+
+    for (const part of parts) {
+      const [key, value] = part.split('=');
+      if (key && value) {
+        if (key === 'ts' || key === 'v1') {
+          result[key] = value;
+        }
+      }
+    }
+
+    return result.ts && result.v1 ? { ts: result.ts, v1: result.v1 } : null;
+  }
+
   @Post()
+  @UseGuards(SupabaseAuthGuard)
   @ApiOperation({ summary: 'Create a new order' })
   @ApiResponse({
     status: 201,
@@ -69,6 +180,7 @@ export class OrderController {
   }
 
   @Get('my-activities')
+  @UseGuards(SupabaseAuthGuard)
   @ApiOperation({ summary: 'Get current user purchased activities' })
   @ApiQuery({
     name: 'type',
@@ -96,6 +208,7 @@ export class OrderController {
   }
 
   @Get('activity/:activityId')
+  @UseGuards(SupabaseAuthGuard)
   @ApiOperation({ summary: 'Get current user orders for specific activity' })
   @ApiParam({
     name: 'activityId',
@@ -126,6 +239,7 @@ export class OrderController {
   }
 
   @Get(':id')
+  @UseGuards(SupabaseAuthGuard)
   @ApiOperation({ summary: 'Get order by ID' })
   @ApiParam({
     name: 'id',
