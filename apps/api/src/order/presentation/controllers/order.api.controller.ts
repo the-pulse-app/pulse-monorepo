@@ -60,6 +60,9 @@ export class OrderController {
   async mercadoPagoWebhook(
     @Body() webhookData: any,
   ): Promise<WebhookResponseDto> {
+    // TODO: remove after go-live (debug payload)
+    // eslint-disable-next-line no-console
+    console.log('MercadoPago webhook payload:', webhookData);
     this.logger.log('MercadoPago webhook received', {
       type: webhookData.type,
       action: webhookData.action,
@@ -112,10 +115,20 @@ export class OrderController {
     @Query('payment_id') paymentId?: string,
     @Query('collection_id') collectionId?: string,
     @Query('type') type?: string,
+    @Res({ passthrough: true }) res?: Response,
   ): Promise<{ status: string; message: string }> {
     if (!['success', 'failure', 'pending'].includes(status)) {
       throw new BadRequestException('Invalid payment status');
     }
+
+    // TODO: remove after go-live (debug payload)
+    // eslint-disable-next-line no-console
+    console.log('MercadoPago return payload:', {
+      status,
+      paymentId,
+      collectionId,
+      type,
+    });
 
     const resolvedPaymentId = paymentId || collectionId;
 
