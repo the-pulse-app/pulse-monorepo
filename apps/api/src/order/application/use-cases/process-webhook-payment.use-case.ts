@@ -1,7 +1,8 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import { OrderStatus } from '@prisma/client';
+import { MercadoPagoConfig, Payment } from 'mercadopago';
 
 export interface MercadoPagoPaymentData {
   id: string;
@@ -137,18 +138,42 @@ export class ProcessWebhookPaymentUseCase {
   }
 
   private async getPaymentData(paymentId: string): Promise<MercadoPagoPaymentData | null> {
-    // TODO: Implement actual MercadoPago API call to get payment details
-    // For now, return null to simulate payment not found
-    // This would use the MercadoPago SDK to fetch payment details:
-    //
-    // const accessToken = this.configService.get<string>('MERCADOPAGO_TOKEN');
-    // const client = new MercadoPagoConfig({ accessToken });
-    // const payment = new Payment(client);
-    // const paymentData = await payment.get({ id: paymentId });
-    // return paymentData;
+    const accessToken = this.configService.get<string>('MERCADOPAGO_TOKEN');
 
-    this.logger.debug(`Would fetch payment data from MercadoPago API for ID: ${paymentId}`);
-    return null;
+    if (!accessToken) {
+      this.logger.error('MERCADOPAGO_TOKEN is not configured');
+      return null;
+    }
+
+    try {
+      const client = new MercadoPagoConfig({ accessToken });
+      const paymentClient = new Payment(client);
+
+      const payment = await paymentClient.get({ id: paymentId });
+
+      if (!payment) {
+        this.logger.warn(`MercadoPago payment not found for ID: ${paymentId}`);
+        return null;
+      }
+
+      return {
+        id: payment.id?.toString() ?? paymentId,
+        status: payment.status ?? '',
+        status_detail: payment.status_detail ?? '',
+        external_reference: payment.external_reference ?? '',
+        payment_method_id: payment.payment_method_id ?? payment.payment_method?.id ?? '',
+        payment_type_id: payment.payment_type_id ?? '',
+        transaction_amount: Number(payment.transaction_amount ?? 0),
+        currency_id: payment.currency_id ?? '',
+        date_created: payment.date_created ?? '',
+        date_approved: (payment as any).date_approved ?? null,
+        date_last_updated: payment.date_last_updated ?? '',
+        metadata: (payment.metadata as MercadoPagoPaymentData['metadata']) ?? {},
+      };
+    } catch (error) {
+      this.logger.error(`Error fetching MercadoPago payment ${paymentId}`, error);
+      return null;
+    }
   }
 
   private async findOrderByReference(paymentData: MercadoPagoPaymentData) {
