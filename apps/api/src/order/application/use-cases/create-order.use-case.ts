@@ -44,9 +44,7 @@ export class CreateOrderUseCase {
     } = createOrderDto;
 
     const selectedMethod = paymentMethod ?? PaymentMethod.MERCADOPAGO;
-    const currentNodeEnv = (process.env.NODE_ENV || '').toLowerCase();
-    const shouldAutoApproveOrder = true; // Force auto-approve for now
-    // currentNodeEnv === 'development' || currentNodeEnv === 'local';
+    const shouldAutoApproveOrder = false; // Webhooks handle approval; keep orders pending until payment confirmation
     const orderStatus = shouldAutoApproveOrder
       ? OrderStatus.approved
       : OrderStatus.pending;

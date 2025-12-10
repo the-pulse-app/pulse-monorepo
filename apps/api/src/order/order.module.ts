@@ -6,12 +6,14 @@ import { FindOrderUseCase } from '@/order/application/use-cases/find-order.use-c
 import { UpdateOrderUseCase } from '@/order/application/use-cases/update-order.use-case';
 import { DeleteOrderUseCase } from '@/order/application/use-cases/delete-order.use-case';
 import { ScanTicketUseCase } from '@/order/application/use-cases/scan-ticket.use-case';
+import { ProcessWebhookPaymentUseCase } from '@/order/application/use-cases/process-webhook-payment.use-case';
 import { OrderDomainService } from '@/order/domain/services/order.domain-service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import { OrderPrismaRepository } from '@/order/infrastructure/persistence/prisma/repositories/order-prisma.repository';
 import { SellableDomainService } from '@/sellable/domain/services/sellable.domain-service';
 import { SellableModule } from '@/sellable/sellable.module';
 import { PrismaModule } from '@/prisma/prisma.module';
+import { MercadoPagoWebhookVerifierService } from '@/order/infrastructure/services/mercadopago-webhook-verifier.service';
 import { AuthModule } from '@/auth/auth.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
 import { ProcessorsModule } from '@/processors/processors.module';
@@ -34,9 +36,12 @@ import { ScheduleModule } from '@/schedule/schedule.module';
     UpdateOrderUseCase,
     DeleteOrderUseCase,
     ScanTicketUseCase,
+    ProcessWebhookPaymentUseCase,
     // Domain Services
     OrderDomainService,
     SellableDomainService,
+    // Infrastructure Services
+    MercadoPagoWebhookVerifierService,
     // Infrastructure
     {
       provide: OrderRepositoryInterface,
@@ -51,6 +56,7 @@ import { ScheduleModule } from '@/schedule/schedule.module';
     UpdateOrderUseCase,
     DeleteOrderUseCase,
     ScanTicketUseCase,
+    ProcessWebhookPaymentUseCase,
   ],
 })
 export class OrderModule {}

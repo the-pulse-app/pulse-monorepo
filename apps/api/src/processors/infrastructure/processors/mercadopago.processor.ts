@@ -22,23 +22,32 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
 
   async pay(payload: PaymentPayload): Promise<PaymentResult> {
     const parsedPayload = this.parsePayload(payload);
-    const accessToken = this.configService.get<string>('MERCADOPAGO_TOKEN');
-
-    if (!accessToken) {
-      throw new Error('Mercado Pago access token is not configured.');
-    }
+    const accessToken =
+      this.configService.getOrThrow<string>('MERCADOPAGO_TOKEN');
 
     const client = new MercadoPagoConfig({ accessToken });
     const preference = new Preference(client);
 
     const externalReference = parsedPayload.externalReference ?? uuid();
-    const notificationUrl =
-      parsedPayload.notificationUrl ||
-      this.configService.get<string>('MERCADOPAGO_NOTIFICATION_URL');
+    const apiUrl = this.configService.getOrThrow<string>('API_URL');
 
-    const backUrl =
-      parsedPayload.backUrl ||
-      this.configService.get<string>('MERCADOPAGO_BACK_URL');
+    // Build URLs using API_URL
+    const notificationUrl =
+      parsedPayload.notificationUrl || `${apiUrl}/orders/webhooks/mercadopago`;
+
+    const backUrlBase = `${apiUrl}/orders/payment`;
+
+    const successUrl =
+      this.configService.get<string>('MERCADOPAGO_SUCCESS_URL') ||
+      `${backUrlBase}/success`;
+
+    const failureUrl =
+      this.configService.get<string>('MERCADOPAGO_FAILURE_URL') ||
+      `${backUrlBase}/failure`;
+
+    const pendingUrl =
+      this.configService.get<string>('MERCADOPAGO_PENDING_URL') ||
+      `${backUrlBase}/pending`;
 
     const items: Items[] = parsedPayload.items.map((item) => ({
       id: item.id,
@@ -70,11 +79,12 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
       body.notification_url = notificationUrl;
     }
 
-    if (backUrl) {
-      body.back_urls = {
-        success: backUrl,
-      };
-    }
+    // Set all back URLs for different payment states
+    body.back_urls = {
+      success: successUrl,
+      failure: failureUrl,
+      pending: pendingUrl,
+    };
 
     const preferenceResponse = await preference.create({ body });
 
