@@ -76,7 +76,9 @@ export function ActivityCard({
           />
           <div className="absolute top-3 left-3">
             <Badge variant="secondary">
-              {typeof activity.category === 'string' ? activity.category : activity.category?.name || 'Sin categoría'}
+              {typeof activity.category === 'string'
+                ? activity.category
+                : activity.category?.name || 'Sin categoría'}
             </Badge>
           </div>
           <div className="absolute top-3 right-3">
@@ -101,12 +103,19 @@ export function ActivityCard({
           {/* Status and Price */}
           <div className="flex items-center justify-between">
             <Badge
-              variant={activity.status === 'active' || activity.status === 'Activa' ? 'default' : 'secondary'}
+              variant={
+                activity.status === 'active' || activity.status === 'Activa'
+                  ? 'default'
+                  : 'secondary'
+              }
             >
               {activity.status === 'active' ? 'Activo' : activity.status}
             </Badge>
             <span className="text-xl font-bold">
-              {activity.price || (activity.summary?.totalRevenue ? `$${(activity.summary.totalRevenue / 100).toLocaleString('es-AR')}` : '$0')}
+              {activity.price ||
+                (activity.summary?.totalRevenue
+                  ? `$${activity.summary.totalRevenue.toLocaleString('es-AR')}`
+                  : '$0')}
             </span>
           </div>
 
@@ -114,7 +123,9 @@ export function ActivityCard({
           <div className="flex items-center text-muted-foreground">
             <MapPin className="h-4 w-4 mr-2" />
             <span className="text-sm">
-              {activity.location?.name || activity.location?.address || 'Sin ubicación'}
+              {activity.location?.name ||
+                activity.location?.address ||
+                'Sin ubicación'}
             </span>
           </div>
 
@@ -122,11 +133,14 @@ export function ActivityCard({
           <div className="flex items-center text-muted-foreground">
             <CalendarIcon className="h-4 w-4 mr-2" />
             <span className="text-sm">
-              {activity.date || (activity.startDate ? new Date(activity.startDate).toLocaleDateString('es-AR', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-              }) : 'Sin fecha')}
+              {activity.date ||
+                (activity.startDate
+                  ? new Date(activity.startDate).toLocaleDateString('es-AR', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                    })
+                  : 'Sin fecha')}
             </span>
           </div>
 
@@ -134,7 +148,8 @@ export function ActivityCard({
           <div className="flex items-center text-muted-foreground">
             <Users className="h-4 w-4 mr-2" />
             <span className="text-sm">
-              {activity.participants || activity.summary?.participantCount || 0} participantes
+              {activity.participants || activity.summary?.participantCount || 0}{' '}
+              participantes
             </span>
           </div>
 
@@ -198,8 +213,8 @@ function ActivityCardHorizontal({
   return (
     <Card
       className={cn(
-        "hover:shadow-md transition-all cursor-pointer overflow-hidden",
-        "hover:scale-[1.002] hover:bg-accent/5 group"
+        'hover:shadow-md transition-all cursor-pointer overflow-hidden',
+        'hover:scale-[1.002] hover:bg-accent/5 group',
       )}
       onClick={onClick}
     >
@@ -231,12 +246,14 @@ function ActivityCardHorizontal({
                     {activity.title || 'Sin título'}
                   </h3>
                   <Badge
-                    variant={activity.status === 'active' ? 'default' : 'secondary'}
+                    variant={
+                      activity.status === 'active' ? 'default' : 'secondary'
+                    }
                     className={cn(
-                      "flex-shrink-0 text-xs px-2 py-0.5",
+                      'flex-shrink-0 text-xs px-2 py-0.5',
                       activity.status === 'active'
                         ? 'bg-green-100 text-green-800 hover:bg-green-100'
-                        : ''
+                        : '',
                     )}
                   >
                     {activity.status === 'active' ? 'Activo' : 'Inactivo'}
@@ -278,37 +295,41 @@ function ActivityCardHorizontal({
             </div>
             <div className="text-center">
               <div className="flex items-center gap-1 text-sm">
-                <TrendingUp className={cn(
-                  "h-4 w-4",
-                  (activity.summary?.occupationPercentage || 0) >= 75 ? "text-green-600" :
-                  (activity.summary?.occupationPercentage || 0) >= 50 ? "text-yellow-600" :
-                  "text-muted-foreground"
-                )} />
-                <span className={cn(
-                  "font-semibold",
-                  (activity.summary?.occupationPercentage || 0) >= 75 ? "text-green-600" :
-                  (activity.summary?.occupationPercentage || 0) >= 50 ? "text-yellow-600" :
-                  "text-muted-foreground"
-                )}>
+                <TrendingUp
+                  className={cn(
+                    'h-4 w-4',
+                    (activity.summary?.occupationPercentage || 0) >= 75
+                      ? 'text-green-600'
+                      : (activity.summary?.occupationPercentage || 0) >= 50
+                        ? 'text-yellow-600'
+                        : 'text-muted-foreground',
+                  )}
+                />
+                <span
+                  className={cn(
+                    'font-semibold',
+                    (activity.summary?.occupationPercentage || 0) >= 75
+                      ? 'text-green-600'
+                      : (activity.summary?.occupationPercentage || 0) >= 50
+                        ? 'text-yellow-600'
+                        : 'text-muted-foreground',
+                  )}
+                >
                   {(activity.summary?.occupationPercentage || 0).toFixed(1)}%
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                ocupación
-              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">ocupación</p>
             </div>
             <div className="text-center">
               <div className="flex items-center gap-1 text-sm">
                 <DollarSign className="h-4 w-4 text-primary" />
                 <span className="font-semibold text-primary">
-                  {((activity.summary?.totalRevenue || 0) / 100).toLocaleString(
+                  {(activity.summary?.totalRevenue || 0).toLocaleString(
                     'es-AR',
                   )}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                ingresos
-              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">ingresos</p>
             </div>
           </div>
         </div>
@@ -317,7 +338,11 @@ function ActivityCardHorizontal({
   );
 }
 
-export function ActivityCardSkeleton({ variant = 'vertical' }: { variant?: 'vertical' | 'horizontal' }) {
+export function ActivityCardSkeleton({
+  variant = 'vertical',
+}: {
+  variant?: 'vertical' | 'horizontal';
+}) {
   if (variant === 'horizontal') {
     return (
       <Card className="overflow-hidden">

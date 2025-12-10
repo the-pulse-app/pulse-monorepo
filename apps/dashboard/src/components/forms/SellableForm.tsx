@@ -344,9 +344,6 @@ export function SellableForm({
                           />
                         </div>
                       </FormControl>
-                      <FormDescription>
-                        Precio en dólares estadounidenses
-                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}

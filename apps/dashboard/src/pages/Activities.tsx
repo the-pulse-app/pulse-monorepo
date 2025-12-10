@@ -66,7 +66,7 @@ export function Activities() {
             : activity.status === 'cancelled'
               ? 'Cancelada'
               : 'Completada',
-      price: `$${((activity.summary?.totalRevenue || 0) / 100).toLocaleString('es-AR')}`,
+      price: `$${(activity.summary?.totalRevenue || 0).toLocaleString('es-AR')}`,
       location: activity.location || 'Sin ubicación',
       date: new Date(activity.startDate).toLocaleDateString('es-ES', {
         day: 'numeric',
