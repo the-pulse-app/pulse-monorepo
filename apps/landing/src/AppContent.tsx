@@ -5,6 +5,7 @@ import { CategoriesSection } from './components/CategoriesSection';
 import { BenefitsSection } from './components/BenefitsSection';
 import { TrustUsSection } from './components/TrustUsSection';
 import { CommunitySection } from './components/CommunitySection';
+import { Footer } from './components/Footer';
 import { Modal } from './components/Modal';
 import { getPulseAPI } from '@pulse/api-client';
 
@@ -35,6 +36,7 @@ function AppContent() {
         <CategoriesSection />
         {/* <TrustUsSection /> */}
         <CommunitySection onCtaClick={openModal} />
+        <Footer />
       </div>
 
       {/* Modal */}
