@@ -69,7 +69,9 @@ export class ProcessWebhookPaymentUseCase {
       }
 
       // Map MercadoPago payment status to our OrderStatus
-      const orderStatus = this.mapPaymentStatusToOrderStatus(paymentData.status);
+      const orderStatus = this.mapPaymentStatusToOrderStatus(
+        paymentData.status,
+      );
 
       if (!orderStatus) {
         this.logger.warn(`Unhandled payment status: ${paymentData.status}`);
@@ -109,7 +111,10 @@ export class ProcessWebhookPaymentUseCase {
         orderStatus,
       };
     } catch (error) {
-      this.logger.error(`Error processing webhook for payment ${paymentId}`, error);
+      this.logger.error(
+        `Error processing webhook for payment ${paymentId}`,
+        error,
+      );
       return {
         success: false,
         message: `Error processing payment: ${error.message}`,
@@ -117,7 +122,9 @@ export class ProcessWebhookPaymentUseCase {
     }
   }
 
-  private mapPaymentStatusToOrderStatus(paymentStatus: string): OrderStatus | null {
+  private mapPaymentStatusToOrderStatus(
+    paymentStatus: string,
+  ): OrderStatus | null {
     switch (paymentStatus) {
       case 'approved':
       case 'authorized':
@@ -137,13 +144,11 @@ export class ProcessWebhookPaymentUseCase {
     }
   }
 
-  private async getPaymentData(paymentId: string): Promise<MercadoPagoPaymentData | null> {
-    const accessToken = this.configService.get<string>('MERCADOPAGO_TOKEN');
-
-    if (!accessToken) {
-      this.logger.error('MERCADOPAGO_TOKEN is not configured');
-      return null;
-    }
+  private async getPaymentData(
+    paymentId: string,
+  ): Promise<MercadoPagoPaymentData | null> {
+    const accessToken =
+      this.configService.getOrThrow<string>('MERCADOPAGO_TOKEN');
 
     try {
       const client = new MercadoPagoConfig({ accessToken });
@@ -161,17 +166,22 @@ export class ProcessWebhookPaymentUseCase {
         status: payment.status ?? '',
         status_detail: payment.status_detail ?? '',
         external_reference: payment.external_reference ?? '',
-        payment_method_id: payment.payment_method_id ?? payment.payment_method?.id ?? '',
+        payment_method_id:
+          payment.payment_method_id ?? payment.payment_method?.id ?? '',
         payment_type_id: payment.payment_type_id ?? '',
         transaction_amount: Number(payment.transaction_amount ?? 0),
         currency_id: payment.currency_id ?? '',
         date_created: payment.date_created ?? '',
         date_approved: (payment as any).date_approved ?? null,
         date_last_updated: payment.date_last_updated ?? '',
-        metadata: (payment.metadata as MercadoPagoPaymentData['metadata']) ?? {},
+        metadata:
+          (payment.metadata as MercadoPagoPaymentData['metadata']) ?? {},
       };
     } catch (error) {
-      this.logger.error(`Error fetching MercadoPago payment ${paymentId}`, error);
+      this.logger.error(
+        `Error fetching MercadoPago payment ${paymentId}`,
+        error,
+      );
       return null;
     }
   }
@@ -179,9 +189,10 @@ export class ProcessWebhookPaymentUseCase {
   private async findOrderByReference(paymentData: MercadoPagoPaymentData) {
     // Try to find order by external reference first
     if (paymentData.external_reference) {
-      // Assuming external_reference contains order ID or can be used to find order
       try {
-        const order = await this.orderRepository.findById(paymentData.external_reference);
+        const order = await this.orderRepository.findByExternalReference(
+          paymentData.external_reference,
+        );
         if (order) return order;
       } catch (error) {
         // Continue to metadata search
@@ -195,9 +206,9 @@ export class ProcessWebhookPaymentUseCase {
 
       // Find order that matches activity and total
       const matchingOrder = orders.find(
-        order =>
+        (order) =>
           order.activityId === activityId &&
-          Math.abs(order.total - total) < 0.01 // Allow for small floating point differences
+          Math.abs(order.total - total) < 0.01, // Allow for small floating point differences
       );
 
       return matchingOrder || null;

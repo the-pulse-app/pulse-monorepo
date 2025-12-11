@@ -122,6 +122,7 @@ model Order {
   subtotal     Int      // Amount in cents (subtotal before service fee)
   service      Int      // Service fee in cents
   total        Int      // Total in cents (amount + service fee)
+  externalReference String @map("external_reference") @db.Uuid @default(uuid()) @unique
   date         DateTime @default(now())
   ambassadorId String?  @map("ambassador_id") @db.Uuid
   paymentUrl   String?  @map("payment_url")

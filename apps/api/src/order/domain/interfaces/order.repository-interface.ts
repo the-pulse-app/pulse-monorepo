@@ -34,4 +34,7 @@ export abstract class OrderRepositoryInterface {
     orderItemId: string,
     scannerId: string,
   ): Promise<OrderItem>;
+  abstract findByExternalReference(
+    externalReference: string,
+  ): Promise<OrderWithItems | null>;
 }

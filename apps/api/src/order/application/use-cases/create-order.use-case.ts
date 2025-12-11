@@ -92,6 +92,8 @@ export class CreateOrderUseCase {
 
     const activityId = get(sellables, '0.activityId', '');
 
+    const externalReference = uuid();
+
     const orderData = {
       userId,
       activityId,
@@ -99,6 +101,7 @@ export class CreateOrderUseCase {
       service,
       total,
       ambassadorId,
+      externalReference,
       status: orderStatus,
     };
 
@@ -124,17 +127,17 @@ export class CreateOrderUseCase {
         };
       });
 
-      const paymentPayload: OrderPaymentPayload = {
-        userId,
-        activityId,
-        subtotal,
-        service,
-        total,
-        ambassadorId,
-        items: paymentItems,
-        externalReference: uuid(),
-        currency: 'ARS',
-      };
+        const paymentPayload: OrderPaymentPayload = {
+          userId,
+          activityId,
+          subtotal,
+          service,
+          total,
+          ambassadorId,
+          items: paymentItems,
+          externalReference,
+          currency: 'ARS',
+        };
 
       const paymentResult = await this.paymentProcessorsService.payWith(
         paymentPayload,

@@ -24,6 +24,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       data: {
         userId: order.userId!,
         activityId: order.activityId!,
+        externalReference: order.externalReference ?? undefined,
         subtotal: order.subtotal!,
         status: order.status ?? OrderStatus.pending,
         service: order.service!,
@@ -51,6 +52,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         data: {
           userId: order.userId!,
           activityId: order.activityId!,
+          externalReference: order.externalReference ?? undefined,
           subtotal: order.subtotal!,
           status: order.status ?? OrderStatus.pending,
           service: order.service!,
@@ -426,6 +428,26 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         order: true,
         activity: true,
         scanner: true,
+      },
+    });
+  }
+
+  async findByExternalReference(
+    externalReference: string,
+  ): Promise<OrderWithItems | null> {
+    return this.prisma.order.findUnique({
+      where: { externalReference },
+      include: {
+        items: {
+          include: {
+            sellable: true,
+            scheduleSlot: true,
+          },
+        },
+        activity: true,
+        user: true,
+        ambassador: true,
+        payments: true,
       },
     });
   }
