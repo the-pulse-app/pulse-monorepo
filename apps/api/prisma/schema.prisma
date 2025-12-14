@@ -52,6 +52,13 @@ enum RecurrencePattern {
   monthly
 }
 
+enum MPIntegrationStatus {
+  pending
+  linked
+  error
+  revoked
+}
+
 model AuthUser {
   id               String    @id @db.Uuid
   email            String    @unique
@@ -78,6 +85,11 @@ model UserProfile {
   createdAt DateTime          @default(now()) @map("created_at")
   updatedAt DateTime          @default(now()) @updatedAt @map("updated_at")
 
+  // OAuth fields for MercadoPago
+  mpOauthState     String?   @map("mp_oauth_state")
+  mpOauthExpiresAt DateTime? @map("mp_oauth_expires_at")
+  mpIntegrationStatus MPIntegrationStatus @default(pending) @map("mp_integration_status")
+
   user AuthUser @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Relations (userId references auth.users.id but without foreign key constraint)
@@ -87,7 +99,9 @@ model UserProfile {
   ambassadorOrders Order[]       @relation("AmbassadorOrders") // Orders where user is ambassador
   organization     Organization?
   scannedTickets   OrderItem[]   @relation("ScannedTickets") // Tickets scanned by this user
+  accounts         Account[]
 
+  @@index([mpOauthState])
   @@map("user_profiles")
 }
 
@@ -363,4 +377,27 @@ model Waitlist {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@map("waitlist")
+}
+
+model Account {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  externalUserId   String   @map("external_user_id")
+  accessToken      String   @map("access_token")
+  refreshToken     String   @map("refresh_token")
+  tokenExpiration  DateTime @map("token_expiration")
+  accountType      String   @default("mercadopago") @map("account_type")
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at")
+
+  // Relations
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, accountType])
+  @@unique([externalUserId, accountType])
+  @@index([userId])
+  @@index([externalUserId])
+  @@index([isActive])
+  @@map("accounts")
 }

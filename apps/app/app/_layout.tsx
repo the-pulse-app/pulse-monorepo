@@ -8,6 +8,7 @@ import { ThemeProvider, SnackbarProvider, useSnackbar } from '../design-system';
 import { AuthProvider } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useExpoUpdates } from '../hooks/useExpoUpdates';
+import { useAppTrackingTransparency } from '../hooks/useAppTrackingTransparency';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -34,6 +35,11 @@ function UpdatesHandler() {
     );
   });
 
+  return null;
+}
+
+function TrackingHandler() {
+  useAppTrackingTransparency();
   return null;
 }
 
@@ -98,6 +104,7 @@ export default function RootLayout() {
           <ThemeProvider>
             <SnackbarProvider>
               <UpdatesHandler />
+              <TrackingHandler />
               <Stack
                 screenOptions={{
                   headerShown: false,

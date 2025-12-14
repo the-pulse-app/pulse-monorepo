@@ -14,17 +14,20 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.thepulseapp",
-      "buildNumber": "5",
+      "buildNumber": "6",
       "icon": "./assets/icon.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "NSUserTrackingUsageDescription": "This app uses tracking to provide personalized activity recommendations and improve your fitness experience.",
         "NSPhotoLibraryUsageDescription": "Allow Pulse to access your photos to upload profile pictures and activity images.",
         "NSCameraUsageDescription": "Allow Pulse to access your camera to take photos for your profile and activities.",
         "NSLocationWhenInUseUsageDescription": "Allow Pulse to access your location to show nearby activities and events.",
         "CFBundleURLTypes": [
           {
             "CFBundleURLName": "pulse",
-            "CFBundleURLSchemes": ["pulse"]
+            "CFBundleURLSchemes": [
+              "pulse"
+            ]
           }
         ]
       },
@@ -49,7 +52,10 @@
               "scheme": "pulse"
             }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
@@ -72,7 +78,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#000000"
         }
-      ]
+      ],
+      "expo-tracking-transparency"
     ],
     "extra": {
       "router": {},

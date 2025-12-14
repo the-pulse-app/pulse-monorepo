@@ -73,13 +73,15 @@ export default function Home() {
     retry: false, // Don't retry on 404 (no profile)
   });
 
-  // Handle profile state - redirect based on authentication and profile status
   React.useEffect(() => {
-    if (profileLoading) return; // Still loading
+    if (profileLoading) return;
 
-    if (profileError && !userProfile && session) {
-      router.replace('/onboarding');
-      return;
+    if (profileError && !userProfile && session && !profileLoading) {
+      const isNoProfileError = (profileError as any)?.response?.status === 404;
+      if (isNoProfileError) {
+        router.replace('/onboarding');
+        return;
+      }
     }
 
     if (userProfile && session) {
