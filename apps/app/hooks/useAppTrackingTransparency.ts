@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import * as TrackingTransparency from 'expo-tracking-transparency';
+
+let TrackingTransparency: typeof import('expo-tracking-transparency') | null = null;
+
+try {
+  TrackingTransparency = require('expo-tracking-transparency');
+} catch (error) {
+  console.warn('expo-tracking-transparency not available:', error);
+}
 
 export function useAppTrackingTransparency() {
   const [trackingStatus, setTrackingStatus] = useState<string | null>(null);
   const [hasRequestedPermission, setHasRequestedPermission] = useState(false);
 
   const requestTrackingPermission = async () => {
-    if (Platform.OS !== 'ios' || hasRequestedPermission) {
+    if (Platform.OS !== 'ios' || hasRequestedPermission || !TrackingTransparency) {
       return;
     }
 
@@ -28,7 +35,7 @@ export function useAppTrackingTransparency() {
 
   useEffect(() => {
     const getTrackingStatus = async () => {
-      if (Platform.OS !== 'ios') {
+      if (Platform.OS !== 'ios' || !TrackingTransparency) {
         return;
       }
 
