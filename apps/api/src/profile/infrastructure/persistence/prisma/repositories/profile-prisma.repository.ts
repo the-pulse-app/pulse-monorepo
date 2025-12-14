@@ -64,4 +64,10 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
       },
     });
   }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.userProfile.delete({
+      where: { id },
+    });
+  }
 }

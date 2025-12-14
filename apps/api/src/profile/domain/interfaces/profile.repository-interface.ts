@@ -12,4 +12,5 @@ export abstract class ProfileRepositoryInterface {
   abstract find(
     where: Prisma.UserProfileWhereInput,
   ): Promise<UserProfile | null>;
+  abstract delete(id: string): Promise<void>;
 }

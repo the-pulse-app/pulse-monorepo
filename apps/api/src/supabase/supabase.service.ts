@@ -1,5 +1,5 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { SupabaseClient } from '@supabase/supabase-js';
+import { SupabaseClient, createClient } from '@supabase/supabase-js';
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import { createServerClient } from '@supabase/ssr';
@@ -39,5 +39,20 @@ export class SupabaseService {
         },
       },
     });
+  }
+
+  createAdminClient(): SupabaseClient {
+    const supabaseUrl = this.configService.get<string>('SUPABASE_URL');
+    const supabaseServiceRoleKey = this.configService.get<string>(
+      'SUPABASE_SERVICE_ROLE_KEY',
+    );
+
+    if (!supabaseUrl || !supabaseServiceRoleKey) {
+      throw new InternalServerErrorException(
+        'Missing Supabase admin credentials in environment variables.',
+      );
+    }
+
+    return createClient(supabaseUrl, supabaseServiceRoleKey);
   }
 }

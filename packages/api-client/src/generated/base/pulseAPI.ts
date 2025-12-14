@@ -121,6 +121,18 @@ const profileControllerGetMyProfile = (
     }
   
 /**
+ * @summary Delete user profile(s)
+ */
+const profileControllerDeleteUser = (
+    
+ ) => {
+      return client<void>(
+      {url: `/profiles`, method: 'DELETE'
+    },
+      );
+    }
+  
+/**
  * @summary Create a new organizer profile (Admin only)
  */
 const profileAdminControllerCreateOrganizer = (
@@ -188,6 +200,46 @@ const profileAdminControllerUpdateProfile = (
     }
   
 /**
+ * @summary Handle OAuth callback
+ */
+const authControllerHandleAuthCallback = (
+    
+ ) => {
+      return client<unknown>(
+      {url: `/auth/callback`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * Sends a magic link to the provided email address for account creation
+ * @summary Sign up with email (magic link)
+ */
+const authControllerEmailSignIn = (
+    emailAuthDto: EmailAuthDto,
+ ) => {
+      return client<unknown>(
+      {url: `/auth/signin/email`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: emailAuthDto
+    },
+      );
+    }
+  
+/**
+ * Retrieves the profile information of the currently authenticated user
+ * @summary Get authenticated user profile
+ */
+const authControllerGetUser = (
+    
+ ) => {
+      return client<AuthUserResponseDto>(
+      {url: `/auth/user`, method: 'GET'
+    },
+      );
+    }
+  
+/**
  * @summary Create a new organization
  */
 const organizationControllerCreate = (
@@ -248,46 +300,6 @@ const organizationControllerFindMyOrganization = (
  ) => {
       return client<OrganizationSerializer>(
       {url: `/organizations-admin/my/organization`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Handle OAuth callback
- */
-const authControllerHandleAuthCallback = (
-    
- ) => {
-      return client<unknown>(
-      {url: `/auth/callback`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * Sends a magic link to the provided email address for account creation
- * @summary Sign up with email (magic link)
- */
-const authControllerEmailSignIn = (
-    emailAuthDto: EmailAuthDto,
- ) => {
-      return client<unknown>(
-      {url: `/auth/signin/email`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: emailAuthDto
-    },
-      );
-    }
-  
-/**
- * Retrieves the profile information of the currently authenticated user
- * @summary Get authenticated user profile
- */
-const authControllerGetUser = (
-    
- ) => {
-      return client<AuthUserResponseDto>(
-      {url: `/auth/user`, method: 'GET'
     },
       );
     }
@@ -891,24 +903,25 @@ const scheduleAdminControllerDeleteScheduleSlot = (
       );
     }
   
-return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,profileAdminControllerUpdateProfile,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityTypeAdminControllerCreateActivityType,activityTypeAdminControllerFindAllActivityTypes,activityTypeAdminControllerFindActivityType,activityTypeAdminControllerUpdateActivityType,activityTypeAdminControllerDeleteActivityType,activityTypeControllerFindAllActivityTypes,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerGetActivityDetails,activityAdminControllerGetActivityOrders,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable,orderAdminControllerCreateOrder,orderAdminControllerFindAllOrders,orderAdminControllerFindOrder,orderAdminControllerUpdateOrder,orderAdminControllerDeleteOrder,orderAdminControllerFindOrdersByUserId,orderAdminControllerScanTicket,orderControllerCreateOrder,orderControllerGetMyActivities,orderControllerGetActivityOrders,orderControllerFindOrder,scheduleAdminControllerCreateSchedule,scheduleAdminControllerGetSchedulesByActivityId,scheduleAdminControllerGetScheduleById,scheduleAdminControllerUpdateSchedule,scheduleAdminControllerDeleteSchedule,scheduleAdminControllerUpdateScheduleSlot,scheduleAdminControllerDeleteScheduleSlot}};
+return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileControllerDeleteUser,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,profileAdminControllerUpdateProfile,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityTypeAdminControllerCreateActivityType,activityTypeAdminControllerFindAllActivityTypes,activityTypeAdminControllerFindActivityType,activityTypeAdminControllerUpdateActivityType,activityTypeAdminControllerDeleteActivityType,activityTypeControllerFindAllActivityTypes,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerGetActivityDetails,activityAdminControllerGetActivityOrders,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable,orderAdminControllerCreateOrder,orderAdminControllerFindAllOrders,orderAdminControllerFindOrder,orderAdminControllerUpdateOrder,orderAdminControllerDeleteOrder,orderAdminControllerFindOrdersByUserId,orderAdminControllerScanTicket,orderControllerCreateOrder,orderControllerGetMyActivities,orderControllerGetActivityOrders,orderControllerFindOrder,scheduleAdminControllerCreateSchedule,scheduleAdminControllerGetSchedulesByActivityId,scheduleAdminControllerGetScheduleById,scheduleAdminControllerUpdateSchedule,scheduleAdminControllerDeleteSchedule,scheduleAdminControllerUpdateScheduleSlot,scheduleAdminControllerDeleteScheduleSlot}};
 export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
 export type AppControllerSubscribeToWaitlistResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerSubscribeToWaitlist']>>>
 export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
 export type ProfileControllerGetMyProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerGetMyProfile']>>>
+export type ProfileControllerDeleteUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerDeleteUser']>>>
 export type ProfileAdminControllerCreateOrganizerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerCreateOrganizer']>>>
 export type ProfileAdminControllerCreateAdminResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerCreateAdmin']>>>
 export type ProfileAdminControllerGetMyProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerGetMyProfile']>>>
 export type ProfileAdminControllerGetProfileByUserIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerGetProfileByUserId']>>>
 export type ProfileAdminControllerUpdateProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerUpdateProfile']>>>
+export type AuthControllerHandleAuthCallbackResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerHandleAuthCallback']>>>
+export type AuthControllerEmailSignInResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerEmailSignIn']>>>
+export type AuthControllerGetUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerGetUser']>>>
 export type OrganizationControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerCreate']>>>
 export type OrganizationControllerFindAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerFindAll']>>>
 export type OrganizationControllerFindOneResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerFindOne']>>>
 export type OrganizationControllerUpdateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerUpdate']>>>
 export type OrganizationControllerFindMyOrganizationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerFindMyOrganization']>>>
-export type AuthControllerHandleAuthCallbackResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerHandleAuthCallback']>>>
-export type AuthControllerEmailSignInResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerEmailSignIn']>>>
-export type AuthControllerGetUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerGetUser']>>>
 export type UploadsControllerUploadImageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['uploadsControllerUploadImage']>>>
 export type CategoryAdminControllerCreateCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryAdminControllerCreateCategory']>>>
 export type CategoryAdminControllerFindAllCategoriesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryAdminControllerFindAllCategories']>>>

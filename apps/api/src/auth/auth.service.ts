@@ -106,4 +106,14 @@ export class AuthService {
 
     return new AuthUserResponseDto(data.user);
   }
+
+  async deleteUser(userId: string): Promise<void> {
+    const supabaseAdmin = this.supabaseService.createAdminClient();
+
+    const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
+
+    if (error) {
+      throw new Error(`Failed to delete user: ${error.message}`);
+    }
+  }
 }

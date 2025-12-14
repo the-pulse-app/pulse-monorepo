@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards, Req, Get } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Req, Get, Delete } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -12,6 +12,7 @@ import { ProfileSerializer } from '@/profile/presentation/serializers/profile.se
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { RequestUser } from '@/auth/types/request-user.interface';
 import { FindProfileUseCase } from '@/profile/application/use-cases/find-profile.use-case';
+import { DeleteUserUseCase } from '@/profile/application/use-cases/delete-user.use-case';
 import { UserProfileType } from '@prisma/client';
 
 @ApiTags('Profiles')
@@ -22,6 +23,7 @@ export class ProfileController {
   constructor(
     private readonly createProfileUseCase: CreateProfileUseCase,
     private readonly findProfileUseCase: FindProfileUseCase,
+    private readonly deleteUserUseCase: DeleteUserUseCase,
   ) {}
 
   @Post()
@@ -81,5 +83,24 @@ export class ProfileController {
       UserProfileType.customer,
       UserProfileType.ambassador,
     ]);
+  }
+
+  @Delete()
+  @ApiOperation({ summary: 'Delete user profile(s)' })
+  @ApiResponse({
+    status: 200,
+    description: 'User successfully deleted',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Profile not found',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Valid authentication token required',
+  })
+  async deleteUser(@Req() req: Request & { user: RequestUser }) {
+    await this.deleteUserUseCase.execute(req.user.id);
+    return { message: 'User successfully deleted' };
   }
 }

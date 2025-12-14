@@ -10,6 +10,6 @@ import { RolesGuard } from './guards/roles.guard';
   providers: [AuthService, SupabaseAuthGuard, RolesGuard, Reflector],
   controllers: [AuthController],
   imports: [SupabaseModule],
-  exports: [SupabaseAuthGuard, RolesGuard],
+  exports: [AuthService, SupabaseAuthGuard, RolesGuard],
 })
 export class AuthModule {}

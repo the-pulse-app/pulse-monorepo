@@ -350,6 +350,68 @@ export function useProfileControllerGetMyProfile<TData = Awaited<ReturnType<type
 
 
 /**
+ * @summary Delete user profile(s)
+ */
+export const profileControllerDeleteUser = (
+    
+ ) => {
+      
+      
+      return client<void>(
+      {url: `/profiles`, method: 'DELETE'
+    },
+      );
+    }
+  
+
+
+export const getProfileControllerDeleteUserMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerDeleteUser>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof profileControllerDeleteUser>>, TError,void, TContext> => {
+
+const mutationKey = ['profileControllerDeleteUser'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof profileControllerDeleteUser>>, void> = () => {
+          
+
+          return  profileControllerDeleteUser()
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProfileControllerDeleteUserMutationResult = NonNullable<Awaited<ReturnType<typeof profileControllerDeleteUser>>>
+    
+    export type ProfileControllerDeleteUserMutationError = void
+
+    /**
+ * @summary Delete user profile(s)
+ */
+export const useProfileControllerDeleteUser = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerDeleteUser>>, TError,void, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof profileControllerDeleteUser>>,
+        TError,
+        void,
+        TContext
+      > => {
+
+      const mutationOptions = getProfileControllerDeleteUserMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+/**
  * @summary Create a new organizer profile (Admin only)
  */
 export const profileAdminControllerCreateOrganizer = (
@@ -683,6 +745,211 @@ export const useProfileAdminControllerUpdateProfile = <TError = void,
     }
     
 /**
+ * @summary Handle OAuth callback
+ */
+export const authControllerHandleAuthCallback = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<unknown>(
+      {url: `/auth/callback`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getAuthControllerHandleAuthCallbackQueryKey = () => {
+    return [
+    `/auth/callback`
+    ] as const;
+    }
+
+    
+export const getAuthControllerHandleAuthCallbackQueryOptions = <TData = Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError = void>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerHandleAuthCallbackQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>> = ({ signal }) => authControllerHandleAuthCallback(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AuthControllerHandleAuthCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>>
+export type AuthControllerHandleAuthCallbackQueryError = void
+
+
+/**
+ * @summary Handle OAuth callback
+ */
+
+export function useAuthControllerHandleAuthCallback<TData = Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError = void>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAuthControllerHandleAuthCallbackQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
+ * Sends a magic link to the provided email address for account creation
+ * @summary Sign up with email (magic link)
+ */
+export const authControllerEmailSignIn = (
+    emailAuthDto: EmailAuthDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<unknown>(
+      {url: `/auth/signin/email`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: emailAuthDto, signal
+    },
+      );
+    }
+  
+
+
+export const getAuthControllerEmailSignInMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignIn>>, TError,{data: EmailAuthDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignIn>>, TError,{data: EmailAuthDto}, TContext> => {
+
+const mutationKey = ['authControllerEmailSignIn'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerEmailSignIn>>, {data: EmailAuthDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  authControllerEmailSignIn(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthControllerEmailSignInMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerEmailSignIn>>>
+    export type AuthControllerEmailSignInMutationBody = EmailAuthDto
+    export type AuthControllerEmailSignInMutationError = unknown
+
+    /**
+ * @summary Sign up with email (magic link)
+ */
+export const useAuthControllerEmailSignIn = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignIn>>, TError,{data: EmailAuthDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof authControllerEmailSignIn>>,
+        TError,
+        {data: EmailAuthDto},
+        TContext
+      > => {
+
+      const mutationOptions = getAuthControllerEmailSignInMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+/**
+ * Retrieves the profile information of the currently authenticated user
+ * @summary Get authenticated user profile
+ */
+export const authControllerGetUser = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<AuthUserResponseDto>(
+      {url: `/auth/user`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getAuthControllerGetUserQueryKey = () => {
+    return [
+    `/auth/user`
+    ] as const;
+    }
+
+    
+export const getAuthControllerGetUserQueryOptions = <TData = Awaited<ReturnType<typeof authControllerGetUser>>, TError = ErrorResponseDto>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerGetUser>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerGetUserQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerGetUser>>> = ({ signal }) => authControllerGetUser(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerGetUser>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AuthControllerGetUserQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerGetUser>>>
+export type AuthControllerGetUserQueryError = ErrorResponseDto
+
+
+/**
+ * @summary Get authenticated user profile
+ */
+
+export function useAuthControllerGetUser<TData = Awaited<ReturnType<typeof authControllerGetUser>>, TError = ErrorResponseDto>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerGetUser>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAuthControllerGetUserQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
  * @summary Create a new organization
  */
 export const organizationControllerCreate = (
@@ -1007,211 +1274,6 @@ export function useOrganizationControllerFindMyOrganization<TData = Awaited<Retu
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getOrganizationControllerFindMyOrganizationQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-
-/**
- * @summary Handle OAuth callback
- */
-export const authControllerHandleAuthCallback = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return client<unknown>(
-      {url: `/auth/callback`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
-
-export const getAuthControllerHandleAuthCallbackQueryKey = () => {
-    return [
-    `/auth/callback`
-    ] as const;
-    }
-
-    
-export const getAuthControllerHandleAuthCallbackQueryOptions = <TData = Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError = void>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthControllerHandleAuthCallbackQueryKey();
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>> = ({ signal }) => authControllerHandleAuthCallback(signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type AuthControllerHandleAuthCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>>
-export type AuthControllerHandleAuthCallbackQueryError = void
-
-
-/**
- * @summary Handle OAuth callback
- */
-
-export function useAuthControllerHandleAuthCallback<TData = Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError = void>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerHandleAuthCallback>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getAuthControllerHandleAuthCallbackQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-
-/**
- * Sends a magic link to the provided email address for account creation
- * @summary Sign up with email (magic link)
- */
-export const authControllerEmailSignIn = (
-    emailAuthDto: EmailAuthDto,
- signal?: AbortSignal
-) => {
-      
-      
-      return client<unknown>(
-      {url: `/auth/signin/email`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: emailAuthDto, signal
-    },
-      );
-    }
-  
-
-
-export const getAuthControllerEmailSignInMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignIn>>, TError,{data: EmailAuthDto}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignIn>>, TError,{data: EmailAuthDto}, TContext> => {
-
-const mutationKey = ['authControllerEmailSignIn'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerEmailSignIn>>, {data: EmailAuthDto}> = (props) => {
-          const {data} = props ?? {};
-
-          return  authControllerEmailSignIn(data,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AuthControllerEmailSignInMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerEmailSignIn>>>
-    export type AuthControllerEmailSignInMutationBody = EmailAuthDto
-    export type AuthControllerEmailSignInMutationError = unknown
-
-    /**
- * @summary Sign up with email (magic link)
- */
-export const useAuthControllerEmailSignIn = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerEmailSignIn>>, TError,{data: EmailAuthDto}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof authControllerEmailSignIn>>,
-        TError,
-        {data: EmailAuthDto},
-        TContext
-      > => {
-
-      const mutationOptions = getAuthControllerEmailSignInMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
-/**
- * Retrieves the profile information of the currently authenticated user
- * @summary Get authenticated user profile
- */
-export const authControllerGetUser = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return client<AuthUserResponseDto>(
-      {url: `/auth/user`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
-
-export const getAuthControllerGetUserQueryKey = () => {
-    return [
-    `/auth/user`
-    ] as const;
-    }
-
-    
-export const getAuthControllerGetUserQueryOptions = <TData = Awaited<ReturnType<typeof authControllerGetUser>>, TError = ErrorResponseDto>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerGetUser>>, TError, TData>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthControllerGetUserQueryKey();
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerGetUser>>> = ({ signal }) => authControllerGetUser(signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerGetUser>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type AuthControllerGetUserQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerGetUser>>>
-export type AuthControllerGetUserQueryError = ErrorResponseDto
-
-
-/**
- * @summary Get authenticated user profile
- */
-
-export function useAuthControllerGetUser<TData = Awaited<ReturnType<typeof authControllerGetUser>>, TError = ErrorResponseDto>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerGetUser>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getAuthControllerGetUserQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

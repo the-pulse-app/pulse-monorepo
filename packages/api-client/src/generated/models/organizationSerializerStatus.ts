@@ -16,4 +16,5 @@ export const OrganizationSerializerStatus = {
   active: 'active',
   inactive: 'inactive',
   pending: 'pending',
+  deleted: 'deleted',
 } as const;

@@ -7,11 +7,15 @@ import { useAuth } from '../../contexts/AuthContext';
 import Onboarding from '../onboarding';
 import Button from '../../components/ui/Button';
 import { router } from 'expo-router';
+import { useProfileControllerDeleteUser } from '@pulse/api-client/react';
 
 export default function Profile() {
   const { userProfile, signOut } = useAuth();
   const [showEditModal, setShowEditModal] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  const deleteUserMutation = useProfileControllerDeleteUser();
 
   const handleEditPress = () => {
     setShowEditModal(true);
@@ -23,12 +27,10 @@ export default function Profile() {
 
   const handleLogout = () => {
     if (Platform.OS === 'web') {
-      // For web, use browser confirm dialog
       if (confirm('¿Quieres cerrar sesión en Pulse?')) {
         performLogout();
       }
     } else {
-      // For mobile, show custom modal
       setShowLogoutConfirm(true);
     }
   };
@@ -48,6 +50,35 @@ export default function Profile() {
 
   const handleLogoutCancel = () => {
     setShowLogoutConfirm(false);
+  };
+
+  const handleDeleteAccount = () => {
+    if (Platform.OS === 'web') {
+      if (confirm('¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.')) {
+        performDeleteAccount();
+      }
+    } else {
+      setShowDeleteConfirm(true);
+    }
+  };
+
+  const performDeleteAccount = async () => {
+    try {
+      await deleteUserMutation.mutateAsync();
+      await signOut();
+      router.replace('/landing');
+    } catch (error) {
+      console.error('Failed to delete user:', error);
+    }
+  };
+
+  const handleDeleteConfirm = () => {
+    setShowDeleteConfirm(false);
+    performDeleteAccount();
+  };
+
+  const handleDeleteCancel = () => {
+    setShowDeleteConfirm(false);
   };
 
   if (!userProfile) {
@@ -160,6 +191,27 @@ export default function Profile() {
           </TouchableOpacity>
         </View>
 
+        {/* Delete Account Section */}
+        <View style={styles.deleteContainer}>
+          <TouchableOpacity style={[styles.menuItem, styles.deleteMenuItem]} onPress={handleDeleteAccount}>
+            <View style={styles.menuItemLeft}>
+              <Ionicons
+                name="trash-outline"
+                size={24}
+                color={colors.error[500]}
+              />
+              <Text variant="body1" style={[styles.menuItemText, styles.deleteMenuItemText]}>
+                Eliminar cuenta
+              </Text>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={20}
+              color={colors.error[500]}
+            />
+          </TouchableOpacity>
+        </View>
+
         <View style={styles.logoutContainer}>
           <Button
             title="Cerrar sesión"
@@ -217,6 +269,48 @@ export default function Profile() {
                 onPress={handleLogoutConfirm}
                 style={[styles.logoutModalButton, styles.logoutModalConfirmButton]}
                 textStyle={styles.logoutModalConfirmText}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Delete Account Confirmation Modal */}
+      <Modal
+        visible={showDeleteConfirm}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={handleDeleteCancel}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.deleteModal}>
+            <Ionicons
+              name="warning"
+              size={48}
+              color={colors.error[500]}
+              style={styles.deleteModalIcon}
+            />
+            <Text variant="h2" color="inverse" style={styles.deleteModalTitle}>
+              Eliminar cuenta
+            </Text>
+            <Text variant="body1" color="inverse" style={styles.deleteModalText}>
+              ¿Estás seguro de que quieres eliminar tu cuenta permanentemente? Esta acción no se puede deshacer y perderás todos tus datos.
+            </Text>
+            <View style={styles.deleteModalButtons}>
+              <Button
+                title="Cancelar"
+                variant="outline"
+                size="small"
+                onPress={handleDeleteCancel}
+                style={styles.deleteModalButton}
+              />
+              <Button
+                title="Eliminar cuenta"
+                variant="primary"
+                size="small"
+                onPress={handleDeleteConfirm}
+                style={[styles.deleteModalButton, styles.deleteModalConfirmButton]}
+                textStyle={styles.deleteModalConfirmText}
               />
             </View>
           </View>
@@ -389,6 +483,54 @@ const styles = StyleSheet.create({
     borderColor: colors.error[500],
   },
   logoutModalConfirmText: {
+    color: colors.neutral[0],
+  },
+  // Delete Account Styles
+  deleteContainer: {
+    marginTop: spacing[4],
+    marginBottom: spacing[2],
+  },
+  deleteMenuItem: {
+    borderColor: colors.error[500],
+    borderWidth: 1,
+  },
+  deleteMenuItemText: {
+    color: colors.error[500],
+  },
+  // Delete Modal Styles
+  deleteModal: {
+    backgroundColor: colors.neutral[900],
+    borderRadius: borderRadius.lg,
+    padding: spacing[6],
+    width: '100%',
+    maxWidth: 400,
+  },
+  deleteModalIcon: {
+    alignSelf: 'center',
+    marginBottom: spacing[4],
+  },
+  deleteModalTitle: {
+    textAlign: 'center',
+    marginBottom: spacing[3],
+  },
+  deleteModalText: {
+    textAlign: 'center',
+    marginBottom: spacing[6],
+    opacity: 0.8,
+    lineHeight: 24,
+  },
+  deleteModalButtons: {
+    flexDirection: 'row',
+    gap: spacing[3],
+  },
+  deleteModalButton: {
+    flex: 1,
+  },
+  deleteModalConfirmButton: {
+    backgroundColor: colors.error[500],
+    borderColor: colors.error[500],
+  },
+  deleteModalConfirmText: {
     color: colors.neutral[0],
   },
 });

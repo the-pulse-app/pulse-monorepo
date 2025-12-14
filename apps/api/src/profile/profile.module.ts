@@ -1,11 +1,13 @@
 import { Module, DynamicModule, Global } from '@nestjs/common';
 import { PrismaModule } from '@/prisma/prisma.module';
+import { AuthModule } from '@/auth/auth.module';
 import { ProfileController } from './presentation/controllers/profile.api.controller';
 import { ProfileAdminController } from './presentation/controllers/profile.admin.controller';
 import { CreateProfileUseCase } from './application/use-cases/create-profile.use-case';
 import { FindProfileUseCase } from './application/use-cases/find-profile.use-case';
 import { UpdateProfileUseCase } from './application/use-cases/update-profile.use-case';
 import { GetUserProfilesUseCase } from './application/use-cases/get-user-profiles.use-case';
+import { DeleteUserUseCase } from './application/use-cases/delete-user.use-case';
 import { ProfileRepositoryInterface } from './domain/interfaces/profile.repository-interface';
 import { ProfilePrismaRepository } from './infrastructure/persistence/prisma/repositories/profile-prisma.repository';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
@@ -17,13 +19,14 @@ export class ProfileModule {
     return {
       module: ProfileModule,
       global: true,
-      imports: [PrismaModule],
+      imports: [PrismaModule, AuthModule],
       controllers: [ProfileController, ProfileAdminController],
       providers: [
         CreateProfileUseCase,
         FindProfileUseCase,
         UpdateProfileUseCase,
         GetUserProfilesUseCase,
+        DeleteUserUseCase,
         {
           provide: ProfileRepositoryInterface,
           useClass: ProfilePrismaRepository,

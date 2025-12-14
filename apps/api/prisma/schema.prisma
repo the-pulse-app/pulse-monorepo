@@ -31,6 +31,7 @@ enum UserProfileStatus {
   active
   inactive
   pending
+  deleted
 }
 
 enum ActivityStatus {
