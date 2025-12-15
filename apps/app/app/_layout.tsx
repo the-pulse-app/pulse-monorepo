@@ -52,6 +52,16 @@ export default function RootLayout() {
 
     const redirectIfNeeded = (width: number) => {
       if (hasRedirectedRef.current) return;
+
+      // Don't redirect on auth routes
+      const currentPath = window.location.pathname;
+      const authRoutes = ['/password-recovery', '/email-verification'];
+      const isAuthRoute = authRoutes.some((route) =>
+        currentPath.includes(route),
+      );
+
+      if (isAuthRoute) return;
+
       const desktopBreakpoint = 900; // keep tablets (e.g., iPad Pro 1024px) inside the app
       if (width > desktopBreakpoint) {
         hasRedirectedRef.current = true;
