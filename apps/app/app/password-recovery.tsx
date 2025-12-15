@@ -5,7 +5,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { supabase } from '../lib/supabase';
 import Button from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -15,28 +15,51 @@ import { useSnackbar } from '../design-system/components/SnackbarProvider';
 export default function PasswordRecovery() {
   const router = useRouter();
   const { showSuccess, showError } = useSnackbar();
+  const params = useLocalSearchParams();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [accessToken, setAccessToken] = useState<string | null>(null);
 
   useEffect(() => {
-    // Check if we have access token from URL (web only)
-    if (typeof window !== 'undefined') {
-      const urlParams = new URLSearchParams(window.location.hash.substring(1));
-      const token = urlParams.get('access_token');
-      const refreshToken = urlParams.get('refresh_token');
+    const initializeTokens = async () => {
+      try {
+        let token = null;
+        let refreshToken = null;
 
-      if (token && refreshToken) {
-        setAccessToken(token);
-        // Set the session with the tokens from URL
-        supabase.auth.setSession({
-          access_token: token,
-          refresh_token: refreshToken,
-        });
+        // Handle web platform
+        if (Platform.OS === 'web' && typeof window !== 'undefined') {
+          const urlParams = new URLSearchParams(window.location.hash.substring(1));
+          token = urlParams.get('access_token');
+          refreshToken = urlParams.get('refresh_token');
+        }
+        // Handle mobile deep links via router params
+        else {
+          token = params.access_token as string;
+          refreshToken = params.refresh_token as string;
+        }
+
+        if (token && refreshToken) {
+          setAccessToken(token);
+          // Set the session with the tokens from URL/params
+          const { error } = await supabase.auth.setSession({
+            access_token: token,
+            refresh_token: refreshToken,
+          });
+
+          if (error) {
+            console.error('Error setting session:', error);
+            showError('Error al validar el enlace de recuperación.');
+          }
+        }
+      } catch (error) {
+        console.error('Error initializing tokens:', error);
+        showError('Error al procesar el enlace de recuperación.');
       }
-    }
-  }, []);
+    };
+
+    initializeTokens();
+  }, [params, showError]);
 
   const handlePasswordReset = async () => {
     if (!password || !confirmPassword) {
