@@ -18,7 +18,7 @@ import { AuthModule } from '@/auth/auth.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
 import { ProcessorsModule } from '@/processors/processors.module';
 import { ScheduleModule } from '@/schedule/schedule.module';
-
+import { ActivityModule } from '@/activity/activity.module';
 @Module({
   imports: [
     PrismaModule,
@@ -27,6 +27,7 @@ import { ScheduleModule } from '@/schedule/schedule.module';
     SellableModule,
     ProcessorsModule,
     ScheduleModule,
+    ActivityModule,
   ],
   controllers: [OrderAdminController, OrderController],
   providers: [

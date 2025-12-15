@@ -11,9 +11,12 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ImageCropper, type FileWithPreview } from '@/components/ui/image-crop';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ProfileSetupStep } from '@/components/onboarding/ProfileSetupStep';
 import { OrganizerSetupStep } from '@/components/onboarding/OrganizerSetupStep';
+import { PaymentSettings } from '@/components/PaymentSettings';
 import { useAuth } from '@/contexts/AuthContext';
+import { ChevronDownIcon } from 'lucide-react';
 import type { OnboardingFormData } from '@/components/onboarding/types';
 
 interface StatusMessage {
@@ -87,6 +90,11 @@ export function Settings() {
     useState<FileWithPreview | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [orgDialogOpen, setOrgDialogOpen] = useState(false);
+  const [openSections, setOpenSections] = useState({
+    profile: true,
+    organization: false,
+    paymentSettings: false,
+  });
 
   const profilePrefilledRef = useRef(false);
   const organizationPrefilledRef = useRef(false);
@@ -417,6 +425,13 @@ export function Settings() {
       name: category.name,
     })) ?? [];
 
+  const toggleSection = (section: keyof typeof openSections) => {
+    setOpenSections(prev => ({
+      ...prev,
+      [section]: !prev[section],
+    }));
+  };
+
   return (
     <div className="space-y-8 lg:mx-70">
       <div className="space-y-2">
@@ -424,95 +439,115 @@ export function Settings() {
           Configuración
         </h1>
         <p className="text-gray-600 dark:text-gray-300">
-          Actualiza tu perfil y los datos de tu organización.
+          Actualiza tu perfil, organización y configuración de pagos.
         </p>
       </div>
-      <section
-        id="profile-settings"
-        className="space-y-4 scroll-mt-24"
-        aria-labelledby="profile-settings-heading"
-      >
-        <Card>
-          <CardHeader>
-            <CardTitle id="profile-settings-heading">Perfil</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 pt-0">
-            {profileStatus && (
-              <Alert
-                variant={
-                  profileStatus.type === 'error' ? 'destructive' : 'default'
-                }
-              >
-                <AlertTitle>{profileStatus.title}</AlertTitle>
-                <AlertDescription>{profileStatus.message}</AlertDescription>
-              </Alert>
-            )}
 
-            <ProfileSetupStep
-              formData={formData}
-              isUploading={isUploading}
-              onSubmit={handleProfileSubmit}
-              onDisplayNameChange={(value) =>
-                setFormData((prev) => ({ ...prev, displayName: value }))
-              }
-              onUserTypeChange={(value) =>
-                setFormData((prev) => ({ ...prev, userType: value }))
-              }
-              onAvatarChange={handleAvatarUpload}
-              submitLabel={
-                isProfileSubmitting ? 'Guardando...' : 'Guardar perfil'
-              }
-              title="Tu perfil"
-              description="Define cómo te verán otros usuarios en Pulse."
-            />
-          </CardContent>
-        </Card>
-      </section>
-      <section
-        id="organization-settings"
-        className="space-y-4 scroll-mt-24"
-        aria-labelledby="organization-settings-heading"
+      {/* Tu Perfil - Collapsible */}
+      <Collapsible
+        open={openSections.profile}
+        onOpenChange={() => toggleSection('profile')}
       >
-        <Card>
-          <CardHeader>
-            <CardTitle id="organization-settings-heading">
-              Organización
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 pt-0">
-            {organizationStatus && (
-              <Alert
-                variant={
-                  organizationStatus.type === 'error'
-                    ? 'destructive'
-                    : 'default'
-                }
-              >
-                <AlertTitle>{organizationStatus.title}</AlertTitle>
-                <AlertDescription>
-                  {organizationStatus.message}
-                </AlertDescription>
-              </Alert>
-            )}
+        <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white rounded-lg border border-gray-200 hover:bg-gray-50">
+          <h2 className="text-lg font-semibold">Tu Perfil</h2>
+          <ChevronDownIcon className={`w-5 h-5 transition-transform ${openSections.profile ? 'rotate-180' : ''}`} />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="mt-4">
+          <Card>
+            <CardContent className="space-y-4 pt-6">
+              {profileStatus && (
+                <Alert
+                  variant={
+                    profileStatus.type === 'error' ? 'destructive' : 'default'
+                  }
+                >
+                  <AlertTitle>{profileStatus.title}</AlertTitle>
+                  <AlertDescription>{profileStatus.message}</AlertDescription>
+                </Alert>
+              )}
 
-            <OrganizerSetupStep
-              formData={formData}
-              categories={categoryOptions}
-              onSubmit={handleOrganizationSubmit}
-              onFormDataChange={setFormData}
-              onAvatarChange={handleOrganizationAvatarUpload}
-              isUploading={isOrgUploading}
-              submitLabel={
-                isOrganizationSubmitting
-                  ? 'Guardando...'
-                  : 'Guardar organización'
-              }
-              title="Tu organización"
-              description="Comparte la información clave para que las personas puedan conocerte."
-            />
-          </CardContent>
-        </Card>
-      </section>
+              <ProfileSetupStep
+                formData={formData}
+                isUploading={isUploading}
+                onSubmit={handleProfileSubmit}
+                onDisplayNameChange={(value) =>
+                  setFormData((prev) => ({ ...prev, displayName: value }))
+                }
+                onUserTypeChange={(value) =>
+                  setFormData((prev) => ({ ...prev, userType: value }))
+                }
+                onAvatarChange={handleAvatarUpload}
+                submitLabel={
+                  isProfileSubmitting ? 'Guardando...' : 'Guardar perfil'
+                }
+                title="Tu perfil"
+                description="Define cómo te verán otros usuarios en Pulse."
+              />
+            </CardContent>
+          </Card>
+        </CollapsibleContent>
+      </Collapsible>
+
+      {/* Tu Organización - Collapsible */}
+      <Collapsible
+        open={openSections.organization}
+        onOpenChange={() => toggleSection('organization')}
+      >
+        <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white rounded-lg border border-gray-200 hover:bg-gray-50">
+          <h2 className="text-lg font-semibold">Tu Organización</h2>
+          <ChevronDownIcon className={`w-5 h-5 transition-transform ${openSections.organization ? 'rotate-180' : ''}`} />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="mt-4">
+          <Card>
+            <CardContent className="space-y-4 pt-6">
+              {organizationStatus && (
+                <Alert
+                  variant={
+                    organizationStatus.type === 'error'
+                      ? 'destructive'
+                      : 'default'
+                  }
+                >
+                  <AlertTitle>{organizationStatus.title}</AlertTitle>
+                  <AlertDescription>
+                    {organizationStatus.message}
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              <OrganizerSetupStep
+                formData={formData}
+                categories={categoryOptions}
+                onSubmit={handleOrganizationSubmit}
+                onFormDataChange={setFormData}
+                onAvatarChange={handleOrganizationAvatarUpload}
+                isUploading={isOrgUploading}
+                submitLabel={
+                  isOrganizationSubmitting
+                    ? 'Guardando...'
+                    : 'Guardar organización'
+                }
+                title="Tu organización"
+                description="Comparte la información clave para que las personas puedan conocerte."
+              />
+            </CardContent>
+          </Card>
+        </CollapsibleContent>
+      </Collapsible>
+
+      {/* Configuración de Pagos - New Collapsible Section */}
+      <Collapsible
+        open={openSections.paymentSettings}
+        onOpenChange={() => toggleSection('paymentSettings')}
+      >
+        <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white rounded-lg border border-gray-200 hover:bg-gray-50">
+          <h2 className="text-lg font-semibold">Configuración de Pagos</h2>
+          <ChevronDownIcon className={`w-5 h-5 transition-transform ${openSections.paymentSettings ? 'rotate-180' : ''}`} />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="mt-4">
+          <PaymentSettings />
+        </CollapsibleContent>
+      </Collapsible>
       {selectedFile && (
         <ImageCropper
           selectedFile={selectedFile}

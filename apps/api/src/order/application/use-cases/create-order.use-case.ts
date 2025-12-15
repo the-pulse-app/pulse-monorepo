@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, Inject } from '@nestjs/common';
 import { get } from 'lodash';
 import { OrderDomainService } from '@/order/domain/services/order.domain-service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
@@ -12,11 +12,12 @@ import {
   OrderPaymentPayload,
   PaymentItemPayload,
 } from '@/processors/domain/types/payment.types';
-import { CurrencyService } from '@/infrastructure/shared/currency.service';
 import { v4 as uuid } from 'uuid';
 import { OrderStatus } from '@prisma/client';
 import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
 import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
+import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
+import type { AccountRepositoryInterface } from '@/accounts/domain/interfaces/account.repository-interface';
 
 @Injectable()
 export class CreateOrderUseCase {
@@ -28,6 +29,9 @@ export class CreateOrderUseCase {
     private readonly paymentProcessorsService: PaymentProcessorsService,
     private readonly scheduleRepository: ScheduleRepositoryInterface,
     private readonly scheduleDomainService: ScheduleDomainService,
+    private readonly activityRepository: ActivityRepositoryInterface,
+    @Inject('AccountRepositoryInterface')
+    private readonly accountRepository: AccountRepositoryInterface,
   ) {}
 
   async execute(
@@ -92,6 +96,19 @@ export class CreateOrderUseCase {
 
     const activityId = get(sellables, '0.activityId', '');
 
+    // Get activity to determine organization and owner
+    const activity = await this.activityRepository.findById(activityId);
+    if (!activity) {
+      throw new BadRequestException('Activity not found');
+    }
+
+    const organizationId = activity.organizerId; // In this case, organizerId is the user's profile id
+    const activityOwnerId = activity.organizerId; // User ID of activity creator
+
+    // Check if activity owner has linked MP account
+    const userAccount =
+      await this.accountRepository.findByUserId(activityOwnerId);
+
     const externalReference = uuid();
 
     const orderData = {
@@ -127,17 +144,19 @@ export class CreateOrderUseCase {
         };
       });
 
-        const paymentPayload: OrderPaymentPayload = {
-          userId,
-          activityId,
-          subtotal,
-          service,
-          total,
-          ambassadorId,
-          items: paymentItems,
-          externalReference,
-          currency: 'ARS',
-        };
+      const paymentPayload: OrderPaymentPayload = {
+        userId,
+        activityId,
+        subtotal,
+        service,
+        total,
+        ambassadorId,
+        items: paymentItems,
+        externalReference,
+        currency: 'ARS',
+        organizationId: organizationId,
+        activityOwnerId: userAccount ? activityOwnerId : null, // null = use platform account
+      };
 
       const paymentResult = await this.paymentProcessorsService.payWith(
         paymentPayload,

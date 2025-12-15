@@ -1,12 +1,14 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { PrismaModule } from '../prisma/prisma.module';
+import { AuthModule } from '../auth/auth.module';
 import { PaymentProcessorsService } from './application/services/payment-processors.service';
 import { MercadoPagoProcessor } from './infrastructure/processors/mercadopago.processor';
 import { StripeProcessor } from './infrastructure/processors/stripe.processor';
 import { PAYMENT_PROCESSOR_REGISTRY } from './processors.tokens';
 
 @Module({
-  imports: [ConfigModule],
+  imports: [ConfigModule, PrismaModule, AuthModule],
   providers: [
     MercadoPagoProcessor,
     StripeProcessor,
