@@ -28,7 +28,16 @@ function UpdatesHandler() {
         { text: 'Cancelar', style: 'cancel' },
         {
           text: 'Actualizar',
-          onPress: reload,
+          onPress: async () => {
+            try {
+              await reload();
+            } catch (error) {
+              Alert.alert(
+                'Error',
+                'No se pudo reiniciar la aplicación. Por favor, ciérrala y vuelve a abrirla.',
+              );
+            }
+          },
           style: 'default',
         },
       ],
