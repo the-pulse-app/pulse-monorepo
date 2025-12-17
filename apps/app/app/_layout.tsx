@@ -8,6 +8,7 @@ import { ThemeProvider, SnackbarProvider, useSnackbar } from '../design-system';
 import { AuthProvider } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useExpoUpdates } from '../hooks/useExpoUpdates';
+import { useAppTrackingTransparency } from '../hooks/useAppTrackingTransparency';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -27,13 +28,27 @@ function UpdatesHandler() {
         { text: 'Cancelar', style: 'cancel' },
         {
           text: 'Actualizar',
-          onPress: reload,
+          onPress: async () => {
+            try {
+              await reload();
+            } catch (error) {
+              Alert.alert(
+                'Error',
+                'No se pudo reiniciar la aplicación. Por favor, ciérrala y vuelve a abrirla.',
+              );
+            }
+          },
           style: 'default',
         },
       ],
     );
   });
 
+  return null;
+}
+
+function TrackingHandler() {
+  useAppTrackingTransparency();
   return null;
 }
 
@@ -46,6 +61,16 @@ export default function RootLayout() {
 
     const redirectIfNeeded = (width: number) => {
       if (hasRedirectedRef.current) return;
+
+      // Don't redirect on auth routes
+      const currentPath = window.location.pathname;
+      const authRoutes = ['/password-recovery', '/email-verification'];
+      const isAuthRoute = authRoutes.some((route) =>
+        currentPath.includes(route),
+      );
+
+      if (isAuthRoute) return;
+
       const desktopBreakpoint = 900; // keep tablets (e.g., iPad Pro 1024px) inside the app
       if (width > desktopBreakpoint) {
         hasRedirectedRef.current = true;
@@ -98,6 +123,7 @@ export default function RootLayout() {
           <ThemeProvider>
             <SnackbarProvider>
               <UpdatesHandler />
+              <TrackingHandler />
               <Stack
                 screenOptions={{
                   headerShown: false,

@@ -136,7 +136,7 @@ export default function Profile() {
 
         {/* Menu Options */}
         <View style={styles.menuContainer}>
-          <TouchableOpacity style={styles.menuItem}>
+          {/* <TouchableOpacity style={styles.menuItem}>
             <View style={styles.menuItemLeft}>
               <Ionicons
                 name="document-text-outline"
@@ -188,7 +188,7 @@ export default function Profile() {
               size={20}
               color={colors.neutral[400]}
             />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
 
         {/* Delete Account Section */}
