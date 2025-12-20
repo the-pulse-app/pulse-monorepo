@@ -62,7 +62,7 @@ export class OrderDomainService {
   }
 
   validateOrderUpdate(
-    existingOrder: Order,
+    _existingOrder: Order,
     updateData: Partial<Order>,
   ): ValidationResult {
     // Note: Order status is managed through payments/external systems
@@ -93,7 +93,7 @@ export class OrderDomainService {
     };
   }
 
-  validateOrderDeletion(order: Order): ValidationResult {
+  validateOrderDeletion(_order: Order): ValidationResult {
     // Note: Order status is managed through payments/external systems
     // For now, we allow deletions unless specifically restricted by business rules
 

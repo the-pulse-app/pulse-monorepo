@@ -31,7 +31,6 @@ import { ActivityOrdersAdminResponseDto } from '@/activity/presentation/dtos/act
 import { ActivitySerializer } from '@/activity/presentation/serializers/activity.serializer';
 import { ActivityAdminSerializer } from '@/activity/presentation/serializers/activity-admin.serializer';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
-import { FindActivityUseCase } from '@/activity/application/use-cases/find-activity.use-case';
 import { FindActivityAdminUseCase } from '@/activity/application/use-cases/find-activity-admin.use-case';
 import type { RequestUser } from '@/auth/types/request-user.interface';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
@@ -44,7 +43,6 @@ export class ActivityAdminController {
     private readonly createActivityUseCase: CreateActivityUseCase,
     private readonly updateActivityUseCase: UpdateActivityUseCase,
     private readonly deleteActivityUseCase: DeleteActivityUseCase,
-    private readonly findActivityUseCase: FindActivityUseCase,
     private readonly findActivityAdminUseCase: FindActivityAdminUseCase,
   ) {}
 

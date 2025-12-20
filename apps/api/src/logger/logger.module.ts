@@ -47,7 +47,7 @@ import { LoggerModule as PinoLoggerModule } from 'nestjs-pino';
             },
           }),
         },
-        customLogLevel: function (req, res, err) {
+        customLogLevel: function (_req, res, err) {
           if (res.statusCode >= 400 && res.statusCode < 500) {
             return 'warn';
           } else if (res.statusCode >= 500 || err) {

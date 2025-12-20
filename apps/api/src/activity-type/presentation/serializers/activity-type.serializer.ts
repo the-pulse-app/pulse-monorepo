@@ -11,7 +11,10 @@ import {
 } from '../dtos/activity-type-response.dto';
 
 export class ActivityTypeSerializer {
-  static toResponseDto(activityType: ActivityType): ActivityTypeResponseDto {
+  static toResponseDto(
+    this: void,
+    activityType: ActivityType,
+  ): ActivityTypeResponseDto {
     return {
       id: activityType.id,
       name: activityType.name,
@@ -24,7 +27,9 @@ export class ActivityTypeSerializer {
     activityTypes: ActivityType[],
   ): ActivityTypeListResponseDto {
     return {
-      activityTypes: activityTypes.map(this.toResponseDto),
+      activityTypes: activityTypes.map((activityType) =>
+        this.toResponseDto(activityType),
+      ),
     };
   }
 

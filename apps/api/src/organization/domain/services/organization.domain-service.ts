@@ -34,7 +34,7 @@ export class OrganizationDomainService {
 
   validateOrganizationUpdate(
     organization: Organization | null,
-    updateData: any,
+    _updateData: any,
   ): { canUpdate: boolean; reason?: string } {
     if (!organization) {
       return {

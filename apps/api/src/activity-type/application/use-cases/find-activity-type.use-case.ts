@@ -12,10 +12,7 @@ export class FindActivityTypeUseCase {
     const activityType = await this.activityTypeRepository.findById(id);
 
     if (!activityType) {
-      throw new HttpException(
-        'Activity type not found',
-        HttpStatus.NOT_FOUND,
-      );
+      throw new HttpException('Activity type not found', HttpStatus.NOT_FOUND);
     }
 
     return activityType;

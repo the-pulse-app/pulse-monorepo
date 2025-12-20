@@ -5,7 +5,9 @@ import { Prisma, ActivityType } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
-export class ActivityTypePrismaRepository implements ActivityTypeRepositoryInterface {
+export class ActivityTypePrismaRepository
+  implements ActivityTypeRepositoryInterface
+{
   constructor(private readonly prisma: PrismaService) {}
 
   async save(data: Prisma.ActivityTypeCreateInput): Promise<ActivityType> {

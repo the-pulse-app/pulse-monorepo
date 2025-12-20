@@ -19,7 +19,6 @@ export class ActivityTypeDomainService {
 
   validateActivityTypeUpdate(
     currentActivityType: ActivityType,
-    newName: string,
     existingActivityTypeWithName: ActivityType | null,
   ): {
     canUpdate: boolean;

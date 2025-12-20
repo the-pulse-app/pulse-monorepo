@@ -40,7 +40,7 @@ export class ActivityDomainService {
    */
   validateActivityUpdate(
     existingActivity: Activity | null,
-    updateData: any,
+    updateData: Partial<Activity>,
   ): ActivityUpdateValidationResult {
     if (!existingActivity) {
       return {

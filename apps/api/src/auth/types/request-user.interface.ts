@@ -1,4 +1,4 @@
-import { UserProfile, UserProfileType } from '@prisma/client';
+import { UserProfileType } from '@prisma/client';
 
 export interface RequestUser {
   id: string;

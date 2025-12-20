@@ -7,7 +7,7 @@ import { CreateSellableResponseDto } from '@/sellable/presentation/dtos/create-s
 import { UpdateSellableResponseDto } from '@/sellable/presentation/dtos/update-sellable.dto';
 
 export class SellableSerializer {
-  static toResponseDto(sellable: Sellable): SellableResponseDto {
+  static toResponseDto(this: void, sellable: Sellable): SellableResponseDto {
     return {
       id: sellable.id,
       activityId: sellable.activityId,
@@ -30,7 +30,7 @@ export class SellableSerializer {
 
   static toListResponseDto(sellables: Sellable[]): SellableListResponseDto {
     return {
-      sellables: sellables.map(this.toResponseDto),
+      sellables: sellables.map((sellable) => this.toResponseDto(sellable)),
       total: sellables.length,
     };
   }
@@ -41,7 +41,7 @@ export class SellableSerializer {
   ): CreateSellableResponseDto {
     return {
       message,
-      sellable: this.toResponseDto(sellable) as any,
+      sellable: this.toResponseDto(sellable),
     };
   }
 
@@ -51,7 +51,7 @@ export class SellableSerializer {
   ): UpdateSellableResponseDto {
     return {
       message,
-      sellable: this.toResponseDto(sellable) as any,
+      sellable: this.toResponseDto(sellable),
     };
   }
 }

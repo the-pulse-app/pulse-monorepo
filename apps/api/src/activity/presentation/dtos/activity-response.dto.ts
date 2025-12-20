@@ -135,7 +135,8 @@ export class ActivityResponseDto {
   updatedAt: Date;
 
   @ApiProperty({
-    description: 'Activity organizer - organization data if available, otherwise user data',
+    description:
+      'Activity organizer - organization data if available, otherwise user data',
     example: {
       id: '123e4567-e89b-12d3-a456-426614174000',
       name: 'Mountain Adventures Club',
@@ -147,8 +148,8 @@ export class ActivityResponseDto {
       description: 'We organize outdoor adventures',
       socialLinks: {
         instagram: 'https://instagram.com/mountainadventures',
-        facebook: 'https://facebook.com/mountainadventures'
-      }
+        facebook: 'https://facebook.com/mountainadventures',
+      },
     },
   })
   organizer: {

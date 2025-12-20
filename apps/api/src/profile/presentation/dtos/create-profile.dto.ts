@@ -3,9 +3,6 @@ import {
   IsNotEmpty,
   IsString,
   IsOptional,
-  IsObject,
-  IsEmail,
-  IsUUID,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { UserProfileType } from '@prisma/client';

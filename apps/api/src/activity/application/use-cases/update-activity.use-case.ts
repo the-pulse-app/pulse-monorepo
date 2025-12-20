@@ -45,7 +45,9 @@ export class UpdateActivityUseCase {
     }
 
     // Prepare update data
-    const updateData: any = { ...normalizedUpdatePayload };
+    const updateData: Record<string, unknown> = {
+      ...normalizedUpdatePayload,
+    };
 
     // Handle category connection if provided
     if (normalizedUpdatePayload.categoryId) {

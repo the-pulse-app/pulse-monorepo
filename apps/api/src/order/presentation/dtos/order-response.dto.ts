@@ -1,10 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type {
-  Order,
-  OrderItem,
-  OrderStatus,
-  PaymentAccountType,
-} from '@prisma/client';
+import type { Order, OrderStatus, PaymentAccountType } from '@prisma/client';
 
 export class CreateOrderResponseDto {
   @ApiProperty({

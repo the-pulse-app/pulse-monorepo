@@ -238,7 +238,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     });
   }
 
-  async findUpcoming(highlighted?: boolean): Promise<ActivityWithRelations[]> {
+  async findUpcoming(_highlighted?: boolean): Promise<ActivityWithRelations[]> {
     const now = new Date();
     const activities = await this.prisma.activity.findMany({
       where: {

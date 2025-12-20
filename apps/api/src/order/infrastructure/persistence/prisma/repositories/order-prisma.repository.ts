@@ -1,11 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  Order,
-  OrderItem,
-  OrderStatus,
-  PaymentAccountType,
-  Prisma,
-} from '@prisma/client';
+import { Order, OrderItem, OrderStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import {

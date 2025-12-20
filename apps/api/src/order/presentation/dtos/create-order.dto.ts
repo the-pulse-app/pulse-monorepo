@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsNotEmpty,
-  IsString,
   IsNumber,
   IsOptional,
   IsUUID,
@@ -11,7 +10,6 @@ import {
   IsEnum,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import type { Order } from '@prisma/client';
 import { PaymentMethod } from '@/processors/domain/types/payment-method.type';
 
 export class OrderItemDto {
