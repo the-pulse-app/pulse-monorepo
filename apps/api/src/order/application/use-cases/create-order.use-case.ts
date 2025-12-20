@@ -13,7 +13,7 @@ import {
   PaymentItemPayload,
 } from '@/processors/domain/types/payment.types';
 import { v4 as uuid } from 'uuid';
-import { OrderStatus } from '@prisma/client';
+import { OrderStatus, PaymentAccountType } from '@prisma/client';
 import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
 import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
 import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
@@ -108,6 +108,9 @@ export class CreateOrderUseCase {
     // Check if activity owner has linked MP account
     const userAccount =
       await this.accountRepository.findByUserId(activityOwnerId);
+    const paymentAccountType: PaymentAccountType = userAccount
+      ? 'linked'
+      : 'platform';
 
     const externalReference = uuid();
 
@@ -174,6 +177,8 @@ export class CreateOrderUseCase {
         {
           ...orderData,
           paymentUrl: checkoutUrl,
+          paymentAccountType,
+          paymentAccountId: userAccount?.id,
         },
         items,
       );

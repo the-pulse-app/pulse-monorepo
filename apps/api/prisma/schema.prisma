@@ -59,6 +59,11 @@ enum MPIntegrationStatus {
   revoked
 }
 
+enum PaymentAccountType {
+  platform
+  linked
+}
+
 model AuthUser {
   id               String    @id @db.Uuid
   email            String    @unique
@@ -142,6 +147,8 @@ model Order {
   date         DateTime @default(now())
   ambassadorId String?  @map("ambassador_id") @db.Uuid
   paymentUrl   String?  @map("payment_url")
+  paymentAccountType PaymentAccountType @default(platform) @map("payment_account_type")
+  paymentAccountId   String? @map("payment_account_id") @db.Uuid
   createdAt    DateTime @default(now())
   updatedAt    DateTime @default(now()) @updatedAt
 
@@ -151,6 +158,7 @@ model Order {
   ambassador UserProfile? @relation("AmbassadorOrders", fields: [ambassadorId], references: [id])
   payments   Payment[]
   items      OrderItem[]
+  paymentAccount Account? @relation("PaymentAccountOrders", fields: [paymentAccountId], references: [id])
 
   @@map("orders")
 }
@@ -396,6 +404,7 @@ model Account {
   // Relations
   user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  paymentOrders Order[] @relation("PaymentAccountOrders")
 
   @@unique([userId, accountType])
   @@unique([externalUserId, accountType])

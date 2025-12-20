@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { Order, OrderItem, OrderStatus, Prisma } from '@prisma/client';
+import {
+  Order,
+  OrderItem,
+  OrderStatus,
+  PaymentAccountType,
+  Prisma,
+} from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import {
@@ -31,6 +37,8 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         total: order.total!,
         ambassadorId: order.ambassadorId,
         paymentUrl: order.paymentUrl ?? null,
+        paymentAccountType: order.paymentAccountType ?? 'platform',
+        paymentAccountId: order.paymentAccountId ?? null,
       },
     });
   }
@@ -59,6 +67,8 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
           total: order.total!,
           ambassadorId: order.ambassadorId,
           paymentUrl: order.paymentUrl ?? null,
+          paymentAccountType: order.paymentAccountType ?? 'platform',
+          paymentAccountId: order.paymentAccountId ?? null,
         },
         include: { activity: true },
       });
@@ -111,6 +121,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         user: true,
         ambassador: true,
         payments: true,
+        paymentAccount: true,
       },
     });
   }

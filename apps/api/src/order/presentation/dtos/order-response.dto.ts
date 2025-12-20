@@ -1,5 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type { Order, OrderItem, OrderStatus } from '@prisma/client';
+import type {
+  Order,
+  OrderItem,
+  OrderStatus,
+  PaymentAccountType,
+} from '@prisma/client';
 
 export class CreateOrderResponseDto {
   @ApiProperty({
@@ -177,6 +182,20 @@ export class OrderResponseDto {
     example: 'pending',
   })
   status: OrderStatus;
+
+  @ApiProperty({
+    description: 'Payment account type used for checkout',
+    example: 'linked',
+  })
+  paymentAccountType: PaymentAccountType;
+
+  @ApiProperty({
+    description: 'Linked account ID when using organizer account',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+    required: false,
+    nullable: true,
+  })
+  paymentAccountId?: string | null;
 
   @ApiProperty({
     description: 'Ambassador ID',

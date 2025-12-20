@@ -56,6 +56,8 @@ export class OrderSerializer {
       date: order.date,
       ambassadorId: order.ambassadorId || undefined,
       paymentUrl: order.paymentUrl || undefined,
+      paymentAccountType: order.paymentAccountType,
+      paymentAccountId: order.paymentAccountId,
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
       items: order.items
