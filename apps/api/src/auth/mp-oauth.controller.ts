@@ -4,6 +4,7 @@ import {
   Get,
   Delete,
   Query,
+  Param,
   UseGuards,
   Req,
 } from '@nestjs/common';
@@ -16,6 +17,8 @@ import {
 import type { Request } from 'express';
 import { MPOAuthService } from './mp-oauth.service';
 import { SupabaseAuthGuard } from './guards/supabase-auth.guard';
+import { NonProductionGuard } from './guards/non-production.guard';
+import { RequestUser } from './types/request-user.interface';
 
 @ApiTags('MercadoPago OAuth')
 @ApiBearerAuth()
@@ -39,8 +42,17 @@ export class MPOAuthController {
   @ApiResponse({ status: 400, description: 'User profile not found' })
   async generateMPLink(@Req() req: Request): Promise<{ url: string }> {
     const user = (req as any).user;
-    const url = await this.mpOAuthService.generateAuthorizationUrl(user.id);
+    const url = await this.mpOAuthService.generateAuthorizationUrl(user);
     return { url };
+  }
+
+  @Get('status')
+  @UseGuards(SupabaseAuthGuard)
+  @ApiOperation({ summary: 'Get MercadoPago payment settings for user' })
+  @ApiResponse({ status: 200, description: 'Payment settings retrieved' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async getPaymentSettings(@Req() req: Request & { user: RequestUser }) {
+    return this.mpOAuthService.getPaymentSettings(req.user);
   }
 
   @Get('callback')
@@ -55,6 +67,21 @@ export class MPOAuthController {
     @Query() query: { code: string; state: string },
   ): Promise<{ success: boolean }> {
     await this.mpOAuthService.handleOAuthCallback(query.code, query.state);
+    return { success: true };
+  }
+
+  @Post('refresh/:profileId')
+  @UseGuards(SupabaseAuthGuard, NonProductionGuard)
+  @ApiOperation({
+    summary: 'Refresh MercadoPago tokens for a profile (non-production only)',
+  })
+  @ApiResponse({ status: 200, description: 'Tokens refreshed successfully' })
+  @ApiResponse({ status: 403, description: 'Disabled in production' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async refreshTokens(
+    @Param('profileId') profileId: string,
+  ): Promise<{ success: boolean }> {
+    await this.mpOAuthService.refreshAccessToken(profileId);
     return { success: true };
   }
 
@@ -74,7 +101,7 @@ export class MPOAuthController {
   @ApiResponse({ status: 400, description: 'No MercadoPago account found' })
   async revokeMPAccount(@Req() req: Request): Promise<{ success: boolean }> {
     const user = (req as any).user;
-    await this.mpOAuthService.revokeMPAccount(user.id);
+    await this.mpOAuthService.revokeMPAccount(user);
     return { success: true };
   }
 }

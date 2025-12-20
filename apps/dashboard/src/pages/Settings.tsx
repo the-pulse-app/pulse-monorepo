@@ -448,7 +448,7 @@ export function Settings() {
         open={openSections.profile}
         onOpenChange={() => toggleSection('profile')}
       >
-        <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white rounded-lg border border-gray-200 hover:bg-gray-50">
+        <CollapsibleTrigger className="flex items-center justify-between w-full p-4 rounded-lg border bg-slate-900 text-white border-slate-800 hover:bg-slate-800 transition-colors dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700">
           <h2 className="text-lg font-semibold">Tu Perfil</h2>
           <ChevronDownIcon className={`w-5 h-5 transition-transform ${openSections.profile ? 'rotate-180' : ''}`} />
         </CollapsibleTrigger>
@@ -493,7 +493,7 @@ export function Settings() {
         open={openSections.organization}
         onOpenChange={() => toggleSection('organization')}
       >
-        <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white rounded-lg border border-gray-200 hover:bg-gray-50">
+        <CollapsibleTrigger className="flex items-center justify-between w-full p-4 rounded-lg border bg-slate-900 text-white border-slate-800 hover:bg-slate-800 transition-colors dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700">
           <h2 className="text-lg font-semibold">Tu Organización</h2>
           <ChevronDownIcon className={`w-5 h-5 transition-transform ${openSections.organization ? 'rotate-180' : ''}`} />
         </CollapsibleTrigger>
@@ -540,7 +540,7 @@ export function Settings() {
         open={openSections.paymentSettings}
         onOpenChange={() => toggleSection('paymentSettings')}
       >
-        <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-white rounded-lg border border-gray-200 hover:bg-gray-50">
+        <CollapsibleTrigger className="flex items-center justify-between w-full p-4 rounded-lg border bg-slate-900 text-white border-slate-800 hover:bg-slate-800 transition-colors dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700">
           <h2 className="text-lg font-semibold">Configuración de Pagos</h2>
           <ChevronDownIcon className={`w-5 h-5 transition-transform ${openSections.paymentSettings ? 'rotate-180' : ''}`} />
         </CollapsibleTrigger>

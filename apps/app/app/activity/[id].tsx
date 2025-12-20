@@ -11,6 +11,7 @@ import {
   Modal,
   Pressable,
   Animated,
+  BackHandler,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -84,6 +85,26 @@ export default function ActivityId() {
   const params = useLocalSearchParams();
   const activityId = Array.isArray(params.id) ? params.id[0] : params.id;
   const { session, showAuthPrompt } = useAuth();
+
+  const handleGoBack = useCallback(() => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)/home');
+    }
+  }, [router]);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        handleGoBack();
+        return true;
+      },
+    );
+
+    return () => subscription.remove();
+  }, [handleGoBack]);
 
   const { data: activityData, isPending } = useQuery({
     queryKey: getActivityControllerFindActivityByIdQueryKey(activityId),
@@ -215,7 +236,7 @@ export default function ActivityId() {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={handleGoBack}
           style={styles.headerButton}
         >
           <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />

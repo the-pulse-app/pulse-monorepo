@@ -950,6 +950,332 @@ export function useAuthControllerGetUser<TData = Awaited<ReturnType<typeof authC
 
 
 /**
+ * @summary Generate MercadoPago OAuth link for user
+ */
+export const mPOAuthControllerGenerateMPLink = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<unknown>(
+      {url: `/auth/mercadopago/link`, method: 'POST', signal
+    },
+      );
+    }
+  
+
+
+export const getMPOAuthControllerGenerateMPLinkMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mPOAuthControllerGenerateMPLink>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof mPOAuthControllerGenerateMPLink>>, TError,void, TContext> => {
+
+const mutationKey = ['mPOAuthControllerGenerateMPLink'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof mPOAuthControllerGenerateMPLink>>, void> = () => {
+          
+
+          return  mPOAuthControllerGenerateMPLink()
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MPOAuthControllerGenerateMPLinkMutationResult = NonNullable<Awaited<ReturnType<typeof mPOAuthControllerGenerateMPLink>>>
+    
+    export type MPOAuthControllerGenerateMPLinkMutationError = void
+
+    /**
+ * @summary Generate MercadoPago OAuth link for user
+ */
+export const useMPOAuthControllerGenerateMPLink = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mPOAuthControllerGenerateMPLink>>, TError,void, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof mPOAuthControllerGenerateMPLink>>,
+        TError,
+        void,
+        TContext
+      > => {
+
+      const mutationOptions = getMPOAuthControllerGenerateMPLinkMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+/**
+ * @summary Get MercadoPago payment settings for user
+ */
+export const mPOAuthControllerGetPaymentSettings = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<void>(
+      {url: `/auth/mercadopago/status`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getMPOAuthControllerGetPaymentSettingsQueryKey = () => {
+    return [
+    `/auth/mercadopago/status`
+    ] as const;
+    }
+
+    
+export const getMPOAuthControllerGetPaymentSettingsQueryOptions = <TData = Awaited<ReturnType<typeof mPOAuthControllerGetPaymentSettings>>, TError = void>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof mPOAuthControllerGetPaymentSettings>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMPOAuthControllerGetPaymentSettingsQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof mPOAuthControllerGetPaymentSettings>>> = ({ signal }) => mPOAuthControllerGetPaymentSettings(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof mPOAuthControllerGetPaymentSettings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type MPOAuthControllerGetPaymentSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof mPOAuthControllerGetPaymentSettings>>>
+export type MPOAuthControllerGetPaymentSettingsQueryError = void
+
+
+/**
+ * @summary Get MercadoPago payment settings for user
+ */
+
+export function useMPOAuthControllerGetPaymentSettings<TData = Awaited<ReturnType<typeof mPOAuthControllerGetPaymentSettings>>, TError = void>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof mPOAuthControllerGetPaymentSettings>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getMPOAuthControllerGetPaymentSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
+ * @summary Handle MercadoPago OAuth callback
+ */
+export const mPOAuthControllerHandleCallback = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<void>(
+      {url: `/auth/mercadopago/callback`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getMPOAuthControllerHandleCallbackQueryKey = () => {
+    return [
+    `/auth/mercadopago/callback`
+    ] as const;
+    }
+
+    
+export const getMPOAuthControllerHandleCallbackQueryOptions = <TData = Awaited<ReturnType<typeof mPOAuthControllerHandleCallback>>, TError = void>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof mPOAuthControllerHandleCallback>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMPOAuthControllerHandleCallbackQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof mPOAuthControllerHandleCallback>>> = ({ signal }) => mPOAuthControllerHandleCallback(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof mPOAuthControllerHandleCallback>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type MPOAuthControllerHandleCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof mPOAuthControllerHandleCallback>>>
+export type MPOAuthControllerHandleCallbackQueryError = void
+
+
+/**
+ * @summary Handle MercadoPago OAuth callback
+ */
+
+export function useMPOAuthControllerHandleCallback<TData = Awaited<ReturnType<typeof mPOAuthControllerHandleCallback>>, TError = void>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof mPOAuthControllerHandleCallback>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getMPOAuthControllerHandleCallbackQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
+ * @summary Refresh MercadoPago tokens for a profile (non-production only)
+ */
+export const mPOAuthControllerRefreshTokens = (
+    profileId: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<void>(
+      {url: `/auth/mercadopago/refresh/${profileId}`, method: 'POST', signal
+    },
+      );
+    }
+  
+
+
+export const getMPOAuthControllerRefreshTokensMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mPOAuthControllerRefreshTokens>>, TError,{profileId: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof mPOAuthControllerRefreshTokens>>, TError,{profileId: string}, TContext> => {
+
+const mutationKey = ['mPOAuthControllerRefreshTokens'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof mPOAuthControllerRefreshTokens>>, {profileId: string}> = (props) => {
+          const {profileId} = props ?? {};
+
+          return  mPOAuthControllerRefreshTokens(profileId,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MPOAuthControllerRefreshTokensMutationResult = NonNullable<Awaited<ReturnType<typeof mPOAuthControllerRefreshTokens>>>
+    
+    export type MPOAuthControllerRefreshTokensMutationError = void
+
+    /**
+ * @summary Refresh MercadoPago tokens for a profile (non-production only)
+ */
+export const useMPOAuthControllerRefreshTokens = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mPOAuthControllerRefreshTokens>>, TError,{profileId: string}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof mPOAuthControllerRefreshTokens>>,
+        TError,
+        {profileId: string},
+        TContext
+      > => {
+
+      const mutationOptions = getMPOAuthControllerRefreshTokensMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+/**
+ * @summary Revoke MercadoPago account access for user
+ */
+export const mPOAuthControllerRevokeMPAccount = (
+    
+ ) => {
+      
+      
+      return client<unknown>(
+      {url: `/auth/mercadopago/revoke`, method: 'DELETE'
+    },
+      );
+    }
+  
+
+
+export const getMPOAuthControllerRevokeMPAccountMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mPOAuthControllerRevokeMPAccount>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof mPOAuthControllerRevokeMPAccount>>, TError,void, TContext> => {
+
+const mutationKey = ['mPOAuthControllerRevokeMPAccount'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof mPOAuthControllerRevokeMPAccount>>, void> = () => {
+          
+
+          return  mPOAuthControllerRevokeMPAccount()
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MPOAuthControllerRevokeMPAccountMutationResult = NonNullable<Awaited<ReturnType<typeof mPOAuthControllerRevokeMPAccount>>>
+    
+    export type MPOAuthControllerRevokeMPAccountMutationError = void
+
+    /**
+ * @summary Revoke MercadoPago account access for user
+ */
+export const useMPOAuthControllerRevokeMPAccount = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mPOAuthControllerRevokeMPAccount>>, TError,void, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof mPOAuthControllerRevokeMPAccount>>,
+        TError,
+        void,
+        TContext
+      > => {
+
+      const mutationOptions = getMPOAuthControllerRevokeMPAccountMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+/**
  * @summary Create a new organization
  */
 export const organizationControllerCreate = (

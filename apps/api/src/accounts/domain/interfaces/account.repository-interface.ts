@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 export type AccountWithRelations = Prisma.AccountGetPayload<{
   include: {
     user: true;
+    organization: true;
   };
 }>;
 
@@ -13,6 +14,9 @@ export abstract class AccountRepositoryInterface {
   abstract findByUserId(userId: string): Promise<AccountWithRelations | null>;
   abstract findByExternalUserId(
     externalUserId: string,
+  ): Promise<AccountWithRelations | null>;
+  abstract findByOrganizationId(
+    organizationId: string,
   ): Promise<AccountWithRelations | null>;
   abstract updateById(
     accountId: string,

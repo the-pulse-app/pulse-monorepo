@@ -59,6 +59,12 @@ export default function RootLayout() {
   React.useEffect(() => {
     if (Platform.OS !== 'web') return;
 
+    const isLocalEnv = ['localhost', '127.0.0.1', '::1'].includes(
+      window.location.hostname,
+    );
+
+    if (isLocalEnv) return;
+
     const redirectIfNeeded = (width: number) => {
       if (hasRedirectedRef.current) return;
 

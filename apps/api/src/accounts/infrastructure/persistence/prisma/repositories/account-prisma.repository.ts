@@ -17,6 +17,7 @@ export class AccountPrismaRepository extends AccountRepositoryInterface {
       data,
       include: {
         user: true,
+        organization: true,
       },
     });
   }
@@ -30,6 +31,7 @@ export class AccountPrismaRepository extends AccountRepositoryInterface {
       },
       include: {
         user: true,
+        organization: true,
       },
     });
   }
@@ -45,6 +47,23 @@ export class AccountPrismaRepository extends AccountRepositoryInterface {
       },
       include: {
         user: true,
+        organization: true,
+      },
+    });
+  }
+
+  async findByOrganizationId(
+    organizationId: string,
+  ): Promise<AccountWithRelations | null> {
+    return this.prisma.account.findFirst({
+      where: {
+        organizationId,
+        accountType: 'mercadopago',
+        isActive: true,
+      },
+      include: {
+        user: true,
+        organization: true,
       },
     });
   }
@@ -58,6 +77,7 @@ export class AccountPrismaRepository extends AccountRepositoryInterface {
       data: { ...data, updatedAt: new Date() },
       include: {
         user: true,
+        organization: true,
       },
     });
   }
@@ -77,6 +97,7 @@ export class AccountPrismaRepository extends AccountRepositoryInterface {
       },
       include: {
         user: true,
+        organization: true,
       },
     });
   }

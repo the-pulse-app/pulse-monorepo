@@ -124,6 +124,7 @@ favoriteCategoryId String? @map("favorite_category_id") @db.Uuid
 
   owner            UserProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   favoriteCategory Category?   @relation("OrganizationFavoriteCategory", fields: [favoriteCategoryId], references: [id], onDelete: SetNull)
+  accounts         Account[]
 
   @@map("organizations")
   // Activity Activity[]
@@ -382,6 +383,7 @@ model Waitlist {
 model Account {
   id               String   @id @default(uuid()) @db.Uuid
   userId           String   @map("user_id") @db.Uuid
+  organizationId   String?  @map("organization_id") @db.Uuid
   externalUserId   String   @map("external_user_id")
   accessToken      String   @map("access_token")
   refreshToken     String   @map("refresh_token")
@@ -393,10 +395,13 @@ model Account {
 
   // Relations
   user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([userId, accountType])
   @@unique([externalUserId, accountType])
+  @@unique([organizationId, accountType])
   @@index([userId])
+  @@index([organizationId])
   @@index([externalUserId])
   @@index([isActive])
   @@map("accounts")

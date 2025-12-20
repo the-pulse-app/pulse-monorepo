@@ -7,16 +7,18 @@ import { SupabaseModule } from 'src/supabase/supabase.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import { SupabaseAuthGuard } from './guards/supabase-auth.guard';
 import { RolesGuard } from './guards/roles.guard';
+import { NonProductionGuard } from './guards/non-production.guard';
 import { MPOAuthService } from './mp-oauth.service';
-import { AccountRepositoryInterface } from '@/accounts/domain/interfaces/account.repository-interface';
 import { AccountPrismaRepository } from '../accounts/infrastructure/persistence/prisma/repositories/account-prisma.repository';
 import { ProfilePrismaRepository } from '@/profile/infrastructure/persistence/prisma/repositories/profile-prisma.repository';
+import { OrganizationPrismaRepository } from '@/organization/infrastructure/persistence/prisma/repositories/organization-prisma.repository';
 
 @Module({
   providers: [
     AuthService,
     SupabaseAuthGuard,
     RolesGuard,
+    NonProductionGuard,
     Reflector,
     MPOAuthService,
     {
@@ -26,6 +28,10 @@ import { ProfilePrismaRepository } from '@/profile/infrastructure/persistence/pr
     {
       provide: 'ProfileRepositoryInterface',
       useClass: ProfilePrismaRepository,
+    },
+    {
+      provide: 'OrganizationRepositoryInterface',
+      useClass: OrganizationPrismaRepository,
     },
   ],
   controllers: [AuthController, MPOAuthController],

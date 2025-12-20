@@ -1,5 +1,3 @@
-import { useState, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from './ui/button';
 import {
   Card,
@@ -12,9 +10,9 @@ import { Badge } from './ui/badge';
 import { Alert, AlertDescription } from './ui/alert';
 import { LinkIcon, UnlinkIcon, InfoIcon } from 'lucide-react';
 import {
-  useMpOAuthControllerGenerateMPLink,
-  useMpOAuthControllerRevokeMPAccount,
-  useProfileAdminControllerGetPaymentSettings,
+  useMPOAuthControllerGenerateMPLink,
+  useMPOAuthControllerGetPaymentSettings,
+  useMPOAuthControllerRevokeMPAccount,
 } from '@pulse/api-client/react';
 
 interface PaymentSettingsData {
@@ -23,35 +21,38 @@ interface PaymentSettingsData {
   hasLinkedAccount: boolean;
   accountInfo: {
     externalUserId: string;
-    tokenExpiration: Date;
+    tokenExpiration: string;
     isActive: boolean;
   } | null;
 }
 
 export function PaymentSettings() {
   // Fetch payment settings for current user
-  const paymentSettingsQuery = useProfileAdminControllerGetPaymentSettings();
-  const { data: paymentSettings, isLoading } = paymentSettingsQuery;
+  const {
+    data: paymentSettings,
+    isLoading,
+    refetch,
+  } = useMPOAuthControllerGetPaymentSettings<PaymentSettingsData>();
 
   // Link MP account mutation
-  const linkAccountMutation = useMpOAuthControllerGenerateMPLink({
+  const linkAccountMutation = useMPOAuthControllerGenerateMPLink({
     mutation: {
-      onSuccess: (data) => {
+      onSuccess: (data: any) => {
         // Open MP OAuth URL in new tab
         window.open(data.url, '_blank');
         // Refetch settings after a delay
         setTimeout(() => {
-          paymentSettingsQuery.refetch();
+          refetch();
         }, 5000);
       },
     },
   });
 
   // Revoke MP account mutation
-  const revokeAccountMutation = useMpOAuthControllerRevokeMPAccount({
+  const revokeAccountMutation = useMPOAuthControllerRevokeMPAccount({
     mutation: {
       onSuccess: () => {
-        paymentSettingsQuery.refetch();
+        refetch();
       },
     },
   });

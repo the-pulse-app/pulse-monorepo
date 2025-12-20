@@ -45,7 +45,7 @@ export default function Landing() {
   };
 
   const handleExplorar = () => {
-    router.push('/(tabs)/home');
+    router.replace('/(tabs)/home');
   };
 
   return (

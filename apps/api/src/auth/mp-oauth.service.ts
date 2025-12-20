@@ -9,6 +9,9 @@ import { v4 as uuid } from 'uuid';
 import axios from 'axios';
 import type { AccountRepositoryInterface } from '@/accounts/domain/interfaces/account.repository-interface';
 import type { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
+import type { OrganizationRepositoryInterface } from '@/organization/domain/interfaces/organization.repository-interface';
+import type { RequestUser } from './types/request-user.interface';
+import type { UserProfile } from '@prisma/client';
 
 @Injectable()
 export class MPOAuthService {
@@ -18,19 +21,38 @@ export class MPOAuthService {
     private readonly accountsRepository: AccountRepositoryInterface,
     @Inject('ProfileRepositoryInterface')
     private readonly profileRepository: ProfileRepositoryInterface,
+    @Inject('OrganizationRepositoryInterface')
+    private readonly organizationRepository: OrganizationRepositoryInterface,
   ) {}
+  /**
+   * Get current user's MercadoPago integration status and account info
+   */
+  async getPaymentSettings(user: RequestUser) {
+    const { profile } = await this.resolveProfileAndOrganization(user);
+    const account = await this.accountsRepository.findByUserId(profile.id);
+
+    return {
+      userId: profile.id,
+      mpIntegrationStatus: profile.mpIntegrationStatus,
+      hasLinkedAccount: Boolean(account),
+      accountInfo: account
+        ? {
+            externalUserId: account.externalUserId,
+            tokenExpiration: account.tokenExpiration,
+            isActive: account.isActive,
+          }
+        : null,
+    };
+  }
   /**
    * Generate MercadoPago OAuth authorization URL
    */
-  async generateAuthorizationUrl(userId: string): Promise<string> {
+  async generateAuthorizationUrl(user: RequestUser): Promise<string> {
+    const { profile } = await this.resolveProfileAndOrganization(user);
     // Generate OAuth state token
     const state = uuid();
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
     // Store state in user profile
-    const profile = await this.profileRepository.findByUserId(userId);
-    if (!profile) {
-      throw new BadRequestException('User profile not found');
-    }
     await this.profileRepository.update(profile.id, {
       mpOauthState: state,
       mpOauthExpiresAt: expiresAt,
@@ -42,7 +64,7 @@ export class MPOAuthService {
       'MERCADOPAGO_OAUTH_REDIRECT_URI',
     );
     // Build authorization URL with user context in state
-    const stateWithContext = `${state}:${userId}`;
+    const stateWithContext = `${state}:${profile.id}`;
     return `https://auth.mercadopago.com.ar/authorization?client_id=${clientId}&response_type=code&platform_id=mp&redirect_uri=${redirectUri}&state=${stateWithContext}`;
   }
   /**
@@ -50,7 +72,7 @@ export class MPOAuthService {
    */
   async handleOAuthCallback(code: string, state: string): Promise<void> {
     // Parse state to extract OAuth state and user ID
-    const [oauthState, userId] = state.split(':');
+    const [oauthState, profileId] = state.split(':');
     // Validate OAuth state
     const profile = await this.profileRepository.find({
       mpOauthState: oauthState,
@@ -58,23 +80,43 @@ export class MPOAuthService {
     if (
       !profile ||
       !profile.mpOauthExpiresAt ||
-      profile.mpOauthExpiresAt < new Date()
+      profile.mpOauthExpiresAt < new Date() ||
+      (profileId && profile.id !== profileId)
     ) {
       throw new BadRequestException('Invalid or expired OAuth state');
     }
+    const organization =
+      profile.type === 'organizer'
+        ? await this.organizationRepository.findByOwnerId(profile.id)
+        : null;
+    if (profile.type === 'organizer' && !organization) {
+      throw new BadRequestException('Organizer does not have an organization');
+    }
     // Check for existing account to prevent conflicts
-    const existingAccount = await this.accountsRepository.findByUserId(userId);
+    const existingAccount = await this.accountsRepository.findByUserId(
+      profile.id,
+    );
     if (existingAccount) {
       throw new ConflictException(
         'User already has a linked MercadoPago account',
       );
     }
+    if (organization) {
+      const existingOrgAccount =
+        await this.accountsRepository.findByOrganizationId(organization.id);
+      if (existingOrgAccount) {
+        throw new ConflictException(
+          'Organization already has a linked MercadoPago account',
+        );
+      }
+    }
     try {
       // Exchange code for tokens
       const tokenData = await this.exchangeCodeForTokens(code);
+      const externalUserId = String(tokenData.user_id);
       // Validate external user ID uniqueness
       const existingExternalAccount =
-        await this.accountsRepository.findByExternalUserId(tokenData.user_id);
+        await this.accountsRepository.findByExternalUserId(externalUserId);
       if (existingExternalAccount) {
         throw new ConflictException(
           'This MercadoPago account is already linked to another user',
@@ -84,10 +126,17 @@ export class MPOAuthService {
       await this.accountsRepository.create({
         user: {
           connect: {
-            id: userId,
+            id: profile.id,
           },
         },
-        externalUserId: tokenData.user_id,
+        organization: organization
+          ? {
+              connect: {
+                id: organization.id,
+              },
+            }
+          : undefined,
+        externalUserId,
         accessToken: tokenData.access_token,
         refreshToken: tokenData.refresh_token,
         tokenExpiration: new Date(Date.now() + tokenData.expires_in * 1000),
@@ -113,12 +162,12 @@ export class MPOAuthService {
   /**
    * Refresh expired access tokens
    */
-  async refreshAccessToken(userId: string): Promise<void> {
-    const account = await this.accountsRepository.findByUserId(userId);
+  async refreshAccessToken(profileId: string): Promise<void> {
+    const account = await this.accountsRepository.findByUserId(profileId);
     if (!account) {
       throw new BadRequestException('No MercadoPago account found for user');
     }
-    const profile = await this.profileRepository.findByUserId(userId);
+    const profile = await this.profileRepository.findById(account.userId);
     if (!profile) {
       throw new BadRequestException('User profile not found');
     }
@@ -141,13 +190,14 @@ export class MPOAuthService {
   /**
    * Revoke MercadoPago account access
    */
-  async revokeMPAccount(userId: string): Promise<void> {
-    const account = await this.accountsRepository.findByUserId(userId);
+  async revokeMPAccount(user: RequestUser): Promise<void> {
+    const { profile } = await this.resolveProfileAndOrganization(user);
+    const account = await this.accountsRepository.findByUserId(profile.id);
     if (!account) {
       throw new BadRequestException('No MercadoPago account found for user');
     }
-    const profile = await this.profileRepository.findByUserId(userId);
-    if (!profile) {
+    const profileRecord = await this.profileRepository.findById(profile.id);
+    if (!profileRecord) {
       throw new BadRequestException('User profile not found');
     }
     try {
@@ -169,9 +219,36 @@ export class MPOAuthService {
     }
     // Deactivate account locally
     await this.accountsRepository.updateById(account.id, { isActive: false });
-    await this.profileRepository.update(profile.id, {
+    await this.profileRepository.update(profileRecord.id, {
       mpIntegrationStatus: 'revoked',
     });
+  }
+
+  private async resolveProfileAndOrganization(user: RequestUser): Promise<{
+    profile: UserProfile;
+    organizationId: string | null;
+  }> {
+    const profile =
+      (user.profiles?.organizer as UserProfile | undefined) ||
+      (user.profiles?.customer as UserProfile | undefined);
+
+    if (!profile) {
+      throw new BadRequestException('User profile not found');
+    }
+
+    if (profile.type !== 'organizer') {
+      return { profile, organizationId: null };
+    }
+
+    const organization = await this.organizationRepository.findByOwnerId(
+      profile.id,
+    );
+
+    if (!organization) {
+      throw new BadRequestException('Organizer does not have an organization');
+    }
+
+    return { profile, organizationId: organization.id };
   }
   /**
    * Exchange authorization code for access tokens
