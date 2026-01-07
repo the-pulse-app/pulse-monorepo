@@ -1,13 +1,14 @@
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
+import { configuration } from './configuration';
 
 export interface AuthRedirectConfig {
   passwordRecovery: string;
   emailVerification: string;
 }
 
-const getWebUrl = () => process.env.EXPO_PUBLIC_WEB_URL || 'https://app.thepulseapp.com.ar';
-const getDevUrl = () => process.env.EXPO_PUBLIC_DEV_URL || 'http://localhost:8081';
+const getWebUrl = () => configuration().webUrl;
+const getDevUrl = () => configuration().devUrl;
 const getDeepLinkScheme = () => Constants.expoConfig?.scheme || 'pulse';
 
 export function getAuthRedirectUrls(): AuthRedirectConfig {

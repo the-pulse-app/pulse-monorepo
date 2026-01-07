@@ -17,6 +17,7 @@ import { profileControllerCreate } from '@pulse/api-client/react';
 import type { CreateProfileDto, CreateProfileDtoType } from '@pulse/api-client';
 import { useAuth } from '../contexts/AuthContext';
 import { useMutation } from '@tanstack/react-query';
+import { configuration } from '../lib/configuration';
 
 interface OnboardingFormData {
   name: string;
@@ -168,7 +169,7 @@ export default function Onboarding({
           }
 
           const uploadResponse = await fetch(
-            `${process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000'}/uploads/image`,
+            `${configuration().apiUrl}/uploads/image`,
             {
               method: 'POST',
               body: formData,

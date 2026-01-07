@@ -9,6 +9,7 @@ import { AuthProvider } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useExpoUpdates } from '../hooks/useExpoUpdates';
 import { useAppTrackingTransparency } from '../hooks/useAppTrackingTransparency';
+import { configuration } from '../lib/configuration';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -104,7 +105,7 @@ export default function RootLayout() {
       setCurrentToken(token);
       // Reinitialize API client with new token
       initApi({
-        baseURL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000',
+        baseURL: configuration().apiUrl,
         getToken: () => token,
       });
     });
@@ -114,7 +115,7 @@ export default function RootLayout() {
       setCurrentToken(token);
 
       initApi({
-        baseURL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000',
+        baseURL: configuration().apiUrl,
         getToken: () => token,
       });
     });
