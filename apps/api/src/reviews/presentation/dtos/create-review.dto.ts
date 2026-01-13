@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsInt,
   Min,
@@ -13,7 +13,10 @@ import {
 } from 'class-validator';
 
 export class CreateReviewRequestDto {
-  @ApiProperty({ description: 'Rating from 1 to 5', example: 5 })
+  @ApiProperty({
+    description: 'Rating from 1 to 5',
+    example: 5,
+  })
   @IsInt({ message: 'Rating must be an integer' })
   @Min(1, { message: 'Rating must be at least 1' })
   @Max(5, { message: 'Rating must be at most 5' })
@@ -25,20 +28,27 @@ export class CreateReviewRequestDto {
     example: 'Muy buena actividad, la recomiendo totalmente.',
   })
   @IsString({ message: 'Comment must be a string' })
-  @MinLength(10, { message: 'Comment must be at least 10 characters long' })
+  @MinLength(10, {
+    message: 'Comment must be at least 10 characters long',
+  })
   @IsNotEmpty({ message: 'Comment is required' })
   comment: string;
 
-  @ApiProperty({
+  // ✅ FIX IMPORTANTE PARA SWAGGER / ORVAL
+  @ApiPropertyOptional({
     description: 'Media URLs (MVP: max 1 photo)',
+    type: [String],
     example: ['https://example.com/photo.jpg'],
-    required: false,
-    isArray: true,
   })
   @IsOptional()
   @IsArray({ message: 'Media must be an array' })
-  @ArrayMaxSize(1, { message: 'Media can contain at most 1 item' })
-  @IsString({ each: true, message: 'Each media item must be a string' })
+  @ArrayMaxSize(1, {
+    message: 'Media can contain at most 1 item',
+  })
+  @IsString({
+    each: true,
+    message: 'Each media item must be a string',
+  })
   media?: string[];
 
   @ApiProperty({
@@ -47,6 +57,8 @@ export class CreateReviewRequestDto {
   })
   @IsString()
   @IsNotEmpty({ message: 'Activity ID is required' })
-  @IsUUID(4, { message: 'Activity ID must be a valid UUID' })
+  @IsUUID(4, {
+    message: 'Activity ID must be a valid UUID',
+  })
   activityId: string;
 }

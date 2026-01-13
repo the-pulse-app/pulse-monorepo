@@ -11,6 +11,7 @@ import { ReviewPrismaRepository } from './infrastructure/persistence/prisma/repo
 import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
+import { ReviewNotificationProcessor } from './infrastructure/processors/review-notification.processor';
 
 
 @Module({
@@ -29,6 +30,9 @@ import { SupabaseModule } from '@/supabase/supabase.module';
       provide: ReviewRepositoryInterface,
       useClass: ReviewPrismaRepository,
     },
+    // demonio
+      ReviewNotificationProcessor,
+
   ],
   exports: [ReviewDomainService, ReviewRepositoryInterface],
 })
