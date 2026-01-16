@@ -33,37 +33,16 @@ import { useAuth } from '../../contexts/AuthContext';
 import {
   activityControllerFindActivityById,
   getActivityControllerFindActivityByIdQueryKey,
+  reviewControllerFind,
+  ReviewResponseDto
 } from '@pulse/api-client/react';
 import { useQuery } from '@tanstack/react-query';
 import { formatTimeDayMonthLong } from '../../utils';
+import { getTimeAgo } from '@/utils/date';
+import { reviewStyles } from '../../styles/reviewStyles';
+import { ReviewsBox } from '@/components/ui/ReviewsBox';
 
-const MOCK_REVIEWS = [
-  {
-    rating: 5,
-    comment: 'Excelente experiencia, súper bien organizada',
-    userName: 'martina',
-    createdAt: '2026-01-04T19:20:19.348Z',
-    media: 'rayoreview.png'
-  },
-  {
-    rating: 4,
-    comment: 'Excelente experiencia, súper bien organizada',
-    userName: 'martina',
-    createdAt: '2026-01-03T19:20:19.348Z',
-  },
-  {
-    rating: 3,
-    comment: 'Excelente experiencia, súper bien organizada',
-    userName: 'martina',
-    createdAt: '2026-01-02T19:20:19.348Z',
-  },
-  {
-    rating: 2,
-    comment: 'Excelente experiencia, súper bien organizada',
-    userName: 'martina',
-    createdAt: '2026-01-13T00:10:19.348Z',
-  },
-];
+
 
 // habilitar LayoutAnimation en Android
 
@@ -76,23 +55,7 @@ if (
 
 const { height } = Dimensions.get('window');
 
-const getReviewLink = (activityId: string) => `/review/${activityId}`;
 
-// funcion para calcular tiempo transcurrido
-function getTimeAgo(dateString: string) {
-  const now = new Date();
-  const date = new Date(dateString);
-
-  const diffMs = now.getTime() - date.getTime();
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-
-  if (diffHours < 24) {
-    return `hace ${diffHours}h`;
-  }
-
-  const diffDays = Math.floor(diffHours / 24);
-  return `hace ${diffDays}d`;
-}
 
 function SkeletonBox({ width, height, style }: { width: string | number; height: number; style?: any }) {
   const animatedValue = useRef(new Animated.Value(0)).current;
@@ -139,9 +102,6 @@ function SkeletonBox({ width, height, style }: { width: string | number; height:
 
 // componente para mostrar cada review
 
-const REVIEW_MEDIA_MAP: Record<string, any> = { //>>>>>>>>>>>>>>>>> ELIMINAR ESTO DESPUES DE TESTEAR <<<<<<<<<<<<<<<<
-  'rayoreview.png': require('../../assets/rayoreview.png'),
-};
 
 function ReviewCard({
   userName,
@@ -154,7 +114,7 @@ function ReviewCard({
   rating: number;
   comment: string;
   createdAt: string;
-  media?: string;
+  media: string[];
 }) {
   const timeAgo = getTimeAgo(createdAt);
 
@@ -217,7 +177,10 @@ export default function ActivityId() {
   const params = useLocalSearchParams();
   const activityId = Array.isArray(params.id) ? params.id[0] : params.id;
   const { session, showAuthPrompt } = useAuth();
-  const [showAllReviews, setShowAllReviews] = useState(false);
+
+  const [reviews, setReviews] = useState<ReviewResponseDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const handleGoBack = useCallback(() => {
     if (router.canGoBack()) {
@@ -244,19 +207,30 @@ export default function ActivityId() {
     queryFn: () => activityControllerFindActivityById(activityId),
   });
 
-  // ordenar reviews por fecha (mas recientes primero)
-  const sortedReviews = React.useMemo(() => {
-    return [...MOCK_REVIEWS].sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() -
-        new Date(a.createdAt).getTime(),
-    );
-  }, []);
 
-  const visibleReviews = React.useMemo(() => {
-    if (showAllReviews) return sortedReviews;
-    return sortedReviews.slice(0, 2);
-  }, [sortedReviews, showAllReviews]);
+
+  useEffect(() => {
+    const fetchReviews = async () => {
+      try {
+        setLoading(true);
+
+        // llama al servicio
+        const response = await reviewControllerFind({
+          activityId,
+        });
+
+        // asigna el array correcto
+        setReviews(response.reviews ?? []);
+      } catch (err) {
+        console.error(err);
+        setError('No se pudieron cargar las reviews');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchReviews();
+  }, []);
 
   // Memoized computations that need to be called on every render
   const formattedStartDate = React.useMemo(() => {
@@ -495,7 +469,7 @@ export default function ActivityId() {
           staticPreviewUrl={staticMapPreviewUrl}
           formattedAddress={activityData?.location?.address}
           onOpenMaps={handleOpenInMaps}
-        />{/* REVIEWS SECTION (placeholder) */}
+        />
         {/* REVIEWS SECTION */}
         <View
           style={{
@@ -503,53 +477,15 @@ export default function ActivityId() {
             marginBottom: spacing[10],
           }}
         >
-          {/* Header Reviews + Ver todas */}
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: spacing[4],
-            }}
-          >
-            <Text variant="h2" color="inverse">
-              Reviews
-            </Text>
-
-            {sortedReviews.length > 2 && (
-              <TouchableOpacity
-                onPress={() => {
-                  LayoutAnimation.configureNext(
-                    LayoutAnimation.Presets.easeInEaseOut,
-                  );
-                  setShowAllReviews((prev) => !prev);
-                }}
-              >
-                <Text variant="label-large" color="inverse">
-                  {showAllReviews ? 'Ver menos' : 'Ver todas'}
-                </Text>
-              </TouchableOpacity>
-            )}
-          </View>
-
-          {/* Lista de reviews */}
-          {visibleReviews.map((review) => (
-            <ReviewCard
-              key={review.id}
-              userName={review.userName}
-              rating={review.rating}
-              comment={review.comment}
-              createdAt={review.createdAt}
-              media={review.media}
-            />
-          ))}
+          <ReviewsBox
+            activityId={activityData.id}
+            variant="vertical" // o "horizontal"
+          />
         </View>
-      </ScrollView >
-
-
+      </ScrollView>
 
       {/* Call to Action Button */}
-      <View View style={styles.ctaContainer} >
+      <View style={styles.ctaContainer}>
         <Button
           title="COMPRA AHORA"
           onPress={async () => {
@@ -599,7 +535,7 @@ export default function ActivityId() {
           size="large"
           style={styles.ctaButton}
         />
-      </View >
+      </View>
 
 
     </View >
@@ -1083,50 +1019,4 @@ const styles = StyleSheet.create({
   },
 });
 
-const reviewStyles = StyleSheet.create({
 
-  // card de review styles
-  card: {
-    backgroundColor: colors.neutral[900],
-    borderRadius: borderRadius.lg,
-    padding: spacing[4],
-    marginBottom: spacing[4],
-  },
-  header: {
-    flexDirection: 'row',
-    marginBottom: spacing[3],
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.neutral[700],
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing[3],
-  },
-  ratingRow: {
-    flexDirection: 'row',
-    marginTop: spacing[1],
-  },
-  ratingIcon: {
-    width: 16,
-    height: 16,
-    marginRight: 2,
-    resizeMode: 'contain',
-  },
-  comment: {
-    lineHeight: spacing[5],
-  },
-
-  timeAgo: {
-    marginLeft: spacing[3],
-    opacity: 0.7,
-  },
-
-  avatarImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-  },
-});

@@ -44,6 +44,7 @@ import { SellableCard } from '@/components/SellableCard';
 import { ScheduleBuilder } from '@/components/ScheduleBuilder';
 import { ScheduleDisplay } from '@/components/ScheduleDisplay';
 import { ScheduleButton } from '@/components/ScheduleButton';
+import { ReviewsBox } from '../../../app/components/ui/ReviewsBox';
 import {
   useScheduleIntegration,
   type ScheduleSlotSummary,
@@ -54,6 +55,8 @@ import { cn } from '@/lib/utils';
 import { Toast } from '@/components/ui/toast';
 
 export function ActivityDetails() {
+  {/* componente para toast de copiado de link review exitoso */ }
+  const [showToast, setShowToast] = useState(false);
   const params = useParams({ from: '/activities/$activityId' });
   const navigate = useNavigate();
   const [isCreateSellableOpen, setIsCreateSellableOpen] = useState(false);
@@ -174,7 +177,6 @@ export function ActivityDetails() {
     navigate({ to: `/activities/${params.activityId}/edit` });
   };
 
-
   const handleSendGroupMessage = () => { };
 
   const handleChangeDate = () => { };
@@ -183,8 +185,6 @@ export function ActivityDetails() {
 
   const handleCancelExperience = () => { };
 
-  {/* componente para toast de copiado de link review exitoso */ }
-  const [showToast, setShowToast] = useState(false);
 
   const handleScanQR = () => {
     navigate({ to: `/${params.activityId}/scanner` });
@@ -581,6 +581,16 @@ export function ActivityDetails() {
               )}
             </CardContent>
           </Card>
+
+          {/* Reviews 
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Reseñas</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ReviewsBox activityId={activityData.id} variant="horizontal" />
+            </CardContent>
+          </Card>*/}
         </div>
 
         {/* Sidebar */}
@@ -662,35 +672,32 @@ export function ActivityDetails() {
               <CardTitle className="text-base">Acciones Rápidas</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
+
               <Button
                 variant="outline"
                 className="w-full justify-start"
                 onClick={() => {
-                  const baseUrl = import.meta.env.VITE_APP_URL || 'http://localhost:8081';
+                  const baseUrl =
+                    import.meta.env.VITE_APP_URL || 'http://localhost:8081';
                   const reviewUrl = `${baseUrl}/review/${activityData.id}`;
 
                   navigator.clipboard
                     .writeText(reviewUrl)
-                    .then(() => {
-                      setShowToast(true);
-                    })
-                    .catch(() => {
-                      setShowToast(true);
-                    });
-
-
+                    .then(() => setShowToast(true))
+                    .catch(() => setShowToast(true));
                 }}
               >
-                {showToast && (
-                  <Toast
-                    message="¡Link copiado! Envíalo a tus clientes"
-                    onClose={() => setShowToast(false)}
-                  />
-                )}
                 <MessageCircle className="h-4 w-4 mr-2" />
                 Pedir Opiniones
               </Button>
 
+              {showToast && (
+                <Toast
+                  message="¡Link copiado! Envíalo a tus clientes"
+                  onClose={() => setShowToast(false)}
+                  variant="elementcopied"
+                />
+              )}
               <Button
                 variant="outline"
                 className="w-full justify-start"

@@ -15,13 +15,15 @@ import { useAuth } from '../../contexts/AuthContext';
 import { colors, spacing, Text } from '../../design-system';
 import Button from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
-/*
-import { reviewControllerCreate } from '../../../api-client/dist/review/reviewControllerCreate';
-*/
+import { Toast } from '../../../dashboard/src/components/ui/toast';
+
+import { reviewControllerCreate } from '@pulse/api-client/react';
+import RayIcon from '@/components/ui/RayIcon';
+import { reviewStyles } from '@/styles/reviewStyles';
 
 const RAY_COLOR = '#CDDC2A';
 
-type Step = 1 | 2;
+type Step = 1 | 2 | 3;
 
 export default function ReviewActivityScreen() {
   const router = useRouter();
@@ -32,6 +34,11 @@ export default function ReviewActivityScreen() {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  // Toast states
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const [toastVariant, setToastVariant] = useState<'default' | 'alreadyreviewed'>('default');
 
   /* ---------- BACK HANDLING ---------- */
   const handleGoBack = useCallback(() => {
@@ -68,9 +75,28 @@ export default function ReviewActivityScreen() {
         comment: comment.trim(),
       });
 
+      // Si se creó correctamente, mostramos toast default
+      setToastMessage('¡Reseña publicada correctamente!');
+      setToastVariant('default');
+      setShowToast(true);
+
       router.replace('/home');
-    } catch (e) {
+    } catch (e: any) {
       console.error('Error creating review', e);
+
+      // Manejo de caso "User already reviewed this activity"
+      if (
+        e?.response?.data?.message === 'User already reviewed this activity' ||
+        e?.message?.includes('User already reviewed this activity')
+      ) {
+        setToastMessage('Ya dejaste una reseña en esta actividad!');
+        setToastVariant('alreadyreviewed');
+        setShowToast(true);
+      } else {
+        setToastMessage('Error al publicar la reseña, intenta nuevamente');
+        setToastVariant('default');
+        setShowToast(true);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -79,31 +105,18 @@ export default function ReviewActivityScreen() {
   /* ---------- RATING ---------- */
   const renderRays = () => (
     <View style={styles.raysRow}>
-      {Array.from({ length: 5 }).map((_, idx) => {
-        const value = idx + 1;
-        const active = rating >= value;
-
-        return (
-          <TouchableOpacity
-            key={value}
-            onPress={() => setRating(value)}
-            activeOpacity={0.8}
-          >
-            <View style={styles.rayWrapper}>
-              <Image
-                source={require('../../assets/rayoreview.png')}
-                style={styles.rayBase}
-              />
-              {active && (
-                <Image
-                  source={require('../../assets/rayoreview_filled.png')}
-                  style={styles.rayFilled}
-                />
-              )}
-            </View>
-          </TouchableOpacity>
-        );
-      })}
+      {Array.from({ length: 5 }).map((_, i) => (
+        <TouchableOpacity
+          key={i}
+          onPress={() => setRating(i + 1)}
+          activeOpacity={0.8}
+        >
+          <RayIcon
+            active={i < rating}
+            style={reviewStyles.ratingIcon}
+          />
+        </TouchableOpacity>
+      ))}
     </View>
   );
 
@@ -121,78 +134,112 @@ export default function ReviewActivityScreen() {
       );
     }
 
+    if (step === 2) {
+      return (
+        <>
+          <Text style={styles.title}>Escribí tu reseña</Text>
+          <Text style={styles.subtitle}>
+            Tu opinión puede guiar a la próxima persona
+          </Text>
+
+          <Input
+            multiline
+            placeholderTextColor={colors.neutral[500]}
+            maxLength={256}
+            value={comment}
+            onChangeText={setComment}
+            placeholder="Contá lo mejor de la experiencia, cómo estuvo la organización y qué tips le darías a alguien que quiera hacerlo"
+            style={styles.textArea}
+          />
+        </>
+      );
+    }
+
+    // Step 3
     return (
-      <>
-        <Text style={styles.title}>Escribí tu reseña</Text>
-        <Text style={styles.subtitle}>
-          Tu opinión puede guiar a la próxima persona
-        </Text>
-
-        <Input
-          multiline
-          placeholderTextColor={colors.neutral[500]}
-          maxLength={256}
-          value={comment}
-          onChangeText={setComment}
-          placeholder="Contá lo mejor de la experiencia, cómo estuvo la organización y qué tips le darías a alguien que quiera hacerlo"
-          style={styles.textArea}
-
+      <View style={styles.thankYouContainer}>
+        <Image
+          source={require('../../assets/Group.png')}
+          style={styles.thankYouLogo}
+          resizeMode="contain"
         />
-
-      </>
+        <Text style={styles.thankYouTitle}>Lo que contás suma</Text>
+        <Text style={styles.thankYouSubtitle}>
+          Gracias por ser parte de la comunidad Pulser
+        </Text>
+      </View>
     );
   };
 
-  const canClose =
-    step === 2 && comment.trim().length >= 10;
+
+  const canClose = step === 3
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      {/* CLOSE (solo step 2) */}
-      {canClose && (
-        <TouchableOpacity
-          style={styles.closeBtn}
-          onPress={() => router.replace('/home')}
-        >
-          <Ionicons name="close" size={24} color={colors.neutral[50]} />
-        </TouchableOpacity>
-      )}
-      <View style={styles.content}>{renderContent()}</View>
+    <>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        {/* CLOSE (solo step 2) */}
+        {canClose && (
+          <TouchableOpacity
+            style={styles.closeBtn}
+            onPress={() => router.replace('/home')}
+          >
+            <Ionicons name="close" size={24} color={colors.neutral[50]} />
+          </TouchableOpacity>
+        )}
 
-      <View style={styles.footer}>
-        <View style={styles.progress}>
-          {[1, 2].map(i => (
-            <View
-              key={i}
-              style={[
-                styles.progressBar,
-                step >= i && styles.progressActive,
-              ]}
+        <View style={styles.content}>{renderContent()}</View>
+
+        <View style={styles.footer}>
+          <View style={styles.progress}>
+            {[1, 2].map(i => (
+              <View
+                key={i}
+                style={[
+                  styles.progressBar,
+                  step >= i && styles.progressActive,
+                ]}
+              />
+            ))}
+          </View>
+
+          <View style={styles.buttonRow}>
+            <Button
+              title={step === 2 ? 'LISTO' : step === 3 ? 'CERRAR' : 'SIGUIENTE'}
+              onPress={() => {
+                if (step === 1) setStep(2);
+                else if (step === 2) {
+                  handleSubmit();
+                  setStep(3); //  después de submit vamos a step 3
+                } else {
+                  router.replace('/home'); //  cerrar en step 3
+                }
+              }}
+              disabled={
+                (step === 1 && !canContinue) ||
+                (step === 2 && (!canContinue || submitting))
+              }
+              style={styles.nextButton}
             />
-          ))}
+          </View>
         </View>
+      </KeyboardAvoidingView>
 
-        <View style={styles.buttonRow}>
-          <Button
-            title={step === 2 ? 'LISTO' : 'SIGUIENTE'}
-            onPress={() => {
-              if (step === 1) setStep(2);
-              else handleSubmit();
-            }}
-            disabled={!canContinue}
-            style={styles.nextButton}
-          />
-        </View>
-      </View>
-    </KeyboardAvoidingView>
+      {/* TOAST */}
+      {showToast && (
+        <Toast
+          message={toastMessage}
+          onClose={() => setShowToast(false)}
+          variant={toastVariant} // variante default o alreadyreviewed
+        />
+      )}
+    </>
   );
 }
 
 /* ---------------- STYLES ---------------- */
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -225,31 +272,27 @@ const styles = StyleSheet.create({
 
   raysRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 16, // un poco más de separación
   },
 
   ray: {
-    width: 40,
-    height: 40,
+    // antes 40
     resizeMode: 'contain',
   },
 
   rayWrapper: {
-    width: 40,
-    height: 40,
+
   },
 
   rayBase: {
-    width: 40,
-    height: 40,
+
     resizeMode: 'contain',
     tintColor: colors.neutral[600],
   },
 
   rayFilled: {
     position: 'absolute',
-    width: 40,
-    height: 40,
+
     resizeMode: 'contain',
     tintColor: RAY_COLOR,
   },
@@ -291,7 +334,34 @@ const styles = StyleSheet.create({
 
   nextButton: {
     backgroundColor: RAY_COLOR,
-    width: 160
-  }
-});
+    width: 160,
+  },
 
+  thankYouContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  thankYouLogo: {
+    width: 120,
+    height: 120,
+    marginBottom: spacing.lg,
+  },
+
+  thankYouTitle: {
+    fontSize: 24,
+    lineHeight: 40,
+    letterSpacing: -1,
+    fontWeight: '700',
+    color: colors.neutral[50],
+    marginBottom: spacing.xs,
+  },
+
+  thankYouSubtitle: {
+    fontSize: 16,
+    lineHeight: 24,
+    color: colors.neutral[300],
+    textAlign: 'center',
+  },
+});
