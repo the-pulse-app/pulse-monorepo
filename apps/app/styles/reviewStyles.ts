@@ -1,7 +1,8 @@
 import { borderRadius, colors, spacing } from "../design-system";
+import { StyleSheet } from 'react-native';
 
 export const reviewStyles = {
-  // card de review styles
+  // card de review styles en dashboard
   card: {
     borderRadius: borderRadius.lg,
     padding: spacing[4],
@@ -53,13 +54,14 @@ export const reviewStyles = {
     marginTop: 2, // separa ligeramente los rayos del nombre
   },
 
-  rayWrapper: {
-    marginRight: 2, // menor separación para que no se vea exagerado
-  },
+rayWrapper: {
+  marginRight: 2.5,
+  paddingVertical: 5,
+},
 
   ratingIcon: {
-    width: 40,
-    height: 40,
+   height: 30,
+    width: 25,
     objectFit: 'contain',
   },
 
@@ -74,3 +76,133 @@ export const reviewStyles = {
     color: colors.neutral[0],
   },
 };
+
+
+
+type CreateStylesParams = {
+  rayColor: string;
+};
+
+export const createStyles = ({ rayColor }: CreateStylesParams) =>
+  // styles para la pantalla de crear review en app
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: '#000',
+      paddingHorizontal: spacing[2],
+    },
+
+    closeBtn: {
+      marginTop: spacing.lg,
+      width: 40,
+    },
+
+    content: {
+      flex: 1,
+      marginTop: -35,
+      paddingHorizontal: spacing[2],
+      justifyContent: 'center',
+    },
+    
+    title: {
+      fontSize: 24,
+      lineHeight: 40,
+      letterSpacing: -1,
+      fontWeight: '700',
+      color: colors.neutral[50],
+    },
+
+    subtitle: {
+      color: colors.neutral[300],
+      marginBottom: 7,
+    },
+
+    raysRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: 26,
+    },
+
+    rayBase: {
+      resizeMode: 'contain',
+      tintColor: colors.neutral[600],
+    },
+
+    rayFilled: {
+      position: 'absolute',
+      resizeMode: 'contain',
+      tintColor: rayColor,
+    },
+
+    textArea: {
+      backgroundColor: '#000',
+      color: colors.neutral[50],
+      borderWidth: 1,
+      borderColor: colors.neutral[700],
+      minHeight: 160,
+      textAlignVertical: 'top',
+      paddingRight: 4,
+    },
+
+    footer: {
+      paddingBottom: 10,
+    },
+
+    progress: {
+      flexDirection: 'row',
+      gap: 8,
+      marginBottom: 15,
+      paddingHorizontal: spacing[4],
+    },
+
+    progressBar: {
+      flex: 1,
+      height: 3,
+      backgroundColor: colors.neutral[700],
+      borderRadius: 2,
+    },
+
+    progressActive: {
+      backgroundColor: colors.neutral[50],
+    },
+
+    buttonRow: {
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+      paddingHorizontal: spacing[4],
+    },
+
+    nextButton: {
+      backgroundColor: rayColor,
+      width: 160,
+    },
+
+    thankYouContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+
+    thankYouLogo: {
+      width: 120,
+      height: 120,
+      marginBottom: spacing.lg,
+    },
+
+    thankYouTitle: {
+      fontSize: 24,
+      lineHeight: 40,
+      letterSpacing: -1,
+      fontWeight: '700',
+      color: colors.neutral[50],
+      marginBottom: spacing.xs,
+    },
+
+    thankYouSubtitle: {
+      fontSize: 16,
+      lineHeight: 24,
+      color: colors.neutral[300],
+      textAlign: 'center',
+    },
+  });
+

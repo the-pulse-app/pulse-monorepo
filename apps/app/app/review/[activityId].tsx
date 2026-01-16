@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
-  StyleSheet,
   BackHandler,
   TouchableOpacity,
   Platform,
@@ -19,7 +18,7 @@ import { Toast } from '../../../dashboard/src/components/ui/toast';
 
 import { reviewControllerCreate } from '@pulse/api-client/react';
 import RayIcon from '@/components/ui/RayIcon';
-import { reviewStyles } from '@/styles/reviewStyles';
+import { reviewStyles, createStyles } from '@/styles/reviewStyles';
 
 const RAY_COLOR = '#CDDC2A';
 
@@ -39,6 +38,12 @@ export default function ReviewActivityScreen() {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [toastVariant, setToastVariant] = useState<'default' | 'alreadyreviewed'>('default');
+
+  // se importa el color desde pg de estilos
+  const styles = useMemo(
+    () => createStyles({ rayColor: RAY_COLOR }),
+    []
+  );
 
   /* ---------- BACK HANDLING ---------- */
   const handleGoBack = useCallback(() => {
@@ -238,130 +243,3 @@ export default function ReviewActivityScreen() {
     </>
   );
 }
-
-/* ---------------- STYLES ---------------- */
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000',
-    paddingHorizontal: spacing.lg,
-  },
-
-  closeBtn: {
-    marginTop: spacing.lg,
-    width: 40,
-  },
-
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-
-  title: {
-    fontSize: 24,
-    lineHeight: 40,
-    letterSpacing: -1,
-    fontWeight: '700',
-    color: colors.neutral[50],
-  },
-
-  subtitle: {
-    color: colors.neutral[300],
-    marginBottom: spacing.xs,
-  },
-
-  raysRow: {
-    flexDirection: 'row',
-    gap: 16, // un poco más de separación
-  },
-
-  ray: {
-    // antes 40
-    resizeMode: 'contain',
-  },
-
-  rayWrapper: {
-
-  },
-
-  rayBase: {
-
-    resizeMode: 'contain',
-    tintColor: colors.neutral[600],
-  },
-
-  rayFilled: {
-    position: 'absolute',
-
-    resizeMode: 'contain',
-    tintColor: RAY_COLOR,
-  },
-
-  textArea: {
-    backgroundColor: '#000',
-    color: colors.neutral[50],
-    borderWidth: 1,
-    borderColor: colors.neutral[700],
-    minHeight: 160,
-    textAlignVertical: 'top',
-  },
-
-  footer: {
-    paddingBottom: 10,
-  },
-
-  progress: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 10,
-  },
-
-  progressBar: {
-    flex: 1,
-    height: 3,
-    backgroundColor: colors.neutral[700],
-    borderRadius: 2,
-  },
-
-  progressActive: {
-    backgroundColor: colors.neutral[50],
-  },
-
-  buttonRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-  },
-
-  nextButton: {
-    backgroundColor: RAY_COLOR,
-    width: 160,
-  },
-
-  thankYouContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  thankYouLogo: {
-    width: 120,
-    height: 120,
-    marginBottom: spacing.lg,
-  },
-
-  thankYouTitle: {
-    fontSize: 24,
-    lineHeight: 40,
-    letterSpacing: -1,
-    fontWeight: '700',
-    color: colors.neutral[50],
-    marginBottom: spacing.xs,
-  },
-
-  thankYouSubtitle: {
-    fontSize: 16,
-    lineHeight: 24,
-    color: colors.neutral[300],
-    textAlign: 'center',
-  },
-});
