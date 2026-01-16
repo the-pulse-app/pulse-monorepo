@@ -291,7 +291,7 @@ model Activity {
   orderItems OrderItem[]
   schedules Schedule[]
 
-  reviews      Review[]      // ✅ back relation para Review
+  reviews      Review[]
 
   @@map("activities")
 }

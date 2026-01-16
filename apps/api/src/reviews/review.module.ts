@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ReviewController } from './presentation/controllers/review.controller';
+import { ReviewController } from './presentation/controllers/review.api.controller';
 
 import { CreateReviewUseCase } from './application/use-cases/create-review.use-case';
 import { FindReviewUseCase } from './application/use-cases/find-review.use-case';
@@ -12,7 +12,6 @@ import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
 import { ReviewNotificationProcessor } from './infrastructure/processors/review-notification.processor';
-
 
 @Module({
   imports: [PrismaModule, AuthModule, SupabaseModule],
@@ -31,8 +30,7 @@ import { ReviewNotificationProcessor } from './infrastructure/processors/review-
       useClass: ReviewPrismaRepository,
     },
     // demonio
-      ReviewNotificationProcessor,
-
+    ReviewNotificationProcessor,
   ],
   exports: [ReviewDomainService, ReviewRepositoryInterface],
 })
