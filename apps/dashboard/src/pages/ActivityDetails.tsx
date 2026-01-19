@@ -33,6 +33,7 @@ import {
   Users,
   TrendingUp,
   QrCode,
+  MessageCircle,
 } from 'lucide-react';
 import {
   useActivityAdminControllerGetActivityDetails,
@@ -43,6 +44,7 @@ import { SellableCard } from '@/components/SellableCard';
 import { ScheduleBuilder } from '@/components/ScheduleBuilder';
 import { ScheduleDisplay } from '@/components/ScheduleDisplay';
 import { ScheduleButton } from '@/components/ScheduleButton';
+import { ReviewsBox } from '../../../app/components/ui/ReviewsBox';
 import {
   useScheduleIntegration,
   type ScheduleSlotSummary,
@@ -50,8 +52,11 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
+import { Toast } from '@/components/ui/toast';
 
 export function ActivityDetails() {
+  {/* componente para toast de copiado de link review exitoso */ }
+  const [showToast, setShowToast] = useState(false);
   const params = useParams({ from: '/activities/$activityId' });
   const navigate = useNavigate();
   const [isCreateSellableOpen, setIsCreateSellableOpen] = useState(false);
@@ -73,7 +78,7 @@ export function ActivityDetails() {
     useActivityAdminControllerGetActivityOrders(params.activityId);
 
   // Mock form interface for schedule integration (ActivityDetails doesn't have a form)
-  const mockSetValue = () => {}; // No-op since we don't have a form to update
+  const mockSetValue = () => { }; // No-op since we don't have a form to update
   const mockWatch = (field: string) => {
     if (field === 'startDate')
       return activityData?.startDate
@@ -172,14 +177,14 @@ export function ActivityDetails() {
     navigate({ to: `/activities/${params.activityId}/edit` });
   };
 
+  const handleSendGroupMessage = () => { };
 
-  const handleSendGroupMessage = () => {};
+  const handleChangeDate = () => { };
 
-  const handleChangeDate = () => {};
+  const handleUpdateLocation = () => { };
 
-  const handleUpdateLocation = () => {};
+  const handleCancelExperience = () => { };
 
-  const handleCancelExperience = () => {};
 
   const handleScanQR = () => {
     navigate({ to: `/${params.activityId}/scanner` });
@@ -388,7 +393,7 @@ export function ActivityDetails() {
               <p className="text-muted-foreground leading-relaxed">
                 {String(
                   activityData.description ||
-                    'Sin descripción disponible para esta actividad.',
+                  'Sin descripción disponible para esta actividad.',
                 )}
               </p>
             </CardContent>
@@ -576,7 +581,17 @@ export function ActivityDetails() {
               )}
             </CardContent>
           </Card>
-          </div>
+
+          {/* Reviews 
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Reseñas</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ReviewsBox activityId={activityData.id} variant="horizontal" />
+            </CardContent>
+          </Card>*/}
+        </div>
 
         {/* Sidebar */}
         <div className="w-full lg:w-80 space-y-6">
@@ -625,7 +640,7 @@ export function ActivityDetails() {
                       (activityData.summary?.occupationPercentage || 0) >= 75
                         ? 'text-green-600'
                         : (activityData.summary?.occupationPercentage || 0) >=
-                            50
+                          50
                           ? 'text-yellow-600'
                           : 'text-muted-foreground',
                     )}
@@ -636,7 +651,7 @@ export function ActivityDetails() {
                       (activityData.summary?.occupationPercentage || 0) >= 75
                         ? 'text-green-600'
                         : (activityData.summary?.occupationPercentage || 0) >=
-                            50
+                          50
                           ? 'text-yellow-600'
                           : 'text-muted-foreground',
                     )}
@@ -657,6 +672,32 @@ export function ActivityDetails() {
               <CardTitle className="text-base">Acciones Rápidas</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
+
+              <Button
+                variant="outline"
+                className="w-full justify-start"
+                onClick={() => {
+                  const baseUrl =
+                    import.meta.env.VITE_APP_URL || 'http://localhost:8081';
+                  const reviewUrl = `${baseUrl}/review/${activityData.id}`;
+
+                  navigator.clipboard
+                    .writeText(reviewUrl)
+                    .then(() => setShowToast(true))
+                    .catch(() => setShowToast(true));
+                }}
+              >
+                <MessageCircle className="h-4 w-4 mr-2" />
+                Pedir Opiniones
+              </Button>
+
+              {showToast && (
+                <Toast
+                  message="¡Link copiado! Envíalo a tus clientes"
+                  onClose={() => setShowToast(false)}
+                  variant="elementcopied"
+                />
+              )}
               <Button
                 variant="outline"
                 className="w-full justify-start"
@@ -856,14 +897,14 @@ function ScheduleSlotsTable({
         {paginatedSlots.map((slot) => {
           const soldPercentage = slot.maxOccupancy
             ? Math.min(
-                100,
-                Math.max(
-                  0,
-                  Math.round(
-                    (1 - slot.availableOccupancy / slot.maxOccupancy) * 100,
-                  ),
+              100,
+              Math.max(
+                0,
+                Math.round(
+                  (1 - slot.availableOccupancy / slot.maxOccupancy) * 100,
                 ),
-              )
+              ),
+            )
             : 0;
           const isToggling = actionState.togglingId === slot.id;
           const isDeleting = actionState.deletingId === slot.id;
