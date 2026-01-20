@@ -18,6 +18,7 @@ import { Input } from '../../components/ui/Input';
 import { Toast } from '../../components/ui/Toast';
 
 import { reviewControllerCreate } from '@pulse/api-client/react';
+import { useMutation } from '@tanstack/react-query';
 import RayIcon from '@/components/ui/RayIcon';
 import { reviewStyles } from '@/styles/reviewStyles';
 
@@ -35,6 +36,18 @@ const STEP_INDEX: Record<Step, number> = {
   [STEP.RATING]: 0,
   [STEP.COMMENT]: 1,
   [STEP.CONFIRM]: 2,
+};
+
+type StepConfig = {
+  buttonTitle: string;
+  showBack: boolean;
+  canClose: boolean;
+  canContinue: (rating: number, comment: string) => boolean;
+  onPress: (params: {
+    setStep: (step: Step) => void;
+    handleSubmit: () => void;
+    router: ReturnType<typeof useRouter>;
+  }) => void;
 };
 
 const reviewScreenStyles = StyleSheet.create({
@@ -163,13 +176,12 @@ const reviewScreenStyles = StyleSheet.create({
 
 export default function ReviewActivityScreen() {
   const router = useRouter();
-  const { activityId } = useLocalSearchParams<{ activityId: string }>();
-  const { session, showAuthPrompt } = useAuth();
+  const { activityId } = useLocalSearchParams<{ activityId?: string }>();
+  const { session, showAuthPrompt, loading } = useAuth();
 
   const [step, setStep] = useState<Step>(STEP.RATING);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
-  const [submitting, setSubmitting] = useState(false);
 
   const [toastState, setToastState] = useState<{
     open: boolean;
@@ -178,6 +190,16 @@ export default function ReviewActivityScreen() {
   }>({ open: false });
 
   const styles = reviewScreenStyles;
+
+  useEffect(() => {
+    if (loading) return;
+    if (!session) {
+      const redirectTo = activityId ? `/review/${activityId}` : '/review';
+      router.replace(
+        `/sign-in?redirect=${encodeURIComponent(redirectTo)}` as any,
+      );
+    }
+  }, [activityId, loading, router, session]);
 
   /* ---------- BACK HANDLING ---------- */
   const handleGoBack = useCallback(() => {
@@ -192,42 +214,21 @@ export default function ReviewActivityScreen() {
     return () => sub.remove();
   }, [handleGoBack]);
 
-  /* ---------- VALIDATION ---------- */
-  const canContinue = useMemo(() => {
-    if (step === STEP.RATING) return rating > 0;
-    return comment.trim().length >= 10 && comment.length <= 256;
-  }, [step, rating, comment]);
-
   /* ---------- SUBMIT ---------- */
-  const handleSubmit = async () => {
-    if (!session) {
-      showAuthPrompt();
-      return;
-    }
-
-    try {
-      setSubmitting(true);
-
-      await reviewControllerCreate({
-        activityId,
-        rating,
-        comment: comment.trim(),
-      });
-
-      // Si se creó correctamente, mostramos toast default
-      setToastState({
-        open: true,
-        message: '¡Reseña publicada correctamente!',
-      });
-
-      router.replace('/home');
-    } catch (e: any) {
-      console.error('Error creating review', e);
+  const createReviewMutation = useMutation({
+    mutationFn: (data: { activityId: string; rating: number; comment: string }) =>
+      reviewControllerCreate(data),
+    onSuccess: () => {
+      // Si se creó correctamente, avanzamos al paso de confirmación
+      setStep(STEP.CONFIRM);
+    },
+    onError: (error: any) => {
+      console.error('Error creating review', error);
 
       // Manejo de caso "User already reviewed this activity"
       if (
-        e?.response?.data?.message === 'User already reviewed this activity' ||
-        e?.message?.includes('User already reviewed this activity')
+        error?.response?.data?.message === 'User already reviewed this activity' ||
+        error?.message?.includes('User already reviewed this activity')
       ) {
         setToastState({
           open: true,
@@ -240,10 +241,67 @@ export default function ReviewActivityScreen() {
           message: 'Error al publicar la reseña, intenta nuevamente',
         });
       }
-    } finally {
-      setSubmitting(false);
+    },
+  });
+
+  const handleSubmit: () => void = () => {
+    if (!session) {
+      showAuthPrompt();
+      return;
     }
+
+    if (!activityId) {
+      setToastState({
+        open: true,
+        message: 'Error: actividad no encontrada',
+      });
+      return;
+    }
+
+    createReviewMutation.mutate({
+      activityId,
+      rating,
+      comment: comment.trim(),
+    });
   };
+
+  /* ---------- STEP CONFIGURATION ---------- */
+  const stepConfig: Record<Step, StepConfig> = {
+    [STEP.RATING]: {
+      buttonTitle: 'SIGUIENTE',
+      showBack: false,
+      canClose: false,
+      canContinue: (rating) => rating > 0,
+      onPress: ({ setStep }) => {
+        setStep(STEP.COMMENT);
+      },
+    },
+    [STEP.COMMENT]: {
+      buttonTitle: 'LISTO',
+      showBack: true,
+      canClose: false,
+      canContinue: (_, comment) =>
+        comment.trim().length >= 10 && comment.length <= 256,
+      onPress: ({ handleSubmit }) => {
+        handleSubmit();
+      },
+    },
+    [STEP.CONFIRM]: {
+      buttonTitle: 'CERRAR',
+      showBack: false,
+      canClose: true,
+      canContinue: () => true,
+      onPress: ({ router }) => {
+        router.replace('/home');
+      },
+    },
+  };
+
+  const currentStepConfig = stepConfig[step];
+  const canContinue = useMemo(
+    () => currentStepConfig.canContinue(rating, comment),
+    [currentStepConfig, rating, comment],
+  );
 
   /* ---------- RATING ---------- */
   const renderRays = () => (
@@ -314,9 +372,9 @@ export default function ReviewActivityScreen() {
     );
   };
 
-
-  const canClose = step === STEP.CONFIRM;
-  const showBack = step === STEP.COMMENT;
+  if (loading || !session) {
+    return <View style={styles.container} />;
+  }
 
   return (
     <>
@@ -325,7 +383,7 @@ export default function ReviewActivityScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
           {/* CLOSE (solo confirm) */}
-        {canClose && (
+        {currentStepConfig.canClose && (
           <TouchableOpacity
             style={styles.closeBtn}
             onPress={() => router.replace('/home')}
@@ -337,21 +395,28 @@ export default function ReviewActivityScreen() {
         <View style={styles.content}>{renderContent()}</View>
 
         <View style={styles.footer}>
-          <View style={styles.progress}>
-            {[STEP.RATING, STEP.COMMENT].map((progressStep) => (
-              <View
-                key={progressStep}
-                style={[
-                  styles.progressBar,
-                  STEP_INDEX[step] >= STEP_INDEX[progressStep] &&
-                    styles.progressActive,
-                ]}
-              />
-            ))}
-          </View>
+          {step !== STEP.CONFIRM && (
+            <View style={styles.progress}>
+              {[STEP.RATING, STEP.COMMENT].map((progressStep) => (
+                <View
+                  key={progressStep}
+                  style={[
+                    styles.progressBar,
+                    STEP_INDEX[step] >= STEP_INDEX[progressStep] &&
+                      styles.progressActive,
+                  ]}
+                />
+              ))}
+            </View>
+          )}
 
-          <View style={[styles.buttonRow, showBack && styles.buttonRowSplit]}>
-            {showBack && (
+          <View
+            style={[
+              styles.buttonRow,
+              currentStepConfig.showBack && styles.buttonRowSplit,
+            ]}
+          >
+            {currentStepConfig.showBack && (
               <Button
                 title="ATRAS"
                 variant="transparent"
@@ -360,25 +425,17 @@ export default function ReviewActivityScreen() {
               />
             )}
             <Button
-              title={
-                step === STEP.COMMENT
-                  ? 'LISTO'
-                  : step === STEP.CONFIRM
-                    ? 'CERRAR'
-                    : 'SIGUIENTE'
+              title={currentStepConfig.buttonTitle}
+              onPress={() =>
+                currentStepConfig.onPress({
+                  setStep,
+                  handleSubmit,
+                  router,
+                })
               }
-              onPress={() => {
-                if (step === STEP.RATING) setStep(STEP.COMMENT);
-                else if (step === STEP.COMMENT) {
-                  handleSubmit();
-                  setStep(STEP.CONFIRM);
-                } else {
-                  router.replace('/home');
-                }
-              }}
               disabled={
-                (step === STEP.RATING && !canContinue) ||
-                (step === STEP.COMMENT && (!canContinue || submitting))
+                !canContinue ||
+                (step === STEP.COMMENT && createReviewMutation.isPending)
               }
               style={styles.halfButton}
             />
