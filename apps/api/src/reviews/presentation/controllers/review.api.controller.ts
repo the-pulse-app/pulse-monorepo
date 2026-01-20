@@ -50,7 +50,6 @@ export class ReviewController {
   })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @UseGuards(SupabaseAuthGuard)
-  @BypassAuth(true)
   async create(
     @Body() dto: CreateReviewRequestDto,
     @Req() req: Request & { user: RequestUser },
