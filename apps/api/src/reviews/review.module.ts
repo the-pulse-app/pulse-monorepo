@@ -12,14 +12,17 @@ import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
 import { ReviewNotificationProcessor } from './infrastructure/processors/review-notification.processor';
+import { SendReviewNotificationsUseCase } from './application/use-cases/sendreview-notifications.usecase';
+import { ReviewsAdminController } from './presentation/controllers/review.admin.controller';
 
 @Module({
   imports: [PrismaModule, AuthModule, SupabaseModule],
-  controllers: [ReviewController],
+  controllers: [ReviewController, ReviewsAdminController],
   providers: [
     // Use Cases
     CreateReviewUseCase,
     FindReviewUseCase,
+    SendReviewNotificationsUseCase,
 
     // Domain Services
     ReviewDomainService,
@@ -29,8 +32,6 @@ import { ReviewNotificationProcessor } from './infrastructure/processors/review-
       provide: ReviewRepositoryInterface,
       useClass: ReviewPrismaRepository,
     },
-    // demonio
-    ReviewNotificationProcessor,
   ],
   exports: [ReviewDomainService, ReviewRepositoryInterface],
 })
