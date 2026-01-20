@@ -154,10 +154,16 @@ export default function EmailAuthScreen({
   const handleSuccessNavigation = () => {
     setPassword('');
     setFeedback(null);
-    if (safeRedirect) {
+    if (mode === AUTH_MODES.signUp && safeRedirect) {
+      // On signup, redirect to onboarding first
       router.replace(
         `/onboarding?redirect=${encodeURIComponent(safeRedirect)}` as any,
       );
+      return;
+    }
+    if (safeRedirect) {
+      // On signin, redirect directly to the target route
+      router.replace(safeRedirect as any);
       return;
     }
     router.replace('/home' as any);
