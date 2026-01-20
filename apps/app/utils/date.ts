@@ -52,6 +52,21 @@ function formatWithOptions(
   }).format(date);
 }
 
+export function getTimeAgo(dateString: string) {
+  const now = new Date();
+  const date = new Date(dateString);
+
+  const diffMs = now.getTime() - date.getTime();
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+
+  if (diffHours < 24) {
+    return `hace ${diffHours}h`;
+  }
+
+  const diffDays = Math.floor(diffHours / 24);
+  return `hace ${diffDays}d`;
+}
+
 export function formatDayNumber(input: DateInput): string {
   return formatWithOptions(input, { day: 'numeric' });
 }
@@ -106,6 +121,7 @@ export const dateUtil = {
   formatDayMonthTime,
   formatTimeDayMonthLong,
   formatISODateGmt3,
+  getTimeAgo,
 };
 
 export default dateUtil;

@@ -12,6 +12,8 @@ import {
   Pressable,
   Animated,
   BackHandler,
+  Share,
+  LayoutAnimation, UIManager
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -25,17 +27,35 @@ import {
 } from '../../design-system';
 import { Button } from '../../components';
 import { InfoBox } from '../../components/ui/InfoBox';
+import MapSection from '../../components/activity/MapSection';
+import type { MapRegion } from '../../components/activity/MapSection.types';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   activityControllerFindActivityById,
   getActivityControllerFindActivityByIdQueryKey,
+  reviewControllerFind,
+  ReviewResponseDto
 } from '@pulse/api-client/react';
 import { useQuery } from '@tanstack/react-query';
 import { formatTimeDayMonthLong } from '../../utils';
-import MapSection from '../../components/activity/MapSection';
-import type { MapRegion } from '../../components/activity/MapSection.types';
+import { getTimeAgo } from '@/utils/date';
+import { reviewStyles } from '../../styles/reviewStyles';
+import { ReviewsBox } from '@/components/ui/ReviewsBox';
+
+
+
+// habilitar LayoutAnimation en Android
+
+if (
+  Platform.OS === 'android' &&
+  UIManager.setLayoutAnimationEnabledExperimental
+) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 const { height } = Dimensions.get('window');
+
+
 
 function SkeletonBox({ width, height, style }: { width: string | number; height: number; style?: any }) {
   const animatedValue = useRef(new Animated.Value(0)).current;
@@ -80,11 +100,87 @@ function SkeletonBox({ width, height, style }: { width: string | number; height:
   );
 }
 
+// componente para mostrar cada review
+
+
+function ReviewCard({
+  userName,
+  rating,
+  comment,
+  createdAt,
+  media,
+}: {
+  userName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  media: string[];
+}) {
+  const timeAgo = getTimeAgo(createdAt);
+
+  return (
+    <View style={reviewStyles.card}>
+      <View style={reviewStyles.header}>
+        <View style={reviewStyles.avatar}>
+          {media ? (
+            <Image
+              source={{ uri: media }}
+              style={reviewStyles.avatarImage}
+            />
+          ) : (
+            <Ionicons name="person" size={20} color={colors.neutral[0]} />
+          )}
+        </View>
+
+        <View style={{ flex: 1 }}>
+          <Text variant="label-large" color="inverse">
+            {userName}
+          </Text>
+
+          <View style={reviewStyles.ratingRow}>
+            {Array.from({ length: 5 }).map((_, index) => (
+              <Image
+                key={index}
+                source={
+                  index < rating
+                    ? require('../../assets/rayoreview_filled.png')
+                    : require('../../assets/rayoreview.png')
+                }
+                style={reviewStyles.ratingIcon}
+              />
+            ))}
+
+            <Text
+              variant="label-small"
+              color="inverse"
+              style={reviewStyles.timeAgo}
+            >
+              {timeAgo}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      <Text
+        variant="label-medium"
+        color="inverse"
+        style={reviewStyles.comment}
+      >
+        {comment}
+      </Text>
+    </View>
+  );
+}
+
 export default function ActivityId() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const activityId = Array.isArray(params.id) ? params.id[0] : params.id;
   const { session, showAuthPrompt } = useAuth();
+
+  const [reviews, setReviews] = useState<ReviewResponseDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const handleGoBack = useCallback(() => {
     if (router.canGoBack()) {
@@ -110,6 +206,31 @@ export default function ActivityId() {
     queryKey: getActivityControllerFindActivityByIdQueryKey(activityId),
     queryFn: () => activityControllerFindActivityById(activityId),
   });
+
+
+
+  useEffect(() => {
+    const fetchReviews = async () => {
+      try {
+        setLoading(true);
+
+        // llama al servicio
+        const response = await reviewControllerFind({
+          activityId,
+        });
+
+        // asigna el array correcto
+        setReviews(response.reviews ?? []);
+      } catch (err) {
+        console.error(err);
+        setError('No se pudieron cargar las reviews');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchReviews();
+  }, []);
 
   // Memoized computations that need to be called on every render
   const formattedStartDate = React.useMemo(() => {
@@ -241,7 +362,7 @@ export default function ActivityId() {
         >
           <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => {}} style={styles.headerButton}>
+        <TouchableOpacity onPress={() => { }} style={styles.headerButton}>
           <Ionicons name="share-outline" size={24} color={colors.neutral[0]} />
         </TouchableOpacity>
       </View>
@@ -286,11 +407,10 @@ export default function ActivityId() {
 
           <InfoBox
             icon="ticket-outline"
-            primaryLabel={`Desde ${
-              activityData.sellables && activityData.sellables.length > 0
-                ? `$${activityData.sellables[0].price}`
-                : 'N/A'
-            }`}
+            primaryLabel={`Desde ${activityData.sellables && activityData.sellables.length > 0
+              ? `$${activityData.sellables[0].price}`
+              : 'N/A'
+              }`}
             secondaryLabel=""
           />
         </View>
@@ -350,6 +470,18 @@ export default function ActivityId() {
           formattedAddress={activityData?.location?.address}
           onOpenMaps={handleOpenInMaps}
         />
+        {/* REVIEWS SECTION */}
+        <View
+          style={{
+            paddingHorizontal: spacing[5],
+            marginBottom: spacing[10],
+          }}
+        >
+          <ReviewsBox
+            activityId={activityData.id}
+            variant="vertical" // o "horizontal"
+          />
+        </View>
       </ScrollView>
 
       {/* Call to Action Button */}
@@ -404,7 +536,9 @@ export default function ActivityId() {
           style={styles.ctaButton}
         />
       </View>
-    </View>
+
+
+    </View >
   );
 }
 
@@ -590,7 +724,7 @@ function ContactActions({ organizer }: ContactActionsProps) {
                 style={[
                   styles.popoverItem,
                   index === remainingActions.length - 1 &&
-                    styles.popoverItemLast,
+                  styles.popoverItemLast,
                 ]}
               >
                 <Ionicons
@@ -884,3 +1018,5 @@ const styles = StyleSheet.create({
     marginRight: spacing[3],
   },
 });
+
+

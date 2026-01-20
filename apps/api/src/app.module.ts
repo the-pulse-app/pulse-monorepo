@@ -15,6 +15,7 @@ import { OrderModule } from '@/order/order.module';
 import { ScheduleModule } from '@/schedule/schedule.module';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from '@/logger/logger.module';
+import { ReviewModule } from './reviews/review.module';
 
 @Module({
   imports: [
@@ -31,9 +32,8 @@ import { LoggerModule } from '@/logger/logger.module';
     SellableModule,
     OrderModule,
     ScheduleModule,
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
+    ConfigModule.forRoot({isGlobal: true,}),
+    ReviewModule,
   ],
   controllers: [AppController],
   providers: [AppService],
