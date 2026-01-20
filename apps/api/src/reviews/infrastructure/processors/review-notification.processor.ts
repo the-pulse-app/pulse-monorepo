@@ -14,7 +14,8 @@ export class ReviewNotificationProcessor {
   //@Cron('*/15 * * * *')
   async handle() {
     const now = new Date();
-    const threshold = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
+    const threshold = new Date(now.getTime() - ONE_DAY_IN_MS);
 
     const activities = await this.prisma.activity.findMany({
       where: {
