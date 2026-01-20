@@ -44,7 +44,7 @@ import { SellableCard } from '@/components/SellableCard';
 import { ScheduleBuilder } from '@/components/ScheduleBuilder';
 import { ScheduleDisplay } from '@/components/ScheduleDisplay';
 import { ScheduleButton } from '@/components/ScheduleButton';
-import { ReviewsBox } from '../../../app/components/ui/ReviewsBox';
+import { ReviewsBox } from '@/components/ui/ReviewsBox';
 import {
   useScheduleIntegration,
   type ScheduleSlotSummary,
@@ -52,11 +52,9 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
-import { Toast } from '@/components/ui/toast';
+import { toast } from 'sonner';
 
 export function ActivityDetails() {
-  {/* componente para toast de copiado de link review exitoso */ }
-  const [showToast, setShowToast] = useState(false);
   const params = useParams({ from: '/activities/$activityId' });
   const navigate = useNavigate();
   const [isCreateSellableOpen, setIsCreateSellableOpen] = useState(false);
@@ -581,8 +579,6 @@ export function ActivityDetails() {
               )}
             </CardContent>
           </Card>
-
-          {/* Reviews 
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Reseñas</CardTitle>
@@ -590,7 +586,7 @@ export function ActivityDetails() {
             <CardContent>
               <ReviewsBox activityId={activityData.id} variant="horizontal" />
             </CardContent>
-          </Card>*/}
+          </Card>
         </div>
 
         {/* Sidebar */}
@@ -683,21 +679,19 @@ export function ActivityDetails() {
 
                   navigator.clipboard
                     .writeText(reviewUrl)
-                    .then(() => setShowToast(true))
-                    .catch(() => setShowToast(true));
+                    .then(() =>
+                      toast.success('Link copiado', {
+                        description: 'Envíalo a tus clientes',
+                      }),
+                    )
+                    .catch(() =>
+                      toast.error('No se pudo copiar el link'),
+                    );
                 }}
               >
                 <MessageCircle className="h-4 w-4 mr-2" />
                 Pedir Opiniones
               </Button>
-
-              {showToast && (
-                <Toast
-                  message="¡Link copiado! Envíalo a tus clientes"
-                  onClose={() => setShowToast(false)}
-                  variant="elementcopied"
-                />
-              )}
               <Button
                 variant="outline"
                 className="w-full justify-start"

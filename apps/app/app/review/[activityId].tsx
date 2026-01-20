@@ -6,6 +6,7 @@ import {
   Platform,
   KeyboardAvoidingView,
   Image,
+  StyleSheet,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,40 +15,173 @@ import { useAuth } from '../../contexts/AuthContext';
 import { colors, spacing, Text } from '../../design-system';
 import Button from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
-import { Toast } from '../../../dashboard/src/components/ui/toast';
+import { Toast } from '../../components/ui/Toast';
 
 import { reviewControllerCreate } from '@pulse/api-client/react';
 import RayIcon from '@/components/ui/RayIcon';
-import { reviewStyles, createStyles } from '@/styles/reviewStyles';
+import { reviewStyles } from '@/styles/reviewStyles';
 
-const RAY_COLOR = '#CDDC2A';
+const RAY_COLOR = colors.primary[400];
 
-type Step = 1 | 2 | 3;
+const STEP = {
+  RATING: 'rating',
+  COMMENT: 'comment',
+  CONFIRM: 'confirm',
+} as const;
+
+type Step = (typeof STEP)[keyof typeof STEP];
+
+const STEP_INDEX: Record<Step, number> = {
+  [STEP.RATING]: 0,
+  [STEP.COMMENT]: 1,
+  [STEP.CONFIRM]: 2,
+};
+
+const reviewScreenStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.primary[900],
+    paddingHorizontal: spacing[2],
+  },
+
+  closeBtn: {
+    marginTop: spacing[6],
+    width: 40,
+  },
+
+  content: {
+    flex: 1,
+    marginTop: -35,
+    paddingHorizontal: spacing[2],
+    justifyContent: 'center',
+  },
+
+  title: {
+    fontSize: 24,
+    lineHeight: 40,
+    letterSpacing: -1,
+    fontWeight: '700',
+    color: colors.neutral[50],
+  },
+
+  subtitle: {
+    color: colors.neutral[300],
+    marginBottom: 7,
+  },
+
+  raysRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 26,
+  },
+
+  rayBase: {
+    resizeMode: 'contain',
+    tintColor: colors.neutral[600],
+  },
+
+  rayFilled: {
+    position: 'absolute',
+    resizeMode: 'contain',
+    tintColor: RAY_COLOR,
+  },
+
+  textArea: {
+    backgroundColor: colors.primary[900],
+    color: colors.neutral[50],
+    borderWidth: 1,
+    borderColor: colors.neutral[700],
+    minHeight: 160,
+    textAlignVertical: 'top',
+    paddingRight: 4,
+  },
+
+  footer: {
+    paddingBottom: spacing[2.5],
+  },
+
+  progress: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 15,
+    paddingHorizontal: spacing[4],
+  },
+
+  progressBar: {
+    flex: 1,
+    height: 3,
+    backgroundColor: colors.neutral[700],
+    borderRadius: 2,
+  },
+
+  progressActive: {
+    backgroundColor: colors.neutral[50],
+  },
+
+  buttonRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingHorizontal: spacing[4],
+  },
+  buttonRowSplit: {
+    justifyContent: 'space-between',
+    gap: spacing[4],
+  },
+  halfButton: {
+    flex: 1,
+    minWidth: 0,
+  },
+
+  thankYouContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  thankYouLogo: {
+    width: 120,
+    height: 120,
+    marginBottom: spacing[6],
+  },
+
+  thankYouTitle: {
+    fontSize: 24,
+    lineHeight: 40,
+    letterSpacing: -1,
+    fontWeight: '700',
+    color: colors.neutral[50],
+    marginBottom: spacing[1],
+  },
+
+  thankYouSubtitle: {
+    fontSize: 16,
+    lineHeight: 24,
+    color: colors.neutral[300],
+    textAlign: 'center',
+  },
+});
 
 export default function ReviewActivityScreen() {
   const router = useRouter();
   const { activityId } = useLocalSearchParams<{ activityId: string }>();
   const { session, showAuthPrompt } = useAuth();
 
-  const [step, setStep] = useState<Step>(1);
+  const [step, setStep] = useState<Step>(STEP.RATING);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Toast states
-  const [showToast, setShowToast] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastVariant, setToastVariant] = useState<'default' | 'alreadyreviewed'>('default');
+  const [toastState, setToastState] = useState<{
+    open: boolean;
+    message?: string;
+    variant?: 'alreadyreviewed';
+  }>({ open: false });
 
-  // se importa el color desde pg de estilos
-  const styles = useMemo(
-    () => createStyles({ rayColor: RAY_COLOR }),
-    []
-  );
+  const styles = reviewScreenStyles;
 
   /* ---------- BACK HANDLING ---------- */
   const handleGoBack = useCallback(() => {
-    if (step === 2) setStep(1);
+    if (step === STEP.COMMENT) setStep(STEP.RATING);
   }, [step]);
 
   useEffect(() => {
@@ -60,7 +194,7 @@ export default function ReviewActivityScreen() {
 
   /* ---------- VALIDATION ---------- */
   const canContinue = useMemo(() => {
-    if (step === 1) return rating > 0;
+    if (step === STEP.RATING) return rating > 0;
     return comment.trim().length >= 10 && comment.length <= 256;
   }, [step, rating, comment]);
 
@@ -81,9 +215,10 @@ export default function ReviewActivityScreen() {
       });
 
       // Si se creó correctamente, mostramos toast default
-      setToastMessage('¡Reseña publicada correctamente!');
-      setToastVariant('default');
-      setShowToast(true);
+      setToastState({
+        open: true,
+        message: '¡Reseña publicada correctamente!',
+      });
 
       router.replace('/home');
     } catch (e: any) {
@@ -94,13 +229,16 @@ export default function ReviewActivityScreen() {
         e?.response?.data?.message === 'User already reviewed this activity' ||
         e?.message?.includes('User already reviewed this activity')
       ) {
-        setToastMessage('Ya dejaste una reseña en esta actividad!');
-        setToastVariant('alreadyreviewed');
-        setShowToast(true);
+        setToastState({
+          open: true,
+          message: 'Ya dejaste una reseña en esta actividad!',
+          variant: 'alreadyreviewed',
+        });
       } else {
-        setToastMessage('Error al publicar la reseña, intenta nuevamente');
-        setToastVariant('default');
-        setShowToast(true);
+        setToastState({
+          open: true,
+          message: 'Error al publicar la reseña, intenta nuevamente',
+        });
       }
     } finally {
       setSubmitting(false);
@@ -127,7 +265,7 @@ export default function ReviewActivityScreen() {
 
   /* ---------- CONTENT ---------- */
   const renderContent = () => {
-    if (step === 1) {
+    if (step === STEP.RATING) {
       return (
         <>
           <Text style={styles.title}>¿Cómo estuvo la aventura?</Text>
@@ -139,7 +277,7 @@ export default function ReviewActivityScreen() {
       );
     }
 
-    if (step === 2) {
+    if (step === STEP.COMMENT) {
       return (
         <>
           <Text style={styles.title}>Escribí tu reseña</Text>
@@ -177,7 +315,8 @@ export default function ReviewActivityScreen() {
   };
 
 
-  const canClose = step === 3
+  const canClose = step === STEP.CONFIRM;
+  const showBack = step === STEP.COMMENT;
 
   return (
     <>
@@ -185,7 +324,7 @@ export default function ReviewActivityScreen() {
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {/* CLOSE (solo step 2) */}
+          {/* CLOSE (solo confirm) */}
         {canClose && (
           <TouchableOpacity
             style={styles.closeBtn}
@@ -199,45 +338,60 @@ export default function ReviewActivityScreen() {
 
         <View style={styles.footer}>
           <View style={styles.progress}>
-            {[1, 2].map(i => (
+            {[STEP.RATING, STEP.COMMENT].map((progressStep) => (
               <View
-                key={i}
+                key={progressStep}
                 style={[
                   styles.progressBar,
-                  step >= i && styles.progressActive,
+                  STEP_INDEX[step] >= STEP_INDEX[progressStep] &&
+                    styles.progressActive,
                 ]}
               />
             ))}
           </View>
 
-          <View style={styles.buttonRow}>
+          <View style={[styles.buttonRow, showBack && styles.buttonRowSplit]}>
+            {showBack && (
+              <Button
+                title="ATRAS"
+                variant="transparent"
+                onPress={() => setStep(STEP.RATING)}
+                style={styles.halfButton}
+              />
+            )}
             <Button
-              title={step === 2 ? 'LISTO' : step === 3 ? 'CERRAR' : 'SIGUIENTE'}
+              title={
+                step === STEP.COMMENT
+                  ? 'LISTO'
+                  : step === STEP.CONFIRM
+                    ? 'CERRAR'
+                    : 'SIGUIENTE'
+              }
               onPress={() => {
-                if (step === 1) setStep(2);
-                else if (step === 2) {
+                if (step === STEP.RATING) setStep(STEP.COMMENT);
+                else if (step === STEP.COMMENT) {
                   handleSubmit();
-                  setStep(3); //  después de submit vamos a step 3
+                  setStep(STEP.CONFIRM);
                 } else {
-                  router.replace('/home'); //  cerrar en step 3
+                  router.replace('/home');
                 }
               }}
               disabled={
-                (step === 1 && !canContinue) ||
-                (step === 2 && (!canContinue || submitting))
+                (step === STEP.RATING && !canContinue) ||
+                (step === STEP.COMMENT && (!canContinue || submitting))
               }
-              style={styles.nextButton}
+              style={styles.halfButton}
             />
           </View>
         </View>
       </KeyboardAvoidingView>
 
       {/* TOAST */}
-      {showToast && (
+      {toastState.open && (
         <Toast
-          message={toastMessage}
-          onClose={() => setShowToast(false)}
-          variant={toastVariant} // variante default o alreadyreviewed
+          message={toastState.message}
+          onClose={() => setToastState({ open: false })}
+          variant={toastState.variant}
         />
       )}
     </>

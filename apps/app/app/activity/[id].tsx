@@ -101,8 +101,6 @@ function SkeletonBox({ width, height, style }: { width: string | number; height:
 }
 
 // componente para mostrar cada review
-
-
 function ReviewCard({
   userName,
   rating,

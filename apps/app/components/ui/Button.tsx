@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import { useTheme, Text } from '../../design-system';
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
+type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'transparent';
 type ButtonSize = 'small' | 'medium' | 'large';
 
 interface ButtonProps {

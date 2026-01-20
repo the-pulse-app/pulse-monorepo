@@ -78,6 +78,15 @@ const theme = {
                     ...componentSpacing.button,
                     ...typography.button.button1,
                 },
+                transparent: {
+                    backgroundColor: 'transparent',
+                    color: colors.neutral[0],
+                    borderColor: 'transparent',
+                    borderWidth: borderWidths[0],
+                    ...componentBorders.button,
+                    ...componentSpacing.button,
+                    ...typography.button.button1,
+                },
             },
             sizes: {
                 small: {
