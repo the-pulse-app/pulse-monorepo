@@ -21,6 +21,7 @@ import {
   SupabaseAuthGuard,
   BypassAuth,
 } from '@/auth/guards/supabase-auth.guard';
+import { RequestUser } from '@/auth/types/request-user.interface';
 
 import { CreateReviewUseCase } from '@/reviews/application/use-cases/create-review.use-case';
 import { FindReviewUseCase } from '@/reviews/application/use-cases/find-review.use-case';
@@ -33,12 +34,12 @@ import {
 import { ReviewSerializer } from '@/reviews/presentation/serializers/review.serializer';
 
 @ApiTags('reviews')
-@Controller('api/reviews') // asumiendo prefijo global /api -> /api/reviews
+@Controller('reviews')
 export class ReviewController {
   constructor(
     private readonly createReviewUseCase: CreateReviewUseCase,
     private readonly findReviewUseCase: FindReviewUseCase,
-  ) { }
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new review (auth required)' })
@@ -48,32 +49,14 @@ export class ReviewController {
     type: ReviewResponseDto,
   })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  // @UseGuards(SupabaseAuthGuard) // PRD: obligatorio
-  @BypassAuth(true) // agregar esta línea
+  @UseGuards(SupabaseAuthGuard)
   async create(
     @Body() dto: CreateReviewRequestDto,
-    @Req() req: Request,
+    @Req() req: Request & { user: RequestUser },
   ): Promise<ReviewResponseDto> {
-    const authUser = (req as any).user ?? {
-      id: 'debd07fc-1d55-4191-9451-8c1d3aac31fe',
-      email: 'dev@pulse.com',
-      userMetadata: {
-        full_name: 'Facundo Ramirez',
-      },
-    };
-
-    // userName: preferimos nombre del metadata, fallback a email
-    const userName =
-      authUser?.userMetadata?.full_name ||
-      authUser?.userMetadata?.name ||
-      authUser?.email ||
-      'User';
-
-    const result = await this.createReviewUseCase.execute(dto, {
-      id: authUser.id,
-      name: userName,
-      email: authUser.email,
-    });
+    const authUser = req.user;
+    const customerProfile = authUser?.profiles?.customer || null;
+    const result = await this.createReviewUseCase.execute(dto, customerProfile);
 
     return ReviewSerializer.toResponseDto(result.review);
   }
@@ -94,9 +77,11 @@ export class ReviewController {
   @BypassAuth(true) // público
   async find(
     @Query('activityId') activityId?: string,
-  ): Promise<ReviewListResponseDto> {
+  ): Promise<ReviewListResponseDto | null> {
     const result = await this.findReviewUseCase.findWithFilters({ activityId });
-    return ReviewSerializer.toListResponseDto(result.reviews);
+    return result.reviews
+      ? ReviewSerializer.toListResponseDto(result.reviews)
+      : null;
   }
 
   @Get(':id')

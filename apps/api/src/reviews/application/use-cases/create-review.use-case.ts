@@ -2,6 +2,7 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 import { ReviewDomainService } from '@/reviews/domain/services/review.domain-service';
 import { ReviewRepositoryInterface } from '@/reviews/domain/interfaces/review-repository.interface';
 import { CreateReviewRequestDto } from '@/reviews/presentation/dtos/create-review.dto';
+import { UserProfile } from '@prisma/client';
 
 @Injectable()
 export class CreateReviewUseCase {
@@ -12,12 +13,19 @@ export class CreateReviewUseCase {
 
   async execute(
     createReviewDto: CreateReviewRequestDto,
-    user: { id: string; name: string; email?: string },
+    customerProfile: UserProfile | null,
   ) {
+    if (!customerProfile?.id) {
+      throw new BadRequestException(
+        'Customer profile is required to create a review',
+      );
+    }
+
     const { rating, comment, media, activityId } = createReviewDto;
 
     const normalizedComment = comment.trim();
     const normalizedMedia = media ?? [];
+    const userId = customerProfile.id;
 
     const { canCreate, reason } =
       this.reviewDomainService.validateReviewCreation(
@@ -32,7 +40,7 @@ export class CreateReviewUseCase {
 
     // PRD: 1 review por usuario por actividad
     const existing = await this.reviewRepository.findByUserAndActivity(
-      user.id,
+      userId,
       activityId,
     );
 
@@ -44,10 +52,13 @@ export class CreateReviewUseCase {
       rating,
       comment: normalizedComment,
       media: normalizedMedia,
-      userId: user.id,
-      userName: user.name,
+      user: { connect: { id: userId } },
       activity: { connect: { id: activityId } },
     });
+    console.log(
+      '🚀 ~ CreateReviewUseCase ~ execute ~ savedReview:',
+      savedReview,
+    );
 
     return {
       message: 'Review created successfully',

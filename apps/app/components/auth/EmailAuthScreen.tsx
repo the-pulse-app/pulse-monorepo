@@ -69,14 +69,18 @@ const subtitles: Record<AuthMode, string> = {
 
 interface EmailAuthScreenProps {
   initialMode?: AuthMode;
+  redirectTo?: string;
 }
 
 export default function EmailAuthScreen({
   initialMode = AUTH_MODES.signIn,
+  redirectTo,
 }: EmailAuthScreenProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { signIn, signUp, resetPassword } = useAuth();
+  const safeRedirect =
+    redirectTo && redirectTo.startsWith('/') ? redirectTo : undefined;
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState('');
@@ -150,7 +154,13 @@ export default function EmailAuthScreen({
   const handleSuccessNavigation = () => {
     setPassword('');
     setFeedback(null);
-    router.replace('/home');
+    if (safeRedirect) {
+      router.replace(
+        `/onboarding?redirect=${encodeURIComponent(safeRedirect)}` as any,
+      );
+      return;
+    }
+    router.replace('/home' as any);
   };
 
   const handleSubmit = async () => {
@@ -186,7 +196,11 @@ export default function EmailAuthScreen({
       }
 
       if (mode === AUTH_MODES.signUp) {
-        const { data, error } = await signUp(email.trim(), password.trim());
+        const { data, error } = await signUp(
+          email.trim(),
+          password.trim(),
+          safeRedirect,
+        );
 
         if (error) {
           setFeedback({ tone: 'error', text: error.message });
@@ -203,8 +217,13 @@ export default function EmailAuthScreen({
 
           // Navigate to email verification screen with user email
           setTimeout(() => {
+            const redirectParam = safeRedirect
+              ? `&redirect=${encodeURIComponent(safeRedirect)}`
+              : '';
             router.replace(
-              `/email-verification?email=${encodeURIComponent(email.trim())}&action=signup`,
+              `/email-verification?email=${encodeURIComponent(
+                email.trim(),
+              )}&action=signup${redirectParam}` as any,
             );
           }, 2000);
         } else if (data?.session) {
@@ -223,8 +242,13 @@ export default function EmailAuthScreen({
           });
 
           setTimeout(() => {
+            const redirectParam = safeRedirect
+              ? `&redirect=${encodeURIComponent(safeRedirect)}`
+              : '';
             router.replace(
-              `/email-verification?email=${encodeURIComponent(email.trim())}&action=signup`,
+              `/email-verification?email=${encodeURIComponent(
+                email.trim(),
+              )}&action=signup${redirectParam}` as any,
             );
           }, 2000);
         }

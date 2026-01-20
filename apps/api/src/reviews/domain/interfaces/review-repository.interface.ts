@@ -1,12 +1,23 @@
-import { Prisma, Review } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 
 export type ReviewFilters = {
   activityId?: string;
 };
 
+export type ReviewWithRelations = Prisma.ReviewGetPayload<{
+  include: {
+    user: true;
+  };
+}>;
+
 export abstract class ReviewRepositoryInterface {
-  abstract save(data: Prisma.ReviewCreateInput): Promise<Review>;
-  abstract findById(id: string): Promise<Review | null>;
-  abstract findWithFilters(filters: ReviewFilters): Promise<Review[]>;
-  abstract findByUserAndActivity(userId: string, activityId: string): Promise<Review | null>;
+  abstract save(data: Prisma.ReviewCreateInput): Promise<ReviewWithRelations>;
+  abstract findById(id: string): Promise<ReviewWithRelations | null>;
+  abstract findWithFilters(
+    filters: ReviewFilters,
+  ): Promise<ReviewWithRelations[]>;
+  abstract findByUserAndActivity(
+    userId: string,
+    activityId: string,
+  ): Promise<ReviewWithRelations | null>;
 }

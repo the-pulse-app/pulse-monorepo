@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { colors, spacing, Text, TextInput } from '../design-system';
 import { profileControllerCreate } from '@pulse/api-client/react';
 import type { CreateProfileDto, CreateProfileDtoType } from '@pulse/api-client';
@@ -62,6 +62,11 @@ export default function Onboarding({
   onClose,
 }: OnboardingScreenProps = {}) {
   const router = useRouter();
+  const { redirect } = useLocalSearchParams<{ redirect?: string }>();
+  const redirectTo =
+    typeof redirect === 'string' ? decodeURIComponent(redirect) : undefined;
+  const safeRedirect =
+    redirectTo && redirectTo.startsWith('/') ? redirectTo : undefined;
   const { signOut, session } = useAuth();
   const insets = useSafeAreaInsets();
 
@@ -81,7 +86,7 @@ export default function Onboarding({
     mutationFn: (data: CreateProfileDto) => profileControllerCreate(data),
     onSuccess: () => {
       if (!isEditMode) {
-        router.replace('/(tabs)/home');
+        router.replace((safeRedirect ?? '/(tabs)/home') as any);
       }
     },
     onError: (error) => {

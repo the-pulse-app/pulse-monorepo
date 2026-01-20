@@ -105,6 +105,7 @@ model UserProfile {
   organization     Organization?
   scannedTickets   OrderItem[]   @relation("ScannedTickets") // Tickets scanned by this user
   accounts         Account[]
+  reviews          Review[]
 
   @@index([mpOauthState])
   @@map("user_profiles")
@@ -426,12 +427,12 @@ model Review {
   media      String[] @default([])
 
   userId     String   @map("user_id") @db.Uuid
-  userName   String   @map("user_name")
-
+  
   activityId String   @map("activity_id") @db.Uuid
   createdAt  DateTime @default(now()) @map("created_at")
 
   activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, activityId])
   @@index([activityId])

@@ -3,8 +3,20 @@ import { useLocalSearchParams } from 'expo-router';
 import { EmailAuthScreen } from '../components';
 
 export default function SignIn() {
-  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const { mode, redirect } = useLocalSearchParams<{
+    mode?: string;
+    redirect?: string;
+  }>();
   const initialMode = mode === 'sign-up' ? 'sign-up' : 'sign-in';
+  const redirectTo =
+    typeof redirect === 'string' ? decodeURIComponent(redirect) : undefined;
+  const safeRedirect =
+    redirectTo && redirectTo.startsWith('/') ? redirectTo : undefined;
 
-  return <EmailAuthScreen initialMode={initialMode} />;
+  return (
+    <EmailAuthScreen
+      initialMode={initialMode}
+      redirectTo={safeRedirect}
+    />
+  );
 }
