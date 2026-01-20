@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { View, StyleSheet, Alert } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { supabase } from '../lib/supabase';
@@ -8,9 +8,10 @@ import { useAuth } from '../contexts/AuthContext';
 
 export default function EmailVerification() {
   const router = useRouter();
-  const { email: paramEmail, action } = useLocalSearchParams<{
+  const { email: paramEmail, action, redirect } = useLocalSearchParams<{
     email?: string;
     action?: string;
+    redirect?: string;
   }>();
   const { resendVerification } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -18,15 +19,45 @@ export default function EmailVerification() {
     'checking' | 'verified' | 'error' | 'pending'
   >(action === 'signup' ? 'pending' : 'checking');
   const [userEmail, setUserEmail] = useState<string>(paramEmail || '');
-
-  useEffect(() => {
-    // Only check verification if we're not in pending state (coming from signup)
-    if (verificationStatus !== 'pending') {
-      handleEmailVerification();
+  
+  // Extract redirect from hash fragment if present (Supabase callback URLs)
+  const getRedirectFromHash = useCallback(() => {
+    if (typeof window === 'undefined') return undefined;
+    
+    const hash = window.location.hash.substring(1);
+    if (!hash) return undefined;
+    
+    // Parse hash fragment - redirect might be embedded in type parameter like: type=signup?redirect=...
+    const hashParams = new URLSearchParams(hash);
+    
+    // Check for redirect parameter directly in hash
+    const directRedirect = hashParams.get('redirect');
+    if (directRedirect) {
+      return decodeURIComponent(directRedirect);
     }
-  }, [verificationStatus]);
+    
+    // Check if redirect is embedded in type parameter (e.g., type=signup?redirect=...)
+    const typeParam = hashParams.get('type');
+    if (typeParam && typeParam.includes('?')) {
+      const [, queryString] = typeParam.split('?');
+      const queryParams = new URLSearchParams(queryString);
+      const embeddedRedirect = queryParams.get('redirect');
+      if (embeddedRedirect) {
+        return decodeURIComponent(embeddedRedirect);
+      }
+    }
+    
+    return undefined;
+  }, []);
+  
+  const hashRedirect = getRedirectFromHash();
+  const redirectTo =
+    typeof redirect === 'string' ? decodeURIComponent(redirect) : hashRedirect;
+  const safeRedirect =
+    redirectTo && redirectTo.startsWith('/') ? redirectTo : undefined;
 
-  const handleEmailVerification = async () => {
+
+  const handleEmailVerification = useCallback(async () => {
     try {
       // Check if we have access token from URL (web only)
       if (typeof window !== 'undefined') {
@@ -50,12 +81,16 @@ export default function EmailVerification() {
           }
 
           if (data.user) {
-            setUserEmail(data.user.email || '');
+            const email = data.user.email || '';
+            setUserEmail(email);
             setVerificationStatus('verified');
 
             // Redirect to main app after successful verification
             setTimeout(() => {
-              router.replace('/');
+              const nextRoute = safeRedirect
+                ? `/onboarding?redirect=${encodeURIComponent(safeRedirect)}`
+                : '/';
+              router.replace(nextRoute as any);
             }, 3000);
           }
         } else {
@@ -70,7 +105,10 @@ export default function EmailVerification() {
           setUserEmail(session.user.email || '');
           setVerificationStatus('verified');
           setTimeout(() => {
-            router.replace('/');
+            const nextRoute = safeRedirect
+              ? `/onboarding?redirect=${encodeURIComponent(safeRedirect)}`
+              : '/';
+            router.replace(nextRoute as any);
           }, 3000);
         } else {
           setVerificationStatus('error');
@@ -80,7 +118,14 @@ export default function EmailVerification() {
       console.error('Email verification error:', error);
       setVerificationStatus('error');
     }
-  };
+  }, [safeRedirect, router]);
+
+  useEffect(() => {
+    // Only check verification if we're not in pending state (coming from signup)
+    if (verificationStatus !== 'pending') {
+      handleEmailVerification();
+    }
+  }, [verificationStatus, handleEmailVerification]);
 
   const handleResendVerification = async () => {
     if (!userEmail) {
@@ -93,7 +138,7 @@ export default function EmailVerification() {
 
     setLoading(true);
     try {
-      const { error } = await resendVerification(userEmail);
+      const { error } = await resendVerification(userEmail, safeRedirect);
 
       if (error) {
         Alert.alert('Error', error.message);
@@ -114,7 +159,10 @@ export default function EmailVerification() {
   };
 
   const handleGoToSignIn = () => {
-    router.replace('/sign-in');
+    const redirectParam = safeRedirect
+      ? `?redirect=${encodeURIComponent(safeRedirect)}`
+      : '';
+    router.replace(`/sign-in${redirectParam}` as any);
   };
 
   if (verificationStatus === 'checking') {
@@ -180,7 +228,12 @@ export default function EmailVerification() {
         <View style={styles.form}>
           <Button
             title="Continuar a la app"
-            onPress={() => router.replace('/')}
+            onPress={() => {
+              const nextRoute = safeRedirect
+                ? `/onboarding?redirect=${encodeURIComponent(safeRedirect)}`
+                : '/';
+              router.replace(nextRoute as any);
+            }}
             fullWidth
           />
         </View>

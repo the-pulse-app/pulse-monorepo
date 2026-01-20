@@ -20,9 +20,16 @@ interface AuthContextType {
   hideAuthPrompt: () => void;
   isAuthPromptVisible: boolean;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
-  signUp: (email: string, password: string) => Promise<{ error: any }>;
+  signUp: (
+    email: string,
+    password: string,
+    redirectTo?: string,
+  ) => Promise<{ error: any }>;
   resetPassword: (email: string) => Promise<{ error: any }>;
-  resendVerification: (email: string) => Promise<{ error: any }>;
+  resendVerification: (
+    email: string,
+    redirectTo?: string,
+  ) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   getGreeting: () => string;
 }
@@ -88,14 +95,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error };
   };
 
-  const signUp = async (email: string, password: string) => {
+  const signUp = async (
+    email: string,
+    password: string,
+    redirectTo?: string,
+  ) => {
     const redirectUrls = getAuthRedirectUrls();
+    const safeRedirect =
+      redirectTo && redirectTo.startsWith('/') ? redirectTo : undefined;
+    const emailRedirectTo = safeRedirect
+      ? `${redirectUrls.emailVerification}?redirect=${encodeURIComponent(
+          safeRedirect,
+        )}`
+      : redirectUrls.emailVerification;
 
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        emailRedirectTo: redirectUrls.emailVerification,
+        emailRedirectTo,
       },
     });
 
@@ -112,14 +130,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error };
   };
 
-  const resendVerification = async (email: string) => {
+  const resendVerification = async (email: string, redirectTo?: string) => {
     const redirectUrls = getAuthRedirectUrls();
+    const safeRedirect =
+      redirectTo && redirectTo.startsWith('/') ? redirectTo : undefined;
+    const emailRedirectTo = safeRedirect
+      ? `${redirectUrls.emailVerification}?redirect=${encodeURIComponent(
+          safeRedirect,
+        )}`
+      : redirectUrls.emailVerification;
 
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email,
       options: {
-        emailRedirectTo: redirectUrls.emailVerification,
+        emailRedirectTo,
       },
     });
     return { error };
