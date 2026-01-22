@@ -34,7 +34,17 @@ export class ScanTicketUseCase {
     );
 
     if (!orderItem) {
-      throw new NotFoundException('Order item not found');
+      throw new NotFoundException('Ticket not found');
+    }
+
+    // Validate ticket belongs to requester (OrderItem.userId)
+    // Fallback to order.userId if userId is null (during migration period)
+    // Note: Using 'as any' temporarily until Prisma Client is regenerated
+    const ticketOwnerId = (orderItem as any).userId ?? order.userId;
+    if (ticketOwnerId !== scanData.userId) {
+      throw new BadRequestException(
+        'Ticket does not belong to the requesting user',
+      );
     }
 
     // Check if ticket is already scanned
@@ -53,8 +63,12 @@ export class ScanTicketUseCase {
       throw new BadRequestException(`Ticket already scanned at ${scannedDate}`);
     }
 
-    if (order.userId !== scanData.userId) {
-      throw new BadRequestException('User ID does not match the order');
+    // Validate scanner exists and is different from ticket owner
+    // Note: scannerId validation happens at controller level, but we ensure it's different
+    if (scannerId === ticketOwnerId) {
+      throw new BadRequestException(
+        'Scanner cannot be the same as the ticket owner',
+      );
     }
 
     if (orderItem.activityId && orderItem.activityId !== scanData.activityId) {

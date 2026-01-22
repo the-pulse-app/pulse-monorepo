@@ -140,7 +140,8 @@ export class CreateScheduleUseCase {
       availableOccupancy: slot.maxOccupancy || 20, // Initially available = max
     }));
 
-    const savedSlots = await this.scheduleRepository.createSlots(slotCreateData);
+    const savedSlots =
+      await this.scheduleRepository.createSlots(slotCreateData);
 
     return {
       message: 'Schedule created successfully',

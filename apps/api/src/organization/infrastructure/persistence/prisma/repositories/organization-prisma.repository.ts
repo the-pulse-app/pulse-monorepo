@@ -5,9 +5,7 @@ import { Prisma, Organization } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
-export class OrganizationPrismaRepository
-  implements OrganizationRepositoryInterface
-{
+export class OrganizationPrismaRepository implements OrganizationRepositoryInterface {
   constructor(private readonly prisma: PrismaService) {}
 
   async save(data: Prisma.OrganizationCreateInput): Promise<Organization> {

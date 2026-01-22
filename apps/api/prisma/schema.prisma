@@ -72,7 +72,7 @@ model AuthUser {
   emailConfirmedAt DateTime? @map("email_confirmed_at")
   lastSignInAt     DateTime? @map("last_sign_in_at")
 
-  // Relations
+// Relations
   profiles UserProfile[]
   
   @@map("auth_users_view")
@@ -103,6 +103,7 @@ model UserProfile {
   orders           Order[] // Orders made by the user
   ambassadorOrders Order[]       @relation("AmbassadorOrders") // Orders where user is ambassador
   organization     Organization?
+  ownedTickets     OrderItem[]   @relation("OwnedTickets") // Tickets owned by this user
   scannedTickets   OrderItem[]   @relation("ScannedTickets") // Tickets scanned by this user
   accounts         Account[]
   reviews          Review[]
@@ -186,12 +187,13 @@ model OrderItem {
   orderId        String  @map("order_id") @db.Uuid
   activityId     String  @map("activity_id") @db.Uuid
   sellableId     String  @map("sellable_id") @db.Uuid
-  scheduleSlotId String? @map("schedule_slot_id") @db.Uuid // Optional link to specific schedule slot
+  scheduleSlotId String? @map("schedule_slot_id") @db.Uuid 
+  userId         String? @map("user_id") @db.Uuid 
   quantity       Int
-  unitPrice      Int     @map("unit_price")  // Unit price in cents (e.g., 1050 = $10.50)
-  totalPrice     Int     @map("total_price") // Total price in cents (e.g., 2100 = $21.00)
-  scannedAt      DateTime? @map("scanned_at") // When ticket was scanned
-  scannedBy      String?   @map("scanned_by") @db.Uuid // UserProfile ID of scanner
+  unitPrice      Int     @map("unit_price")  
+  totalPrice     Int     @map("total_price") 
+  scannedAt      DateTime? @map("scanned_at") 
+  scannedBy      String?   @map("scanned_by") @db.Uuid 
   createdAt      DateTime @default(now())
   updatedAt      DateTime @default(now()) @updatedAt
 
@@ -200,8 +202,10 @@ model OrderItem {
   activity     Activity     @relation(fields: [activityId], references: [id], onDelete: Cascade)
   sellable     Sellable     @relation(fields: [sellableId], references: [id], onDelete: Cascade)
   scheduleSlot ScheduleSlot? @relation(fields: [scheduleSlotId], references: [id], onDelete: Cascade)
+  owner        UserProfile? @relation("OwnedTickets", fields: [userId], references: [id], onDelete: Restrict)
   scanner      UserProfile? @relation("ScannedTickets", fields: [scannedBy], references: [id])
 
+  @@index([userId])
   @@map("order_items")
 }
 

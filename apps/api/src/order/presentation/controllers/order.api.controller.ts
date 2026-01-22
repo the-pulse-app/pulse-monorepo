@@ -61,7 +61,7 @@ export class OrderController {
     @Body() webhookData: any,
   ): Promise<WebhookResponseDto> {
     // TODO: remove after go-live (debug payload)
-    // eslint-disable-next-line no-console
+
     console.log('MercadoPago webhook payload:', webhookData);
     this.logger.log('MercadoPago webhook received', {
       type: webhookData.type,
@@ -122,7 +122,7 @@ export class OrderController {
     }
 
     // TODO: remove after go-live (debug payload)
-    // eslint-disable-next-line no-console
+
     console.log('MercadoPago return payload:', {
       status,
       paymentId,

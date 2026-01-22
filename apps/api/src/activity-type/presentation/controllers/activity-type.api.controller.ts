@@ -14,7 +14,9 @@ import {
 @UseGuards(SupabaseAuthGuard)
 @BypassAuth(true)
 export class ActivityTypeController {
-  constructor(private readonly findActivityTypeUseCase: FindActivityTypeUseCase) {}
+  constructor(
+    private readonly findActivityTypeUseCase: FindActivityTypeUseCase,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Get all activity types' })

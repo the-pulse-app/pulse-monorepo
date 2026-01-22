@@ -32,7 +32,7 @@ import { ReviewModule } from './reviews/review.module';
     SellableModule,
     OrderModule,
     ScheduleModule,
-    ConfigModule.forRoot({isGlobal: true,}),
+    ConfigModule.forRoot({ isGlobal: true }),
     ReviewModule,
   ],
   controllers: [AppController],

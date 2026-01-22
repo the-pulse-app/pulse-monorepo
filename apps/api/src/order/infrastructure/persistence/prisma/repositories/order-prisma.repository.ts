@@ -88,10 +88,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
               activityId: order.activityId!,
               sellableId: update.sellableId,
               scheduleSlotId: item.scheduleSlotId || null,
+              userId: order.userId!, // Set initial owner to order buyer
               quantity: update.quantity,
               unitPrice: update.unitPrice,
               totalPrice,
-            },
+            } as any,
             include: {
               scheduleSlot: true,
             },
@@ -392,10 +393,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         orderId: orderItem.orderId!,
         activityId: orderItem.activityId!,
         sellableId: orderItem.sellableId!,
+        userId: (orderItem as any).userId ?? null, // Current ticket owner
         quantity: orderItem.quantity!,
         unitPrice: orderItem.unitPrice!,
         totalPrice: orderItem.totalPrice!,
-      },
+      } as any,
     });
   }
 
