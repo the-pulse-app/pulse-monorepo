@@ -61,7 +61,7 @@ export class OrderController {
     @Body() webhookData: any,
   ): Promise<WebhookResponseDto> {
     // TODO: remove after go-live (debug payload)
-    // eslint-disable-next-line no-console
+
     console.log('MercadoPago webhook payload:', webhookData);
     this.logger.log('MercadoPago webhook received', {
       type: webhookData.type,
@@ -120,27 +120,29 @@ export class OrderController {
     if (!['success', 'failure', 'pending'].includes(status)) {
       throw new BadRequestException('Invalid payment status');
     }
-
-    // TODO: remove after go-live (debug payload)
-    // eslint-disable-next-line no-console
-    console.log('MercadoPago return payload:', {
-      status,
-      paymentId,
-      collectionId,
-      type,
-    });
-
     const resolvedPaymentId = paymentId || collectionId;
 
     if (!resolvedPaymentId) {
       throw new BadRequestException('Invalid payment ID');
     }
 
-    await this.processWebhookPaymentUseCase.execute(
+    const result = await this.processWebhookPaymentUseCase.execute(
       resolvedPaymentId,
       status,
       type ?? 'payment',
     );
+
+    const appUrl = this.configService.getOrThrow<string>('APP_URL');
+
+    if (appUrl && res) {
+      const redirectUrl = new URL(result.orderId ? '/feedback' : '/', appUrl);
+      redirectUrl.searchParams.set('status', status);
+      if (result.orderId) {
+        redirectUrl.searchParams.set('orderId', result.orderId);
+      }
+      res.redirect(302, redirectUrl.toString());
+    }
+
     return {
       status,
       message: `MercadoPago payment ${status}`,

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -84,7 +84,6 @@ export default function Checkout() {
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [shouldLoadFromAPI, setShouldLoadFromAPI] = useState(false);
-  const paymentWindowRef = useRef<Window | null>(null);
   const theme = useTheme();
   const { showError, showSuccess } = useSnackbar();
   const { width: screenWidth } = Dimensions.get('window');
@@ -124,34 +123,21 @@ export default function Checkout() {
       if (response.order.paymentUrl) {
         if (Platform.OS === 'web') {
           try {
-            const existingWindow = paymentWindowRef.current;
-            if (existingWindow && !existingWindow.closed) {
-              existingWindow.location.href = response.order.paymentUrl;
-            } else if (typeof window !== 'undefined') {
-              window.open(response.order.paymentUrl, '_blank');
+            if (typeof window !== 'undefined') {
+              window.location.assign(response.order.paymentUrl);
             }
           } catch (err) {
             console.error('Failed to open payment URL on web:', err);
             showError('No se pudo abrir el enlace de pago');
-          } finally {
-            paymentWindowRef.current = null;
           }
         } else {
           await Linking.openURL(response.order.paymentUrl).catch((err) => {
             console.error('Failed to open payment URL:', err);
             showError('No se pudo abrir el enlace de pago');
           });
-          paymentWindowRef.current = null;
         }
-        // Ensure the webview/browser opens externally on mobile
-        // We don't wait for payment completion here; webhook will update order
-      } else if (
-        paymentWindowRef.current &&
-        Platform.OS === 'web' &&
-        !paymentWindowRef.current.closed
-      ) {
-        paymentWindowRef.current.close();
-        paymentWindowRef.current = null;
+        // Payment flow continues externally; API will redirect back to the app.
+        return;
       }
 
       showSuccess('¡Orden creada exitosamente!');
@@ -165,10 +151,6 @@ export default function Checkout() {
         error.message ||
         'Error del servidor. Por favor intenta de nuevo.';
       console.log(errorMessage);
-      if (paymentWindowRef.current && !paymentWindowRef.current.closed) {
-        paymentWindowRef.current.close();
-      }
-      paymentWindowRef.current = null;
       showError(errorMessage, {
         action: {
           label: 'Reintentar',
@@ -457,15 +439,6 @@ export default function Checkout() {
       total,
       items: orderItems,
     };
-
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      try {
-        paymentWindowRef.current = window.open('', '_blank');
-      } catch (error) {
-        paymentWindowRef.current = null;
-        console.error('Failed to pre-open payment window:', error);
-      }
-    }
 
     createOrderMutation.mutate(orderRequest);
   };
