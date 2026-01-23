@@ -3,9 +3,14 @@ import {
   AppState,
   StyleSheet,
   View,
+  Image,
   KeyboardAvoidingView,
   Platform,
   TouchableOpacity,
+  ScrollView,
+  Animated,
+  Easing,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -56,15 +61,15 @@ const validatePassword = (password: string): PasswordValidation => {
 };
 
 const titles: Record<AuthMode, string> = {
-  'sign-in': 'Bienvenido de nuevo',
-  'sign-up': 'Crea tu cuenta',
+  'sign-in': 'Bienvenido',
+  'sign-up': 'Completa tus datos',
   reset: 'Restablece tu contraseña',
 };
 
 const subtitles: Record<AuthMode, string> = {
-  'sign-in': 'Accede a Pulse con tus credenciales',
-  'sign-up': 'Únete a Pulse en segundos',
-  reset: 'Te enviaremos un enlace para restablecerla',
+  'sign-in': 'Ingresa a Pulse con tu cuenta de Google. Rápido y simple.',
+  'sign-up': 'Completa tus datos para continuar.',
+  reset: 'Te enviaremos un enlace para restablecerla.',
 };
 
 interface EmailAuthScreenProps {
@@ -78,7 +83,8 @@ export default function EmailAuthScreen({
 }: EmailAuthScreenProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { signIn, signUp, resetPassword } = useAuth();
+  const { height: windowHeight } = useWindowDimensions();
+  const { signIn, signUp, resetPassword, signInWithGoogle } = useAuth();
   const safeRedirect =
     redirectTo && redirectTo.startsWith('/') ? redirectTo : undefined;
 
@@ -86,7 +92,16 @@ export default function EmailAuthScreen({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState(false);
   const [feedback, setFeedback] = useState<FeedbackMessage | null>(null);
+  const [showEmailForm, setShowEmailForm] = useState(
+    initialMode === AUTH_MODES.reset,
+  );
+  const revealAnim = React.useRef(
+    new Animated.Value(initialMode === AUTH_MODES.reset ? 1 : 0),
+  ).current;
+  const formAnim = React.useRef(new Animated.Value(1)).current;
+  const [cardHeight, setCardHeight] = useState(0);
   const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(
     null,
   );
@@ -115,6 +130,28 @@ export default function EmailAuthScreen({
       setPasswordValidation(validatePassword(password));
     }
   }, [password, mode]);
+
+  useEffect(() => {
+    Animated.timing(revealAnim, {
+      toValue: showEmailForm ? 1 : 0,
+      duration: 320,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  }, [revealAnim, showEmailForm]);
+
+  useEffect(() => {
+    if (!showEmailForm) {
+      return;
+    }
+    formAnim.setValue(0);
+    Animated.timing(formAnim, {
+      toValue: 1,
+      duration: 200,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [formAnim, mode, showEmailForm]);
 
   const primaryActionLabel = useMemo(() => {
     if (loading) {
@@ -151,6 +188,12 @@ export default function EmailAuthScreen({
     return true;
   }, [email, password, mode, passwordValidation]);
 
+  const availableHeight = Math.max(
+    0,
+    windowHeight - insets.top - insets.bottom,
+  );
+  const targetOffset = Math.max(0, cardHeight - availableHeight);
+
   const handleSuccessNavigation = () => {
     setPassword('');
     setFeedback(null);
@@ -169,8 +212,30 @@ export default function EmailAuthScreen({
     router.replace('/home' as any);
   };
 
+  const handleGoogleSignIn = async () => {
+    if (oauthLoading) {
+      return;
+    }
+
+    setOauthLoading(true);
+    setFeedback(null);
+
+    try {
+      const { error } = await signInWithGoogle(safeRedirect);
+      if (error) {
+        setFeedback({ tone: 'error', text: error.message });
+      }
+    } catch (error: any) {
+      const message =
+        error?.message ?? 'Ocurrió un problema inesperado. Intenta de nuevo.';
+      setFeedback({ tone: 'error', text: message });
+    } finally {
+      setOauthLoading(false);
+    }
+  };
+
   const handleSubmit = async () => {
-    if (!canSubmit || loading) {
+    if (!canSubmit || loading || oauthLoading) {
       return;
     }
 
@@ -215,11 +280,11 @@ export default function EmailAuthScreen({
 
         // Check if email confirmation is required
         if (data?.user && !data.session) {
-          // Email confirmation required - redirect to email verification screen
-          setFeedback({
-            tone: 'success',
-            text: 'Cuenta creada con éxito. Te enviamos un email de verificación.',
-          });
+          // // Email confirmation required - redirect to email verification screen
+          // setFeedback({
+          //   tone: 'success',
+          //   text: 'Cuenta creada con éxito. Te enviamos un email de verificación.',
+          // });
 
           // Navigate to email verification screen with user email
           setTimeout(() => {
@@ -231,7 +296,7 @@ export default function EmailAuthScreen({
                 email.trim(),
               )}&action=signup${redirectParam}` as any,
             );
-          }, 2000);
+          }, 500);
         } else if (data?.session) {
           // User is automatically logged in (no email confirmation required)
           setFeedback({
@@ -256,7 +321,7 @@ export default function EmailAuthScreen({
                 email.trim(),
               )}&action=signup${redirectParam}` as any,
             );
-          }, 2000);
+          }, 500);
         }
       } else {
         const { error } = await signIn(email.trim(), password.trim());
@@ -285,6 +350,9 @@ export default function EmailAuthScreen({
   const toggleMode = (nextMode: AuthMode) => {
     setMode(nextMode);
     setFeedback(null);
+    if (nextMode === AUTH_MODES.reset) {
+      setShowEmailForm(true);
+    }
     if (nextMode !== AUTH_MODES.reset) {
       setPassword('');
     }
@@ -294,175 +362,299 @@ export default function EmailAuthScreen({
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace('/');
+      router.replace('/home' as any);
     }
   };
 
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={[styles.safeArea, { paddingTop: insets.top }]}
+      style={styles.safeArea}
     >
-      <View style={styles.inner}>
-        {/* Back Button */}
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={handleGoBack}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
-        </TouchableOpacity>
-
-        <View style={styles.header}>
-          <Text variant="h1" color="inverse" style={styles.title}>
-            {titles[mode]}
-          </Text>
-          <Text variant="body1" color="muted" style={styles.subtitle}>
-            {subtitles[mode]}
-          </Text>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        scrollEnabled={false}
+      >
+        <View style={styles.heroContainer}>
+          <Image
+            source={require('../../assets/images/auth-hero.png')}
+            style={styles.heroImage}
+          />
+          <View style={styles.heroOverlay} />
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={handleGoBack}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons name="arrow-back" size={22} color={colors.neutral[0]} />
+          </TouchableOpacity>
         </View>
 
-        <View style={styles.card}>
-          <View style={styles.fields}>
-            <Input
-              label="Correo electrónico"
-              value={email}
-              onChangeText={setEmail}
-              placeholder="nombre@ejemplo.com"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              onFocus={() => setFocusedField('email')}
-              onBlur={() =>
-                setFocusedField((current) =>
-                  current === 'email' ? null : current,
-                )
-              }
-              style={[
-                styles.input,
-                focusedField === 'email' && styles.inputFocused,
-              ]}
-              labelColor={colors.neutral[0]}
-              placeholderTextColor={colors.neutral[500]}
-            />
+        <Animated.View
+          style={[
+            styles.card,
+            {
+              transform: [
+                {
+                  translateY: revealAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0, -targetOffset],
+                  }),
+                },
+              ],
+            },
+          ]}
+          onLayout={(event) => setCardHeight(event.nativeEvent.layout.height*2)}
+        >
+          <Animated.View
+            style={{
+              transform: [
+                {
+                  translateY: revealAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0, -18],
+                  }),
+                },
+              ],
+            }}
+          >
+            <Text variant="h1" color="primary" style={styles.title}>
+              {titles[mode]}
+            </Text>
+            <Text variant="body2" color="muted" style={styles.subtitle}>
+              {subtitles[mode]}
+            </Text>
+          </Animated.View>
 
+          <Animated.View
+            style={{
+              transform: [
+                {
+                  translateY: revealAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0, -28],
+                  }),
+                },
+              ],
+            }}
+          >
             {mode !== AUTH_MODES.reset && (
               <>
-                <Input
-                  label="Contraseña"
-                  value={password}
-                  onChangeText={setPassword}
-                  placeholder="••••••••"
-                  secureTextEntry
-                  autoCapitalize="none"
-                  onFocus={() => setFocusedField('password')}
-                  onBlur={() =>
-                    setFocusedField((current) =>
-                      current === 'password' ? null : current,
-                    )
+                <Button
+                  title="Ingresar con Google"
+                  variant="invertedOutline"
+                  onPress={handleGoogleSignIn}
+                  fullWidth
+                  disabled={loading || oauthLoading}
+                  loading={oauthLoading}
+                  style={styles.googleButton}
+                  icon={
+                    <Ionicons
+                      name="logo-google"
+                      size={18}
+                      color={colors.neutral[1000]}
+                      style={styles.googleIcon}
+                    />
                   }
-                  style={[
-                    styles.input,
-                    focusedField === 'password' && styles.inputFocused,
-                  ]}
-                  labelColor={colors.neutral[0]}
-                  placeholderTextColor={colors.neutral[500]}
                 />
-
-                {mode === AUTH_MODES.signUp &&
-                  password &&
-                  passwordValidation.errors.length > 0 && (
-                    <View style={styles.passwordValidation}>
-                      <Text
-                        variant="caption"
-                        color="muted"
-                        style={styles.validationTitle}
-                      >
-                        La contraseña debe tener:
-                      </Text>
-                      {passwordValidation.errors.map((error, index) => (
-                        <Text
-                          key={index}
-                          variant="caption"
-                          color="error"
-                          style={styles.validationError}
-                        >
-                          • {error}
-                        </Text>
-                      ))}
-                    </View>
-                  )}
+                <View style={styles.dividerRow}>
+                  <View style={styles.divider} />
+                  <Text
+                    variant="caption"
+                    color="muted"
+                    style={styles.dividerText}
+                  >
+                    o continúa con tu mail.
+                  </Text>
+                  <View style={styles.divider} />
+                </View>
+                {!showEmailForm && <Button
+                  title="Continuar con email"
+                  variant="inverted"
+                  onPress={() => setShowEmailForm(true)}
+                  fullWidth
+                  disabled={loading || oauthLoading}
+                  size="small"
+                />}
               </>
             )}
-          </View>
+          </Animated.View>
 
-          {feedback && (
-            <View
-              style={[
-                styles.feedback,
-                feedback.tone === 'error' && styles.error,
-              ]}
+          <Animated.View
+            style={[
+              styles.revealContainer,
+              {
+                opacity: revealAnim,
+                transform: [
+                  {
+                    translateY: revealAnim.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [12, 0],
+                    }),
+                  },
+                ],
+              },
+            ]}
+            pointerEvents={showEmailForm ? 'auto' : 'none'}
+          >
+            <Animated.View
+              key={mode}
+              style={{
+                opacity: formAnim,
+                transform: [
+                  {
+                    translateY: formAnim.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [8, 0],
+                    }),
+                  },
+                ],
+              }}
             >
-              <Text
-                variant="body2"
-                color={feedback.tone === 'error' ? 'inverse' : 'success'}
-              >
-                {feedback.text}
-              </Text>
-            </View>
-          )}
-
-          <Button
-            title={primaryActionLabel}
-            disabled={!canSubmit || loading}
-            onPress={handleSubmit}
-            fullWidth
-            style={styles.primaryButton}
-          />
-
-          {mode !== AUTH_MODES.reset && (
-            <View style={styles.switchRow}>
-              <Text variant="body2" color="muted">
-                {mode === AUTH_MODES.signUp
-                  ? '¿Ya tienes una cuenta?'
-                  : '¿No tienes cuenta?'}
-              </Text>
-              <Button
-                title={mode === AUTH_MODES.signUp ? 'Ingresar' : 'Crear cuenta'}
-                variant="ghost"
-                onPress={() =>
-                  toggleMode(
-                    mode === AUTH_MODES.signUp
-                      ? AUTH_MODES.signIn
-                      : AUTH_MODES.signUp,
+            <View style={styles.fields}>
+              <Input
+                label="Correo electrónico"
+                value={email}
+                onChangeText={setEmail}
+                placeholder="nombre@ejemplo.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                onFocus={() => setFocusedField('email')}
+                onBlur={() =>
+                  setFocusedField((current) =>
+                    current === 'email' ? null : current,
                   )
                 }
-                disabled={loading}
+                style={[
+                  styles.input,
+                  focusedField === 'email' && styles.inputFocused,
+                ]}
+                labelColor={colors.neutral[900]}
+                placeholderTextColor={colors.neutral[500]}
               />
+
+              {mode !== AUTH_MODES.reset && (
+                <>
+                  <Input
+                    label="Contraseña"
+                    value={password}
+                    onChangeText={setPassword}
+                    placeholder="••••••••"
+                    secureTextEntry
+                    autoCapitalize="none"
+                    onFocus={() => setFocusedField('password')}
+                    onBlur={() =>
+                      setFocusedField((current) =>
+                        current === 'password' ? null : current,
+                      )
+                    }
+                    style={[
+                      styles.input,
+                      focusedField === 'password' && styles.inputFocused,
+                    ]}
+                    labelColor={colors.neutral[900]}
+                    placeholderTextColor={colors.neutral[500]}
+                  />
+
+                  {mode === AUTH_MODES.signUp && (
+                      <View style={styles.passwordValidation}>
+                        <Text
+                          variant="caption"
+                          color="muted"
+                          style={styles.validationTitle}
+                        >
+                          La contraseña debe tener:
+                        </Text>
+                        {passwordValidation.errors.map((error, index) => (
+                          <Text
+                            key={index}
+                            variant="caption"
+                            color="error"
+                            style={styles.validationError}
+                          >
+                            • {error}
+                          </Text>
+                        ))}
+                      </View>
+                    )}
+                </>
+              )}
             </View>
-          )}
 
-          {mode !== AUTH_MODES.reset && (
+            {feedback && (
+              <View
+                style={[
+                  styles.feedback,
+                  feedback.tone === 'error' && styles.error,
+                ]}
+              >
+                <Text
+                  variant="body2"
+                  color={feedback.tone === 'error' ? 'inverse' : 'success'}
+                >
+                  {feedback.text}
+                </Text>
+              </View>
+            )}
+
             <Button
-              title="¿Olvidaste tu contraseña?"
-              variant="ghost"
-              onPress={() => toggleMode(AUTH_MODES.reset)}
-              disabled={loading}
+              title={primaryActionLabel}
+              disabled={!canSubmit || loading || oauthLoading}
+              onPress={handleSubmit}
               fullWidth
+              style={styles.primaryButton}
             />
-          )}
 
-          {mode === AUTH_MODES.reset && (
-            <Button
-              title="Volver a iniciar sesión"
-              variant="ghost"
-              onPress={() => toggleMode(AUTH_MODES.signIn)}
-              disabled={loading}
-              style={styles.inlineButton}
-            />
-          )}
-        </View>
-      </View>
+            {mode === AUTH_MODES.signIn && (
+              <View>
+                <Button
+                  title="¿Olvidaste tu contraseña?"
+                  variant="inverted"
+                  size="small"
+                  onPress={() => toggleMode(AUTH_MODES.reset)}
+                  disabled={loading || oauthLoading}
+                  fullWidth
+                />
+                <Button
+                  title="Crear cuenta"
+                  variant="inverted"
+                  size="small"
+                  onPress={() => toggleMode(AUTH_MODES.signUp)}
+                  disabled={loading || oauthLoading}
+                  fullWidth
+                />
+              </View>
+            )}
+
+            {mode === AUTH_MODES.signUp && (
+              <Button
+                title="Volver a iniciar sesión"
+                variant="inverted"
+                size="small"
+                onPress={() => toggleMode(AUTH_MODES.signIn)}
+                disabled={loading || oauthLoading}
+                style={styles.inlineButton}
+                fullWidth
+              />
+            )}
+
+            {mode === AUTH_MODES.reset && (
+              <Button
+                title="Volver a iniciar sesión"
+                variant="inverted"
+                onPress={() => toggleMode(AUTH_MODES.signIn)}
+                disabled={loading || oauthLoading}
+                style={styles.inlineButton}
+                fullWidth
+              />
+            )}
+            </Animated.View>
+          </Animated.View>
+        </Animated.View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -470,12 +662,24 @@ export default function EmailAuthScreen({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.neutral[1000],
   },
-  inner: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: spacing[6],
+  scrollContent: {
+    // paddingBottom: spacing[8],
+    height: '100%',
+    backgroundColor: colors.neutral[0],
+    paddingBottom: Platform.OS === 'web' ? spacing[32] : spacing[4],
+  },
+  heroContainer: {
+    height: '65%',
+  },
+  heroImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  heroOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0, 0, 0, 0.25)',
   },
   backButton: {
     position: 'absolute',
@@ -484,60 +688,77 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.neutral[900],
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 1,
   },
-  header: {
-    marginBottom: spacing[6],
-    gap: spacing[2],
-  },
   title: {
-    textAlign: 'center',
+    textAlign: 'left',
+    marginBottom: spacing[1],
   },
   subtitle: {
-    textAlign: 'center',
+    textAlign: 'left',
+    marginBottom: spacing[4],
   },
   card: {
-    gap: spacing[5],
+    backgroundColor: colors.neutral[0],
+    borderTopLeftRadius: borderRadius.xl,
+    borderTopRightRadius: borderRadius.xl,
+    paddingHorizontal: spacing[6],
+    paddingTop: spacing[8],
+  },
+  revealContainer: {
+    overflow: 'hidden',
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[3],
+  },
+  divider: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.neutral[300],
+  },
+  dividerText: {
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+  },
+  googleIcon: {
+    marginLeft: spacing[2],
   },
   fields: {
-    gap: spacing[4],
+    marginBottom: spacing[4],
   },
   input: {
-    backgroundColor: colors.neutral[1000],
-    borderColor: colors.neutral[1000],
+    backgroundColor: colors.neutral[0],
+    borderColor: colors.neutral[300],
     borderWidth: 1,
-    color: colors.neutral[0],
+    color: colors.neutral[900],
   },
   inputFocused: {
     borderColor: colors.primary[500],
   },
   feedback: {
-    backgroundColor: colors.success[900],
+    backgroundColor: colors.success[100],
     borderRadius: borderRadius.lg,
     paddingVertical: spacing[3],
     paddingHorizontal: spacing[4],
   },
   error: {
-    backgroundColor: colors.error[900],
+    backgroundColor: colors.error[100],
   },
   primaryButton: {
-    marginTop: spacing[1],
-  },
-  switchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing[2],
+    marginTop: spacing[2],
+    marginBottom: spacing[2],
   },
   inlineButton: {
-    alignSelf: 'center',
+    marginTop: spacing[2],
   },
   passwordValidation: {
-    marginTop: spacing[2],
     paddingLeft: spacing[1],
+    minHeight: "10%",
   },
   validationTitle: {
     marginBottom: spacing[1],
@@ -545,5 +766,8 @@ const styles = StyleSheet.create({
   validationError: {
     marginLeft: spacing[1],
     lineHeight: 16,
+  },
+  googleButton: {
+    marginBottom: spacing[4],
   },
 });

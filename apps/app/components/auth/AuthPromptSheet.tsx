@@ -6,6 +6,7 @@ import {
   Animated,
   Dimensions,
   Modal,
+  PanResponder,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -69,6 +70,58 @@ export default function AuthPromptSheet({
     }
   }, [visible, slideAnim, backdropOpacity, screenHeight]);
 
+  const panResponder = React.useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_evt, gestureState) =>
+          Math.abs(gestureState.dy) > 6,
+        onPanResponderMove: (_evt, gestureState) => {
+          if (gestureState.dy > 0) {
+            slideAnim.setValue(gestureState.dy);
+            backdropOpacity.setValue(
+              Math.max(0, 1 - gestureState.dy / (screenHeight * 0.6)),
+            );
+          }
+        },
+        onPanResponderRelease: (_evt, gestureState) => {
+          const shouldClose =
+            gestureState.dy > screenHeight * 0.18 || gestureState.vy > 0.9;
+
+          if (shouldClose) {
+            Animated.parallel([
+              Animated.timing(slideAnim, {
+                toValue: screenHeight,
+                duration: 200,
+                useNativeDriver: true,
+              }),
+              Animated.timing(backdropOpacity, {
+                toValue: 0,
+                duration: 200,
+                useNativeDriver: true,
+              }),
+            ]).start(() => {
+              onClose();
+            });
+          } else {
+            Animated.parallel([
+              Animated.spring(slideAnim, {
+                toValue: 0,
+                useNativeDriver: true,
+                tension: 4,
+                friction: 8,
+              }),
+              Animated.timing(backdropOpacity, {
+                toValue: 1,
+                duration: 150,
+                useNativeDriver: true,
+              }),
+            ]).start();
+          }
+        },
+      }),
+    [backdropOpacity, onClose, screenHeight, slideAnim],
+  );
+
   const handleSignIn = () => {
     onClose();
     router.push('/sign-in');
@@ -118,16 +171,17 @@ export default function AuthPromptSheet({
               transform: [{ translateY: slideAnim }],
             },
           ]}
+          {...panResponder.panHandlers}
         >
           {/* Handle */}
           <View style={styles.handle} />
 
           {/* Content */}
           <View style={styles.content}>
-            <Text variant="h2" color="inverse" style={styles.title}>
+            <Text variant="h1" color="primary" style={styles.title}>
               ¡Únete a Pulse!
             </Text>
-            <Text variant="body1" color="muted" style={styles.subtitle}>
+            <Text variant="body2" color="muted" style={styles.subtitle}>
               Inicia sesión o crea una cuenta para acceder a todas las funciones
             </Text>
 
@@ -142,17 +196,17 @@ export default function AuthPromptSheet({
               <Button
                 title="Crear Cuenta"
                 onPress={handleSignUp}
-                variant="secondary"
+                variant="invertedOutline"
                 size="large"
                 style={styles.button}
               />
             </View>
 
-            <TouchableOpacity onPress={onClose} style={styles.cancelButton}>
+            {/* <TouchableOpacity onPress={onClose} style={styles.cancelButton}>
               <Text variant="body1" color="muted">
                 Cancelar
               </Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
         </Animated.View>
       </View>
@@ -177,7 +231,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   sheet: {
-    backgroundColor: colors.neutral[1000],
+    backgroundColor: colors.neutral[0],
     borderTopLeftRadius: borderRadius.xl,
     borderTopRightRadius: borderRadius.xl,
     paddingHorizontal: spacing[6],
@@ -187,22 +241,22 @@ const styles = StyleSheet.create({
   handle: {
     width: 40,
     height: 4,
-    backgroundColor: colors.neutral[600],
+    backgroundColor: colors.neutral[300],
     borderRadius: borderRadius.full,
     alignSelf: 'center',
     marginBottom: spacing[6],
   },
   content: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   title: {
-    textAlign: 'center',
+    textAlign: 'left',
     marginBottom: spacing[2],
   },
   subtitle: {
-    textAlign: 'center',
+    textAlign: 'left',
     marginBottom: spacing[8],
-    paddingHorizontal: spacing[4],
+    paddingHorizontal: 0,
   },
   buttonContainer: {
     width: '100%',

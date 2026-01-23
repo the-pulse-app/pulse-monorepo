@@ -136,11 +136,23 @@ export class OrderController {
       throw new BadRequestException('Invalid payment ID');
     }
 
-    await this.processWebhookPaymentUseCase.execute(
+    const result = await this.processWebhookPaymentUseCase.execute(
       resolvedPaymentId,
       status,
       type ?? 'payment',
     );
+
+    const appUrl = this.configService.getOrThrow<string>('APP_URL');
+
+    if (appUrl && res) {
+      const redirectUrl = new URL(result.orderId ? '/feedback' : '/', appUrl);
+      redirectUrl.searchParams.set('status', status);
+      if (result.orderId) {
+        redirectUrl.searchParams.set('orderId', result.orderId);
+      }
+      res.redirect(302, redirectUrl.toString());
+    }
+
     return {
       status,
       message: `MercadoPago payment ${status}`,
