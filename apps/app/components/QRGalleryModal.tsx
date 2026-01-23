@@ -132,7 +132,9 @@ export function QRGalleryModal({
                     <QRCodeDisplay
                       data={ticket.qrData}
                       size={Math.min(SCREEN_WIDTH * 0.8, 320)}
-                      showLabel={false}
+                      logo={require('../assets/icon.png')}
+                      showLabel={true}
+                      label={ticket.sellableName}
                     />
                   </View>
                 </View>
