@@ -4,13 +4,15 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
+  Image,
+  ScrollView,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { supabase } from '../lib/supabase';
 import Button from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
-import { colors, spacing, Text } from '../design-system';
+import { colors, spacing, Text, borderRadius } from '../design-system';
 import { useSnackbar } from '../design-system/components/SnackbarProvider';
 
 export default function PasswordRecovery() {
@@ -148,12 +150,24 @@ export default function PasswordRecovery() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.safeArea}
       >
-        <View style={styles.inner}>
-          <View style={styles.header}>
-            <Text variant="h1" color="inverse" style={styles.title}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          scrollEnabled={false}
+        >
+          <View style={styles.heroContainer}>
+            <Image
+              source={require('../assets/images/auth-hero.png')}
+              style={styles.heroImage}
+            />
+            <View style={styles.heroOverlay} />
+          </View>
+
+          <View style={styles.card}>
+            <Text variant="h1" color="primary" style={styles.title}>
               Enlace Inválido
             </Text>
-            <Text variant="body1" color="muted" style={styles.subtitle}>
+            <Text variant="body2" color="muted" style={styles.subtitle}>
               Este enlace de restablecimiento es inválido o ha expirado. Por
               favor, solicita uno nuevo.
             </Text>
@@ -168,7 +182,7 @@ export default function PasswordRecovery() {
               </View>
             )}
           </View>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     );
   }
@@ -178,17 +192,27 @@ export default function PasswordRecovery() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={styles.safeArea}
     >
-      <View style={styles.inner}>
-        <View style={styles.header}>
-          <Text variant="h1" color="inverse" style={styles.title}>
-            Restablece tu contraseña
-          </Text>
-          <Text variant="body1" color="muted" style={styles.subtitle}>
-            Ingresa tu nueva contraseña
-          </Text>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        scrollEnabled={false}
+      >
+        <View style={styles.heroContainer}>
+          <Image
+            source={require('../assets/images/auth-hero.png')}
+            style={styles.heroImage}
+          />
+          <View style={styles.heroOverlay} />
         </View>
 
         <View style={styles.card}>
+          <Text variant="h1" color="primary" style={styles.title}>
+            Restablece tu contraseña
+          </Text>
+          <Text variant="body2" color="muted" style={styles.subtitle}>
+            Ingresa tu nueva contraseña
+          </Text>
+
           <View style={styles.fields}>
             <Input
               label="Nueva contraseña"
@@ -198,7 +222,7 @@ export default function PasswordRecovery() {
               secureTextEntry
               autoCapitalize="none"
               style={styles.input}
-              labelColor={colors.neutral[0]}
+              labelColor={colors.neutral[900]}
               placeholderTextColor={colors.neutral[500]}
             />
 
@@ -210,7 +234,7 @@ export default function PasswordRecovery() {
               secureTextEntry
               autoCapitalize="none"
               style={styles.input}
-              labelColor={colors.neutral[0]}
+              labelColor={colors.neutral[900]}
               placeholderTextColor={colors.neutral[500]}
             />
           </View>
@@ -222,10 +246,11 @@ export default function PasswordRecovery() {
             disabled={loading || !password || !confirmPassword}
             onPress={handlePasswordReset}
             fullWidth
+            variant="inverted"
             style={styles.primaryButton}
           />
         </View>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -233,34 +258,46 @@ export default function PasswordRecovery() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.neutral[1000],
+    backgroundColor: colors.neutral[0],
   },
-  inner: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: spacing[6],
+  scrollContent: {
+    height: '100%',
   },
-  header: {
-    marginBottom: spacing[6],
-    gap: spacing[2],
+  heroContainer: {
+    height: '65%',
+  },
+  heroImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  heroOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0, 0, 0, 0.25)',
   },
   title: {
-    textAlign: 'center',
+    textAlign: 'left',
+    marginBottom: spacing[1],
   },
   subtitle: {
-    textAlign: 'center',
+    textAlign: 'left',
+    marginBottom: spacing[4],
   },
   card: {
-    gap: spacing[5],
+    backgroundColor: colors.neutral[0],
+    borderTopLeftRadius: borderRadius.xl,
+    borderTopRightRadius: borderRadius.xl,
+    paddingHorizontal: spacing[6],
+    paddingTop: spacing[16],
   },
   fields: {
     gap: spacing[4],
   },
   input: {
-    backgroundColor: colors.neutral[1000],
-    borderColor: colors.neutral[1000],
+    backgroundColor: colors.neutral[0],
+    borderColor: colors.neutral[300],
     borderWidth: 1,
-    color: colors.neutral[0],
+    color: colors.neutral[900],
   },
   primaryButton: {
     marginTop: spacing[1],
@@ -268,10 +305,10 @@ const styles = StyleSheet.create({
   debugContainer: {
     marginTop: spacing[4],
     padding: spacing[3],
-    backgroundColor: colors.neutral[900],
-    borderRadius: 8,
+    backgroundColor: colors.neutral[100],
+    borderRadius: borderRadius.md,
     borderWidth: 1,
-    borderColor: colors.neutral[800],
+    borderColor: colors.neutral[200],
   },
   debugTitle: {
     marginBottom: spacing[2],

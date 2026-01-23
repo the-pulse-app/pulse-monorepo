@@ -93,7 +93,7 @@ export function AuthForm() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* <Button
+        <Button
           variant="outline"
           className="w-full h-11"
           onClick={handleGoogleSignIn}
@@ -133,7 +133,7 @@ export function AuthForm() {
               Or continue with email
             </span>
           </div>
-        </div> */}
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">

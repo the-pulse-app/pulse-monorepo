@@ -7,7 +7,14 @@ import {
 } from 'react-native';
 import { useTheme, Text } from '../../design-system';
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'transparent';
+type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'outline'
+  | 'ghost'
+  | 'transparent'
+  | 'inverted'
+  | 'invertedOutline';
 type ButtonSize = 'small' | 'medium' | 'large';
 
 interface ButtonProps {
@@ -64,7 +71,13 @@ export default function Button({
     >
       <Text
         variant={'button1'}
-        color={variant === 'primary' ? 'primary' : 'inverse'}
+        color={
+          variant === 'primary'
+            ? 'primary'
+            : variant.startsWith('inverted')
+              ? 'primary'
+              : 'inverse'
+        }
         style={textStyle}
       >
         {loading ? 'Cargando...' : title}

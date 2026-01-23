@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import {
@@ -30,6 +32,7 @@ interface AuthContextType {
     email: string,
     redirectTo?: string,
   ) => Promise<{ error: any }>;
+  signInWithGoogle: (redirectTo?: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   getGreeting: () => string;
 }
@@ -150,6 +153,58 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error };
   };
 
+  const signInWithGoogle = async (redirectTo?: string) => {
+    const redirectUrls = getAuthRedirectUrls();
+    const safeRedirect =
+      redirectTo && redirectTo.startsWith('/') ? redirectTo : undefined;
+    const oauthRedirect = safeRedirect
+      ? `${redirectUrls.oauthCallback}?redirect=${encodeURIComponent(
+          safeRedirect,
+        )}`
+      : redirectUrls.oauthCallback;
+
+    if (Platform.OS === 'web') {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: oauthRedirect,
+        },
+      });
+      return { error };
+    }
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: oauthRedirect,
+        skipBrowserRedirect: true,
+      },
+    });
+
+    if (error) {
+      return { error };
+    }
+
+    if (!data?.url) {
+      return { error: new Error('No se pudo iniciar sesión con Google.') };
+    }
+
+    const result = await WebBrowser.openAuthSessionAsync(
+      data.url,
+      oauthRedirect,
+    );
+
+    if (result.type === 'success') {
+      return { error: null };
+    }
+
+    if (result.type === 'cancel') {
+      return { error: new Error('Inicio de sesión con Google cancelado.') };
+    }
+
+    return { error: new Error('No se pudo iniciar sesión con Google.') };
+  };
+
   const signOut = async () => {
     try {
       // Clear React Query cache
@@ -199,6 +254,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     signUp,
     resetPassword,
     resendVerification,
+    signInWithGoogle,
     signOut,
     getGreeting,
   };

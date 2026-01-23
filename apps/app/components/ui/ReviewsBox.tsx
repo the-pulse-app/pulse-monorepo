@@ -82,17 +82,6 @@ export function ReviewsBox({
         );
     }
 
-    /**
-     * Sin reviews
-     */
-    if (sortedReviews.length === 0) {
-        return (
-            <View style={{ padding: 16 }}>
-                <Text>No hay reviews para esta actividad</Text>
-            </View>
-        );
-    }
-
     return (
         <View
             style={{

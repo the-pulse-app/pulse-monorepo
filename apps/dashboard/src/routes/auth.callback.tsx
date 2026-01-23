@@ -15,6 +15,7 @@ function AuthCallback() {
         const urlParams = new URLSearchParams(window.location.search);
         const error = urlParams.get('error');
         const errorDescription = urlParams.get('error_description');
+        const authCode = urlParams.get('code');
 
         if (error) {
           navigate({
@@ -22,6 +23,25 @@ function AuthCallback() {
             search: { error: errorDescription || error },
           });
           return;
+        }
+
+        if (authCode) {
+          const { data, error: exchangeError } =
+            await supabase.auth.exchangeCodeForSession(authCode);
+
+          if (exchangeError) {
+            console.error('OAuth exchange error:', exchangeError);
+            navigate({
+              to: '/landing',
+              search: { error: exchangeError.message },
+            });
+            return;
+          }
+
+          if (data.session) {
+            navigate({ to: '/landing' });
+            return;
+          }
         }
 
         // Check if there are auth tokens in the URL (magic link callback)
