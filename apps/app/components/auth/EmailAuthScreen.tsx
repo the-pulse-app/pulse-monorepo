@@ -280,11 +280,11 @@ export default function EmailAuthScreen({
 
         // Check if email confirmation is required
         if (data?.user && !data.session) {
-          // Email confirmation required - redirect to email verification screen
-          setFeedback({
-            tone: 'success',
-            text: 'Cuenta creada con éxito. Te enviamos un email de verificación.',
-          });
+          // // Email confirmation required - redirect to email verification screen
+          // setFeedback({
+          //   tone: 'success',
+          //   text: 'Cuenta creada con éxito. Te enviamos un email de verificación.',
+          // });
 
           // Navigate to email verification screen with user email
           setTimeout(() => {
@@ -296,7 +296,7 @@ export default function EmailAuthScreen({
                 email.trim(),
               )}&action=signup${redirectParam}` as any,
             );
-          }, 2000);
+          }, 500);
         } else if (data?.session) {
           // User is automatically logged in (no email confirmation required)
           setFeedback({
@@ -321,7 +321,7 @@ export default function EmailAuthScreen({
                 email.trim(),
               )}&action=signup${redirectParam}` as any,
             );
-          }, 2000);
+          }, 500);
         }
       } else {
         const { error } = await signIn(email.trim(), password.trim());
