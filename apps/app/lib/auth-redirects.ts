@@ -5,6 +5,7 @@ import { configuration } from './configuration';
 export interface AuthRedirectConfig {
   passwordRecovery: string;
   emailVerification: string;
+  oauthCallback: string;
 }
 
 const getWebUrl = () => configuration().webUrl;
@@ -17,6 +18,7 @@ export function getAuthRedirectUrls(): AuthRedirectConfig {
     return {
       passwordRecovery: `${devUrl}/password-recovery`,
       emailVerification: `${devUrl}/email-verification`,
+      oauthCallback: `${devUrl}/auth-callback`,
     };
   }
 
@@ -25,6 +27,7 @@ export function getAuthRedirectUrls(): AuthRedirectConfig {
     return {
       passwordRecovery: `${webUrl}/password-recovery`,
       emailVerification: `${webUrl}/email-verification`,
+      oauthCallback: `${webUrl}/auth-callback`,
     };
   }
 
@@ -32,6 +35,7 @@ export function getAuthRedirectUrls(): AuthRedirectConfig {
   return {
     passwordRecovery: `${scheme}://password-recovery`,
     emailVerification: `${scheme}://email-verification`,
+    oauthCallback: `${scheme}://auth-callback`,
   };
 }
 
