@@ -32,7 +32,7 @@ function ReviewCard({ review }: { review: ReviewResponseDto }) {
     .map((part) => part[0]?.toUpperCase())
     .join('');
 
-  return (
+    return (
     <div className="w-full rounded-lg border bg-card p-4 text-card-foreground shadow-sm">
       <div className="flex items-start gap-3">
         <Avatar className="h-10 w-10">

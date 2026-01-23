@@ -122,7 +122,7 @@ export function ReviewsBox({
                             setShowAllReviews((prev) => !prev);
                         }}
                     >
-                        <Text style={{ fontSize: 14 }}>
+                        <Text style={{ fontSize: 14 , color: colors.neutral[400]}}>
                             {showAllReviews ? 'Ver menos' : 'Ver todas'}
                         </Text>
                     </TouchableOpacity>

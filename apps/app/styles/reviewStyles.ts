@@ -6,7 +6,6 @@ export const reviewStyles = {
     borderRadius: borderRadius.lg,
     padding: spacing[4],
     marginBottom: spacing[4],
-    backgroundColor: colors.neutral[900], // fondo oscuro
   },
 
   header: {
