@@ -4,7 +4,7 @@ import {
   ActivityAdminListResponseDto,
   ActivityAdminSummaryDto,
 } from '@/activity/presentation/dtos/activity-admin-response.dto';
-import { ActivityWithAggregations } from '@/activity/application/use-cases/find-activity-admin.use-case';
+import { ActivityWithAggregations } from '@/activity/domain/interfaces/activity.repository-interface';
 
 export class ActivityAdminSerializer {
   static toAdminResponseDto(
