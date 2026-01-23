@@ -352,7 +352,9 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     return enrichedActivity;
   }
 
-  async findActivityOrders(activityId: string): Promise<ActivityOrderWithDetails[]> {
+  async findActivityOrders(
+    activityId: string,
+  ): Promise<ActivityOrderWithDetails[]> {
     return this.prisma.order.findMany({
       where: {
         activityId,
@@ -385,6 +387,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     });
   }
 
+  // TODO: REFACTOR INTO SMALLER AND DIVIDED FUNCTIONS
   async findActivityParticipants(activityId: string) {
     const aggregates = await this.prisma.order.groupBy({
       by: ['userId'],
@@ -433,14 +436,16 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       },
     });
 
-    const profileMap = new Map(profiles.map((profile) => [profile.id, profile]));
+    const profileMap = new Map(
+      profiles.map((profile) => [profile.id, profile]),
+    );
     const emailMap = new Map(authUsers.map((user) => [user.id, user.email]));
 
     return aggregates
       .map((agg) => {
         const profile = profileMap.get(agg.userId);
         const email = profile?.userId
-          ? emailMap.get(profile.userId) ?? null
+          ? (emailMap.get(profile.userId) ?? null)
           : null;
 
         return {
@@ -456,6 +461,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       .sort((a, b) => b.totalSpent - a.totalSpent);
   }
 
+  // TODO: REFACTOR INTO SMALLER AND DIVIDED FUNCTIONS
   private async enrichWithAggregations(
     activities: ActivityWithRelations[],
   ): Promise<ActivityWithAggregations[]> {
@@ -463,57 +469,58 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
 
     const activityIds = activities.map((a) => a.id);
 
-    const aggregations = await this.prisma.order.groupBy({
-      by: ['activityId'],
-      where: {
-        activityId: {
-          in: activityIds,
-        },
-      },
-      _count: {
-        id: true,
-        userId: true,
-      },
-      _sum: {
-        total: true,
-      },
-    });
-
-    const approvedAggregations = await this.prisma.order.groupBy({
-      by: ['activityId'],
-      where: {
-        activityId: {
-          in: activityIds,
-        },
-        status: 'approved',
-      },
-      _count: {
-        id: true,
-        userId: true,
-      },
-      _sum: {
-        total: true,
-      },
-    });
-
-    const participantCounts = await Promise.all(
-      activityIds.map(async (activityId) => {
-        const uniqueUsers = await this.prisma.order.findMany({
+    const [aggregations, approvedAggregations, participantCounts] =
+      await Promise.all([
+        this.prisma.order.groupBy({
+          by: ['activityId'],
           where: {
-            activityId,
-            status: 'approved',
+            activityId: {
+              in: activityIds,
+            },
           },
-          select: {
+          _count: {
+            id: true,
             userId: true,
           },
-          distinct: ['userId'],
-        });
-        return {
-          activityId,
-          participantCount: uniqueUsers.length,
-        };
-      }),
-    );
+          _sum: {
+            total: true,
+          },
+        }),
+        this.prisma.order.groupBy({
+          by: ['activityId'],
+          where: {
+            activityId: {
+              in: activityIds,
+            },
+            status: 'approved',
+          },
+          _count: {
+            id: true,
+            userId: true,
+          },
+          _sum: {
+            total: true,
+          },
+        }),
+        Promise.all(
+          activityIds.map(async (activityId) => {
+            const uniqueUsers = await this.prisma.order.findMany({
+              where: {
+                activityId,
+                status: 'approved',
+              },
+              select: {
+                userId: true,
+              },
+              distinct: ['userId'],
+            });
+            return {
+              activityId,
+              participantCount: uniqueUsers.length,
+            };
+          }),
+        ),
+      ]);
 
     const aggregationMap = new Map(
       aggregations.map((agg) => [agg.activityId, agg]),
