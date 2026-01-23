@@ -7,6 +7,8 @@ const isAuthRoute = (url: string): boolean => {
   return url.startsWith('/auth');
 };
 
+let hasHandledUnauthorized = false;
+
 // Orval will call this with the prepared Axios config.
 export const client = async <T>(config: AxiosRequestConfig): Promise<T> => {
   const apiConfig = getConfig();
@@ -45,6 +47,26 @@ export const client = async <T>(config: AxiosRequestConfig): Promise<T> => {
     });
   }
 
-  const res: AxiosResponse<T> = await httpInstance.request<T>(config);
-  return res.data;
+  try {
+    const res: AxiosResponse<T> = await httpInstance.request<T>(config);
+    return res.data;
+  } catch (error: any) {
+    const status = error?.response?.status;
+    const message =
+      error?.response?.data?.message ||
+      error?.response?.data?.error ||
+      error?.message;
+
+    if (
+      status === 401 &&
+      !hasHandledUnauthorized &&
+      typeof message === 'string' &&
+      message.toLowerCase().includes('authentication failed')
+    ) {
+      hasHandledUnauthorized = true;
+      apiConfig.onUnauthorized?.(error);
+    }
+
+    return Promise.reject(error);
+  }
 };
