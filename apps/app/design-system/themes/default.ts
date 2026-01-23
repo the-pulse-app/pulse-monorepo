@@ -111,7 +111,7 @@ const theme = {
                     ...componentSpacing.button,
                     paddingVertical: componentSpacing.button.paddingVerticalSmall,
                     paddingHorizontal: componentSpacing.button.paddingHorizontalSmall,
-                    ...typography.button.button1,
+                    ...typography.button.button2,
                 },
                 medium: {
                     ...componentSpacing.button,
@@ -121,7 +121,7 @@ const theme = {
                     ...componentSpacing.button,
                     paddingVertical: componentSpacing.button.paddingVerticalLarge,
                     paddingHorizontal: componentSpacing.button.paddingHorizontalLarge,
-                    ...typography.button.button1,
+                    ...typography.button.button0,
                 },
             },
         },

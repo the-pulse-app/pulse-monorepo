@@ -100,6 +100,7 @@ export default function EmailAuthScreen({
   const revealAnim = React.useRef(
     new Animated.Value(initialMode === AUTH_MODES.reset ? 1 : 0),
   ).current;
+  const formAnim = React.useRef(new Animated.Value(1)).current;
   const [cardHeight, setCardHeight] = useState(0);
   const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(
     null,
@@ -138,6 +139,19 @@ export default function EmailAuthScreen({
       useNativeDriver: false,
     }).start();
   }, [revealAnim, showEmailForm]);
+
+  useEffect(() => {
+    if (!showEmailForm) {
+      return;
+    }
+    formAnim.setValue(0);
+    Animated.timing(formAnim, {
+      toValue: 1,
+      duration: 200,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [formAnim, mode, showEmailForm]);
 
   const primaryActionLabel = useMemo(() => {
     if (loading) {
@@ -178,7 +192,7 @@ export default function EmailAuthScreen({
     0,
     windowHeight - insets.top - insets.bottom,
   );
-  const targetOffset = Math.max(0, cardHeight - availableHeight + spacing[4]);
+  const targetOffset = Math.max(0, cardHeight - availableHeight);
 
   const handleSuccessNavigation = () => {
     setPassword('');
@@ -348,7 +362,7 @@ export default function EmailAuthScreen({
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace('/');
+      router.replace('/home' as any);
     }
   };
 
@@ -392,7 +406,7 @@ export default function EmailAuthScreen({
               ],
             },
           ]}
-          onLayout={(event) => setCardHeight(event.nativeEvent.layout.height*2.1)}
+          onLayout={(event) => setCardHeight(event.nativeEvent.layout.height*2)}
         >
           <Animated.View
             style={{
@@ -456,15 +470,14 @@ export default function EmailAuthScreen({
                   </Text>
                   <View style={styles.divider} />
                 </View>
-                {!showEmailForm && (
-                  <Button
-                    title="Continuar con email"
-                    variant="inverted"
-                    onPress={() => setShowEmailForm(true)}
-                    fullWidth
-                    disabled={loading || oauthLoading}
-                  />
-                )}
+                {!showEmailForm && <Button
+                  title="Continuar con email"
+                  variant="inverted"
+                  onPress={() => setShowEmailForm(true)}
+                  fullWidth
+                  disabled={loading || oauthLoading}
+                  size="small"
+                />}
               </>
             )}
           </Animated.View>
@@ -486,6 +499,20 @@ export default function EmailAuthScreen({
             ]}
             pointerEvents={showEmailForm ? 'auto' : 'none'}
           >
+            <Animated.View
+              key={mode}
+              style={{
+                opacity: formAnim,
+                transform: [
+                  {
+                    translateY: formAnim.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [8, 0],
+                    }),
+                  },
+                ],
+              }}
+            >
             <View style={styles.fields}>
               <Input
                 label="Correo electrónico"
@@ -532,9 +559,7 @@ export default function EmailAuthScreen({
                     placeholderTextColor={colors.neutral[500]}
                   />
 
-                  {mode === AUTH_MODES.signUp &&
-                    password &&
-                    passwordValidation.errors.length > 0 && (
+                  {mode === AUTH_MODES.signUp && (
                       <View style={styles.passwordValidation}>
                         <Text
                           variant="caption"
@@ -583,22 +608,35 @@ export default function EmailAuthScreen({
               style={styles.primaryButton}
             />
 
+            {mode === AUTH_MODES.signIn && (
+              <View>
+                <Button
+                  title="¿Olvidaste tu contraseña?"
+                  variant="inverted"
+                  size="small"
+                  onPress={() => toggleMode(AUTH_MODES.reset)}
+                  disabled={loading || oauthLoading}
+                  fullWidth
+                />
+                <Button
+                  title="Crear cuenta"
+                  variant="inverted"
+                  size="small"
+                  onPress={() => toggleMode(AUTH_MODES.signUp)}
+                  disabled={loading || oauthLoading}
+                  fullWidth
+                />
+              </View>
+            )}
+
             {mode === AUTH_MODES.signUp && (
               <Button
                 title="Volver a iniciar sesión"
                 variant="inverted"
+                size="small"
                 onPress={() => toggleMode(AUTH_MODES.signIn)}
                 disabled={loading || oauthLoading}
                 style={styles.inlineButton}
-              />
-            )}
-
-            {mode !== AUTH_MODES.reset && (
-              <Button
-                title="¿Olvidaste tu contraseña?"
-                variant="inverted"
-                onPress={() => toggleMode(AUTH_MODES.reset)}
-                disabled={loading || oauthLoading}
                 fullWidth
               />
             )}
@@ -613,6 +651,7 @@ export default function EmailAuthScreen({
                 fullWidth
               />
             )}
+            </Animated.View>
           </Animated.View>
         </Animated.View>
       </ScrollView>
@@ -628,6 +667,7 @@ const styles = StyleSheet.create({
     // paddingBottom: spacing[8],
     height: '100%',
     backgroundColor: colors.neutral[0],
+    paddingBottom: Platform.OS === 'web' ? spacing[32] : spacing[4],
   },
   heroContainer: {
     height: '65%',
@@ -666,7 +706,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: borderRadius.xl,
     borderTopRightRadius: borderRadius.xl,
     paddingHorizontal: spacing[6],
-    paddingTop: spacing[16],
+    paddingTop: spacing[8],
   },
   revealContainer: {
     overflow: 'hidden',
@@ -689,7 +729,7 @@ const styles = StyleSheet.create({
     marginLeft: spacing[2],
   },
   fields: {
-    gap: spacing[4],
+    marginBottom: spacing[4],
   },
   input: {
     backgroundColor: colors.neutral[0],
@@ -710,14 +750,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.error[100],
   },
   primaryButton: {
-    marginTop: spacing[1],
+    marginTop: spacing[2],
+    marginBottom: spacing[2],
   },
   inlineButton: {
     marginTop: spacing[2],
   },
   passwordValidation: {
-    marginTop: spacing[2],
     paddingLeft: spacing[1],
+    minHeight: "10%",
   },
   validationTitle: {
     marginBottom: spacing[1],
