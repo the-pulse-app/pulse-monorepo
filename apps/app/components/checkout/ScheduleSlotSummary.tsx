@@ -7,6 +7,22 @@ import type {
 import { Text, spacing, useTheme, borderRadius, shadows } from '../../design-system';
 import { formatTimeDayMonthLong } from '../../utils';
 
+const formatDateWithOptionalYear = (dateISO: string) => {
+  const date = new Date(dateISO);
+  const currentYear = new Date().getFullYear();
+  const includeYear = date.getFullYear() !== currentYear;
+  const formatted = date.toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'long',
+    ...(includeYear ? { year: 'numeric' } : {}),
+  });
+  const time = date.toLocaleTimeString('es-ES', {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  return `${time}, ${formatted}`;
+};
+
 interface ScheduleSlotSummaryProps {
   slot: ScheduleSlotResponseDto;
   schedule?: ScheduleResponseDto | null;
@@ -30,12 +46,13 @@ const ScheduleSlotSummary = ({
       ]}
     >
       <View style={styles.header}>
-      <Text variant="body1" color="inverse" style={styles.title}>
-        Horario seleccionado
+      <Text variant="body1" color="inverse" style={styles.rangePrimary}>
+        Desde {formatDateWithOptionalYear(slot.startDate)}
       </Text>
+
         {onEdit ? (
           <TouchableOpacity onPress={onEdit} style={styles.editButton}>
-              <Text variant="body2" color="brand" style={styles.editText}>
+              <Text variant="body2" color="muted" style={styles.editText}>
                 Cambiar
               </Text>
           </TouchableOpacity>
@@ -48,11 +65,9 @@ const ScheduleSlotSummary = ({
         </Text>
       ) : null}
 
-      <Text variant="body2" color="inverse" style={styles.rangeText}>
-        Desde {formatTimeDayMonthLong(slot.startDate)}
-      </Text>
-      <Text variant="body2" color="inverse" style={styles.rangeTextInline}>
-        Hasta {formatTimeDayMonthLong(slot.endDate)}
+
+      <Text variant="body2" color="muted" style={styles.rangeSecondary}>
+        Hasta {formatDateWithOptionalYear(slot.endDate)}
       </Text>
     </View>
   );
@@ -69,7 +84,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: spacing[2],
+
   },
   title: {
     fontWeight: '600',
@@ -84,11 +99,11 @@ const styles = StyleSheet.create({
   scheduleName: {
     marginBottom: spacing[1],
   },
-  rangeText: {
+  rangePrimary: {
     marginBottom: spacing[1],
-    fontWeight: '500',
+    fontWeight: '600',
   },
-  rangeTextInline: {
+  rangeSecondary: {
     fontWeight: '500',
   },
 });

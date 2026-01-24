@@ -128,7 +128,7 @@ export default function SellableItem({
       </View>
 
       <View style={styles.itemPriceSection}>
-        <Text variant="h2" color="inverse" style={styles.itemPrice}>
+        <Text variant="h3" color="inverse" style={styles.itemPrice}>
           ${sellable.price * quantity}
         </Text>
 

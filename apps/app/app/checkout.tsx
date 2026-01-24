@@ -7,6 +7,7 @@ import {
   Linking,
   Platform,
   Animated,
+  Easing,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -89,7 +90,10 @@ export default function Checkout() {
   const stepperAnim = useRef(new Animated.Value(0)).current;
   const contentTranslateX = useRef(new Animated.Value(0)).current;
   const contentOpacity = useRef(new Animated.Value(1)).current;
+  const paymentMethodTranslateY = useRef(new Animated.Value(24)).current;
+  const paymentMethodOpacity = useRef(new Animated.Value(0)).current;
   const previousStepIndex = useRef(0);
+
 
   const {
     data: apiUserProfile,
@@ -109,10 +113,6 @@ export default function Checkout() {
       if (response.isError) {
         const errorMessage =
           response.error?.message || 'Error al procesar la orden';
-        if (paymentWindowRef.current && !paymentWindowRef.current.closed) {
-          paymentWindowRef.current.close();
-        }
-        paymentWindowRef.current = null;
         showError(errorMessage, {
           action: {
             label: 'Reintentar',
@@ -280,14 +280,38 @@ export default function Checkout() {
 
   const service = useMemo(() => Math.round(subtotal * 0.15), [subtotal]);
   const total = useMemo(() => subtotal + service, [subtotal, service]);
-  const totalItems = useMemo(
-    () => cartItems.reduce((totalCount, item) => totalCount + item.quantity, 0),
-    [cartItems],
-  );
   const hasAccessInCart = useMemo(
     () => cartItems.some((item) => item.type === 'access' && item.quantity > 0),
     [cartItems],
   );
+
+  const AnimatedCartItem = ({ children }: { children: React.ReactNode }) => {
+    const opacity = useRef(new Animated.Value(0)).current;
+    const translateY = useRef(new Animated.Value(8)).current;
+
+    useEffect(() => {
+      Animated.parallel([
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 450,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+        Animated.timing(translateY, {
+          toValue: 0,
+          duration: 450,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }, [opacity, translateY]);
+
+    return (
+      <Animated.View style={{ opacity, transform: [{ translateY }] }}>
+        {children}
+      </Animated.View>
+    );
+  };
 
   const selectedSchedule = useMemo(() => {
     if (!checkoutData?.schedules || !selectedScheduleSlot) {
@@ -314,7 +338,7 @@ export default function Checkout() {
       damping: 16,
       stiffness: 180,
       mass: 0.8,
-      useNativeDriver: true,
+      useNativeDriver: false,
     }).start();
   }, [currentStepIndex, stepperAnim]);
 
@@ -326,18 +350,40 @@ export default function Checkout() {
     Animated.parallel([
       Animated.timing(contentTranslateX, {
         toValue: 0,
-        duration: 260,
+        duration: 540,
+        easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
       Animated.timing(contentOpacity, {
         toValue: 1,
-        duration: 220,
+        duration: 480,
+        easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
     ]).start();
 
     previousStepIndex.current = currentStepIndex;
   }, [currentStepIndex, contentOpacity, contentTranslateX]);
+
+  useEffect(() => {
+    if (currentStep === 'payment') {
+      Animated.parallel([
+        Animated.timing(paymentMethodTranslateY, {
+          toValue: 0,
+          duration: 450,
+          useNativeDriver: true,
+        }),
+        Animated.timing(paymentMethodOpacity, {
+          toValue: 1,
+          duration: 450,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    } else {
+      paymentMethodTranslateY.setValue(24);
+      paymentMethodOpacity.setValue(0);
+    }
+  }, [currentStep, paymentMethodOpacity, paymentMethodTranslateY]);
   const isScheduleContinueDisabled =
     needsScheduleSelection && !selectedScheduleSlot;
   const isSellablesContinueDisabled =
@@ -516,22 +562,23 @@ export default function Checkout() {
         </Text>
       ) : (
         cartItems.map((item) => (
-          <SellableItem
-            key={item.id}
-            sellable={{
-              id: item.id,
-              name: item.name,
-              description: item.description || undefined,
-              price: item.price,
-              minQuantity: item.minQuantity,
-              maxQuantity: item.maxQuantity,
-              step: item.step,
-            }}
-            quantity={item.quantity}
-            onQuantityChange={handleQuantityChange}
-            variant="cart"
-            allowZero={!(currentStep === 'payment' && item.type === 'access')}
-          />
+          <AnimatedCartItem key={item.id}>
+            <SellableItem
+              sellable={{
+                id: item.id,
+                name: item.name,
+                description: item.description || undefined,
+                price: item.price,
+                minQuantity: item.minQuantity,
+                maxQuantity: item.maxQuantity,
+                step: item.step,
+              }}
+              quantity={item.quantity}
+              onQuantityChange={handleQuantityChange}
+              variant="cart"
+              allowZero={!(currentStep === 'payment' && item.type === 'access')}
+            />
+          </AnimatedCartItem>
         ))
       )}
     </View>
@@ -722,6 +769,9 @@ export default function Checkout() {
             <>
               {needsScheduleSelection && selectedScheduleSlot && (
                 <View style={styles.section}>
+                  <Text variant="h2" color="inverse" style={styles.sectionTitle}>
+                    Horario seleccionado
+                  </Text>
                   <ScheduleSlotSummary
                     slot={selectedScheduleSlot}
                     schedule={selectedSchedule}
@@ -745,7 +795,16 @@ export default function Checkout() {
         ]}
       >
         <View style={styles.primaryButton}>
-          {currentStep === 'payment' ? <PaymentMethod /> : null}
+          {currentStep === 'payment' ? (
+            <Animated.View
+              style={{
+                transform: [{ translateY: paymentMethodTranslateY }],
+                opacity: paymentMethodOpacity,
+              }}
+            >
+              <PaymentMethod />
+            </Animated.View>
+          ) : null}
           <PaymentButton
             title={
               currentStep === 'payment'
