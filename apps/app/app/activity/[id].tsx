@@ -531,7 +531,7 @@ export default function ActivityId() {
           }}
           variant="primary"
           size="large"
-          style={styles.ctaButton}
+          fullWidth={true}
         />
       </View>
 
@@ -914,12 +914,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[5],
     paddingBottom: spacing[8],
     paddingTop: spacing[4],
-    backgroundColor: colors.neutral[1000],
+    backgroundColor: colors.neutral[0],
+    borderRadius: borderRadius.xl,
     ...shadows.lg,
   },
-  ctaButton: {
-    width: '100%',
-  },
+  // ctaButton: {
+  //   width: '100%',
+  // },
   skeleton: {
     backgroundColor: colors.neutral[800],
   },
