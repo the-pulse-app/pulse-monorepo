@@ -5,15 +5,15 @@ import {
   ScrollView,
   ActivityIndicator,
   TouchableOpacity,
+  Platform,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { getOrderControllerFindOrderQueryOptions } from '@pulse/api-client/react';
-import { colors, spacing, Text, useTheme } from '../../design-system';
+import { borderRadius, colors, spacing, Text, useTheme } from '../../design-system';
 import { OrderSummary } from '../../components/OrderSummary';
 import { QRActionButton } from '../../components/QRActionButton';
-import { OrderStatusChip } from '../../components/OrderStatusChip';
 import { QRGalleryModal } from '../../components/QRGalleryModal';
 
 export default function OrderDetails() {
@@ -90,6 +90,49 @@ export default function OrderDetails() {
   }
 
   const activity = order.activity;
+  const scheduleSlot = order.items?.find(
+    (item) => item.scheduleSlot?.startDate && item.scheduleSlot?.endDate,
+  )?.scheduleSlot;
+  const displayStart = scheduleSlot?.startDate ?? activity?.startDate ?? null;
+  const displayEnd = scheduleSlot?.endDate ?? activity?.endDate ?? null;
+  const formatDateRange = (start?: string | null, end?: string | null) => {
+    if (!start) {
+      return null;
+    }
+    const startDate = new Date(start);
+    const endDate = end ? new Date(end) : null;
+    const currentYear = new Date().getFullYear();
+    const includeYear =
+      startDate.getFullYear() !== currentYear ||
+      (endDate && endDate.getFullYear() !== currentYear);
+
+    const dateOptions: Intl.DateTimeFormatOptions = {
+      day: 'numeric',
+      month: 'long',
+      ...(includeYear ? { year: 'numeric' } : {}),
+    };
+    const timeOptions: Intl.DateTimeFormatOptions = {
+      hour: '2-digit',
+      minute: '2-digit',
+    };
+
+    const startLabel = `${startDate.toLocaleDateString(
+      'es-AR',
+      dateOptions,
+    )} · ${startDate.toLocaleTimeString('es-AR', timeOptions)}`;
+
+    if (!endDate) {
+      return startLabel;
+    }
+
+    const endLabel = `${endDate.toLocaleDateString(
+      'es-AR',
+      dateOptions,
+    )} · ${endDate.toLocaleTimeString('es-AR', timeOptions)}`;
+
+    return `${startLabel} - ${endLabel}`;
+  };
+  const dateLabel = formatDateRange(displayStart, displayEnd);
 
   return (
     <View style={styles.container}>
@@ -113,20 +156,14 @@ export default function OrderDetails() {
               <Text variant="h1" color="inverse" style={styles.activityTitle}>
                 {activity?.title || 'Actividad'}
               </Text>
-              <OrderStatusChip status={order.status} variant="medium" />
             </View>
 
-            {(activity?.location?.name || activity?.startDate) && (
+            {(activity?.location?.name || dateLabel) && (
               <View style={styles.infoRow}>
-                <Text variant="body1" color="secondary">
+                <Text variant="body2" color="muted" style={styles.infoText}>
                   {[
                     activity?.locationName,
-                    activity?.startDate &&
-                      new Date(activity.startDate).toLocaleDateString('es-AR', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      }),
+                    dateLabel,
                   ]
                     .filter(Boolean)
                     .join(', ')}
@@ -137,7 +174,9 @@ export default function OrderDetails() {
 
           {/* Order Summary */}
           <View style={styles.section}>
-            <OrderSummary order={order} />
+            <View style={styles.summaryCard}>
+              <OrderSummary order={order} />
+            </View>
           </View>
 
           {/* QR Action Button */}
@@ -200,7 +239,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingTop: spacing[24],
-    paddingHorizontal: spacing[3],
+    paddingHorizontal: spacing[5],
   },
   header: {
     marginBottom: spacing[6],
@@ -216,6 +255,9 @@ const styles = StyleSheet.create({
   },
   infoRow: {
     marginBottom: spacing[3],
+  },
+  infoText: {
+    opacity: 0.7,
   },
   section: {
     marginBottom: spacing[4],

@@ -1,6 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, View, StyleSheet, Image } from 'react-native';
 import { colors, spacing, Text } from '../design-system';
+import qrsImage from '@/assets/qrs.png';
 
 export interface QRActionButtonProps {
   ticketCount: number;
@@ -32,7 +33,7 @@ export function QRActionButton({
         </View>
         <View style={styles.iconContainer}>
           <Image
-            source={require('../assets/qrs.png')}
+            source={qrsImage}
             style={styles.qrImage}
             resizeMode="contain"
           />

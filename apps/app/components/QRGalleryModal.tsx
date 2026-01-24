@@ -13,6 +13,7 @@ import { colors, spacing, Text } from '../design-system';
 import { QRCodeDisplay } from './QRCodeDisplay';
 import Button from './ui/Button';
 import type { OrderResponseDto } from '@pulse/api-client/react';
+import iconImage from '@/assets/icon.png';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -132,7 +133,7 @@ export function QRGalleryModal({
                     <QRCodeDisplay
                       data={ticket.qrData}
                       size={Math.min(SCREEN_WIDTH * 0.8, 320)}
-                      logo={require('../assets/icon.png')}
+                      logo={iconImage}
                       showLabel={true}
                       label={ticket.sellableName}
                     />

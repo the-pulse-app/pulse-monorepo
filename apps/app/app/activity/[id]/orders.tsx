@@ -120,30 +120,29 @@ export default function ActivityOrders() {
         </TouchableOpacity>
       </View>
 
+      <View style={styles.headerContent}>
+        <Text variant="h1" color="inverse" style={styles.title}>
+          {orders[0]?.activity?.title || 'Selecciona una orden'}
+        </Text>
+        <Text variant="body1" color="secondary" style={styles.subtitle}>
+          Tienes {orders.length} {orders.length === 1 ? 'orden' : 'órdenes'}{' '}
+          para esta actividad
+        </Text>
+      </View>
+
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.content}>
-          <View style={styles.header}>
-            <Text variant="h1" color="inverse" style={styles.title}>
-              Selecciona una orden
-            </Text>
-            <Text variant="body1" color="secondary" style={styles.subtitle}>
-              Tienes {orders.length} {orders.length === 1 ? 'orden' : 'órdenes'}{' '}
-              para esta actividad
-            </Text>
-          </View>
-
-          <View style={styles.ordersList}>
-            {orders.map((order) => (
-              <OrderActivityCard
-                key={order.id}
-                order={order}
-                onPress={() => handleOrderPress(order.id)}
-              />
-            ))}
-          </View>
+        <View style={styles.ordersList}>
+          {orders.map((order) => (
+            <OrderActivityCard
+              key={order.id}
+              order={order}
+              onPress={() => handleOrderPress(order.id)}
+            />
+          ))}
         </View>
       </ScrollView>
     </View>
@@ -181,20 +180,20 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
   },
-  content: {
-    flex: 1,
+  headerContent: {
     paddingTop: spacing[24],
-    paddingHorizontal: spacing[3],
-    paddingBottom: spacing[6],
-  },
-  header: {
-    marginBottom: spacing[6],
+    paddingHorizontal: spacing[5],
+    paddingBottom: spacing[4],
   },
   title: {
     marginBottom: spacing[2],
   },
   subtitle: {
     opacity: 0.8,
+  },
+  scrollContent: {
+    paddingHorizontal: spacing[5],
+    paddingBottom: spacing[6],
   },
   ordersList: {
     gap: spacing[3],

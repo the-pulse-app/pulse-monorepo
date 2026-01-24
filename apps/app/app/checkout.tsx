@@ -888,14 +888,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   section: {
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing[5],
     marginBottom: 24,
   },
   sectionTitle: {
     marginBottom: 12,
   },
   selectedItemsSection: {
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing[5],
     marginBottom: 24,
   },
   emptyCartText: {
@@ -927,6 +927,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing[5],
   },
 });
