@@ -92,6 +92,13 @@ export const typography = {
       lineHeight: 24,
       letterSpacing: letterSpacing.normal,
     },
+    h3: {
+      fontFamily: fontFamilies.primary,
+      fontSize: 16, // Heading 3: Bold 16
+      fontWeight: fontWeights.bold,
+      lineHeight: 24,
+      letterSpacing: letterSpacing.normal,
+    },
   },
 
   // Body text styles - using Inter (secondary font)

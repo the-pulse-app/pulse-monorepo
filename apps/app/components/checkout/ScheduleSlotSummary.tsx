@@ -1,11 +1,10 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import type {
   ScheduleResponseDto,
   ScheduleSlotResponseDto,
 } from '@pulse/api-client/generated/models';
-import { Text, spacing, useTheme } from '../../design-system';
+import { Text, spacing, useTheme, borderRadius, shadows } from '../../design-system';
 import { formatTimeDayMonthLong } from '../../utils';
 
 interface ScheduleSlotSummaryProps {
@@ -23,17 +22,22 @@ const ScheduleSlotSummary = ({
 
   return (
     <View
-      style={[styles.container, { borderColor: theme.colors.neutral[800] }]}
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.colors.neutral[900],
+        },
+      ]}
     >
       <View style={styles.header}>
-        <Text variant="body1" color="inverse" style={styles.title}>
-          Horario seleccionado
-        </Text>
+      <Text variant="body1" color="inverse" style={styles.title}>
+        Horario seleccionado
+      </Text>
         {onEdit ? (
           <TouchableOpacity onPress={onEdit} style={styles.editButton}>
-            <Text variant="body2" color="brand" style={styles.editText}>
-              Cambiar
-            </Text>
+              <Text variant="body2" color="brand" style={styles.editText}>
+                Cambiar
+              </Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -56,10 +60,10 @@ const ScheduleSlotSummary = ({
 
 const styles = StyleSheet.create({
   container: {
-    borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: borderRadius['2xl'],
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[4],
+    ...shadows.sm,
   },
   header: {
     flexDirection: 'row',

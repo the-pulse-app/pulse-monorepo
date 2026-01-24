@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
   Linking,
-  Dimensions,
   Platform,
+  Animated,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -22,8 +22,7 @@ import type {
   ScheduleResponseDto,
   ScheduleSlotResponseDto,
 } from '@pulse/api-client';
-import { spacing, useTheme, Text, useSnackbar } from '../design-system';
-import Button from '../components/ui/Button';
+import { spacing, useTheme, Text, useSnackbar, shadows, borderRadius, colors } from '../design-system';
 import PaymentMethod from '../components/checkout/PaymentMethod';
 import PaymentButton from '../components/checkout/PaymentButton';
 import SellableItem from '../components/SellableItem';
@@ -86,8 +85,11 @@ export default function Checkout() {
   const [shouldLoadFromAPI, setShouldLoadFromAPI] = useState(false);
   const theme = useTheme();
   const { showError, showSuccess } = useSnackbar();
-  const { width: screenWidth } = Dimensions.get('window');
-  const isSmallScreen = screenWidth < 375;
+  const [stepperWidth, setStepperWidth] = useState(0);
+  const stepperAnim = useRef(new Animated.Value(0)).current;
+  const contentTranslateX = useRef(new Animated.Value(0)).current;
+  const contentOpacity = useRef(new Animated.Value(1)).current;
+  const previousStepIndex = useRef(0);
 
   const {
     data: apiUserProfile,
@@ -299,6 +301,43 @@ export default function Checkout() {
   }, [checkoutData, selectedScheduleSlot]);
 
   const currentStepIndex = Math.max(steps.indexOf(currentStep), 0);
+  const indicatorWidth =
+    steps.length > 0 ? stepperWidth / steps.length : stepperWidth;
+  const progressWidth = Animated.multiply(
+    Animated.add(stepperAnim, 1),
+    indicatorWidth || 0,
+  );
+
+  useEffect(() => {
+    Animated.spring(stepperAnim, {
+      toValue: currentStepIndex,
+      damping: 16,
+      stiffness: 180,
+      mass: 0.8,
+      useNativeDriver: true,
+    }).start();
+  }, [currentStepIndex, stepperAnim]);
+
+  useEffect(() => {
+    const direction = currentStepIndex >= previousStepIndex.current ? 1 : -1;
+    contentTranslateX.setValue(direction * 24);
+    contentOpacity.setValue(0);
+
+    Animated.parallel([
+      Animated.timing(contentTranslateX, {
+        toValue: 0,
+        duration: 260,
+        useNativeDriver: true,
+      }),
+      Animated.timing(contentOpacity, {
+        toValue: 1,
+        duration: 220,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    previousStepIndex.current = currentStepIndex;
+  }, [currentStepIndex, contentOpacity, contentTranslateX]);
   const isScheduleContinueDisabled =
     needsScheduleSelection && !selectedScheduleSlot;
   const isSellablesContinueDisabled =
@@ -469,7 +508,7 @@ export default function Checkout() {
   const renderCartSummary = () => (
     <View style={styles.selectedItemsSection}>
       <Text variant="h2" color="inverse" style={styles.sectionTitle}>
-        Tu selección ({totalItems})
+        Tu compra
       </Text>
       {cartItems.length === 0 ? (
         <Text variant="body2" color="muted" style={styles.emptyCartText}>
@@ -580,7 +619,7 @@ export default function Checkout() {
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={{
-          paddingBottom: currentStep === 'payment' ? spacing[28] : spacing[24],
+          paddingBottom: spacing[32],
         }}
         showsVerticalScrollIndicator={false}
         bounces={false}
@@ -598,136 +637,146 @@ export default function Checkout() {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.stepTabs}>
-          {steps.map((step, index) => {
-            const isActive = currentStep === step;
-            const isCompleted = currentStepIndex > index;
-            const isPressable = index < currentStepIndex;
-            const tabBorderColor = isActive
-              ? theme.colors.primary[500]
-              : isCompleted
-                ? theme.colors.primary[500]
-                : theme.colors.neutral[700];
-            const tabBackgroundColor = isActive
-              ? theme.colors.primary[500]
-              : theme.colors.neutral[900];
-            const labelColor: 'primary' | 'brand' | 'muted' = isActive
-              ? 'primary'
-              : isCompleted
-                ? 'brand'
-                : 'muted';
-
-            return (
-              <TouchableOpacity
-                key={step}
-                onPress={() => {
-                  if (isPressable) {
-                    setCurrentStep(step);
-                  }
-                }}
-                disabled={!isPressable && !isActive}
-                style={[
-                  styles.stepTab,
-                  {
-                    borderColor: tabBorderColor,
-                    backgroundColor: tabBackgroundColor,
-                    marginRight: index !== steps.length - 1 ? spacing[2] : 0,
-                  },
-                  !isPressable && !isActive && { opacity: 0.6 },
-                ]}
-              >
-                <Text variant="label-medium" color={labelColor}>
-                  {index + 1}. {stepLabels[step]}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        {needsScheduleSelection && currentStep === 'schedule' && (
-          <View style={styles.section}>
-            <Text variant="h2" color="inverse" style={styles.sectionTitle}>
-              Selecciona un horario
-            </Text>
-            <ScheduleSlotSelector
-              schedules={checkoutData.schedules}
-              selectedSlot={selectedScheduleSlot}
-              onSelectSlot={(slot) => {
-                setSelectedScheduleSlot(slot);
-                setCurrentStep('sellables');
-              }}
+        <View style={styles.stepperWrapper}>
+          <View
+            style={styles.stepperTrackWrapper}
+            onLayout={(event) =>
+              setStepperWidth(event.nativeEvent.layout.width)
+            }
+          >
+            <View
+              style={[
+                styles.stepperTrack,
+                { backgroundColor: theme.colors.neutral[200] },
+              ]}
+            />
+            <Animated.View
+              style={[
+                styles.stepperIndicator,
+                {
+                  width: progressWidth,
+                  backgroundColor: theme.colors.primary[500],
+                },
+              ]}
             />
           </View>
-        )}
+          <View style={styles.stepperLabels}>
+            {steps.map((step, index) => {
+              const isActive = currentStep === step;
+              const isCompleted = currentStepIndex > index;
+              const isPressable = index < currentStepIndex;
+              const labelColor: 'primary' | 'brand' | 'muted' = isActive
+                ? 'brand'
+                : isCompleted
+                  ? 'brand'
+                  : 'muted';
 
-        {currentStep === 'sellables' && renderSellableSelection()}
+              return (
+                <TouchableOpacity
+                  key={step}
+                  onPress={() => {
+                    if (isPressable) {
+                      setCurrentStep(step);
+                    }
+                  }}
+                  disabled={!isPressable && !isActive}
+                  style={styles.stepperLabelButton}
+                >
+                  <Text variant="label-medium" color={labelColor}>
+                    {stepLabels[step]}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
 
-        {currentStep === 'payment' && (
-          <>
-            {needsScheduleSelection && selectedScheduleSlot && (
-              <View style={styles.section}>
-                <ScheduleSlotSummary
-                  slot={selectedScheduleSlot}
-                  schedule={selectedSchedule}
-                  onEdit={() => setCurrentStep('schedule')}
-                />
-              </View>
-            )}
-            {renderCartSummary()}
-          </>
-        )}
+        <Animated.View
+          style={[
+            styles.stepContent,
+            {
+              opacity: contentOpacity,
+              transform: [{ translateX: contentTranslateX }],
+            },
+          ]}
+        >
+          {needsScheduleSelection && currentStep === 'schedule' && (
+            <View style={styles.section}>
+              <Text variant="h2" color="inverse" style={styles.sectionTitle}>
+                Selecciona un horario
+              </Text>
+              <ScheduleSlotSelector
+                schedules={checkoutData.schedules}
+                selectedSlot={selectedScheduleSlot}
+                onSelectSlot={(slot) => {
+                  setSelectedScheduleSlot(slot);
+                  setCurrentStep('sellables');
+                }}
+              />
+            </View>
+          )}
+
+          {currentStep === 'sellables' && renderSellableSelection()}
+
+          {currentStep === 'payment' && (
+            <>
+              {needsScheduleSelection && selectedScheduleSlot && (
+                <View style={styles.section}>
+                  <ScheduleSlotSummary
+                    slot={selectedScheduleSlot}
+                    schedule={selectedSchedule}
+                    onEdit={() => setCurrentStep('schedule')}
+                  />
+                </View>
+              )}
+              {renderCartSummary()}
+            </>
+          )}
+        </Animated.View>
       </ScrollView>
 
       <View
         style={[
           styles.footer,
           {
-            backgroundColor:
-              currentStep === 'payment'
-                ? theme.colors.neutral[0]
-                : theme.colors.neutral[1000],
+            backgroundColor: theme.colors.neutral[0],
+            borderTopColor: theme.colors.neutral[200],
           },
-          currentStep === 'payment' && styles.paymentFooter,
         ]}
       >
-        {currentStep === 'payment' ? (
-          <>
-            <PaymentMethod />
-            <PaymentButton
-              title={isProcessingPayment ? 'PROCESANDO...' : 'PAGAR'}
-              onPress={handlePayment}
-              style={styles.primaryButton}
-              disabled={isProcessingPayment || cartItems.length === 0}
-              loading={isProcessingPayment}
-              total={total}
-              currency="$"
-              subtotal={subtotal}
-              service={service}
-            />
-          </>
-        ) : (
-          <>
-            <Button
-              title={
-                currentStep === 'schedule' ? 'CONTINUAR' : 'CONTINUAR AL PAGO'
-              }
-              onPress={
-                currentStep === 'schedule'
+        <View style={styles.primaryButton}>
+          {currentStep === 'payment' ? <PaymentMethod /> : null}
+          <PaymentButton
+            title={
+              currentStep === 'payment'
+                ? isProcessingPayment
+                  ? 'PROCESANDO...'
+                  : 'PAGAR'
+                : currentStep === 'schedule'
+                  ? 'CONTINUAR'
+                  : 'IR A PAGAR'
+            }
+            onPress={
+              currentStep === 'payment'
+                ? handlePayment
+                : currentStep === 'schedule'
                   ? handleProceedFromSchedule
                   : handleProceedFromSellables
-              }
-              variant="primary"
-              size="large"
-              fullWidth={true}
-              style={styles.primaryButton}
-              disabled={
-                currentStep === 'schedule'
+            }
+            disabled={
+              currentStep === 'payment'
+                ? isProcessingPayment || cartItems.length === 0
+                : currentStep === 'schedule'
                   ? isScheduleContinueDisabled
                   : isSellablesContinueDisabled
-              }
-            />
-          </>
-        )}
+            }
+            loading={currentStep === 'payment' ? isProcessingPayment : false}
+            total={total}
+            currency="$"
+            subtotal={subtotal}
+            service={service}
+          />
+        </View>
       </View>
     </View>
   );
@@ -748,19 +797,36 @@ const styles = StyleSheet.create({
     padding: spacing[2],
     alignSelf: 'flex-start',
   },
-  stepTabs: {
-    flexDirection: 'row',
+  stepperWrapper: {
     paddingHorizontal: spacing[6],
     paddingTop: spacing[3],
-    paddingBottom: spacing[3],
+    paddingBottom: spacing[4],
   },
-  stepTab: {
+  stepperTrackWrapper: {
+    position: 'relative',
+  },
+  stepperTrack: {
+    height: 4,
+    borderRadius: 999,
+  },
+  stepperIndicator: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    height: 4,
+    borderRadius: 999,
+  },
+  stepperLabels: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: spacing[3],
+  },
+  stepperLabelButton: {
     flex: 1,
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingVertical: spacing[2],
     alignItems: 'center',
-    justifyContent: 'center',
+  },
+  stepContent: {
+    flex: 1,
   },
   section: {
     paddingHorizontal: 20,
@@ -778,16 +844,25 @@ const styles = StyleSheet.create({
   },
   footer: {
     paddingHorizontal: spacing[6],
-    paddingTop: spacing[3],
+    paddingTop: spacing[4],
     paddingBottom: spacing[6],
-  },
-  paymentFooter: {
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    marginTop: spacing[2],
+    borderTopEndRadius: borderRadius.xl,
+    borderTopStartRadius: borderRadius.xl,
+    borderTopWidth: 1,
+    ...shadows.lg,
   },
   primaryButton: {
-    marginBottom: spacing[3],
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      paddingHorizontal: spacing[5],
+      paddingBottom: spacing[8],
+      paddingTop: spacing[4],
+      backgroundColor: colors.neutral[0],
+      borderTopEndRadius: borderRadius.xl,
+      borderTopStartRadius: borderRadius.xl,
+      ...shadows.lg,
   },
   loadingContainer: {
     flex: 1,
