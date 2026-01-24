@@ -518,7 +518,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       FROM orders o
       INNER JOIN user_profiles up ON up.id = o.user_id
       LEFT JOIN auth_users_view au ON au.id = up.user_id
-      WHERE o.activity_id = ${activityId}
+      WHERE o.activity_id = ${activityId}::uuid
         AND o.status = 'approved'
       GROUP BY o.user_id, up.name, up.avatar, au.email
       ORDER BY "totalSpent" DESC
@@ -542,6 +542,8 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
   ): Promise<ActivityOrderAggregation[]> {
     if (activityIds.length === 0) return [];
 
+    const activityIdParams = activityIds.map((id) => Prisma.sql`${id}::uuid`);
+
     const rows = await this.prisma.$queryRaw<
       Array<{
         activityId: string;
@@ -558,7 +560,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         COALESCE(SUM(o.total) FILTER (WHERE o.status = 'approved'), 0) AS "totalRevenue",
         COUNT(DISTINCT o.user_id) FILTER (WHERE o.status = 'approved') AS "participantCount"
       FROM orders o
-      WHERE o.activity_id IN (${Prisma.join(activityIds)})
+      WHERE o.activity_id IN (${Prisma.join(activityIdParams)})
       GROUP BY o.activity_id
     `);
 

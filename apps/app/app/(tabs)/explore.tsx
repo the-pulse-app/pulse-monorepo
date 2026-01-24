@@ -40,21 +40,40 @@ export default function Explore() {
   });
 
   // Build query parameters
+  const [debouncedSelections, setDebouncedSelections] = useState<{
+    categories: string[];
+    activityTypes: string[];
+  }>({
+    categories: filters.selectedCategories,
+    activityTypes: filters.selectedActivityTypes,
+  });
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSelections({
+        categories: filters.selectedCategories,
+        activityTypes: filters.selectedActivityTypes,
+      });
+    }, 500);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [filters.selectedCategories, filters.selectedActivityTypes]);
+
   const queryParams = useMemo(() => {
     const params: any = {};
 
-    if (filters.selectedCategories.length > 0) {
-      // For now, use the first selected category (API supports single categoryId)
-      params.categoryId = filters.selectedCategories[0];
+    if (debouncedSelections.categories.length > 0) {
+      params.categoryId = debouncedSelections.categories.join(',');
     }
 
-    if (filters.selectedActivityTypes.length > 0) {
-      // For now, use the first selected activity type (API supports single activityTypeId)
-      params.activityTypeId = filters.selectedActivityTypes[0];
+    if (debouncedSelections.activityTypes.length > 0) {
+      params.activityTypeId = debouncedSelections.activityTypes.join(',');
     }
 
     return params;
-  }, [filters.selectedCategories, filters.selectedActivityTypes]);
+  }, [debouncedSelections]);
 
   const {
     data: activitiesData,

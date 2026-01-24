@@ -10,7 +10,9 @@ export class ActivityAdminSerializer {
   static toAdminResponseDto(
     activity: ActivityWithAggregations,
   ): ActivityAdminResponseDto {
-    const baseActivity = ActivitySerializer.toResponseDto(activity);
+    const baseActivity = ActivitySerializer.toResponseDto(activity, {
+      useNextSlotDate: false,
+    });
 
     const summary: ActivityAdminSummaryDto = {
       participantCount: activity._aggregations.participantCount,

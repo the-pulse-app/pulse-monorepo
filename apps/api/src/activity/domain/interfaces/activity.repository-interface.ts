@@ -3,7 +3,9 @@ import { Prisma } from '@prisma/client';
 export interface ActivityFilters {
   organizerId?: string;
   categoryId?: string;
+  categoryIds?: string[];
   activityTypeId?: string;
+  activityTypeIds?: string[];
   status?: string;
   upcoming?: boolean;
 }
