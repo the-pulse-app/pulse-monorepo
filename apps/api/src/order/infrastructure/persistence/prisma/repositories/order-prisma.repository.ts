@@ -192,6 +192,30 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
+  async findByUserIdAndActivityId(
+    userId: string,
+    activityId: string,
+  ): Promise<OrderWithItems[]> {
+    return this.prisma.order.findMany({
+      where: { userId, activityId },
+      include: {
+        items: {
+          include: {
+            sellable: true,
+            scheduleSlot: true,
+          },
+        },
+        activity: true,
+        user: true,
+        ambassador: true,
+        payments: true,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
   async findActivitiesByUserId(userId: string): Promise<OrderWithItems[]> {
     return this.prisma.order.findMany({
       where: { userId },

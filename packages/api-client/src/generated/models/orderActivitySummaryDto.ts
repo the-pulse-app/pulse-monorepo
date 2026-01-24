@@ -7,6 +7,7 @@
 import type { OrderActivitySummaryDtoBanner } from './orderActivitySummaryDtoBanner';
 import type { OrderActivitySummaryDtoStartDate } from './orderActivitySummaryDtoStartDate';
 import type { OrderActivitySummaryDtoEndDate } from './orderActivitySummaryDtoEndDate';
+import type { OrderActivitySummaryDtoLocationName } from './orderActivitySummaryDtoLocationName';
 
 export interface OrderActivitySummaryDto {
   /** Activity ID */
@@ -28,4 +29,9 @@ export interface OrderActivitySummaryDto {
    * @nullable
    */
   endDate?: OrderActivitySummaryDtoEndDate;
+  /**
+   * Activity location name
+   * @nullable
+   */
+  locationName?: OrderActivitySummaryDtoLocationName;
 }

@@ -8,6 +8,7 @@ import type { UserActivitySummaryDtoActivityTitle } from './userActivitySummaryD
 import type { UserActivitySummaryDtoActivityBanner } from './userActivitySummaryDtoActivityBanner';
 import type { UserActivitySummaryDtoStartDate } from './userActivitySummaryDtoStartDate';
 import type { UserActivitySummaryDtoEndDate } from './userActivitySummaryDtoEndDate';
+import type { UserActivitySummaryDtoLocationName } from './userActivitySummaryDtoLocationName';
 
 export interface UserActivitySummaryDto {
   /** Activity ID */
@@ -32,6 +33,11 @@ export interface UserActivitySummaryDto {
    * @nullable
    */
   endDate?: UserActivitySummaryDtoEndDate;
+  /**
+   * Activity location name
+   * @nullable
+   */
+  locationName?: UserActivitySummaryDtoLocationName;
   /** Number of orders for this activity */
   orderCount: number;
   /** Total amount spent on this activity */

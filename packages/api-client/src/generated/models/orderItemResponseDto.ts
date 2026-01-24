@@ -4,6 +4,7 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { OrderItemResponseDtoSellableType } from './orderItemResponseDtoSellableType';
 import type { OrderItemScheduleSlotResponseDto } from './orderItemScheduleSlotResponseDto';
 
 export interface OrderItemResponseDto {
@@ -19,6 +20,8 @@ export interface OrderItemResponseDto {
   totalPrice: number;
   /** Sellable name */
   sellableName: string;
+  /** Sellable type */
+  sellableType?: OrderItemResponseDtoSellableType;
   /** Schedule slot information, if applicable */
   scheduleSlot?: OrderItemScheduleSlotResponseDto;
 }

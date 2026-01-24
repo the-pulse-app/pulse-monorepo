@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, Text, useTheme } from '../../../design-system';
 import { useActivityOrders } from '../../../hooks/useActivityOrders';
 import { OrderActivityCard } from '../../../components/cards';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function ActivityOrders() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -23,7 +24,7 @@ export default function ActivityOrders() {
     isLoading,
     error,
     hasSingleOrder,
-    hasMultipleOrders,
+
     hasNoOrders,
   } = useActivityOrders({ activityId: id || '' });
 
@@ -35,6 +36,10 @@ export default function ActivityOrders() {
   }, [hasSingleOrder, orders, router]);
 
   const handleOrderPress = (orderId: string) => {
+    const order = orders.find((item) => item.id === orderId);
+    if (order) {
+      AsyncStorage.setItem(`order:${orderId}`, JSON.stringify(order));
+    }
     router.push(`/order/${orderId}`);
   };
 
@@ -43,7 +48,13 @@ export default function ActivityOrders() {
       <View style={styles.container}>
         <View style={styles.headerNav}>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(tabs)/activities');
+              }
+            }}
             style={styles.headerButton}
           >
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
@@ -64,7 +75,13 @@ export default function ActivityOrders() {
       <View style={styles.container}>
         <View style={styles.headerNav}>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(tabs)/activities');
+              }
+            }}
             style={styles.headerButton}
           >
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
@@ -89,7 +106,13 @@ export default function ActivityOrders() {
       <View style={styles.container}>
         <View style={styles.headerNav}>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(tabs)/activities');
+              }
+            }}
             style={styles.headerButton}
           >
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
@@ -113,7 +136,13 @@ export default function ActivityOrders() {
     <View style={styles.container}>
       <View style={styles.headerNav}>
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={() => {
+            if (router.canGoBack()) {
+              router.back();
+            } else {
+              router.replace('/(tabs)/activities');
+            }
+          }}
           style={styles.headerButton}
         >
           <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
@@ -135,15 +164,31 @@ export default function ActivityOrders() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.ordersList}>
-          {orders.map((order) => (
-            <OrderActivityCard
-              key={order.id}
-              order={order}
-              onPress={() => handleOrderPress(order.id)}
-            />
-          ))}
-        </View>
+          <View style={styles.ordersList}>
+            {orders
+              .slice()
+              .sort((a, b) => {
+                const getStart = (orderItem: typeof a) => {
+                  const slotStart = orderItem.items?.find(
+                    (item) => item.scheduleSlot?.startDate,
+                  )?.scheduleSlot?.startDate;
+                  return slotStart ?? orderItem.activity?.startDate ?? null;
+                };
+                const aStart = getStart(a);
+                const bStart = getStart(b);
+                if (!aStart && !bStart) return 0;
+                if (!aStart) return 1;
+                if (!bStart) return -1;
+                return new Date(aStart).getTime() - new Date(bStart).getTime();
+              })
+              .map((order) => (
+              <OrderActivityCard
+                key={order.id}
+                order={order}
+                onPress={() => handleOrderPress(order.id)}
+              />
+              ))}
+          </View>
       </ScrollView>
     </View>
   );

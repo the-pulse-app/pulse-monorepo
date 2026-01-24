@@ -1,34 +1,61 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   StyleSheet,
   ScrollView,
   ActivityIndicator,
   TouchableOpacity,
-  Platform,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { getOrderControllerFindOrderQueryOptions } from '@pulse/api-client/react';
-import { borderRadius, colors, spacing, Text, useTheme } from '../../design-system';
+import {  colors, spacing, Text, useTheme } from '../../design-system';
 import { OrderSummary } from '../../components/OrderSummary';
 import { QRActionButton } from '../../components/QRActionButton';
 import { QRGalleryModal } from '../../components/QRGalleryModal';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { OrderResponseDto } from '@pulse/api-client';
 
 export default function OrderDetails() {
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const router = useRouter();
   const theme = useTheme();
   const [isQRModalVisible, setIsQRModalVisible] = useState(false);
+  const [cachedOrder, setCachedOrder] = useState<OrderResponseDto | null>(null);
+  const [hasCheckedCache, setHasCheckedCache] = useState(false);
 
   const {
-    data: order,
-    isLoading,
+    data: orderResponse,
+    isLoading: isOrderLoading,
     error,
   } = useQuery({
     ...getOrderControllerFindOrderQueryOptions(orderId || ''),
+    enabled: hasCheckedCache && !cachedOrder,
   });
+
+  useEffect(() => {
+    const loadCachedOrder = async () => {
+      if (!orderId) {
+        return;
+      }
+      const cached = await AsyncStorage.getItem(`order:${orderId}`);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached) as OrderResponseDto;
+          setCachedOrder(parsed);
+        } catch {
+          // ignore cache parse errors
+        }
+      }
+      setHasCheckedCache(true);
+    };
+
+    loadCachedOrder();
+  }, [orderId]);
+
+
+  const order = orderResponse ?? cachedOrder;
 
   const handleViewQR = () => {
     setIsQRModalVisible(true);
@@ -43,12 +70,18 @@ export default function OrderDetails() {
     return order?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
   }, [order?.items]);
 
-  if (isLoading) {
+  if ((isOrderLoading || !hasCheckedCache) && !order) {
     return (
       <View style={styles.container}>
         <View style={styles.headerNav}>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(tabs)/activities');
+              }
+            }}
             style={styles.headerButton}
           >
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
@@ -64,12 +97,18 @@ export default function OrderDetails() {
     );
   }
 
-  if (error || !order) {
+  if (error && !order) {
     return (
       <View style={styles.container}>
         <View style={styles.headerNav}>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(tabs)/activities');
+              }
+            }}
             style={styles.headerButton}
           >
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
@@ -84,6 +123,32 @@ export default function OrderDetails() {
               No se pudieron cargar los detalles de la orden.
             </Text>
           </View>
+        </View>
+      </View>
+    );
+  }
+
+  if (!order) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.headerNav}>
+          <TouchableOpacity
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(tabs)/activities');
+              }
+            }}
+            style={styles.headerButton}
+          >
+            <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.centerContent}>
+          <Text variant="body1" color="inverse">
+            No encontramos la orden.
+          </Text>
         </View>
       </View>
     );
@@ -138,7 +203,13 @@ export default function OrderDetails() {
     <View style={styles.container}>
       <View style={styles.headerNav}>
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={() => {
+            if (router.canGoBack()) {
+              router.back();
+            } else {
+              router.replace('/(tabs)/activities');
+            }
+          }}
           style={styles.headerButton}
         >
           <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
@@ -160,14 +231,16 @@ export default function OrderDetails() {
 
             {(activity?.location?.name || dateLabel) && (
               <View style={styles.infoRow}>
-                <Text variant="body2" color="muted" style={styles.infoText}>
-                  {[
-                    activity?.locationName,
-                    dateLabel,
-                  ]
-                    .filter(Boolean)
-                    .join(', ')}
-                </Text>
+                {activity?.locationName ? (
+                  <Text variant="body1" color="muted">
+                    {activity.locationName}
+                  </Text>
+                ) : null}
+                {dateLabel ? (
+                  <Text variant="body2" color="secondary">
+                    {dateLabel}
+                  </Text>
+                ) : null}
               </View>
             )}
           </View>
@@ -255,9 +328,6 @@ const styles = StyleSheet.create({
   },
   infoRow: {
     marginBottom: spacing[3],
-  },
-  infoText: {
-    opacity: 0.7,
   },
   section: {
     marginBottom: spacing[4],

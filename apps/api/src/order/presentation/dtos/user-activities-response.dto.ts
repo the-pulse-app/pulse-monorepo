@@ -33,6 +33,13 @@ export class UserActivitySummaryDto {
   endDate?: Date | null;
 
   @ApiProperty({
+    description: 'Activity location name',
+    required: false,
+    nullable: true,
+  })
+  locationName?: string | null;
+
+  @ApiProperty({
     description: 'Number of orders for this activity',
     example: 2,
   })

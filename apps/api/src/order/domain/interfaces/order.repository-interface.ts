@@ -17,6 +17,10 @@ export abstract class OrderRepositoryInterface {
   abstract findById(id: string): Promise<OrderWithItems | null>;
   abstract findAll(options?: FindOrdersOptions): Promise<OrderWithItems[]>;
   abstract findByUserId(userId: string): Promise<OrderWithItems[]>;
+  abstract findByUserIdAndActivityId(
+    userId: string,
+    activityId: string,
+  ): Promise<OrderWithItems[]>;
   abstract findActivitiesByUserId(userId: string): Promise<OrderWithItems[]>;
   abstract findUpcomingActivitiesByUserId(
     userId: string,

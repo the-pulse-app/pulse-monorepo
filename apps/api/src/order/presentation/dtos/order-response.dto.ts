@@ -92,6 +92,13 @@ export class OrderItemResponseDto {
   sellableName: string;
 
   @ApiProperty({
+    description: 'Sellable type',
+    example: 'access',
+    required: false,
+  })
+  sellableType?: string | null;
+
+  @ApiProperty({
     description: 'Schedule slot information, if applicable',
     required: false,
     type: () => OrderItemScheduleSlotResponseDto,
@@ -132,6 +139,13 @@ export class OrderActivitySummaryDto {
     nullable: true,
   })
   endDate?: Date | null;
+
+  @ApiProperty({
+    description: 'Activity location name',
+    required: false,
+    nullable: true,
+  })
+  locationName?: string | null;
 }
 
 export class OrderResponseDto {
