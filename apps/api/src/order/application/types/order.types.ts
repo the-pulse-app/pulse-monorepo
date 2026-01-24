@@ -45,3 +45,26 @@ export interface OrderStats {
   pendingOrders: number;
   completedOrders: number;
 }
+
+export interface ActivityOrderAggregation {
+  activityId: string;
+  totalOrdersCount: number;
+  totalRevenue: number;
+  approvedOrdersCount: number;
+  participantCount: number;
+}
+
+export interface ActivityParticipantSummary {
+  id: string;
+  name: string | null;
+  avatar: string | null;
+  email: string | null;
+  orderCount: number;
+  totalSpent: number;
+  lastOrderDate: Date | null;
+}
+
+export interface SoldQuantityBySellable {
+  sellableId: string;
+  soldQuantity: number;
+}

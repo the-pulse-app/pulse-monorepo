@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { ActivityController } from '@/activity/presentation/controllers/activity.api.controller';
 import { ActivityAdminController } from '@/activity/presentation/controllers/activity.admin.controller';
 import { CreateActivityUseCase } from '@/activity/application/use-cases/create-activity.use-case';
@@ -12,9 +12,10 @@ import { ActivityPrismaRepository } from '@/activity/infrastructure/persistence/
 import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
+import { OrderModule } from '@/order/order.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, SupabaseModule],
+  imports: [PrismaModule, AuthModule, SupabaseModule, forwardRef(() => OrderModule)],
   controllers: [ActivityController, ActivityAdminController],
   providers: [
     // Use Cases

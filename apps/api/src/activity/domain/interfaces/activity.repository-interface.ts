@@ -37,30 +37,6 @@ export interface ActivityWithAggregations extends ActivityWithRelations {
   };
 }
 
-export type ActivityOrderWithDetails = Prisma.OrderGetPayload<{
-  include: {
-    user: {
-      select: {
-        id: true;
-        name: true;
-        avatar: true;
-        userId: true;
-      };
-    };
-    items: {
-      include: {
-        sellable: {
-          select: {
-            id: true;
-            name: true;
-            type: true;
-          };
-        };
-      };
-    };
-  };
-}>;
-
 export abstract class ActivityRepositoryInterface {
   abstract save(
     data: Prisma.ActivityCreateInput,
@@ -91,25 +67,4 @@ export abstract class ActivityRepositoryInterface {
     filters: ActivityFilters,
   ): Promise<ActivityWithRelations[]>;
 
-  abstract findByOrganizerWithAggregations(
-    organizerId: string,
-  ): Promise<ActivityWithAggregations[]>;
-  abstract findAllWithAggregations(): Promise<ActivityWithAggregations[]>;
-  abstract findByIdWithAggregations(
-    id: string,
-  ): Promise<ActivityWithAggregations | null>;
-  abstract findActivityOrders(
-    activityId: string,
-  ): Promise<ActivityOrderWithDetails[]>;
-  abstract findActivityParticipants(activityId: string): Promise<
-    Array<{
-      id: string;
-      name: string | null;
-      avatar: string | null;
-      email: string | null;
-      orderCount: number;
-      totalSpent: number;
-      lastOrderDate: Date | null;
-    }>
-  >;
 }
