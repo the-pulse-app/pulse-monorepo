@@ -1,62 +1,61 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { SupabaseService } from '@/supabase/supabase.service';
-import { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
+import { Injectable, BadRequestException } from '@nestjs/common';
+import { PrismaService } from '@/prisma/prisma.service';
+import { UserSearchQueryDto } from '@/profile/presentation/dtos/user-search-query.dto';
 import { UserSearchResponseDto } from '@/profile/presentation/dtos/user-search-response.dto';
+
+// Evita inyección / rotura del regex
+function escapeRegex(input: string) {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 @Injectable()
 export class SearchUserByEmailUseCase {
-  constructor(
-    private readonly supabaseService: SupabaseService,
-    private readonly profileRepo: ProfileRepositoryInterface,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async execute(emailRaw: string): Promise<UserSearchResponseDto[]> {
-    const q = emailRaw.trim().toLowerCase();
-  
-    // ✅ validación para parcial
+  async execute(query: UserSearchQueryDto): Promise<UserSearchResponseDto[]> {
+    const q = query.email.trim().toLowerCase();
+
     if (q.length < 3) {
-      throw new BadRequestException('Query must be at least 3 characters');
+      throw new BadRequestException('email must be at least 3 characters');
     }
-  
-    const supabaseAdmin = this.supabaseService.createAdminClient();
-  
-    const perPage = 1000;
-    let page = 1;
-  
-    const matches: { id: string; email: string }[] = [];
-  
-    while (page <= 50 && matches.length < 10) {
-      const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage });
-      if (error) throw new BadRequestException(error.message);
-  
-      const users = data?.users ?? [];
-  
-      for (const u of users) {
-        if (matches.length >= 10) break;
-        const email = typeof u.email === 'string' ? u.email : null;
-        if (!email) continue;
-        if (email.toLowerCase().includes(q)) {
-          matches.push({ id: u.id, email });
-        }
-      }
-  
-      if (users.length < perPage) break;
-      page++;
-    }
-  
-    if (matches.length === 0) {
-      // para búsqueda parcial es mejor devolver [] que 404,
-      // pero si tu equipo quiere 404, lo cambiás.
-      return [];
-    }
-  
-    // Buscar nombres en paralelo
-    const profiles = await Promise.all(matches.map(m => this.profileRepo.findByUserId(m.id)));
-  
-    return matches.map((m, idx) => ({
-      userId: m.id,
-      email: m.email,
-      name: profiles[idx]?.name ?? null,
+
+    const limit = Math.min(Math.max(query.limit ?? 20, 1), 100);
+    const page = Math.max(query.page ?? 1, 1);
+    const offset = (page - 1) * limit;
+
+    // regex "contiene"
+    const pattern = `.*${escapeRegex(q)}.*`;
+
+    /**
+     * Usamos:
+     * - auth_users_view (tabla real)
+     * - LEFT JOIN con user_profiles
+     * - regex case-insensitive (~*)
+     */
+    const rows = await this.prisma.$queryRaw<
+      Array<{
+        id: string;
+        email: string;
+        name: string | null;
+      }>
+    >`
+      SELECT 
+        au.id,
+        au.email,
+        up.name
+      FROM auth_users_view au
+      LEFT JOIN user_profiles up
+        ON up.user_id = au.id
+      WHERE au.email ~* ${pattern}
+      ORDER BY au.email ASC
+      LIMIT ${limit}
+      OFFSET ${offset}
+    `;
+
+    return rows.map(r => ({
+      userId: r.id,
+      email: r.email,
+      name: r.name ?? null,
     }));
   }
 }
