@@ -382,14 +382,7 @@ export default function EmailAuthScreen({
             source={require('../../assets/images/auth-hero.png')}
             style={styles.heroImage}
           />
-          <View style={styles.heroOverlay} />
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={handleGoBack}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Ionicons name="arrow-back" size={22} color={colors.neutral[0]} />
-          </TouchableOpacity>
+          <View style={styles.heroOverlay} pointerEvents="none" />
         </View>
 
         <Animated.View
@@ -655,6 +648,13 @@ export default function EmailAuthScreen({
           </Animated.View>
         </Animated.View>
       </ScrollView>
+      <TouchableOpacity
+        style={styles.backButton}
+        onPress={handleGoBack}
+        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+      >
+        <Ionicons name="arrow-back" size={22} color={colors.neutral[0]} />
+      </TouchableOpacity>
     </KeyboardAvoidingView>
   );
 }
@@ -691,7 +691,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.45)',
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 1,
+    zIndex: 10,
+    elevation: 10,
   },
   title: {
     textAlign: 'left',

@@ -12,7 +12,7 @@ export type ActivityControllerFindActivitiesParams = {
  */
 organizerId?: string;
 /**
- * Filter by category ID
+ * Filter by category ID (comma-separated for multiple)
  */
 categoryId?: string;
 /**
@@ -24,7 +24,7 @@ status?: ActivityControllerFindActivitiesStatus;
  */
 upcoming?: boolean;
 /**
- * Filter by activity type ID
+ * Filter by activity type ID (comma-separated for multiple)
  */
 activityTypeId?: string;
 };

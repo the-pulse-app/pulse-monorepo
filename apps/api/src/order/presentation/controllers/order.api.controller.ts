@@ -232,14 +232,11 @@ export class OrderController {
     @Param('activityId') activityId: string,
     @CurrentUser() user: RequestUser,
   ): Promise<OrderListResponseDto> {
-    const orders = await this.findOrderUseCase.findByUserId(
-      user.profiles.customer.id,
-    );
-
-    // Filter orders for the specific activity
-    const activityOrders = orders.filter(
-      (order) => order.activityId === activityId,
-    );
+    const activityOrders =
+      await this.findOrderUseCase.findByUserIdAndActivityId(
+        user.profiles.customer.id,
+        activityId,
+      );
 
     const response = OrderSerializer.toListResponseDto(activityOrders);
 

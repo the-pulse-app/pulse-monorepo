@@ -7,6 +7,7 @@ type TextVariant =
   | 'h0'
   | 'h1'
   | 'h2'
+  | 'h3'
   | 'body1'
   | 'body2'
   | 'caption'
@@ -46,7 +47,7 @@ export default function Text({
   // Get typography style based on variant
   let typographyStyle = {};
 
-  if (variant === 'h0' || variant === 'h1' || variant === 'h2') {
+  if (variant === 'h0' || variant === 'h1' || variant === 'h2' || variant === 'h3') {
     typographyStyle = theme.typography.heading[variant];
   } else if (variant === 'body1' || variant === 'body2') {
     typographyStyle = theme.typography.body[variant];

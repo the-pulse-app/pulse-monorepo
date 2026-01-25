@@ -485,7 +485,7 @@ export default function ActivityId() {
       {/* Call to Action Button */}
       <View style={styles.ctaContainer}>
         <Button
-          title="COMPRA AHORA"
+          title="COMPRAR"
           onPress={async () => {
             if (!session) {
               showAuthPrompt();
@@ -531,7 +531,7 @@ export default function ActivityId() {
           }}
           variant="primary"
           size="large"
-          style={styles.ctaButton}
+          fullWidth={true}
         />
       </View>
 
@@ -914,12 +914,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[5],
     paddingBottom: spacing[8],
     paddingTop: spacing[4],
-    backgroundColor: colors.neutral[1000],
+    backgroundColor: colors.neutral[0],
+    borderTopEndRadius: borderRadius.xl,
+    borderTopStartRadius: borderRadius.xl,
     ...shadows.lg,
   },
-  ctaButton: {
-    width: '100%',
-  },
+  // ctaButton: {
+  //   width: '100%',
+  // },
   skeleton: {
     backgroundColor: colors.neutral[800],
   },

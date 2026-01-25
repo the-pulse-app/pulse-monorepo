@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { OrderAdminController } from '@/order/presentation/controllers/order.admin.controller';
 import { OrderController } from '@/order/presentation/controllers/order.api.controller';
 import { CreateOrderUseCase } from '@/order/application/use-cases/create-order.use-case';
@@ -27,7 +27,7 @@ import { ActivityModule } from '@/activity/activity.module';
     SellableModule,
     ProcessorsModule,
     ScheduleModule,
-    ActivityModule,
+    forwardRef(() => ActivityModule),
   ],
   controllers: [OrderAdminController, OrderController],
   providers: [

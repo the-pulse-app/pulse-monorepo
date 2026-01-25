@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -13,6 +14,19 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui/tabs';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -22,7 +36,6 @@ import {
   ArrowLeft,
   Share2,
   Edit,
-  MessageSquare,
   Calendar,
   MapPin,
   DollarSign,
@@ -38,6 +51,7 @@ import {
 import {
   useActivityAdminControllerGetActivityDetails,
   useActivityAdminControllerGetActivityOrders,
+  useActivityAdminControllerGetActivityParticipants,
 } from '@pulse/api-client/react';
 import { SellableForm } from '@/components/forms/SellableForm';
 import { SellableCard } from '@/components/SellableCard';
@@ -57,6 +71,7 @@ import { toast } from 'sonner';
 export function ActivityDetails() {
   const params = useParams({ from: '/activities/$activityId' });
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('orders');
   const [isCreateSellableOpen, setIsCreateSellableOpen] = useState(false);
   const [isEditSellableOpen, setIsEditSellableOpen] = useState(false);
   const [editingSellableId, setEditingSellableId] = useState<string | null>(
@@ -74,6 +89,11 @@ export function ActivityDetails() {
   // Get activity orders
   const { data: ordersData, isPending: ordersLoading } =
     useActivityAdminControllerGetActivityOrders(params.activityId);
+
+  const {
+    data: participantsData,
+    isPending: participantsLoading,
+  } = useActivityAdminControllerGetActivityParticipants(params.activityId);
 
   // Mock form interface for schedule integration (ActivityDetails doesn't have a form)
   const mockSetValue = () => { }; // No-op since we don't have a form to update
@@ -175,14 +195,44 @@ export function ActivityDetails() {
     navigate({ to: `/activities/${params.activityId}/edit` });
   };
 
-  const handleSendGroupMessage = () => { };
+  const getInitials = (name?: string) => {
+    if (!name) return 'U';
+    return name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join('');
+  };
 
-  const handleChangeDate = () => { };
-
-  const handleUpdateLocation = () => { };
-
-  const handleCancelExperience = () => { };
-
+  const occupationPercentage = activityData.summary?.occupationPercentage || 0;
+  const quickStats = [
+    {
+      label: 'Participantes',
+      value:
+        participantsData?.totalParticipants ??
+        activityData.summary?.participantCount ??
+        0,
+      icon: Users,
+    },
+    {
+      label: 'Ingresos totales',
+      value: `$${(activityData.summary?.totalRevenue || 0).toLocaleString(
+        'es-AR',
+      )}`,
+      icon: DollarSign,
+    },
+    {
+      label: 'Ordenes',
+      value: activityData.summary?.approvedOrdersCount || 0,
+      icon: CheckCircle,
+    },
+    {
+      label: 'Ocupación',
+      value: `${occupationPercentage.toFixed(1)}%`,
+      icon: TrendingUp,
+    },
+  ];
 
   const handleScanQR = () => {
     navigate({ to: `/${params.activityId}/scanner` });
@@ -382,6 +432,33 @@ export function ActivityDetails() {
       <div className="flex flex-col lg:flex-row gap-6 p-6 max-w-7xl mx-auto">
         {/* Main Content */}
         <div className="flex-1 space-y-6">
+          {/* Quick Statistics Cards */}
+          <div className="flex gap-4 overflow-x-auto pb-1">
+            {quickStats.map((stat) => {
+              const Icon = stat.icon;
+              return (
+                <Card
+                  key={stat.label}
+                  className="min-w-[180px] flex-1 bg-card text-foreground shadow-sm"
+                >
+                  <CardHeader>
+                    <CardTitle className="text-md font-semibold text-muted-foreground">
+                      {stat.label}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-0">
+                    <div className="flex items-center gap-3">
+                      <Icon className="h-5 w-5 text-muted-foreground" />
+                      <p className="text-2xl font-semibold text-foreground">
+                        {stat.value}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+
           {/* Description */}
           <Card>
             <CardHeader>
@@ -397,278 +474,347 @@ export function ActivityDetails() {
             </CardContent>
           </Card>
 
-          {/* Sellables */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-xl">Items disponibles</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {activityData.sellables?.map((sellable: any) => (
-                  <SellableCard
-                    key={sellable.id}
-                    sellable={sellable}
-                    onEdit={(sellableId) => {
-                      if (isMobile) {
-                        // TODO: Navigate to mobile edit page when implemented
-                      } else {
-                        // Open desktop edit dialog
-                        setEditingSellableId(sellableId);
-                        setIsEditSellableOpen(true);
-                      }
-                    }}
-                  />
-                ))}
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+            <div className="md:hidden">
+              <Select value={activeTab} onValueChange={setActiveTab}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Seleccionar sección" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="orders">Órdenes</SelectItem>
+                  <SelectItem value="participants">Participantes</SelectItem>
+                  <SelectItem value="schedules">Horarios</SelectItem>
+                  <SelectItem value="sellables">Items</SelectItem>
+                  <SelectItem value="reviews">Reseñas</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <TabsList className="hidden w-full md:grid  md:grid-cols-5 sm:gap-2">
+              <TabsTrigger value="orders">Órdenes</TabsTrigger>
+              <TabsTrigger value="participants">Participantes</TabsTrigger>
+              <TabsTrigger value="schedules">Horarios</TabsTrigger>
+              <TabsTrigger value="sellables">Items</TabsTrigger>
+              <TabsTrigger value="reviews">Reseñas</TabsTrigger>
+            </TabsList>
 
-                {/* Add Item Button */}
-                <div
-                  className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-4 flex flex-col items-center justify-center min-h-[200px] hover:border-primary/50 transition-colors cursor-pointer group"
-                  onClick={() => {
-                    if (isMobile) {
-                      // Redirect to mobile create page
-                      navigate({
-                        to: '/activities/$activityId/sellables/create',
-                        params: { activityId: params.activityId },
-                      });
-                    } else {
-                      // Open desktop dialog
-                      setIsCreateSellableOpen(true);
-                    }
-                  }}
-                >
-                  <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-3 group-hover:bg-primary/10 transition-colors">
-                    <DollarSign className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                  <span className="text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors">
-                    Agregar item
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Schedules */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-xl">Horarios</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {scheduleData ? (
-                <ScheduleDisplay
-                  scheduleData={scheduleData}
-                  onRemove={handleScheduleRemove}
-                  isRemoving={isDeletingSchedule}
-                />
-              ) : (
-                <></>
-              )}
-
-              <ScheduleSlotsTable
-                slots={scheduleSlots}
-                onToggleActive={handleSlotToggle}
-                onDeleteSlot={handleSlotDelete}
-                actionState={slotActionState}
-              />
-
-              <ScheduleButton
-                hasSchedule={isScheduleActive}
-                onClick={() => setShowScheduleBuilder(true)}
-                disabled={isCreatingSchedule}
-              />
-            </CardContent>
-          </Card>
-
-          {/* Orders */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">
-                Órdenes ({ordersData?.totalOrders || 0})
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {ordersLoading ? (
-                <div className="space-y-3">
-                  {Array.from({ length: 3 }).map((_, index) => (
-                    <div key={index} className="flex items-center space-x-4">
-                      <Skeleton className="h-10 w-10 rounded-full" />
-                      <div className="space-y-2">
-                        <Skeleton className="h-4 w-[200px]" />
-                        <Skeleton className="h-4 w-[150px]" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : ordersData?.orders && ordersData.orders.length > 0 ? (
-                <div className="space-y-4">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Cliente</TableHead>
-                        <TableHead>Fecha</TableHead>
-                        <TableHead>Total</TableHead>
-                        <TableHead>Estado</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {ordersData.orders.map((order: any) => (
-                        <TableRow key={order.id}>
-                          <TableCell>
-                            <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                                <Users className="h-4 w-4 text-primary" />
-                              </div>
-                              <div>
-                                <div className="font-medium">
-                                  {order.user.name || 'Cliente sin nombre'}
-                                </div>
-                                <div className="text-sm text-muted-foreground">
-                                  {order.items.length} items
-                                </div>
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="text-sm">
-                              {new Date(order.createdAt).toLocaleDateString(
-                                'es-AR',
-                                {
-                                  day: 'numeric',
-                                  month: 'short',
-                                  year: 'numeric',
-                                },
-                              )}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="font-medium">
-                              ${order.total.toLocaleString('es-AR')}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <Badge
-                              variant={
-                                order.status === 'approved'
-                                  ? 'default'
-                                  : 'secondary'
-                              }
-                              className={
-                                order.status === 'approved'
-                                  ? 'bg-green-100 text-green-800'
-                                  : ''
-                              }
-                            >
-                              {order.status === 'approved'
-                                ? 'Aprobado'
-                                : order.status}
-                            </Badge>
-                          </TableCell>
-                        </TableRow>
+            <TabsContent value="orders" className="mt-0">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">
+                    Órdenes ({ordersData?.totalOrders || 0})
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {ordersLoading ? (
+                    <div className="space-y-3">
+                      {Array.from({ length: 3 }).map((_, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center space-x-4"
+                        >
+                          <Skeleton className="h-10 w-10 rounded-full" />
+                          <div className="space-y-2">
+                            <Skeleton className="h-4 w-[200px]" />
+                            <Skeleton className="h-4 w-[150px]" />
+                          </div>
+                        </div>
                       ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              ) : (
-                <div className="text-center py-8">
-                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
-                    <Users className="h-8 w-8 text-muted-foreground" />
+                    </div>
+                  ) : ordersData?.orders && ordersData.orders.length > 0 ? (
+                    <div className="space-y-4">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Cliente</TableHead>
+                            <TableHead>Fecha</TableHead>
+                            <TableHead>Total</TableHead>
+                            <TableHead>Estado</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {ordersData.orders.map((order: any) => (
+                            <TableRow key={order.id}>
+                              <TableCell>
+                                <div className="flex items-center gap-3">
+                                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                                    <Users className="h-4 w-4 text-primary" />
+                                  </div>
+                                  <div>
+                                    <div className="font-medium">
+                                      {order.user.name || 'Cliente sin nombre'}
+                                    </div>
+                                    <div className="text-sm text-muted-foreground">
+                                      {order.items.length} items
+                                    </div>
+                                  </div>
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <div className="text-sm">
+                                  {new Date(order.createdAt).toLocaleDateString(
+                                    'es-AR',
+                                    {
+                                      day: 'numeric',
+                                      month: 'short',
+                                      year: 'numeric',
+                                    },
+                                  )}
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <div className="font-medium">
+                                  ${order.total.toLocaleString('es-AR')}
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <Badge
+                                  variant={
+                                    order.status === 'approved'
+                                      ? 'default'
+                                      : 'secondary'
+                                  }
+                                  className={
+                                    order.status === 'approved'
+                                      ? 'bg-green-100 text-green-800'
+                                      : ''
+                                  }
+                                >
+                                  {order.status === 'approved'
+                                    ? 'Aprobado'
+                                    : order.status}
+                                </Badge>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
+                        <Users className="h-8 w-8 text-muted-foreground" />
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        Aún no hay órdenes para esta actividad
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="participants" className="mt-0">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">
+                    Participantes (
+                    {participantsData?.totalParticipants ??
+                      activityData.summary?.participantCount ??
+                      0}
+                    )
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {participantsLoading ? (
+                    <div className="space-y-3">
+                      {Array.from({ length: 3 }).map((_, index) => (
+                        <div key={index} className="flex items-center space-x-4">
+                          <Skeleton className="h-10 w-10 rounded-full" />
+                          <div className="space-y-2">
+                            <Skeleton className="h-4 w-[220px]" />
+                            <Skeleton className="h-4 w-[160px]" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : participantsData?.participants?.length ? (
+                    <div className="space-y-4">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Participante</TableHead>
+                            <TableHead>Órdenes</TableHead>
+                            <TableHead>Total</TableHead>
+                            <TableHead>Última compra</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {participantsData.participants.map((participant) => {
+                            const name = participant.name || 'Usuario';
+                            const email = participant.email || 'Sin email';
+                            return (
+                              <TableRow key={participant.id}>
+                                <TableCell>
+                                  <div className="flex items-center gap-3">
+                                    <Avatar className="h-8 w-8">
+                                      <AvatarImage
+                                        src={participant.avatar || ''}
+                                        alt={name}
+                                      />
+                                      <AvatarFallback>
+                                        {getInitials(name)}
+                                      </AvatarFallback>
+                                    </Avatar>
+                                    <div className="min-w-0">
+                                      <div className="font-medium">
+                                        {name}
+                                      </div>
+                                      <div className="text-sm text-muted-foreground">
+                                        {email}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </TableCell>
+                                <TableCell>
+                                  <div className="font-medium">
+                                    {participant.orderCount}
+                                  </div>
+                                </TableCell>
+                                <TableCell>
+                                  <div className="font-medium">
+                                    $
+                                    {participant.totalSpent.toLocaleString(
+                                      'es-AR',
+                                    )}
+                                  </div>
+                                </TableCell>
+                                <TableCell>
+                                  <div className="text-sm text-muted-foreground">
+                                    {participant.lastOrderDate
+                                      ? new Date(
+                                          participant.lastOrderDate,
+                                        ).toLocaleDateString('es-AR', {
+                                          day: 'numeric',
+                                          month: 'short',
+                                          year: 'numeric',
+                                        })
+                                      : '—'}
+                                  </div>
+                                </TableCell>
+                              </TableRow>
+                            );
+                          })}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
+                        <Users className="h-8 w-8 text-muted-foreground" />
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        Aún no hay participantes registrados
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="schedules" className="mt-0">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-xl">Horarios</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {scheduleData ? (
+                    <ScheduleDisplay
+                      scheduleData={scheduleData}
+                      onRemove={handleScheduleRemove}
+                      isRemoving={isDeletingSchedule}
+                    />
+                  ) : (
+                    <></>
+                  )}
+
+                  <ScheduleSlotsTable
+                    slots={scheduleSlots}
+                    onToggleActive={handleSlotToggle}
+                    onDeleteSlot={handleSlotDelete}
+                    actionState={slotActionState}
+                  />
+
+                  <ScheduleButton
+                    hasSchedule={isScheduleActive}
+                    onClick={() => setShowScheduleBuilder(true)}
+                    disabled={isCreatingSchedule}
+                  />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="sellables" className="mt-0">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-xl">Items disponibles</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {activityData.sellables?.map((sellable: any) => (
+                      <SellableCard
+                        key={sellable.id}
+                        sellable={sellable}
+                        onEdit={(sellableId) => {
+                          if (isMobile) {
+                            // TODO: Navigate to mobile edit page when implemented
+                          } else {
+                            // Open desktop edit dialog
+                            setEditingSellableId(sellableId);
+                            setIsEditSellableOpen(true);
+                          }
+                        }}
+                      />
+                    ))}
+
+                    {/* Add Item Button */}
+                    <div
+                      className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-4 flex flex-col items-center justify-center min-h-[200px] hover:border-primary/50 transition-colors cursor-pointer group"
+                      onClick={() => {
+                        if (isMobile) {
+                          // Redirect to mobile create page
+                          navigate({
+                            to: '/activities/$activityId/sellables/create',
+                            params: { activityId: params.activityId },
+                          });
+                        } else {
+                          // Open desktop dialog
+                          setIsCreateSellableOpen(true);
+                        }
+                      }}
+                    >
+                      <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-3 group-hover:bg-primary/10 transition-colors">
+                        <DollarSign className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
+                      </div>
+                      <span className="text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors">
+                        Agregar item
+                      </span>
+                    </div>
                   </div>
-                  <p className="text-sm text-muted-foreground">
-                    Aún no hay órdenes para esta actividad
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Reseñas</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ReviewsBox activityId={activityData.id} variant="horizontal" />
-            </CardContent>
-          </Card>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="reviews" className="mt-0">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Reseñas</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ReviewsBox activityId={activityData.id} variant="horizontal" />
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
         </div>
 
         {/* Sidebar */}
         <div className="w-full lg:w-80 space-y-6">
-          {/* Quick Statistics */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Estadísticas Rápidas</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">
-                  Participantes
-                </span>
-                <span className="font-medium">
-                  {activityData.summary?.participantCount || 0}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">
-                  Ingresos totales
-                </span>
-                <span className="font-medium">
-                  $
-                  {(activityData.summary?.totalRevenue || 0).toLocaleString(
-                    'es-AR',
-                  )}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">
-                  Órdenes aprobadas
-                </span>
-                <span className="font-medium">
-                  {activityData.summary?.approvedOrdersCount || 0}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Ocupación</span>
-                <div className="flex items-center gap-1">
-                  <TrendingUp
-                    className={cn(
-                      'h-4 w-4',
-                      (activityData.summary?.occupationPercentage || 0) >= 75
-                        ? 'text-green-600'
-                        : (activityData.summary?.occupationPercentage || 0) >=
-                          50
-                          ? 'text-yellow-600'
-                          : 'text-muted-foreground',
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      'font-medium',
-                      (activityData.summary?.occupationPercentage || 0) >= 75
-                        ? 'text-green-600'
-                        : (activityData.summary?.occupationPercentage || 0) >=
-                          50
-                          ? 'text-yellow-600'
-                          : 'text-muted-foreground',
-                    )}
-                  >
-                    {(activityData.summary?.occupationPercentage || 0).toFixed(
-                      1,
-                    )}
-                    %
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
           {/* Quick Actions */}
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Acciones Rápidas</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-
               <Button
                 variant="outline"
                 className="w-full justify-start"
@@ -692,32 +838,6 @@ export function ActivityDetails() {
                 <MessageCircle className="h-4 w-4 mr-2" />
                 Pedir Opiniones
               </Button>
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={handleSendGroupMessage}
-              >
-                <MessageSquare className="h-4 w-4 mr-3" />
-                Enviar mensaje grupal
-              </Button>
-
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={handleChangeDate}
-              >
-                <Calendar className="h-4 w-4 mr-3" />
-                Cambiar fecha
-              </Button>
-
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={handleUpdateLocation}
-              >
-                <MapPin className="h-4 w-4 mr-3" />
-                Actualizar ubicación
-              </Button>
 
               <Button
                 variant="outline"
@@ -726,14 +846,6 @@ export function ActivityDetails() {
               >
                 <QrCode className="h-4 w-4 mr-3" />
                 Escanear QR
-              </Button>
-
-              <Button
-                variant="destructive"
-                className="w-full justify-start"
-                onClick={handleCancelExperience}
-              >
-                Cancelar experiencia
               </Button>
             </CardContent>
           </Card>
@@ -1051,6 +1163,22 @@ function ActivityDetailsSkeleton() {
       <div className="flex flex-col lg:flex-row gap-6 p-6 max-w-7xl mx-auto">
         {/* Main Content */}
         <div className="flex-1 space-y-6">
+          {/* Quick Statistics Skeleton */}
+          <div className="flex gap-4 overflow-hidden">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div
+                key={index}
+                className="flex min-w-[180px] flex-1 items-start justify-between rounded-xl bg-muted/60 p-4"
+              >
+                <div className="space-y-2">
+                  <Skeleton className="h-3 w-20" />
+                  <Skeleton className="h-6 w-24" />
+                </div>
+                <Skeleton className="h-10 w-10 rounded-lg" />
+              </div>
+            ))}
+          </div>
+
           {/* Description Skeleton */}
           <Card>
             <CardHeader>
@@ -1065,57 +1193,42 @@ function ActivityDetailsSkeleton() {
             </CardContent>
           </Card>
 
-          {/* Participants Skeleton */}
-          <Card>
-            <CardHeader>
-              <Skeleton className="h-5 w-32" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-center py-8">
-                <Skeleton className="h-4 w-48 mx-auto" />
-              </div>
-            </CardContent>
-          </Card>
+          {/* Tabs Skeleton */}
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-2">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <Skeleton key={index} className="h-9 w-24 rounded-lg" />
+              ))}
+            </div>
+            <Card>
+              <CardHeader>
+                <Skeleton className="h-5 w-32" />
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {Array.from({ length: 3 }).map((_, index) => (
+                    <div key={index} className="flex items-center space-x-4">
+                      <Skeleton className="h-10 w-10 rounded-full" />
+                      <div className="space-y-2">
+                        <Skeleton className="h-4 w-[200px]" />
+                        <Skeleton className="h-4 w-[150px]" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         {/* Sidebar */}
         <div className="w-full lg:w-80 space-y-6">
-          {/* Quick Statistics Skeleton */}
-          <Card>
-            <CardHeader>
-              <Skeleton className="h-5 w-36" />
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-4 w-12" />
-              </div>
-
-              <div className="flex items-center justify-between">
-                <Skeleton className="h-4 w-28" />
-                <Skeleton className="h-4 w-8" />
-              </div>
-
-              <div className="flex items-center justify-between">
-                <Skeleton className="h-4 w-20" />
-                <Skeleton className="h-4 w-16" />
-              </div>
-
-              <div className="flex items-center justify-between">
-                <Skeleton className="h-4 w-16" />
-                <Skeleton className="h-4 w-14" />
-              </div>
-            </CardContent>
-          </Card>
-
           {/* Quick Actions Skeleton */}
           <Card>
             <CardHeader>
               <Skeleton className="h-5 w-28" />
             </CardHeader>
             <CardContent className="space-y-3">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
             </CardContent>

@@ -84,7 +84,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
 
   findByCategory(categoryId: string): Promise<ActivityWithRelations[]> {
     return this.prisma.activity.findMany({
-      where: { categoryId },
+      where: { categoryId, status: ActivityStatus.active },
       include: {
         organizer: {
           include: {
@@ -246,9 +246,8 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
           { startDate: { gt: now } },
           { schedules: { some: { endDate: { gt: now } } } },
         ],
-
-        // status: ActivityStatus.PUBLISHED, //TODO: UNCOMMENT THIS AND VALIDATE
-        // highlighted,
+        status: ActivityStatus.active,
+        // ...(highlighted !== undefined ? { highlighted } : {}),
       },
       include: {
         organizer: {
@@ -283,16 +282,24 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       where.organizerId = filters.organizerId;
     }
 
-    if (filters.categoryId) {
+    if (filters.categoryIds && filters.categoryIds.length > 0) {
+      where.categoryId = { in: filters.categoryIds };
+    } else if (filters.categoryId) {
       where.categoryId = filters.categoryId;
     }
 
-    if (filters.activityTypeId) {
+    if (filters.activityTypeIds && filters.activityTypeIds.length > 0) {
+      where.activityTypeId = { in: filters.activityTypeIds };
+    } else if (filters.activityTypeId) {
       where.activityTypeId = filters.activityTypeId;
     }
 
     if (filters.status) {
       where.status = filters.status as ActivityStatus;
+    }
+
+    if (!filters.status) {
+      where.status = ActivityStatus.active;
     }
 
     if (filters.upcoming === true) {

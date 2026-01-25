@@ -34,7 +34,7 @@ export default function GroupedActivityCard({
             <Text variant="h1" color="inverse" style={styles.dateDay}>
               {formatDayNumber(startDate)}
             </Text>
-            <Text variant="h2" color="inverse" style={styles.dateMonth}>
+            <Text variant="h2" color="muted" style={styles.dateMonth}>
               {formatMonthShort(startDate)}
             </Text>
           </View>
@@ -45,7 +45,7 @@ export default function GroupedActivityCard({
             {activity.activityTitle?.toUpperCase()}
           </Text>
           {activity.locationName && (
-            <Text variant="body2" color="inverse" style={styles.location}>
+            <Text variant="body2" color="muted" style={styles.location}>
               {activity.locationName}
             </Text>
           )}

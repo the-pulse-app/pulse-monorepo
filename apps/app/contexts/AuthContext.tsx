@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
+import * as Linking from 'expo-linking';
+import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
@@ -11,6 +13,35 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AuthPromptSheet from '../components/auth/AuthPromptSheet';
 import { getAuthRedirectUrls } from '../lib/auth-redirects';
+
+WebBrowser.maybeCompleteAuthSession();
+
+const extractOAuthParamsFromUrl = (url: string) => {
+  const hashIndex = url.indexOf('#');
+  const queryIndex = url.indexOf('?');
+
+  const paramString =
+    hashIndex !== -1
+      ? url.substring(hashIndex + 1)
+      : queryIndex !== -1
+        ? url.substring(queryIndex + 1)
+        : '';
+
+  const params = new URLSearchParams(paramString);
+
+  return {
+    code: params.get('code'),
+    accessToken: params.get('access_token'),
+    refreshToken: params.get('refresh_token'),
+    error: params.get('error_description') ?? params.get('error'),
+  };
+};
+
+const extractRedirectFromUrl = (url: string) => {
+  const parsed = Linking.parse(url);
+  const redirectParam = parsed.queryParams?.redirect;
+  return typeof redirectParam === 'string' ? redirectParam : undefined;
+};
 
 interface AuthContextType {
   session: Session | null;
@@ -173,38 +204,94 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { error };
     }
 
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: oauthRedirect,
-        skipBrowserRedirect: true,
-      },
-    });
+    try {
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: oauthRedirect,
+          skipBrowserRedirect: true,
+        },
+      });
 
-    if (error) {
+      if (error) {
+        return { error };
+      }
+
+      if (!data?.url) {
+        const message = 'No se pudo iniciar sesión con Google.';
+        return { error: new Error(message) };
+      }
+
+      const result = await WebBrowser.openAuthSessionAsync(
+        data.url,
+        oauthRedirect,
+      );
+
+      if (result.type === 'cancel') {
+        const message = 'Inicio de sesión con Google cancelado.';
+        return { error: new Error(message) };
+      }
+
+      if (result.type !== 'success') {
+        const message = 'No se pudo iniciar sesión con Google.';
+        return { error: new Error(message) };
+      }
+
+      const callbackUrl = result.url ?? (await Linking.getInitialURL());
+      if (!callbackUrl) {
+        const message = 'No se pudieron procesar las credenciales de Google.';
+        return { error: new Error(message) };
+      }
+
+      const { code, accessToken, refreshToken, error: oauthError } =
+        extractOAuthParamsFromUrl(callbackUrl);
+
+      if (oauthError) {
+        return { error: new Error(oauthError) };
+      }
+
+      if (code) {
+        const { error: exchangeError } =
+          await supabase.auth.exchangeCodeForSession(code);
+
+        if (!exchangeError) {
+          const redirectParam = extractRedirectFromUrl(callbackUrl);
+          const safeCallbackRedirect =
+            redirectParam && redirectParam.startsWith('/')
+              ? redirectParam
+              : undefined;
+          router.replace((safeCallbackRedirect ?? '/home') as any);
+        }
+
+        return { error: exchangeError ?? null };
+      }
+
+      if (!accessToken || !refreshToken) {
+        const message = 'No se pudieron procesar las credenciales de Google.';
+        return { error: new Error(message) };
+      }
+
+      const { error: sessionError } = await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+      });
+
+      if (!sessionError) {
+        const redirectParam = extractRedirectFromUrl(callbackUrl);
+        const safeCallbackRedirect =
+          redirectParam && redirectParam.startsWith('/')
+            ? redirectParam
+            : undefined;
+        router.replace((safeCallbackRedirect ?? '/home') as any);
+      }
+
+      return { error: sessionError ?? null };
+    } catch (error: any) {
+      const message =
+        error?.message ?? 'No se pudo iniciar sesión con Google.';
       return { error };
     }
-
-    if (!data?.url) {
-      return { error: new Error('No se pudo iniciar sesión con Google.') };
-    }
-
-    const result = await WebBrowser.openAuthSessionAsync(
-      data.url,
-      oauthRedirect,
-    );
-
-    if (result.type === 'success') {
-      return { error: null };
-    }
-
-    if (result.type === 'cancel') {
-      return { error: new Error('Inicio de sesión con Google cancelado.') };
-    }
-
-    return { error: new Error('No se pudo iniciar sesión con Google.') };
   };
-
   const signOut = async () => {
     try {
       // Clear React Query cache

@@ -1,16 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import {
-  Order,
-  OrderItem,
-  OrderStatus,
-  PaymentAccountType,
-  Prisma,
-} from '@prisma/client';
+import { Order, OrderItem, OrderStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import {
   OrderWithItems,
   FindOrdersOptions,
+  ActivityOrderAggregation,
+  ActivityParticipantSummary,
+  SoldQuantityBySellable,
 } from '@/order/application/types/order.types';
 import { OrderItemDto } from '@/order/presentation/dtos/create-order.dto';
 import { CurrencyService } from '@/infrastructure/shared/currency.service';
@@ -178,6 +175,30 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
   async findByUserId(userId: string): Promise<OrderWithItems[]> {
     return this.prisma.order.findMany({
       where: { userId },
+      include: {
+        items: {
+          include: {
+            sellable: true,
+            scheduleSlot: true,
+          },
+        },
+        activity: true,
+        user: true,
+        ambassador: true,
+        payments: true,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
+  async findByUserIdAndActivityId(
+    userId: string,
+    activityId: string,
+  ): Promise<OrderWithItems[]> {
+    return this.prisma.order.findMany({
+      where: { userId, activityId },
       include: {
         items: {
           include: {
@@ -463,5 +484,149 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         payments: true,
       },
     });
+  }
+
+  async findApprovedOrdersByActivityId(activityId: string) {
+    return this.prisma.order.findMany({
+      where: {
+        activityId,
+        status: 'approved',
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            avatar: true,
+            userId: true,
+          },
+        },
+        items: {
+          include: {
+            sellable: {
+              select: {
+                id: true,
+                name: true,
+                type: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
+  async findActivityParticipants(
+    activityId: string,
+  ): Promise<ActivityParticipantSummary[]> {
+    const rows = await this.prisma.$queryRaw<
+      Array<{
+        userId: string;
+        name: string | null;
+        avatar: string | null;
+        email: string | null;
+        orderCount: bigint;
+        totalSpent: bigint | null;
+        lastOrderDate: Date | null;
+      }>
+    >(Prisma.sql`
+      SELECT
+        o.user_id AS "userId",
+        up.name AS "name",
+        up.avatar AS "avatar",
+        au.email AS "email",
+        COUNT(o.id) AS "orderCount",
+        COALESCE(SUM(o.total), 0) AS "totalSpent",
+        MAX(o."createdAt") AS "lastOrderDate"
+      FROM orders o
+      INNER JOIN user_profiles up ON up.id = o.user_id
+      LEFT JOIN auth_users_view au ON au.id = up.user_id
+      WHERE o.activity_id = ${activityId}::uuid
+        AND o.status = 'approved'
+      GROUP BY o.user_id, up.name, up.avatar, au.email
+      ORDER BY "totalSpent" DESC
+    `);
+
+    if (!rows.length) return [];
+
+    return rows.map((row) => ({
+      id: row.userId,
+      name: row.name,
+      avatar: row.avatar,
+      email: row.email,
+      orderCount: Number(row.orderCount || 0),
+      totalSpent: Number(row.totalSpent || 0),
+      lastOrderDate: row.lastOrderDate,
+    }));
+  }
+
+  async getAggregationsForActivities(
+    activityIds: string[],
+  ): Promise<ActivityOrderAggregation[]> {
+    if (activityIds.length === 0) return [];
+
+    const activityIdParams = activityIds.map((id) => Prisma.sql`${id}::uuid`);
+
+    const rows = await this.prisma.$queryRaw<
+      Array<{
+        activityId: string;
+        totalOrdersCount: bigint;
+        approvedOrdersCount: bigint;
+        totalRevenue: bigint;
+        participantCount: bigint;
+      }>
+    >(Prisma.sql`
+      SELECT
+        o.activity_id AS "activityId",
+        COUNT(o.id) AS "totalOrdersCount",
+        COUNT(o.id) FILTER (WHERE o.status = 'approved') AS "approvedOrdersCount",
+        COALESCE(SUM(o.total) FILTER (WHERE o.status = 'approved'), 0) AS "totalRevenue",
+        COUNT(DISTINCT o.user_id) FILTER (WHERE o.status = 'approved') AS "participantCount"
+      FROM orders o
+      WHERE o.activity_id IN (${Prisma.join(activityIdParams)})
+      GROUP BY o.activity_id
+    `);
+
+    const rowMap = new Map(rows.map((row) => [row.activityId, row]));
+
+    return activityIds.map((activityId) => {
+      const row = rowMap.get(activityId);
+      return {
+        activityId,
+        totalOrdersCount: Number(row?.totalOrdersCount || 0),
+        approvedOrdersCount: Number(row?.approvedOrdersCount || 0),
+        totalRevenue: Number(row?.totalRevenue || 0),
+        participantCount: Number(row?.participantCount || 0),
+      };
+    });
+  }
+
+  async getSoldQuantitiesBySellableIds(
+    sellableIds: string[],
+  ): Promise<SoldQuantityBySellable[]> {
+    if (sellableIds.length === 0) return [];
+
+    const soldQuantities = await this.prisma.orderItem.groupBy({
+      by: ['sellableId'],
+      where: {
+        sellableId: {
+          in: sellableIds,
+        },
+        order: {
+          status: 'approved',
+        },
+      },
+      _sum: {
+        quantity: true,
+      },
+    });
+
+    return soldQuantities.map((sq) => ({
+      sellableId: sq.sellableId,
+      soldQuantity: sq._sum.quantity || 0,
+    }));
   }
 }

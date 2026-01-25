@@ -46,12 +46,12 @@ export function QRCodeDisplay({
       </View>
       {showLabel && label && (
         <Text
-          variant="body2"
-          color="secondary"
+          variant="body1"
+          color="inverse"
           style={styles.label}
           numberOfLines={1}
         >
-          {label}
+          {label?.toUpperCase()}
         </Text>
       )}
     </View>
@@ -77,6 +77,6 @@ const styles = StyleSheet.create({
   label: {
     marginTop: 12,
     textAlign: 'center',
-    opacity: 0.7,
+    opacity: 0.9,
   },
 });

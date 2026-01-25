@@ -168,21 +168,32 @@ export class SchedulePrismaRepository implements ScheduleRepositoryInterface {
   }
 
   async createSlots(data: ScheduleSlotCreateData[]): Promise<ScheduleSlot[]> {
-    const created = await Promise.all(
-      data.map((slotData) =>
-        this.prisma.scheduleSlot.create({
-          data: {
-            scheduleId: slotData.scheduleId,
-            startDate: slotData.startDate,
-            endDate: slotData.endDate,
-            maxOccupancy: slotData.maxOccupancy,
-            availableOccupancy:
-              slotData.availableOccupancy ?? slotData.maxOccupancy,
-            isActive: slotData.isActive ?? true,
-          },
-        }),
-      ),
+    if (data.length === 0) {
+      return [];
+    }
+
+    const scheduleIds = Array.from(
+      new Set(data.map((slotData) => slotData.scheduleId)),
     );
+
+    const created = await this.prisma.$transaction(async (tx) => {
+      await tx.scheduleSlot.createMany({
+        data: data.map((slotData) => ({
+          scheduleId: slotData.scheduleId,
+          startDate: slotData.startDate,
+          endDate: slotData.endDate,
+          maxOccupancy: slotData.maxOccupancy,
+          availableOccupancy:
+            slotData.availableOccupancy ?? slotData.maxOccupancy,
+          isActive: slotData.isActive ?? true,
+        })),
+      });
+
+      return tx.scheduleSlot.findMany({
+        where: { scheduleId: { in: scheduleIds } },
+        orderBy: { startDate: 'asc' },
+      });
+    });
 
     return created.map((slot) => this.toSlotDomainEntity(slot));
   }

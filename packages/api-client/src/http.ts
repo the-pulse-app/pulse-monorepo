@@ -5,7 +5,9 @@ let globalConfig: {
   baseURL: string;
   authBaseURL?: string;
   getToken?: () => string | null;
+  onUnauthorized?: (error: any) => void;
 } | null = null;
+let hasHandledUnauthorized = false;
 
 export const http = axios.create();
 
@@ -13,9 +15,11 @@ export function initApi(options: {
   baseURL: string;
   authBaseURL?: string;
   getToken?: () => string | null;
+  onUnauthorized?: (error: any) => void;
 }) {
   globalConfig = options;
   http.defaults.baseURL = options.baseURL;
+  hasHandledUnauthorized = false;
 
   // idempotent interceptor init
   const key = 'pulse-auth-interceptor';
@@ -42,7 +46,20 @@ export function initApi(options: {
           return Promise.reject(error);
         }
 
+        console.error('Error response:', error.response);
         if (error.response.status === 401) {
+          const message =
+            error.response?.data?.message ||
+            error.response?.data?.error ||
+            error.message;
+          if (
+            !hasHandledUnauthorized &&
+            typeof message === 'string' &&
+            message.toLowerCase().includes('authentication failed')
+          ) {
+            hasHandledUnauthorized = true;
+            globalConfig?.onUnauthorized?.(error);
+          }
           return Promise.reject(error);
         }
 

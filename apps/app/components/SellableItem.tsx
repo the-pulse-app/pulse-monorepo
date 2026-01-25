@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme, Text, colors } from '../design-system';
+import { useTheme, Text, borderRadius, shadows } from '../design-system';
 
 interface SellableItemProps {
   sellable: {
@@ -55,13 +55,17 @@ export default function SellableItem({
     ? quantity > minQuantity || (quantity > 0 && quantity <= minQuantity)
     : quantity > minQuantity;
   const canIncrease = quantity < maxQuantity;
+  const isSelected = quantity > 0;
 
   if (variant === 'modal') {
     return (
       <TouchableOpacity
         style={[
           styles.modalItem,
-          { borderColor: theme.colors.neutral[700] },
+          {
+            backgroundColor: theme.colors.neutral[900],
+          },
+          isSelected && styles.modalItemSelected,
           disabled && { opacity: 0.5 },
         ]}
         onPress={() => {
@@ -81,7 +85,7 @@ export default function SellableItem({
           {sellable.description && (
             <Text
               variant="body2"
-              color="inverse"
+              color="muted"
               style={styles.sellableDescription}
             >
               {sellable.description}
@@ -89,11 +93,11 @@ export default function SellableItem({
           )}
         </View>
         <View style={styles.sellablePrice}>
-          <Text variant="h2" color="brand" style={styles.priceText}>
+          <Text variant="h2" color="inverse" style={styles.priceText}>
             ${sellable.price}
           </Text>
           {quantity > 0 && (
-            <Text variant="body2" color="inverse" style={styles.quantityBadge}>
+            <Text variant="body2" color="muted" style={styles.quantityBadge}>
               {quantity} en carrito
             </Text>
           )}
@@ -104,20 +108,27 @@ export default function SellableItem({
 
   // Cart variant
   return (
-    <View style={[styles.cartItem, { borderColor: theme.colors.neutral[700] }]}>
+    <View
+      style={[
+        styles.cartItem,
+        {
+          backgroundColor: theme.colors.neutral[900],
+        },
+      ]}
+    >
       <View style={styles.itemDetails}>
         <Text variant="body1" color="inverse" style={styles.itemName}>
           {sellable.name}
         </Text>
         {sellable.description && (
-          <Text variant="body2" color="inverse" style={styles.itemDescription}>
+          <Text variant="body2" color="muted" style={styles.itemDescription}>
             {sellable.description}
           </Text>
         )}
       </View>
 
       <View style={styles.itemPriceSection}>
-        <Text variant="h2" color="brand" style={styles.itemPrice}>
+        <Text variant="h3" color="inverse" style={styles.itemPrice}>
           ${sellable.price * quantity}
         </Text>
 
@@ -132,7 +143,11 @@ export default function SellableItem({
             onPress={handleDecrease}
             disabled={!canDecrease}
           >
-            <Ionicons name="remove" size={16} color={theme.colors.neutral[0]} />
+            <Ionicons
+              name="remove"
+              size={16}
+              color={theme.colors.neutral[0]}
+            />
           </TouchableOpacity>
           <Text variant="body1" color="inverse" style={styles.quantityText}>
             {quantity}
@@ -146,7 +161,11 @@ export default function SellableItem({
             onPress={handleIncrease}
             disabled={!canIncrease}
           >
-            <Ionicons name="add" size={16} color={theme.colors.neutral[0]} />
+            <Ionicons
+              name="add"
+              size={16}
+              color={theme.colors.neutral[0]}
+            />
           </TouchableOpacity>
         </View>
       </View>
@@ -162,8 +181,11 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 16,
     marginBottom: 12,
-    borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: borderRadius['2xl'],
+    ...shadows.sm,
+  },
+  modalItemSelected: {
+    ...shadows.base,
   },
   sellableInfo: {
     flex: 1,
@@ -195,9 +217,8 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 16,
     marginBottom: 12,
-    borderWidth: 1,
-    borderRadius: 12,
-    backgroundColor: colors.overlay.white.subtle,
+    borderRadius: borderRadius['2xl'],
+    ...shadows.sm,
   },
   itemDetails: {
     flex: 1,

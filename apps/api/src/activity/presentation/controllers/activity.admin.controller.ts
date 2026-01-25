@@ -28,6 +28,7 @@ import {
   ActivityAdminResponseDto,
 } from '@/activity/presentation/dtos/activity-admin-response.dto';
 import { ActivityOrdersAdminResponseDto } from '@/activity/presentation/dtos/activity-orders-admin.dto';
+import { ActivityParticipantsAdminResponseDto } from '@/activity/presentation/dtos/activity-participants-admin.dto';
 import { ActivitySerializer } from '@/activity/presentation/serializers/activity.serializer';
 import { ActivityAdminSerializer } from '@/activity/presentation/serializers/activity-admin.serializer';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
@@ -154,6 +155,35 @@ export class ActivityAdminController {
           },
         })),
       })),
+    };
+  }
+
+  @Get(':id/participants')
+  @ApiOperation({ summary: 'Get activity participants for admin view' })
+  @ApiParam({
+    name: 'id',
+    description: 'Activity ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Activity participants retrieved successfully',
+    type: ActivityParticipantsAdminResponseDto,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Activity not found',
+  })
+  async getActivityParticipants(
+    @Param('id') id: string,
+  ): Promise<ActivityParticipantsAdminResponseDto | null> {
+    const participants =
+      await this.findActivityAdminUseCase.findActivityParticipants(id);
+
+    return {
+      activityId: id,
+      totalParticipants: participants.length,
+      participants,
     };
   }
 

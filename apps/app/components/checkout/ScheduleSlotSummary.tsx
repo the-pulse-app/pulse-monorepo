@@ -1,12 +1,27 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import type {
   ScheduleResponseDto,
   ScheduleSlotResponseDto,
 } from '@pulse/api-client/generated/models';
-import { Text, spacing, useTheme } from '../../design-system';
+import { Text, spacing, useTheme, borderRadius, shadows } from '../../design-system';
 import { formatTimeDayMonthLong } from '../../utils';
+
+const formatDateWithOptionalYear = (dateISO: string) => {
+  const date = new Date(dateISO);
+  const currentYear = new Date().getFullYear();
+  const includeYear = date.getFullYear() !== currentYear;
+  const formatted = date.toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'long',
+    ...(includeYear ? { year: 'numeric' } : {}),
+  });
+  const time = date.toLocaleTimeString('es-ES', {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  return `${time}, ${formatted}`;
+};
 
 interface ScheduleSlotSummaryProps {
   slot: ScheduleSlotResponseDto;
@@ -23,17 +38,23 @@ const ScheduleSlotSummary = ({
 
   return (
     <View
-      style={[styles.container, { borderColor: theme.colors.neutral[800] }]}
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.colors.neutral[900],
+        },
+      ]}
     >
       <View style={styles.header}>
-        <Text variant="body1" color="inverse" style={styles.title}>
-          Horario seleccionado
-        </Text>
+      <Text variant="body1" color="inverse" style={styles.rangePrimary}>
+        Desde {formatDateWithOptionalYear(slot.startDate)}
+      </Text>
+
         {onEdit ? (
           <TouchableOpacity onPress={onEdit} style={styles.editButton}>
-            <Text variant="body2" color="brand" style={styles.editText}>
-              Cambiar
-            </Text>
+              <Text variant="body2" color="muted" style={styles.editText}>
+                Cambiar
+              </Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -44,11 +65,9 @@ const ScheduleSlotSummary = ({
         </Text>
       ) : null}
 
-      <Text variant="body2" color="inverse" style={styles.rangeText}>
-        Desde {formatTimeDayMonthLong(slot.startDate)}
-      </Text>
-      <Text variant="body2" color="inverse" style={styles.rangeTextInline}>
-        Hasta {formatTimeDayMonthLong(slot.endDate)}
+
+      <Text variant="body2" color="muted" style={styles.rangeSecondary}>
+        Hasta {formatDateWithOptionalYear(slot.endDate)}
       </Text>
     </View>
   );
@@ -56,16 +75,16 @@ const ScheduleSlotSummary = ({
 
 const styles = StyleSheet.create({
   container: {
-    borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: borderRadius['2xl'],
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[4],
+    ...shadows.sm,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: spacing[2],
+
   },
   title: {
     fontWeight: '600',
@@ -80,11 +99,11 @@ const styles = StyleSheet.create({
   scheduleName: {
     marginBottom: spacing[1],
   },
-  rangeText: {
+  rangePrimary: {
     marginBottom: spacing[1],
-    fontWeight: '500',
+    fontWeight: '600',
   },
-  rangeTextInline: {
+  rangeSecondary: {
     fontWeight: '500',
   },
 });

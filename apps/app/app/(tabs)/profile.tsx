@@ -89,6 +89,17 @@ export default function Profile() {
             Cargando información del perfil...
           </Text>
         </View>
+        <View style={styles.logoutContainer}>
+          <Button
+            title="Cerrar sesión"
+            variant="outline"
+            size="medium"
+            fullWidth
+            onPress={handleLogout}
+            style={styles.logoutButton}
+            textStyle={styles.logoutButtonText}
+          />
+        </View>
       </View>
     );
   }

@@ -20,7 +20,14 @@ import {
 import { SellableSerializer } from '@/sellable/presentation/serializers/sellable.serializer';
 
 export class ActivitySerializer {
-  static toResponseDto(activity: ActivityWithRelations): ActivityResponseDto {
+  static toResponseDto(
+    activity: ActivityWithRelations,
+    options: { useNextSlotDate?: boolean } = {},
+  ): ActivityResponseDto {
+    const useNextSlotDate = options.useNextSlotDate ?? true;
+    const nextSlotStartDate = useNextSlotDate
+      ? this.getNextAvailableSlotStartDate(activity)
+      : null;
     const schedules = activity.schedules?.map((schedule) =>
       this.mapSchedule(schedule),
     );
@@ -45,7 +52,7 @@ export class ActivitySerializer {
             updatedAt: activity.location.updatedAt,
           }
         : null,
-      startDate: activity.startDate,
+      startDate: nextSlotStartDate ?? activity.startDate,
       endDate: activity.endDate,
       duration: activity.duration as ActivityDuration | null,
       requiresDocumentation: activity.requiresDocumentation,
@@ -130,6 +137,27 @@ export class ActivitySerializer {
       createdAt: slot.createdAt,
       updatedAt: slot.updatedAt,
     };
+  }
+
+  private static getNextAvailableSlotStartDate(
+    activity: ActivityWithRelations,
+  ): Date | null {
+    if (!activity.schedules || activity.schedules.length === 0) {
+      return null;
+    }
+
+    const now = new Date();
+    const upcomingSlots = activity.schedules
+      .flatMap((schedule) => schedule.scheduleSlots ?? [])
+      .filter(
+        (slot) =>
+          slot.startDate > now &&
+          slot.isActive &&
+          slot.availableOccupancy > 0,
+      )
+      .sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
+
+    return upcomingSlots[0]?.startDate ?? null;
   }
 
   static toListResponseDto(

@@ -259,7 +259,7 @@ function ActivityCardHorizontal({
                     {activity.status === 'active' ? 'Activo' : 'Inactivo'}
                   </Badge>
                 </div>
-                <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                <div className="hidden sm:flex items-center gap-4 text-sm text-muted-foreground">
                   <div className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     <span>{formattedDate}</span>
@@ -276,12 +276,60 @@ function ActivityCardHorizontal({
                     </span>
                   </div>
                 </div>
+                <div className="mt-2 flex items-center gap-4 text-sm text-muted-foreground sm:hidden">
+                  <div className="flex items-center gap-1">
+                    <Users className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-semibold text-foreground">
+                      {activity.summary?.participantCount || 0}
+                    </span>
+                    <span className="text-xs max-[520px]:hidden">
+                      participantes
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <TrendingUp
+                      className={cn(
+                        'h-4 w-4',
+                        (activity.summary?.occupationPercentage || 0) >= 75
+                          ? 'text-green-600'
+                          : (activity.summary?.occupationPercentage || 0) >= 50
+                            ? 'text-yellow-600'
+                            : 'text-muted-foreground',
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        'font-semibold',
+                        (activity.summary?.occupationPercentage || 0) >= 75
+                          ? 'text-green-600'
+                          : (activity.summary?.occupationPercentage || 0) >= 50
+                            ? 'text-yellow-600'
+                            : 'text-muted-foreground',
+                      )}
+                    >
+                      {(activity.summary?.occupationPercentage || 0).toFixed(1)}
+                      %
+                    </span>
+                    <span className="text-xs max-[520px]:hidden">
+                      ocupación
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <DollarSign className="h-4 w-4 text-primary" />
+                    <span className="font-semibold text-primary">
+                      {(activity.summary?.totalRevenue || 0).toLocaleString(
+                        'es-AR',
+                      )}
+                    </span>
+                    <span className="text-xs max-[520px]:hidden">ingresos</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Stats */}
-          <div className="flex items-center gap-4 flex-shrink-0 pl-4 border-l">
+          <div className="hidden sm:flex items-center gap-4 flex-shrink-0 pl-4 border-l">
             <div className="text-center">
               <div className="flex items-center gap-1 text-sm">
                 <Users className="h-4 w-4 text-muted-foreground" />

@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, Text, useTheme } from '../../../design-system';
 import { useActivityOrders } from '../../../hooks/useActivityOrders';
 import { OrderActivityCard } from '../../../components/cards';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function ActivityOrders() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -23,7 +24,7 @@ export default function ActivityOrders() {
     isLoading,
     error,
     hasSingleOrder,
-    hasMultipleOrders,
+
     hasNoOrders,
   } = useActivityOrders({ activityId: id || '' });
 
@@ -35,6 +36,10 @@ export default function ActivityOrders() {
   }, [hasSingleOrder, orders, router]);
 
   const handleOrderPress = (orderId: string) => {
+    const order = orders.find((item) => item.id === orderId);
+    if (order) {
+      AsyncStorage.setItem(`order:${orderId}`, JSON.stringify(order));
+    }
     router.push(`/order/${orderId}`);
   };
 
@@ -43,7 +48,13 @@ export default function ActivityOrders() {
       <View style={styles.container}>
         <View style={styles.headerNav}>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(tabs)/activities');
+              }
+            }}
             style={styles.headerButton}
           >
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
@@ -64,7 +75,13 @@ export default function ActivityOrders() {
       <View style={styles.container}>
         <View style={styles.headerNav}>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(tabs)/activities');
+              }
+            }}
             style={styles.headerButton}
           >
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
@@ -89,7 +106,13 @@ export default function ActivityOrders() {
       <View style={styles.container}>
         <View style={styles.headerNav}>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(tabs)/activities');
+              }
+            }}
             style={styles.headerButton}
           >
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
@@ -113,38 +136,59 @@ export default function ActivityOrders() {
     <View style={styles.container}>
       <View style={styles.headerNav}>
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={() => {
+            if (router.canGoBack()) {
+              router.back();
+            } else {
+              router.replace('/(tabs)/activities');
+            }
+          }}
           style={styles.headerButton}
         >
           <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
         </TouchableOpacity>
       </View>
 
+      <View style={styles.headerContent}>
+        <Text variant="h1" color="inverse" style={styles.title}>
+          {orders[0]?.activity?.title || 'Selecciona una orden'}
+        </Text>
+        <Text variant="body1" color="secondary" style={styles.subtitle}>
+          Tienes {orders.length} {orders.length === 1 ? 'orden' : 'órdenes'}{' '}
+          para esta actividad
+        </Text>
+      </View>
+
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.content}>
-          <View style={styles.header}>
-            <Text variant="h1" color="inverse" style={styles.title}>
-              Selecciona una orden
-            </Text>
-            <Text variant="body1" color="secondary" style={styles.subtitle}>
-              Tienes {orders.length} {orders.length === 1 ? 'orden' : 'órdenes'}{' '}
-              para esta actividad
-            </Text>
-          </View>
-
           <View style={styles.ordersList}>
-            {orders.map((order) => (
+            {orders
+              .slice()
+              .sort((a, b) => {
+                const getStart = (orderItem: typeof a) => {
+                  const slotStart = orderItem.items?.find(
+                    (item) => item.scheduleSlot?.startDate,
+                  )?.scheduleSlot?.startDate;
+                  return slotStart ?? orderItem.activity?.startDate ?? null;
+                };
+                const aStart = getStart(a);
+                const bStart = getStart(b);
+                if (!aStart && !bStart) return 0;
+                if (!aStart) return 1;
+                if (!bStart) return -1;
+                return new Date(aStart).getTime() - new Date(bStart).getTime();
+              })
+              .map((order) => (
               <OrderActivityCard
                 key={order.id}
                 order={order}
                 onPress={() => handleOrderPress(order.id)}
               />
-            ))}
+              ))}
           </View>
-        </View>
       </ScrollView>
     </View>
   );
@@ -181,20 +225,20 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
   },
-  content: {
-    flex: 1,
+  headerContent: {
     paddingTop: spacing[24],
-    paddingHorizontal: spacing[3],
-    paddingBottom: spacing[6],
-  },
-  header: {
-    marginBottom: spacing[6],
+    paddingHorizontal: spacing[5],
+    paddingBottom: spacing[4],
   },
   title: {
     marginBottom: spacing[2],
   },
   subtitle: {
     opacity: 0.8,
+  },
+  scrollContent: {
+    paddingHorizontal: spacing[5],
+    paddingBottom: spacing[6],
   },
   ordersList: {
     gap: spacing[3],
