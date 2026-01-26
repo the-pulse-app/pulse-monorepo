@@ -22,7 +22,7 @@ export class UserController {
   async search(@Query() query: UserSearchQueryDto): Promise<UserSearchResponseDto[]> {
     return this.searchUserByEmailUseCase.execute({
       ...query,
-      types: [UserProfileType.customer, UserProfileType.ambassador], // ✅ público: SOLO estos
+      types: [UserProfileType.customer, UserProfileType.ambassador], 
     });
   }
 }
