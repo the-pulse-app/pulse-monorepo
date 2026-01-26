@@ -1,4 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
+import * as Linking from 'expo-linking';
+import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import {
@@ -9,6 +13,68 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AuthPromptSheet from '../components/auth/AuthPromptSheet';
 import { getAuthRedirectUrls } from '../lib/auth-redirects';
+
+WebBrowser.maybeCompleteAuthSession();
+
+const extractOAuthParamsFromUrl = (url: string) => {
+  const hashIndex = url.indexOf('#');
+  const queryIndex = url.indexOf('?');
+
+  const paramString =
+    hashIndex !== -1
+      ? url.substring(hashIndex + 1)
+      : queryIndex !== -1
+        ? url.substring(queryIndex + 1)
+        : '';
+
+  const params = new URLSearchParams(paramString);
+
+  return {
+    code: params.get('code'),
+    accessToken: params.get('access_token'),
+    refreshToken: params.get('refresh_token'),
+    error: params.get('error_description') ?? params.get('error'),
+  };
+};
+
+const extractRedirectFromUrl = (url: string) => {
+  const parsed = Linking.parse(url);
+  const redirectParam = parsed.queryParams?.redirect;
+  return typeof redirectParam === 'string' ? redirectParam : undefined;
+};
+
+const buildOnboardingRedirect = (redirect?: string) => {
+  if (!redirect) {
+    return '/onboarding';
+  }
+  return `/onboarding?redirect=${encodeURIComponent(redirect)}`;
+};
+
+const getPostAuthRedirect = async (redirect?: string) => {
+  const fallbackRedirect = redirect ?? '/home';
+
+  const attemptFetchProfile = async () => {
+    try {
+       await profileControllerGetMyProfile();
+      return { error: null };
+    } catch (error: any) {
+      return { error };
+    }
+  };
+
+  let { error } = await attemptFetchProfile();
+
+  if (error?.response?.status === 401) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    ({ error } = await attemptFetchProfile());
+  }
+
+  if (error?.response?.status === 404) {
+    return buildOnboardingRedirect(redirect);
+  }
+
+  return fallbackRedirect;
+};
 
 interface AuthContextType {
   session: Session | null;
@@ -30,6 +96,7 @@ interface AuthContextType {
     email: string,
     redirectTo?: string,
   ) => Promise<{ error: any }>;
+  signInWithGoogle: (redirectTo?: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   getGreeting: () => string;
 }
@@ -62,7 +129,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSession(session);
         setUser(session?.user ?? null);
       } catch (error) {
-        console.error('Error fetching initial session:', error);
       } finally {
         if (isMounted) {
           setLoading(false);
@@ -150,6 +216,116 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error };
   };
 
+  const signInWithGoogle = async (redirectTo?: string) => {
+    const redirectUrls = getAuthRedirectUrls();
+    const safeRedirect =
+      redirectTo && redirectTo.startsWith('/') ? redirectTo : undefined;
+    const oauthRedirect = safeRedirect
+      ? `${redirectUrls.oauthCallback}?redirect=${encodeURIComponent(
+          safeRedirect,
+        )}`
+      : redirectUrls.oauthCallback;
+
+    if (Platform.OS === 'web') {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: oauthRedirect,
+        },
+      });
+      return { error };
+    }
+
+    try {
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: oauthRedirect,
+          skipBrowserRedirect: true,
+        },
+      });
+
+      if (error) {
+        return { error };
+      }
+
+      if (!data?.url) {
+        const message = 'No se pudo iniciar sesión con Google.';
+        return { error: new Error(message) };
+      }
+
+      const result = await WebBrowser.openAuthSessionAsync(
+        data.url,
+        oauthRedirect,
+      );
+
+      if (result.type === 'cancel') {
+        const message = 'Inicio de sesión con Google cancelado.';
+        return { error: new Error(message) };
+      }
+
+      if (result.type !== 'success') {
+        const message = 'No se pudo iniciar sesión con Google.';
+        return { error: new Error(message) };
+      }
+
+      const callbackUrl = result.url ?? (await Linking.getInitialURL());
+      if (!callbackUrl) {
+        const message = 'No se pudieron procesar las credenciales de Google.';
+        return { error: new Error(message) };
+      }
+
+      const { code, accessToken, refreshToken, error: oauthError } =
+        extractOAuthParamsFromUrl(callbackUrl);
+
+      if (oauthError) {
+        return { error: new Error(oauthError) };
+      }
+
+      if (code) {
+        const { error: exchangeError } =
+          await supabase.auth.exchangeCodeForSession(code);
+
+        if (!exchangeError) {
+          const redirectParam = extractRedirectFromUrl(callbackUrl);
+          const safeCallbackRedirect =
+            redirectParam && redirectParam.startsWith('/')
+              ? redirectParam
+              : undefined;
+          const destination = await getPostAuthRedirect(safeCallbackRedirect);
+          router.replace(destination as any);
+        }
+
+        return { error: exchangeError ?? null };
+      }
+
+      if (!accessToken || !refreshToken) {
+        const message = 'No se pudieron procesar las credenciales de Google.';
+        return { error: new Error(message) };
+      }
+
+      const { error: sessionError } = await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+      });
+
+      if (!sessionError) {
+        const redirectParam = extractRedirectFromUrl(callbackUrl);
+        const safeCallbackRedirect =
+          redirectParam && redirectParam.startsWith('/')
+            ? redirectParam
+            : undefined;
+        const destination = await getPostAuthRedirect(safeCallbackRedirect);
+        router.replace(destination as any);
+      }
+
+      return { error: sessionError ?? null };
+    } catch (error: any) {
+      const message =
+        error?.message ?? 'No se pudo iniciar sesión con Google.';
+      return { error };
+    }
+  };
   const signOut = async () => {
     try {
       // Clear React Query cache
@@ -165,9 +341,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Sign out from Supabase (this will clear session and trigger auth state change)
       await supabase.auth.signOut();
 
-      console.log('Successfully cleared all user data and signed out');
     } catch (error) {
-      console.error('Error during sign out:', error);
       // Still attempt to sign out from Supabase even if cache clearing fails
       await supabase.auth.signOut();
     }
@@ -199,6 +373,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     signUp,
     resetPassword,
     resendVerification,
+    signInWithGoogle,
     signOut,
     getGreeting,
   };

@@ -38,7 +38,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: spacing[4],
     marginBottom: spacing[2],
   },
   paymentMethodRight: {
@@ -46,7 +45,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   applePayIcon: {
-    paddingVertical: 6,
     borderRadius: 6,
     marginRight: 8,
   },

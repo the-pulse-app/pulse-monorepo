@@ -1,5 +1,5 @@
 import React from 'react';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Dimensions, Platform, Alert } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -10,6 +10,7 @@ import { supabase } from '../lib/supabase';
 import { useExpoUpdates } from '../hooks/useExpoUpdates';
 import { useAppTrackingTransparency } from '../hooks/useAppTrackingTransparency';
 import { configuration } from '../lib/configuration';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -56,6 +57,18 @@ function TrackingHandler() {
 export default function RootLayout() {
   const [, setCurrentToken] = React.useState<string | null>(null);
   const hasRedirectedRef = React.useRef(false);
+  const router = useRouter();
+
+  const handleUnauthorized = React.useCallback(async () => {
+    try {
+      queryClient.clear();
+      await Promise.all([AsyncStorage.clear(), supabase.auth.signOut()]);
+    } catch (error) {
+      console.error('Failed to clear local data after unauthorized error:', error);
+    } finally {
+      router.replace('/landing');
+    }
+  }, [router]);
 
   React.useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -107,6 +120,7 @@ export default function RootLayout() {
       initApi({
         baseURL: configuration().apiUrl,
         getToken: () => token,
+        onUnauthorized: handleUnauthorized,
       });
     });
 
@@ -117,6 +131,7 @@ export default function RootLayout() {
       initApi({
         baseURL: configuration().apiUrl,
         getToken: () => token,
+        onUnauthorized: handleUnauthorized,
       });
     });
 

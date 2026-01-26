@@ -16,6 +16,7 @@ import {
   SupabaseAuthGuard,
   BypassAuth,
 } from '@/auth/guards/supabase-auth.guard';
+import { ActivityStatus } from '@prisma/client';
 
 @ApiTags('activities')
 @Controller('activities')
@@ -37,13 +38,13 @@ export class ActivityController {
   @ApiQuery({
     name: 'categoryId',
     required: false,
-    description: 'Filter by category ID',
+    description: 'Filter by category ID (comma-separated for multiple)',
   })
   @ApiQuery({
     name: 'status',
     required: false,
     description: 'Filter by status',
-    enum: ['draft', 'published', 'cancelled', 'completed'],
+    enum: ActivityStatus,
   })
   @ApiQuery({
     name: 'upcoming',
@@ -54,7 +55,7 @@ export class ActivityController {
   @ApiQuery({
     name: 'activityTypeId',
     required: false,
-    description: 'Filter by activity type ID',
+    description: 'Filter by activity type ID (comma-separated for multiple)',
   })
   @UseGuards(SupabaseAuthGuard)
   @BypassAuth(true)
@@ -65,10 +66,21 @@ export class ActivityController {
     @Query('upcoming') upcoming?: boolean,
     @Query('activityTypeId') activityTypeId?: string,
   ): Promise<ActivityListResponseDto> {
+    const categoryIds = categoryId
+      ?.split(',')
+      .map((id) => id.trim())
+      .filter(Boolean);
+    const activityTypeIds = activityTypeId
+      ?.split(',')
+      .map((id) => id.trim())
+      .filter(Boolean);
+
     const result = await this.findActivityUseCase.findWithFilters({
       organizerId,
       categoryId,
+      categoryIds,
       activityTypeId,
+      activityTypeIds,
       status,
       upcoming,
     });

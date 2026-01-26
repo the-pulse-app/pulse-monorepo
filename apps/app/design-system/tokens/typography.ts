@@ -92,6 +92,13 @@ export const typography = {
       lineHeight: 24,
       letterSpacing: letterSpacing.normal,
     },
+    h3: {
+      fontFamily: fontFamilies.primary,
+      fontSize: 16, // Heading 3: Bold 16
+      fontWeight: fontWeights.bold,
+      lineHeight: 24,
+      letterSpacing: letterSpacing.normal,
+    },
   },
 
   // Body text styles - using Inter (secondary font)
@@ -125,11 +132,25 @@ export const typography = {
 
   // Button text styles - using Inter (secondary font)
   button: {
+    button0: {
+      fontFamily: fontFamilies.secondary,
+      fontSize: 18, // Button 3: Bold 12
+      fontWeight: fontWeights.bold,
+      lineHeight: 18,
+      letterSpacing: letterSpacing.normal,
+    },
     button1: {
       fontFamily: fontFamilies.secondary,
       fontSize: 16, // Button 1: Bold 16
       fontWeight: fontWeights.bold,
       lineHeight: 24,
+      letterSpacing: letterSpacing.normal,
+    },
+    button2: {
+      fontFamily: fontFamilies.secondary,
+      fontSize: 12, // Button 2: Bold 14
+      fontWeight: fontWeights.bold,
+      lineHeight: 18,
       letterSpacing: letterSpacing.normal,
     },
   },

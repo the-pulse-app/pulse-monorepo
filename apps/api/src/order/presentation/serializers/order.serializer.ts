@@ -43,6 +43,7 @@ export class OrderSerializer {
           banner: order.activity.banner,
           startDate: order.activity.startDate,
           endDate: order.activity.endDate,
+          locationName: order.activity.locationName ?? null,
         }
       : undefined;
 
@@ -94,6 +95,7 @@ export class OrderSerializer {
       unitPrice: Number(item.unitPrice),
       totalPrice: Number(item.totalPrice),
       sellableName,
+      sellableType: get(item, 'sellable.type', null),
       scheduleSlot,
     };
   }

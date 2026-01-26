@@ -1,11 +1,27 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { colors, spacing, Text } from '../design-system';
+import { borderRadius, colors, spacing, Text } from '../design-system';
 import type { OrderResponseDto } from '@pulse/api-client/react';
 
 export interface OrderSummaryProps {
   order: OrderResponseDto;
 }
+
+const getStatusMeta = (status: string) => {
+  switch (status) {
+    case 'pending':
+      return { text: 'Pendiente de pago', color: 'warning' as const };
+    case 'approved':
+      return { text: 'Aprobada', color: 'success' as const };
+    case 'rejected':
+      return { text: 'Rechazada', color: 'error' as const };
+    case 'canceled':
+    case 'cancelled':
+      return { text: 'Cancelada', color: 'error' as const };
+    default:
+      return { text: 'En revisión', color: 'secondary' as const };
+  }
+};
 
 export function OrderSummary({ order }: OrderSummaryProps) {
   // Calculate quantities by type
@@ -16,6 +32,7 @@ export function OrderSummary({ order }: OrderSummaryProps) {
     };
 
     order.items?.forEach((item) => {
+      // TODO categorizawtion should come from the sellable type
       // Assuming the first item is "Entrada" and others are "Complementos"
       // You might need to adjust this logic based on your actual data structure
       if (
@@ -36,30 +53,30 @@ export function OrderSummary({ order }: OrderSummaryProps) {
     <View style={styles.container}>
       {/* Line Items */}
       <View style={styles.lineItem}>
-        <Text variant="body1" color="inverse">
+        <Text variant="body2" color="muted">
           Entrada
         </Text>
-        <Text variant="body1" color="inverse">
+        <Text variant="body1" color="muted">
           {order.subtotal.toLocaleString('es-AR')}
         </Text>
       </View>
 
       {itemsSummary.complementos > 0 && (
         <View style={styles.lineItem}>
-          <Text variant="body1" color="inverse">
+          <Text variant="body2" color="muted">
             Complementos
           </Text>
-          <Text variant="body1" color="inverse">
+          <Text variant="body1" color="muted">
             {itemsSummary.complementos}
           </Text>
         </View>
       )}
 
       <View style={styles.lineItem}>
-        <Text variant="body1" color="inverse">
+        <Text variant="body2" color="muted">
           Costos de servicio
         </Text>
-        <Text variant="body1" color="inverse">
+        <Text variant="body1" color="muted">
           {order.service.toLocaleString('es-AR')}
         </Text>
       </View>
@@ -69,13 +86,14 @@ export function OrderSummary({ order }: OrderSummaryProps) {
 
       {/* Total */}
       <View style={styles.totalRow}>
-        <Text variant="h2" color="inverse" style={styles.totalLabel}>
+        <Text variant="h3" color="inverse">
           Total
         </Text>
-        <Text variant="h2" color="inverse" style={styles.totalAmount}>
+        <Text variant="h3" color="inverse">
           ${order.total.toLocaleString('es-AR')}
         </Text>
       </View>
+
 
       {/* Purchase Date */}
       <View style={styles.dateRow}>
@@ -88,42 +106,46 @@ export function OrderSummary({ order }: OrderSummaryProps) {
             minute: '2-digit',
           })}
         </Text>
+        <Text
+          variant="body2"
+          color={getStatusMeta(order.status).color}
+          style={styles.statusText}
+        >
+          {getStatusMeta(order.status).text}
+        </Text>
       </View>
     </View>
   );
 }
 
+
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.neutral[1000],
-    borderRadius: 16,
+    backgroundColor: colors.neutral[900],
+    borderRadius: borderRadius.xl,
     padding: spacing[4],
   },
   lineItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: spacing[2],
+    paddingVertical: spacing[1],
   },
   divider: {
     height: 1,
     backgroundColor: colors.neutral[800],
-    marginVertical: spacing[2],
+    marginVertical: spacing[1],
   },
   totalRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: spacing[2],
-  },
-  totalLabel: {
-    fontWeight: '700',
-  },
-  totalAmount: {
-    fontWeight: '700',
-    fontSize: 20,
+    paddingTop: spacing[3],
   },
   dateRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginTop: spacing[3],
   },
   purchaseDate: {

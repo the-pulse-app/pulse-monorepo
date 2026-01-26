@@ -1,7 +1,10 @@
-import { Order, OrderItem } from '@prisma/client';
+import { Order, OrderItem, Prisma } from '@prisma/client';
 import {
   OrderWithItems,
   FindOrdersOptions,
+  ActivityOrderAggregation,
+  ActivityParticipantSummary,
+  SoldQuantityBySellable,
 } from '@/order/application/types/order.types';
 import { OrderItemDto } from '@/order/presentation/dtos/create-order.dto';
 
@@ -14,6 +17,10 @@ export abstract class OrderRepositoryInterface {
   abstract findById(id: string): Promise<OrderWithItems | null>;
   abstract findAll(options?: FindOrdersOptions): Promise<OrderWithItems[]>;
   abstract findByUserId(userId: string): Promise<OrderWithItems[]>;
+  abstract findByUserIdAndActivityId(
+    userId: string,
+    activityId: string,
+  ): Promise<OrderWithItems[]>;
   abstract findActivitiesByUserId(userId: string): Promise<OrderWithItems[]>;
   abstract findUpcomingActivitiesByUserId(
     userId: string,
@@ -37,4 +44,39 @@ export abstract class OrderRepositoryInterface {
   abstract findByExternalReference(
     externalReference: string,
   ): Promise<OrderWithItems | null>;
+
+  abstract findApprovedOrdersByActivityId(activityId: string): Promise<
+    Prisma.OrderGetPayload<{
+      include: {
+        user: {
+          select: {
+            id: true;
+            name: true;
+            avatar: true;
+            userId: true;
+          };
+        };
+        items: {
+          include: {
+            sellable: {
+              select: {
+                id: true;
+                name: true;
+                type: true;
+              };
+            };
+          };
+        };
+      };
+    }>[]
+  >;
+  abstract findActivityParticipants(
+    activityId: string,
+  ): Promise<ActivityParticipantSummary[]>;
+  abstract getAggregationsForActivities(
+    activityIds: string[],
+  ): Promise<ActivityOrderAggregation[]>;
+  abstract getSoldQuantitiesBySellableIds(
+    sellableIds: string[],
+  ): Promise<SoldQuantityBySellable[]>;
 }

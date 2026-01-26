@@ -18,6 +18,7 @@ export class UserActivitiesSerializer {
       ([activityId, activityOrders]) => {
         const firstOrder = activityOrders[0];
         const activity = firstOrder?.activity;
+        const nextScheduleSlot = this.getNextUserSlot(activityOrders);
 
         const totalAmount = activityOrders.reduce(
           (sum, order) => sum + Number(order.total),
@@ -28,8 +29,9 @@ export class UserActivitiesSerializer {
           activityId,
           activityTitle: activity?.title ?? null,
           activityBanner: activity?.banner ?? null,
-          startDate: activity?.startDate ?? null,
-          endDate: activity?.endDate ?? null,
+          startDate: nextScheduleSlot?.startDate ?? activity?.startDate ?? null,
+          endDate: nextScheduleSlot?.endDate ?? activity?.endDate ?? null,
+          locationName: activity?.locationName ?? null,
           orderCount: activityOrders.length,
           totalAmount,
         };
@@ -40,5 +42,30 @@ export class UserActivitiesSerializer {
       activities,
       total: activities.length,
     };
+  }
+
+  private static getNextUserSlot(
+    orders: OrderWithItems[],
+  ): { startDate: Date; endDate: Date } | null {
+    const now = new Date();
+    const upcomingSlots = orders
+      .flatMap((order) => order.items ?? [])
+      .map((item) => item.scheduleSlot)
+      .filter((slot): slot is NonNullable<typeof slot> => {
+        if (!slot?.startDate || !slot?.endDate) {
+          return false;
+        }
+        return slot.startDate > now;
+      })
+      .sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
+
+    if (upcomingSlots.length > 0) {
+      return {
+        startDate: upcomingSlots[0].startDate,
+        endDate: upcomingSlots[0].endDate,
+      };
+    }
+
+    return null;
   }
 }

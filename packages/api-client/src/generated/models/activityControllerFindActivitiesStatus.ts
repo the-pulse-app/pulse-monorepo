@@ -11,7 +11,7 @@ export type ActivityControllerFindActivitiesStatus = typeof ActivityControllerFi
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const ActivityControllerFindActivitiesStatus = {
   draft: 'draft',
-  published: 'published',
+  active: 'active',
+  paused: 'paused',
   cancelled: 'cancelled',
-  completed: 'completed',
 } as const;

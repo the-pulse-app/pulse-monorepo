@@ -27,6 +27,13 @@ export class FindOrderUseCase {
     return this.orderRepository.findByUserId(userId);
   }
 
+  async findByUserIdAndActivityId(
+    userId: string,
+    activityId: string,
+  ): Promise<OrderWithItems[]> {
+    return this.orderRepository.findByUserIdAndActivityId(userId, activityId);
+  }
+
   async findActivitiesByUserId(userId: string): Promise<OrderWithItems[]> {
     return await this.orderRepository.findActivitiesByUserId(userId);
   }

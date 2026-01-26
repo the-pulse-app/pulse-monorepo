@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -10,25 +10,52 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { getOrderControllerFindOrderQueryOptions } from '@pulse/api-client/react';
-import { colors, spacing, Text, useTheme } from '../../design-system';
+import {  colors, spacing, Text, useTheme } from '../../design-system';
 import { OrderSummary } from '../../components/OrderSummary';
 import { QRActionButton } from '../../components/QRActionButton';
-import { OrderStatusChip } from '../../components/OrderStatusChip';
 import { QRGalleryModal } from '../../components/QRGalleryModal';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { OrderResponseDto } from '@pulse/api-client';
 
 export default function OrderDetails() {
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const router = useRouter();
   const theme = useTheme();
   const [isQRModalVisible, setIsQRModalVisible] = useState(false);
+  const [cachedOrder, setCachedOrder] = useState<OrderResponseDto | null>(null);
+  const [hasCheckedCache, setHasCheckedCache] = useState(false);
 
   const {
-    data: order,
-    isLoading,
+    data: orderResponse,
+    isLoading: isOrderLoading,
     error,
   } = useQuery({
     ...getOrderControllerFindOrderQueryOptions(orderId || ''),
+    enabled: hasCheckedCache && !cachedOrder,
   });
+
+  useEffect(() => {
+    const loadCachedOrder = async () => {
+      if (!orderId) {
+        return;
+      }
+      const cached = await AsyncStorage.getItem(`order:${orderId}`);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached) as OrderResponseDto;
+          setCachedOrder(parsed);
+        } catch {
+          // ignore cache parse errors
+        }
+      }
+      setHasCheckedCache(true);
+    };
+
+    loadCachedOrder();
+  }, [orderId]);
+
+
+  const order = orderResponse ?? cachedOrder;
 
   const handleViewQR = () => {
     setIsQRModalVisible(true);
@@ -43,12 +70,18 @@ export default function OrderDetails() {
     return order?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
   }, [order?.items]);
 
-  if (isLoading) {
+  if ((isOrderLoading || !hasCheckedCache) && !order) {
     return (
       <View style={styles.container}>
         <View style={styles.headerNav}>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(tabs)/activities');
+              }
+            }}
             style={styles.headerButton}
           >
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
@@ -64,12 +97,18 @@ export default function OrderDetails() {
     );
   }
 
-  if (error || !order) {
+  if (error && !order) {
     return (
       <View style={styles.container}>
         <View style={styles.headerNav}>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(tabs)/activities');
+              }
+            }}
             style={styles.headerButton}
           >
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
@@ -89,13 +128,88 @@ export default function OrderDetails() {
     );
   }
 
+  if (!order) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.headerNav}>
+          <TouchableOpacity
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/(tabs)/activities');
+              }
+            }}
+            style={styles.headerButton}
+          >
+            <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.centerContent}>
+          <Text variant="body1" color="inverse">
+            No encontramos la orden.
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
   const activity = order.activity;
+  const scheduleSlot = order.items?.find(
+    (item) => item.scheduleSlot?.startDate && item.scheduleSlot?.endDate,
+  )?.scheduleSlot;
+  const displayStart = scheduleSlot?.startDate ?? activity?.startDate ?? null;
+  const displayEnd = scheduleSlot?.endDate ?? activity?.endDate ?? null;
+  const formatDateRange = (start?: string | null, end?: string | null) => {
+    if (!start) {
+      return null;
+    }
+    const startDate = new Date(start);
+    const endDate = end ? new Date(end) : null;
+    const currentYear = new Date().getFullYear();
+    const includeYear =
+      startDate.getFullYear() !== currentYear ||
+      (endDate && endDate.getFullYear() !== currentYear);
+
+    const dateOptions: Intl.DateTimeFormatOptions = {
+      day: 'numeric',
+      month: 'long',
+      ...(includeYear ? { year: 'numeric' } : {}),
+    };
+    const timeOptions: Intl.DateTimeFormatOptions = {
+      hour: '2-digit',
+      minute: '2-digit',
+    };
+
+    const startLabel = `${startDate.toLocaleDateString(
+      'es-AR',
+      dateOptions,
+    )} · ${startDate.toLocaleTimeString('es-AR', timeOptions)}`;
+
+    if (!endDate) {
+      return startLabel;
+    }
+
+    const endLabel = `${endDate.toLocaleDateString(
+      'es-AR',
+      dateOptions,
+    )} · ${endDate.toLocaleTimeString('es-AR', timeOptions)}`;
+
+    return `${startLabel} - ${endLabel}`;
+  };
+  const dateLabel = formatDateRange(displayStart, displayEnd);
 
   return (
     <View style={styles.container}>
       <View style={styles.headerNav}>
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={() => {
+            if (router.canGoBack()) {
+              router.back();
+            } else {
+              router.replace('/(tabs)/activities');
+            }
+          }}
           style={styles.headerButton}
         >
           <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
@@ -113,31 +227,29 @@ export default function OrderDetails() {
               <Text variant="h1" color="inverse" style={styles.activityTitle}>
                 {activity?.title || 'Actividad'}
               </Text>
-              <OrderStatusChip status={order.status} variant="medium" />
             </View>
 
-            {(activity?.location?.name || activity?.startDate) && (
+            {(activity?.location?.name || dateLabel) && (
               <View style={styles.infoRow}>
-                <Text variant="body1" color="secondary">
-                  {[
-                    activity?.locationName,
-                    activity?.startDate &&
-                      new Date(activity.startDate).toLocaleDateString('es-AR', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      }),
-                  ]
-                    .filter(Boolean)
-                    .join(', ')}
-                </Text>
+                {activity?.locationName ? (
+                  <Text variant="body1" color="muted">
+                    {activity.locationName}
+                  </Text>
+                ) : null}
+                {dateLabel ? (
+                  <Text variant="body2" color="secondary">
+                    {dateLabel}
+                  </Text>
+                ) : null}
               </View>
             )}
           </View>
 
           {/* Order Summary */}
           <View style={styles.section}>
-            <OrderSummary order={order} />
+            <View style={styles.summaryCard}>
+              <OrderSummary order={order} />
+            </View>
           </View>
 
           {/* QR Action Button */}
@@ -200,7 +312,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingTop: spacing[24],
-    paddingHorizontal: spacing[3],
+    paddingHorizontal: spacing[5],
   },
   header: {
     marginBottom: spacing[6],

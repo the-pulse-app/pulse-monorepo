@@ -3,7 +3,9 @@ import { Prisma } from '@prisma/client';
 export interface ActivityFilters {
   organizerId?: string;
   categoryId?: string;
+  categoryIds?: string[];
   activityTypeId?: string;
+  activityTypeIds?: string[];
   status?: string;
   upcoming?: boolean;
 }
@@ -26,6 +28,16 @@ export type ActivityWithRelations = Prisma.ActivityGetPayload<{
     };
   };
 }>;
+
+export interface ActivityWithAggregations extends ActivityWithRelations {
+  _aggregations: {
+    participantCount: number;
+    totalRevenue: number;
+    approvedOrdersCount: number;
+    totalOrdersCount: number;
+    occupationPercentage: number;
+  };
+}
 
 export abstract class ActivityRepositoryInterface {
   abstract save(
@@ -56,4 +68,5 @@ export abstract class ActivityRepositoryInterface {
   abstract findWithFilters(
     filters: ActivityFilters,
   ): Promise<ActivityWithRelations[]>;
+
 }
