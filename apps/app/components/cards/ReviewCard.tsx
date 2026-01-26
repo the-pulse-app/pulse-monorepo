@@ -1,4 +1,5 @@
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { spacing, Text } from '@/design-system';
 import { getTimeAgo } from '../../utils/date';
 import { reviewStyles } from '../../styles/reviewStyles';
 import RayIcon from '../ui/RayIcon';
@@ -25,27 +26,28 @@ export function ReviewCard({
         <View style={reviewStyles.card}>
             <View style={reviewStyles.header}>
                 {/* Avatar */}
-                <Avatar uri={media?.[0]} size={40} style={reviewStyles.avatar} />
-
                 {/* Columna con nombre + rayos */}
-                <View style={reviewStyles.userInfo}>
-                    <Text style={reviewStyles.userName}>{userName || 'Usuario'}</Text>
-
-                    <View style={reviewStyles.ratingRow}>
-                        {Array.from({ length: 5 }).map((_, i) => (
-                            <RayIcon
-                                key={i}
-                                active={i < rating}
-                                style={[reviewStyles.rayWrapper, i >= rating && { opacity: 0.4 }]}
-                            />
-                        ))}
-                        <Text style={reviewStyles.timeAgo}>{timeAgo}</Text>
+                    <View style={reviewStyles.userInfo}>
+                        <Avatar uri={media?.[0]} size={40} style={reviewStyles.avatar} />
+                        <View>
+                            <View style={{ display: 'flex', flexDirection: 'row', gap: spacing[4], alignItems: 'center' }}>
+                                <Text variant='h3' color='inverse' style={reviewStyles.userName}>{userName || 'Usuario'}</Text>
+                                <Text variant='body2' color='muted'>{timeAgo}</Text>
+                            </View>
+                            <View style={reviewStyles.ratingRow}>
+                                {Array.from({ length: 5 }).map((_, i) => (
+                                    <RayIcon
+                                        key={i}
+                                        active={i < rating}
+                                        style={[reviewStyles.ratingIconRow, i >= rating && { opacity: 0.4 }]}
+                                    />
+                                ))}
+                            </View>
+                        </View>
                     </View>
                 </View>
-            </View>
-
             {/* Comentario */}
-            <Text style={reviewStyles.comment}>{comment}</Text>
+            <Text variant='body2' color='muted' style={reviewStyles.comment}>{comment}</Text>
         </View>
     );
 }

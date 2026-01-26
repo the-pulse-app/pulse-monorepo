@@ -43,6 +43,39 @@ const extractRedirectFromUrl = (url: string) => {
   return typeof redirectParam === 'string' ? redirectParam : undefined;
 };
 
+const buildOnboardingRedirect = (redirect?: string) => {
+  if (!redirect) {
+    return '/onboarding';
+  }
+  return `/onboarding?redirect=${encodeURIComponent(redirect)}`;
+};
+
+const getPostAuthRedirect = async (redirect?: string) => {
+  const fallbackRedirect = redirect ?? '/home';
+
+  const attemptFetchProfile = async () => {
+    try {
+       await profileControllerGetMyProfile();
+      return { error: null };
+    } catch (error: any) {
+      return { error };
+    }
+  };
+
+  let { error } = await attemptFetchProfile();
+
+  if (error?.response?.status === 401) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    ({ error } = await attemptFetchProfile());
+  }
+
+  if (error?.response?.status === 404) {
+    return buildOnboardingRedirect(redirect);
+  }
+
+  return fallbackRedirect;
+};
+
 interface AuthContextType {
   session: Session | null;
   user: User | null;
@@ -96,7 +129,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSession(session);
         setUser(session?.user ?? null);
       } catch (error) {
-        console.error('Error fetching initial session:', error);
       } finally {
         if (isMounted) {
           setLoading(false);
@@ -260,7 +292,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             redirectParam && redirectParam.startsWith('/')
               ? redirectParam
               : undefined;
-          router.replace((safeCallbackRedirect ?? '/home') as any);
+          const destination = await getPostAuthRedirect(safeCallbackRedirect);
+          router.replace(destination as any);
         }
 
         return { error: exchangeError ?? null };
@@ -282,7 +315,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           redirectParam && redirectParam.startsWith('/')
             ? redirectParam
             : undefined;
-        router.replace((safeCallbackRedirect ?? '/home') as any);
+        const destination = await getPostAuthRedirect(safeCallbackRedirect);
+        router.replace(destination as any);
       }
 
       return { error: sessionError ?? null };
@@ -307,9 +341,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Sign out from Supabase (this will clear session and trigger auth state change)
       await supabase.auth.signOut();
 
-      console.log('Successfully cleared all user data and signed out');
     } catch (error) {
-      console.error('Error during sign out:', error);
       // Still attempt to sign out from Supabase even if cache clearing fails
       await supabase.auth.signOut();
     }

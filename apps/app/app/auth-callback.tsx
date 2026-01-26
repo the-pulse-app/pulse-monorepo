@@ -3,6 +3,7 @@ import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { supabase } from '../lib/supabase';
+import { profileControllerGetMyProfile } from '@pulse/api-client/react';
 import { colors, spacing, Text } from '../design-system';
 import Button from '../components/ui/Button';
 
@@ -29,6 +30,39 @@ const extractTokensFromUrl = (url: string) => {
   }
 
   return { accessToken: null, refreshToken: null };
+};
+
+const buildOnboardingRedirect = (redirect?: string) => {
+  if (!redirect) {
+    return '/onboarding';
+  }
+  return `/onboarding?redirect=${encodeURIComponent(redirect)}`;
+};
+
+const getPostAuthRedirect = async (redirect?: string) => {
+  const fallbackRedirect = redirect ?? '/home';
+
+  const attemptFetchProfile = async () => {
+    try {
+      await profileControllerGetMyProfile();
+      return { error: null };
+    } catch (error: any) {
+      return { error };
+    }
+  };
+
+  let { error } = await attemptFetchProfile();
+
+  if (error?.response?.status === 401) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    ({ error } = await attemptFetchProfile());
+  }
+
+  if (error?.response?.status === 404) {
+    return buildOnboardingRedirect(redirect);
+  }
+
+  return fallbackRedirect;
 };
 
 export default function AuthCallback() {
@@ -84,7 +118,8 @@ export default function AuthCallback() {
             ? redirectParam
             : undefined;
 
-        router.replace((safeRedirect ?? '/home') as any);
+        const destination = await getPostAuthRedirect(safeRedirect);
+        router.replace(destination as any);
       } catch (error: any) {
         setErrorMessage(
           error?.message ??

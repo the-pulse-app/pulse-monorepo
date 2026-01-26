@@ -477,7 +477,6 @@ export default function ActivityId() {
         >
           <ReviewsBox
             activityId={activityData.id}
-            variant="vertical" // o "horizontal"
           />
         </View>
       </ScrollView>
