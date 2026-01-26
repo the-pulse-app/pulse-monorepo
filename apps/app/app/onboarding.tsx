@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Alert,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
@@ -90,7 +91,6 @@ export default function Onboarding({
       }
     },
     onError: (error) => {
-      console.error('Profile creation failed:', error);
     },
   });
 
@@ -193,13 +193,11 @@ export default function Onboarding({
             avatar: uploadResult.publicUrl || '',
           }));
         } catch (error) {
-          console.error('Image upload failed:', error);
         } finally {
           setIsUploading(false);
         }
       }
     } catch (error) {
-      console.error('Image picker failed:', error);
     }
   };
 
@@ -236,13 +234,18 @@ export default function Onboarding({
         await createProfileMutation.mutateAsync(profileData);
       }
     } catch (error) {
-      console.error('Submit error:', error);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleSignOut = async () => {
+    if (Platform.OS === 'web') {
+      await signOut();
+      router.replace('/landing');
+      return;
+    }
+
     Alert.alert(
       'Cerrar sesión',
       '¿Estás seguro de que quieres cerrar sesión?',
