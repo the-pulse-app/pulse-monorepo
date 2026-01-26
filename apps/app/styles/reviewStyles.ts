@@ -3,15 +3,13 @@ import { borderRadius, colors, spacing } from "../design-system";
 export const reviewStyles = {
   // card de review styles en dashboard
   card: {
-    borderRadius: borderRadius.lg,
-    padding: spacing[4],
-    marginBottom: spacing[4],
-    backgroundColor: colors.neutral[900], // fondo oscuro
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[2],
   },
 
   header: {
     display: 'flex',
-    flexDirection: 'row', // avatar + info
+    flexDirection: 'column', // avatar + info
     marginBottom: spacing[3],
     alignItems: 'flex-start',
     gap: spacing[3], // separación entre avatar y columna de nombre+rayos
@@ -36,13 +34,15 @@ export const reviewStyles = {
   },
 
   userInfo: {
+    paddingVertical: spacing[2],
+    paddingHorizontal: spacing[1],
     display: 'flex',
-    flexDirection: 'column', // nombre arriba, rayos abajo
+    flexDirection: 'row', // nombre a la izquierda, rayos a la derecha
+    alignItems: 'center',
+    gap: spacing[2],
   },
 
   userName: {
-    color: colors.neutral[0],
-    fontWeight: 600,
     marginBottom: 4, // espacio entre nombre y rating
   },
 
@@ -50,28 +50,25 @@ export const reviewStyles = {
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 2, // separa ligeramente los rayos del nombre
+    gap: spacing[1],
+    // marginTop: 2, // separa ligeramente los rayos del nombre
   },
-
-rayWrapper: {
-  marginRight: 2.5,
-  paddingVertical: 5,
-},
-
+  rayWrapper: {
+    marginRight: 2.5,
+    paddingVertical: 5,
+  },
+  ratingIconRow: {
+    height: 15,
+    width: 10,
+    objectFit: 'contain',
+  },
   ratingIcon: {
-   height: 30,
+    height: 30,
     width: 25,
     objectFit: 'contain',
   },
 
-  comment: {
-    lineHeight: spacing[5],
-    color: colors.neutral[0],
-  },
-
   timeAgo: {
     marginLeft: spacing[3],
-    opacity: 0.7,
-    color: colors.neutral[0],
   },
 };

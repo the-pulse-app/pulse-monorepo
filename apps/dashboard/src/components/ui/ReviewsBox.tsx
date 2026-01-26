@@ -33,7 +33,7 @@ function ReviewCard({ review }: { review: ReviewResponseDto }) {
     .join('');
 
   return (
-    <div className="w-full rounded-lg border bg-card p-4 text-card-foreground shadow-sm">
+    <div className="w-full bg-card p-4 text-card-foreground shadow-sm">
       <div className="flex items-start gap-3">
         <Avatar className="h-10 w-10">
           <AvatarImage src={review.media?.[0]} alt={review.userName || 'Usuario'} />
@@ -99,11 +99,6 @@ export function ReviewsBox({
     );
   }, [reviews]);
 
-  const visibleReviews = useMemo(() => {
-    if (variant === 'horizontal') return sortedReviews;
-    if (showAllReviews) return sortedReviews;
-    return sortedReviews.slice(0, 2);
-  }, [variant, showAllReviews, sortedReviews]);
 
   if (loading) {
     return (
@@ -124,40 +119,15 @@ export function ReviewsBox({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold">Reseñas recientes</p>
-        {variant === 'vertical' && sortedReviews.length > 2 && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-7 px-2 text-xs"
-            onClick={() => setShowAllReviews((prev) => !prev)}
-          >
-            {showAllReviews ? 'Ver menos' : 'Ver todas'}
-          </Button>
-        )}
-      </div>
-
-      {variant === 'vertical' && (
-        <div className="flex flex-col gap-4">
-          {visibleReviews.map((review) => (
-            <ReviewCard key={review.id} review={review} />
-          ))}
-        </div>
-      )}
-
-      {variant === 'horizontal' && (
-        <div className="-mx-2 overflow-x-auto px-2">
-          <div className="flex min-w-full gap-4 pb-2">
+        <div className="overflow-x-auto">
+          <div className="flex flex-col gap-4 pb-2">
             {sortedReviews.map((review) => (
-              <div key={review.id} className="min-w-[260px] max-w-[320px]">
+              <div key={review.id}>
                 <ReviewCard review={review} />
               </div>
             ))}
           </div>
         </div>
-      )}
     </div>
   );
 }
