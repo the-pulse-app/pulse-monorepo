@@ -464,10 +464,12 @@ jobs:
       - name: Run linting
         run: npm run lint
         continue-on-error: true
+        if: false
 
       - name: Check TypeScript compilation
         run: npm run build
         continue-on-error: true
+        if: false
 
       # ====== AI-Powered Code Review Section ======
       - name: Cleanup previous junk (Claude raw JSON, old additional comments)

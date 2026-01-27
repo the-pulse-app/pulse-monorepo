@@ -45,97 +45,95 @@ DATABASE_URL="postgresql://username:password@localhost:5432/database_name"
 
 ```bash
 # Generate Prisma client
-$ pnpm run db:generate
+$ npm run db:generate
 
 # Push schema changes to database (for development)
-$ pnpm run db:push
+$ npm run db:push
 
 # Create and run migrations
-$ pnpm run db:migrate
+$ npm run db:migrate
+
+# Create Supabase migration from Prisma schema
+$ npm run db:migrate:supabase
+
+# Check schema vs migrations (pre-push helper)
+$ npm run db:check:migrations
 
 # Open Prisma Studio (database GUI)
-$ pnpm run db:studio
+$ npm run db:studio
 
 # Seed the database with sample data
-$ pnpm run db:seed
+$ npm run db:seed
 ```
 
 ### Initial Setup
 
-1. Install dependencies: `pnpm install`
+1. Install dependencies: `npm install`
 2. Set up your `.env` file with the correct `DATABASE_URL`
-3. Generate Prisma client: `pnpm run db:generate`
-4. Push schema to database: `pnpm run db:push`
-5. (Optional) Seed the database: `pnpm run db:seed`
+3. Generate Prisma client: `npm run db:generate`
+4. Push schema to database: `npm run db:push`
+5. (Optional) Seed the database: `npm run db:seed`
+
+## Supabase Migrations Workflow
+
+We use the Prisma schema as the source of truth and generate SQL migrations for Supabase.
+
+### Workflow
+
+1. Edit `prisma/schema.prisma`.
+2. Generate a Supabase migration:
+
+```bash
+npm run db:migrate:supabase
+```
+
+This creates a timestamped SQL file in `supabase/migration/` based on the diff between `origin/main` and your current schema.
+
+3. Commit the new SQL file under `supabase/migration/`.
+4. Before pushing, run the migration check:
+
+```bash
+npm run db:check:migrations
+```
+
+This check:
+- Fails if the schema changed without a new migration file.
+- Warns if new migrations contain potentially destructive SQL (DROP, etc.).
+- Optionally diffs the live DB to the schema when `SUPABASE_DB_URL` is set.
+
+We use a Husky pre-push hook to run this check automatically.
+To bypass locally, run `HUSKY=0 git push`.
+
+### Notes
+
+- The migration name is generated automatically (timestamp + label).
+- We only use UP migrations (no down/rollback scripts).
+- To set a custom label for the migration file name:
+
+```bash
+npm run db:migrate:supabase -- --label add-users
+```
+
+### Drift / Recovery Strategy
+
+If schema changes land without corresponding Supabase migrations, reset the migration history to a single baseline:
+
+1. Ensure the current Prisma schema matches the live DB.
+2. Archive old migration files (or delete them in a dedicated cleanup PR).
+3. Generate a new baseline migration:
+
+```bash
+timestamp=$(date +%Y%m%d%H%M%S)
+npx prisma migrate diff \
+  --from-empty \
+  --to-schema-datamodel prisma/schema.prisma \
+  --script > supabase/migration/${timestamp}_init.sql
+```
+
+4. Commit the new baseline as the starting point going forward.
+
+This avoids applying partial or out-of-order scripts. If you prefer, we can formalize a “refresh” workflow later (e.g., recreate a clean environment and re-apply the baseline only).
 
 ## Project setup
 
-```bash
-$ pnpm install
-```
-
-## Compile and run the project
-
-```bash
-# development
-$ pnpm run start
-
-# watch mode
-$ pnpm run start:dev
-
-# production mode
-$ pnpm run start:prod
-```
-
-## Run tests
-
-```bash
-# unit tests
-$ pnpm run test
-
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+> **Note:** Please refer to the main `README.md` in the root folder for instructions on how to run this project (including backend and frontend together, environment setup, and any non-API-specific commands).
