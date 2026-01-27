@@ -1,6 +1,6 @@
 name: Code Review
 
-# SETUP REQUIRED:
+# SETUP REQUIRED: asd
 # 1. Add secret CLAUDE_CODE_OAUTH_TOKEN (required)
 #    Get from: https://github.com/apps/claude-code
 # 2. Add secret SEMGREP_APP_TOKEN (optional but recommended)
