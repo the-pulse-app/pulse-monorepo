@@ -20,7 +20,7 @@
     "build:api-client": "cd packages/api-client && npm run build"
   },
   "devDependencies": {
-    "orval": "^7.11.2",
+    "orval": "7.17.0",
     "prettier": "^3.6.2",
     "turbo": "^2.5.5",
     "typescript": "5.8.3"
