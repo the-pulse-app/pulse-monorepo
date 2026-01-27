@@ -17,9 +17,11 @@
     "check-types": "turbo run check-types",
     "orval:client": "orval --config orval.config.ts",
     "refresh:orval:client": "npm run orval:client && npm run build:api-client",
-    "build:api-client": "cd packages/api-client && npm run build"
+    "build:api-client": "cd packages/api-client && npm run build",
+    "prepare": "husky install"
   },
   "devDependencies": {
+    "husky": "^9.0.11",
     "orval": "^7.11.2",
     "prettier": "^3.6.2",
     "turbo": "^2.5.5",
