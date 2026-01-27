@@ -11,13 +11,7 @@ name: Code Review
 # PR Overview → Security → Claude AI → Summary
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-    branches:
-      - main
-      - develop
-      - staging
-      - qa
+  workflow_dispatch:
 
 concurrency:
   group: code-review-${{ github.event.pull_request.number || github.ref }}

@@ -2,9 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { createClient, SupabaseClientOptions } from '@supabase/supabase-js';
 
-const supabaseUrl = 'https://sxeuelkzvuqvsmdtfzxu.supabase.co';
-const supabaseAnonKey =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN4ZXVlbGt6dnVxdnNtZHRmenh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ5MTMxODgsImV4cCI6MjA3MDQ4OTE4OH0.-efnJpjhWB4p7xxpR3v1u6moce9YrsCeqqYAU2D-Zc4';
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+
+if (!supabaseUrl || !supabaseAnonKey) {
+  throw new Error('Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_ANON_KEY');
+}
 
 const isServer = typeof window === 'undefined';
 
