@@ -10,7 +10,6 @@ export class ReviewResponseDto {
   @ApiProperty({ example: 'Muy buena actividad, la recomiendo totalmente.' })
   comment: string;
 
-  // ✅ IMPORTANTE: definir el tipo de los items
   @ApiProperty({ type: [String], example: [] })
   media: string[];
 
@@ -20,7 +19,9 @@ export class ReviewResponseDto {
   @ApiProperty({ example: '123e4567-e89b-12d3-a456-426614174000' })
   activityId: string;
 
-  // ✅ IMPORTANTE: Date-time como string en OpenAPI
+  @ApiProperty({ example: 'https://example.com/avatar.jpg' })
+  userAvatarUrl?: string;
+
   @ApiProperty({
     type: String,
     format: 'date-time',
