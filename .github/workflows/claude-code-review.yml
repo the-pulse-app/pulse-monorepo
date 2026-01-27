@@ -1,6 +1,6 @@
 name: Code Review
 
-# SETUP REQUIRED: asd
+# SETUP REQUIRED:
 # 1. Add secret CLAUDE_CODE_OAUTH_TOKEN (required)
 #    Get from: https://github.com/apps/claude-code
 # 2. Add secret SEMGREP_APP_TOKEN (optional but recommended)
@@ -11,13 +11,7 @@ name: Code Review
 # PR Overview → Security → Claude AI → Summary
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-    branches:
-      - main
-      - develop
-      - staging
-      - qa
+  workflow_dispatch:
 
 concurrency:
   group: code-review-${{ github.event.pull_request.number || github.ref }}
@@ -464,12 +458,10 @@ jobs:
       - name: Run linting
         run: npm run lint
         continue-on-error: true
-        if: false
 
       - name: Check TypeScript compilation
         run: npm run build
         continue-on-error: true
-        if: false
 
       # ====== AI-Powered Code Review Section ======
       - name: Cleanup previous junk (Claude raw JSON, old additional comments)
