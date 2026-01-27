@@ -339,9 +339,6 @@ CREATE INDEX "reviews_activity_id_idx" ON "reviews"("activity_id");
 CREATE UNIQUE INDEX "reviews_user_id_activity_id_key" ON "reviews"("user_id", "activity_id");
 
 -- AddForeignKey
-ALTER TABLE "user_profiles" ADD CONSTRAINT "user_profiles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth_users_view"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE "organizations" ADD CONSTRAINT "organizations_owner_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "user_profiles"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
