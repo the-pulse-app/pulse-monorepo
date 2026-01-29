@@ -12,6 +12,7 @@ import {
   OrderPaymentPayload,
 } from '../../domain/types/payment.types';
 import type { AccountRepositoryInterface } from '../../../accounts/domain/interfaces/account.repository-interface';
+import { parseMarketplaceFeeRate, roundMoney } from './mercadopago.fees';
 
 interface EnhancedPaymentPayload extends PaymentPayload {
   organizationId?: string;
@@ -99,12 +100,35 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
         MercadoPagoProcessor.DEFAULT_CURRENCY,
     }));
 
-    // Calculate marketplace fee (15% like Bombo)
-    const marketplaceFeeRate = parseFloat(
-      this.configService.get<string>('MERCADOPAGO_MARKETPLACE_FEE', '0.15'),
+    const marketplaceFeeRate = parseMarketplaceFeeRate(
+      this.configService.get<string>('MERCADOPAGO_MARKETPLACE_FEE', '0.5'),
+      0.15,
     );
-    const marketplaceFee = payload.total * marketplaceFeeRate;
-    const merchantAmount = payload.total - marketplaceFee;
+
+    // Match existing order logic: buyer pays `subtotal + service`, and platform
+    // keeps `marketplace_fee` so the merchant receives (roughly) `subtotal`.
+    const serviceAmount =
+      Number.isFinite(payload.service) && payload.service > 0
+        ? payload.service
+        : roundMoney(payload.subtotal * marketplaceFeeRate);
+    if (serviceAmount > 0) {
+      items.push({
+        id: 'service_fee',
+        title: 'Service Fee',
+        quantity: 1,
+        unit_price: serviceAmount,
+        currency_id: payload.currency || MercadoPagoProcessor.DEFAULT_CURRENCY,
+      });
+    }
+
+    const totalToCharge = roundMoney(
+      items.reduce(
+        (sum, item) => sum + Number(item.unit_price) * Number(item.quantity),
+        0,
+      ),
+    );
+    const marketplaceFee = Math.min(serviceAmount, totalToCharge);
+    const merchantAmount = roundMoney(totalToCharge - marketplaceFee);
 
     const body: PreferenceRequest = {
       items,
@@ -140,6 +164,9 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
         fee_rate: marketplaceFeeRate,
         activity_id: payload.activityId,
         user_id: payload.userId,
+        subtotal: payload.subtotal,
+        service: payload.service,
+        total: payload.total,
       },
     };
 
