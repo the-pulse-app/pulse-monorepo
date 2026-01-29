@@ -68,6 +68,10 @@ npm run dev --workspace=app
 npm run dev --workspace=mcp
 ```
 
+# api + dashboard + mobile 
+npx turbo dev --filter='!landing'
+
+
 ### Build Commands
 ```bash
 # Build all apps
