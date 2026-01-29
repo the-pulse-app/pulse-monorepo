@@ -12,12 +12,12 @@ import {
   MapPin,
   Calendar as CalendarIcon,
   Users,
-  Star,
   MoreHorizontal,
   Clock,
   DollarSign,
   TrendingUp,
   Trash2,
+  Share2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -50,6 +50,7 @@ interface ActivityCardProps {
   activity: ActivityData;
   onViewDetails?: (activityId: string) => void;
   onManage?: (activityId: string) => void;
+  onShare?: (activityId: string) => void;
   onDelete?: (activityId: string) => void;
   onClick?: () => void;
   variant?: 'vertical' | 'horizontal';
@@ -59,11 +60,12 @@ export function ActivityCard({
   activity,
   onViewDetails,
   onManage,
+  onShare,
   onDelete,
   onClick,
   variant = 'vertical',
 }: ActivityCardProps) {
-  const hasMenuActions = Boolean(onDelete);
+  const hasMenuActions = Boolean(onDelete || onShare);
   if (variant === 'horizontal') {
     return (
       <ActivityCardHorizontal
@@ -104,6 +106,17 @@ export function ActivityCard({
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  {onShare && (
+                    <DropdownMenuItem
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onShare(activity.id);
+                      }}
+                    >
+                      <Share2 className="mr-2 h-4 w-4" />
+                      Compartir
+                    </DropdownMenuItem>
+                  )}
                   {onDelete && (
                     <DropdownMenuItem
                       className="text-red-600"

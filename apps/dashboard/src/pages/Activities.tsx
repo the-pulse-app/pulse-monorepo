@@ -24,6 +24,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { copyToClipboard } from '@/utils/clipboard';
 
 import {
   useActivityAdminControllerFindActivitiesByOrganizer,
@@ -148,6 +149,19 @@ export function Activities() {
         console.error('Delete error:', error);
       }
     }
+  };
+
+  const handleShareActivity = (activityId: string) => {
+    const baseUrl = import.meta.env.VITE_APP_URL || 'http://localhost:8081';
+    const activityUrl = `${baseUrl}/activity/${activityId}`;
+
+    copyToClipboard(activityUrl)
+      .then(() =>
+        toast.success('Link copiado', {
+          description: 'Envíalo a quien quieras invitar',
+        }),
+      )
+      .catch(() => toast.error('No se pudo copiar el link'));
   };
 
   // Show error state
@@ -280,6 +294,7 @@ export function Activities() {
                 }
               }}
               onDelete={handleDeleteActivity}
+              onShare={handleShareActivity}
             />
           ))
         )}

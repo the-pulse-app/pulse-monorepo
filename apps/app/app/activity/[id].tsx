@@ -44,6 +44,8 @@ import { formatTimeDayMonthLong } from '../../utils';
 import { getTimeAgo } from '@/utils/date';
 import { reviewStyles } from '../../styles/reviewStyles';
 import { ReviewsBox } from '@/components/ui/ReviewsBox';
+import { useSnackbar } from '@/design-system/components/SnackbarProvider';
+import { configuration } from '@/lib/configuration';
 
 // habilitar LayoutAnimation en Android
 
@@ -175,6 +177,7 @@ export default function ActivityId() {
   const params = useLocalSearchParams();
   const activityId = Array.isArray(params.id) ? params.id[0] : params.id;
   const { session, showAuthPrompt } = useAuth();
+  const { showSuccess, showError } = useSnackbar();
 
   const [reviews, setReviews] = useState<ReviewResponseDto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -204,6 +207,81 @@ export default function ActivityId() {
     queryKey: getActivityControllerFindActivityByIdQueryKey(activityId),
     queryFn: () => activityControllerFindActivityById(activityId),
   });
+
+  const shareUrl = React.useMemo(() => {
+    if (!activityId) return null;
+
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      return `${window.location.origin}/activity/${activityId}`;
+    }
+
+    const { webUrl } = configuration();
+    return `${webUrl}/activity/${activityId}`;
+  }, [activityId]);
+
+  const copyToClipboardWeb = React.useCallback(async (text: string) => {
+    if (typeof navigator === 'undefined') {
+      throw new Error('Clipboard API not available');
+    }
+
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+
+    if (typeof document === 'undefined') {
+      throw new Error('Clipboard API not available');
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', 'true');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '0';
+    textarea.style.left = '0';
+    textarea.style.opacity = '0';
+
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+
+    try {
+      const ok = document.execCommand('copy');
+      if (!ok) {
+        throw new Error('document.execCommand(copy) failed');
+      }
+    } finally {
+      document.body.removeChild(textarea);
+    }
+  }, []);
+
+  const handleShare = React.useCallback(async () => {
+    if (!shareUrl) return;
+
+    if (Platform.OS === 'web') {
+      try {
+        await copyToClipboardWeb(shareUrl);
+        showSuccess('Link copiado');
+      } catch (error) {
+        console.warn('Failed to copy share link', error);
+        showError('No se pudo copiar el link');
+      }
+      return;
+    }
+
+    try {
+      await Share.share({
+        title: activityData?.title ?? 'Actividad',
+        message: activityData?.title
+          ? `${activityData.title}\n${shareUrl}`
+          : shareUrl,
+        url: shareUrl,
+      });
+    } catch (error) {
+      console.warn('Failed to share activity', error);
+      showError('No se pudo compartir');
+    }
+  }, [activityData?.title, copyToClipboardWeb, shareUrl, showError, showSuccess]);
 
   useEffect(() => {
     const fetchReviews = async () => {
@@ -420,7 +498,7 @@ export default function ActivityId() {
         <TouchableOpacity onPress={handleGoBack} style={styles.headerButton}>
           <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => {}} style={styles.headerButton}>
+        <TouchableOpacity onPress={handleShare} style={styles.headerButton}>
           <Ionicons name="share-outline" size={24} color={colors.neutral[0]} />
         </TouchableOpacity>
       </View>

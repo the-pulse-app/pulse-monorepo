@@ -63,6 +63,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { copyToClipboard } from '@/utils/clipboard';
 import { GoogleMapPreview } from '@/components/ui/google-map';
 
 export function ActivityDetails() {
@@ -202,7 +203,16 @@ export function ActivityDetails() {
   };
 
   const handleShare = () => {
-    // Implement share functionality
+    const baseUrl = import.meta.env.VITE_APP_URL || 'http://localhost:8081';
+    const activityUrl = `${baseUrl}/activity/${activityData.id}`;
+
+    copyToClipboard(activityUrl)
+      .then(() =>
+        toast.success('Link copiado', {
+          description: 'Envíalo a quien quieras invitar',
+        }),
+      )
+      .catch(() => toast.error('No se pudo copiar el link'));
   };
 
   const handleEdit = () => {
@@ -886,8 +896,7 @@ export function ActivityDetails() {
                     import.meta.env.VITE_APP_URL || 'http://localhost:8081';
                   const reviewUrl = `${baseUrl}/review/${activityData.id}`;
 
-                  navigator.clipboard
-                    .writeText(reviewUrl)
+                  copyToClipboard(reviewUrl)
                     .then(() =>
                       toast.success('Link copiado', {
                         description: 'Envíalo a tus clientes',
