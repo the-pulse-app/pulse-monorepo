@@ -6,6 +6,8 @@ import {
   Image,
   TouchableOpacity,
   Dimensions,
+  Alert,
+  ActionSheetIOS,
   Linking,
   Platform,
   Modal,
@@ -13,7 +15,8 @@ import {
   Animated,
   BackHandler,
   Share,
-  LayoutAnimation, UIManager
+  LayoutAnimation,
+  UIManager,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -34,15 +37,13 @@ import {
   activityControllerFindActivityById,
   getActivityControllerFindActivityByIdQueryKey,
   reviewControllerFind,
-  ReviewResponseDto
+  ReviewResponseDto,
 } from '@pulse/api-client/react';
 import { useQuery } from '@tanstack/react-query';
 import { formatTimeDayMonthLong } from '../../utils';
 import { getTimeAgo } from '@/utils/date';
 import { reviewStyles } from '../../styles/reviewStyles';
 import { ReviewsBox } from '@/components/ui/ReviewsBox';
-
-
 
 // habilitar LayoutAnimation en Android
 
@@ -55,9 +56,15 @@ if (
 
 const { height } = Dimensions.get('window');
 
-
-
-function SkeletonBox({ width, height, style }: { width: string | number; height: number; style?: any }) {
+function SkeletonBox({
+  width,
+  height,
+  style,
+}: {
+  width: string | number;
+  height: number;
+  style?: any;
+}) {
   const animatedValue = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -73,7 +80,7 @@ function SkeletonBox({ width, height, style }: { width: string | number; height:
           duration: 1500,
           useNativeDriver: false,
         }),
-      ])
+      ]),
     );
     animation.start();
     return () => animation.stop();
@@ -121,10 +128,7 @@ function ReviewCard({
       <View style={reviewStyles.header}>
         <View style={reviewStyles.avatar}>
           {media ? (
-            <Image
-              source={{ uri: media }}
-              style={reviewStyles.avatarImage}
-            />
+            <Image source={{ uri: media }} style={reviewStyles.avatarImage} />
           ) : (
             <Ionicons name="person" size={20} color={colors.neutral[0]} />
           )}
@@ -159,11 +163,7 @@ function ReviewCard({
         </View>
       </View>
 
-      <Text
-        variant="label-medium"
-        color="inverse"
-        style={reviewStyles.comment}
-      >
+      <Text variant="label-medium" color="inverse" style={reviewStyles.comment}>
         {comment}
       </Text>
     </View>
@@ -204,8 +204,6 @@ export default function ActivityId() {
     queryKey: getActivityControllerFindActivityByIdQueryKey(activityId),
     queryFn: () => activityControllerFindActivityById(activityId),
   });
-
-
 
   useEffect(() => {
     const fetchReviews = async () => {
@@ -292,6 +290,8 @@ export default function ActivityId() {
     };
   }, [coordinateData.latitude, coordinateData.longitude]);
 
+  const googleMapsApiKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
+
   const staticMapPreviewUrl = React.useMemo(() => {
     if (coordinateData.latitude === null || coordinateData.longitude === null) {
       return null;
@@ -299,10 +299,14 @@ export default function ActivityId() {
 
     const lat = coordinateData.latitude.toFixed(6);
     const lon = coordinateData.longitude.toFixed(6);
-    const params = `center=${lat},${lon}&zoom=15&size=600x300&maptype=mapnik&markers=${lat},${lon},lightblue1`;
+    const marker = encodeURIComponent(`color:red|${lat},${lon}`);
+    const params = `center=${lat},${lon}&zoom=15&size=600x300&scale=2&maptype=roadmap&markers=${marker}`;
+    const keyParam = googleMapsApiKey
+      ? `&key=${encodeURIComponent(googleMapsApiKey)}`
+      : '';
 
-    return `https://staticmap.openstreetmap.de/staticmap.php?${params}`;
-  }, [coordinateData.latitude, coordinateData.longitude]);
+    return `https://maps.googleapis.com/maps/api/staticmap?${params}${keyParam}`;
+  }, [coordinateData.latitude, coordinateData.longitude, googleMapsApiKey]);
 
   const heroImageSource = React.useMemo(() => {
     return typeof activityData?.banner === 'string' &&
@@ -323,22 +327,81 @@ export default function ActivityId() {
     const lat = coordinateData.latitude.toFixed(6);
     const lon = coordinateData.longitude.toFixed(6);
     const labelRaw = formattedLocation || activityData?.title || 'Ubicación';
-    const iosLabel = encodeURIComponent(labelRaw);
-    const androidLabel = encodeURIComponent(`${lat},${lon} (${labelRaw})`);
-
-    const iosUrl = `maps://app?ll=${lat},${lon}&q=${iosLabel}`;
-    const androidUrl = `geo:${lat},${lon}?q=${androidLabel}`;
     const webUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+    const encodedLabel = encodeURIComponent(labelRaw);
 
-    const targetUrl =
-      Platform.select({ ios: iosUrl, android: androidUrl, default: webUrl }) ||
-      webUrl;
-
-    Linking.openURL(targetUrl).catch(() => {
+    if (Platform.OS === 'web') {
       Linking.openURL(webUrl).catch((error) => {
         console.warn('Failed to open map URL', error);
       });
-    });
+      return;
+    }
+
+    const googleMapsUrl =
+      Platform.OS === 'ios'
+        ? `comgooglemaps://?q=${encodedLabel}&center=${lat},${lon}`
+        : `google.navigation:q=${lat},${lon}`;
+    const wazeUrl = `waze://?ll=${lat},${lon}&navigate=yes`;
+    const appleMapsUrl = `maps://?ll=${lat},${lon}&q=${encodedLabel}`;
+
+    const candidates = [
+      { label: 'Google Maps', url: googleMapsUrl },
+      { label: 'Waze', url: wazeUrl },
+      ...(Platform.OS === 'ios' ? [{ label: 'Mapas', url: appleMapsUrl }] : []),
+    ];
+
+    const openUrl = (url: string) => {
+      Linking.openURL(url).catch(() => {
+        Linking.openURL(webUrl).catch((error) => {
+          console.warn('Failed to open map URL', error);
+        });
+      });
+    };
+
+    const showOptions = async () => {
+      const available: Array<{ label: string; url: string }> = [];
+
+      for (const app of candidates) {
+        try {
+          const canOpen = await Linking.canOpenURL(app.url);
+          if (canOpen) {
+            available.push(app);
+          }
+        } catch (error) {
+          console.warn('Failed to check map app availability', error);
+        }
+      }
+
+      if (available.length === 0) {
+        openUrl(webUrl);
+        return;
+      }
+
+      if (Platform.OS === 'ios') {
+        ActionSheetIOS.showActionSheetWithOptions(
+          {
+            options: [...available.map((app) => app.label), 'Cancelar'],
+            cancelButtonIndex: available.length,
+            title: 'Abrir en',
+          },
+          (buttonIndex) => {
+            if (buttonIndex < available.length) {
+              openUrl(available[buttonIndex].url);
+            }
+          },
+        );
+      } else {
+        Alert.alert('Abrir en', undefined, [
+          ...available.map((app) => ({
+            text: app.label,
+            onPress: () => openUrl(app.url),
+          })),
+          { text: 'Cancelar', style: 'cancel' },
+        ]);
+      }
+    };
+
+    void showOptions();
   }, [
     coordinateData.hasValidCoordinates,
     coordinateData.latitude,
@@ -354,13 +417,10 @@ export default function ActivityId() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity
-          onPress={handleGoBack}
-          style={styles.headerButton}
-        >
+        <TouchableOpacity onPress={handleGoBack} style={styles.headerButton}>
           <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => { }} style={styles.headerButton}>
+        <TouchableOpacity onPress={() => {}} style={styles.headerButton}>
           <Ionicons name="share-outline" size={24} color={colors.neutral[0]} />
         </TouchableOpacity>
       </View>
@@ -405,10 +465,11 @@ export default function ActivityId() {
 
           <InfoBox
             icon="ticket-outline"
-            primaryLabel={`Desde ${activityData.sellables && activityData.sellables.length > 0
-              ? `$${activityData.sellables[0].price}`
-              : 'N/A'
-              }`}
+            primaryLabel={`Desde ${
+              activityData.sellables && activityData.sellables.length > 0
+                ? `$${activityData.sellables[0].price}`
+                : 'N/A'
+            }`}
             secondaryLabel=""
           />
         </View>
@@ -475,9 +536,7 @@ export default function ActivityId() {
             marginBottom: spacing[10],
           }}
         >
-          <ReviewsBox
-            activityId={activityData.id}
-          />
+          <ReviewsBox activityId={activityData.id} />
         </View>
       </ScrollView>
 
@@ -533,9 +592,7 @@ export default function ActivityId() {
           fullWidth={true}
         />
       </View>
-
-
-    </View >
+    </View>
   );
 }
 
@@ -721,7 +778,7 @@ function ContactActions({ organizer }: ContactActionsProps) {
                 style={[
                   styles.popoverItem,
                   index === remainingActions.length - 1 &&
-                  styles.popoverItemLast,
+                    styles.popoverItemLast,
                 ]}
               >
                 <Ionicons
@@ -760,48 +817,94 @@ function ActivityDetailsSkeleton() {
       >
         {/* Hero Image */}
         <View style={styles.heroContainer}>
-          <SkeletonBox width="100%" height={height * 0.35} style={{ borderRadius: 0 }} />
+          <SkeletonBox
+            width="100%"
+            height={height * 0.35}
+            style={{ borderRadius: 0 }}
+          />
         </View>
 
         {/* Title Section */}
         <View style={styles.titleSection}>
-          <SkeletonBox width="80%" height={32} style={{ marginBottom: spacing[2] }} />
+          <SkeletonBox
+            width="80%"
+            height={32}
+            style={{ marginBottom: spacing[2] }}
+          />
         </View>
 
         {/* Info Boxes */}
         <View style={styles.infoBoxesContainer}>
-          <SkeletonBox width="100%" height={60} style={{ marginBottom: spacing[4], borderRadius: 8 }} />
-          <SkeletonBox width="100%" height={60} style={{ marginBottom: spacing[4], borderRadius: 8 }} />
+          <SkeletonBox
+            width="100%"
+            height={60}
+            style={{ marginBottom: spacing[4], borderRadius: 8 }}
+          />
+          <SkeletonBox
+            width="100%"
+            height={60}
+            style={{ marginBottom: spacing[4], borderRadius: 8 }}
+          />
           <SkeletonBox width="100%" height={60} style={{ borderRadius: 8 }} />
         </View>
 
         {/* Host Section */}
         <View style={styles.hostSection}>
           <View style={styles.hostInfo}>
-            <SkeletonBox width={40} height={40} style={{ borderRadius: 20, marginRight: spacing[4] }} />
+            <SkeletonBox
+              width={40}
+              height={40}
+              style={{ borderRadius: 20, marginRight: spacing[4] }}
+            />
             <View style={styles.hostDetails}>
-              <SkeletonBox width="70%" height={20} style={{ marginBottom: spacing[1] }} />
+              <SkeletonBox
+                width="70%"
+                height={20}
+                style={{ marginBottom: spacing[1] }}
+              />
             </View>
           </View>
         </View>
 
         {/* Description Section */}
         <View style={styles.descriptionSection}>
-          <SkeletonBox width="60%" height={24} style={{ marginBottom: spacing[4] }} />
-          <SkeletonBox width="95%" height={16} style={{ marginBottom: spacing[2] }} />
-          <SkeletonBox width="90%" height={16} style={{ marginBottom: spacing[2] }} />
-          <SkeletonBox width="85%" height={16} style={{ marginBottom: spacing[4] }} />
+          <SkeletonBox
+            width="60%"
+            height={24}
+            style={{ marginBottom: spacing[4] }}
+          />
+          <SkeletonBox
+            width="95%"
+            height={16}
+            style={{ marginBottom: spacing[2] }}
+          />
+          <SkeletonBox
+            width="90%"
+            height={16}
+            style={{ marginBottom: spacing[2] }}
+          />
+          <SkeletonBox
+            width="85%"
+            height={16}
+            style={{ marginBottom: spacing[4] }}
+          />
         </View>
 
         {/* Map Section */}
-        <View style={{ paddingHorizontal: spacing[5], marginBottom: spacing[6] }}>
+        <View
+          style={{ paddingHorizontal: spacing[5], marginBottom: spacing[6] }}
+        >
           <SkeletonBox width="100%" height={200} style={{ borderRadius: 12 }} />
         </View>
 
         <View style={styles.bottomSpacing} />
       </ScrollView>
       <View style={styles.ctaContainer}>
-        <SkeletonBox width="100%" height={48} style={{ borderRadius: borderRadius.lg }} />
+        <SkeletonBox
+          width="100%"
+          height={48}
+          style={{ borderRadius: borderRadius.lg }}
+        />
       </View>
     </View>
   );
@@ -1017,5 +1120,3 @@ const styles = StyleSheet.create({
     marginRight: spacing[3],
   },
 });
-
-

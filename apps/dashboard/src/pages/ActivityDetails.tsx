@@ -63,6 +63,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { GoogleMapPreview } from '@/components/ui/google-map';
 
 export function ActivityDetails() {
   const params = useParams({ from: '/activities/$activityId' });
@@ -236,6 +237,30 @@ export function ActivityDetails() {
   };
 
   const occupationPercentage = activityData.summary?.occupationPercentage || 0;
+  const locationAddress =
+    typeof activityData.location?.address === 'string'
+      ? activityData.location.address
+      : '';
+  const locationLatitude =
+    typeof activityData.location?.latitude === 'number'
+      ? activityData.location.latitude
+      : null;
+  const locationLongitude =
+    typeof activityData.location?.longitude === 'number'
+      ? activityData.location.longitude
+      : null;
+  const mapCenter =
+    locationLatitude !== null && locationLongitude !== null
+      ? { lat: locationLatitude, lng: locationLongitude }
+      : null;
+  const mapQuery = mapCenter
+    ? `${locationLatitude},${locationLongitude}`
+    : locationAddress;
+  const mapsLinkUrl = mapQuery
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+        mapQuery,
+      )}`
+    : null;
   const quickStats = [
     {
       label: 'Participantes',
@@ -893,6 +918,38 @@ export function ActivityDetails() {
                 <Trash2 className="h-4 w-4 mr-3" />
                 Eliminar actividad
               </Button>
+            </CardContent>
+          </Card>
+
+          {/* Location */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Ubicación</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {mapCenter ? (
+                <GoogleMapPreview center={mapCenter} height={192} />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Ubicación no especificada.
+                </p>
+              )}
+
+              {locationAddress && (
+                <p className="text-sm text-muted-foreground">
+                  {locationAddress}
+                </p>
+              )}
+
+              {mapsLinkUrl && (
+                <Button
+                  variant="link"
+                  className="h-auto p-0 text-primary"
+                  onClick={() => window.open(mapsLinkUrl, '_blank')}
+                >
+                  Ver en Google Maps
+                </Button>
+              )}
             </CardContent>
           </Card>
 

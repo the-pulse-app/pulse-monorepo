@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/select';
 import { DatePicker } from '@/components/ui/date-picker';
 import { LocationPicker } from '@/components/ui/location-picker';
+import { GoogleMapPreview } from '@/components/ui/google-map';
 import {
   ImageCropper,
   type FileWithPreview,
@@ -154,6 +155,21 @@ export function ActivityForm({
   const bannerValue = watch('banner');
   const requiredItems = watch('requiredItems');
   const includedItems = watch('includedItems');
+  const locationValue = watch('location');
+
+  const mapCenter =
+    locationValue?.latitude && locationValue?.longitude
+      ? { lat: locationValue.latitude, lng: locationValue.longitude }
+      : null;
+  const locationQuery =
+    mapCenter && locationValue
+      ? `${locationValue.latitude},${locationValue.longitude}`
+      : locationValue?.address || '';
+  const mapsLinkUrl = locationQuery
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+        locationQuery,
+      )}`
+    : null;
 
   // Schedule integration
   const {
@@ -659,42 +675,21 @@ export function ActivityForm({
             />
 
             {/* Location */}
-            <div className="space-y-2">
-              <Label htmlFor="location">Ubicación</Label>
-              <Controller
-                name="location"
-                control={control}
-                rules={{ required: 'La ubicación es requerida' }}
-                render={({ field }) => (
-                  <LocationPicker
-                    value={field.value?.address || ''}
-                    onChange={() => {
-                      // This is called when user types, we only update address if we have full location data
-                    }}
-                    onLocationChange={(location) => {
-                      if (location) {
-                        field.onChange({
-                          name: location?.display_name?.split(',')?.[0] || '', // Use first part as name
-                          address: location.display_name,
-                          latitude: parseFloat(location.lat),
-                          longitude: parseFloat(location.lon),
-                        });
-                      } else {
-                        field.onChange(undefined);
-                      }
-                    }}
-                    placeholder="Buscar ubicación..."
-                    id="location"
-                    disabled={isSubmitting}
-                  />
+            {mapCenter && (
+              <div className="space-y-2">
+                <GoogleMapPreview center={mapCenter} height={192} />
+                {mapsLinkUrl && (
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="h-auto p-0 text-primary"
+                    onClick={() => window.open(mapsLinkUrl, '_blank')}
+                  >
+                    Ver en Google Maps
+                  </Button>
                 )}
-              />
-              {errors.location && (
-                <p className="text-sm text-destructive">
-                  {errors.location.message}
-                </p>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Location Name */}
             <div className="space-y-2">
