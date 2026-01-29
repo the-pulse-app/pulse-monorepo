@@ -13,12 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Select,
   SelectContent,
@@ -52,6 +47,7 @@ import {
   useActivityAdminControllerGetActivityDetails,
   useActivityAdminControllerGetActivityOrders,
   useActivityAdminControllerGetActivityParticipants,
+  useActivityAdminControllerDeleteActivity,
 } from '@pulse/api-client/react';
 import { SellableForm } from '@/components/forms/SellableForm';
 import { SellableCard } from '@/components/SellableCard';
@@ -90,13 +86,30 @@ export function ActivityDetails() {
   const { data: ordersData, isPending: ordersLoading } =
     useActivityAdminControllerGetActivityOrders(params.activityId);
 
-  const {
-    data: participantsData,
-    isPending: participantsLoading,
-  } = useActivityAdminControllerGetActivityParticipants(params.activityId);
+  const { data: participantsData, isPending: participantsLoading } =
+    useActivityAdminControllerGetActivityParticipants(params.activityId);
+
+  const deleteActivityMutation = useActivityAdminControllerDeleteActivity({
+    mutation: {
+      onSuccess: () => {
+        toast.success('Actividad eliminada', {
+          description: 'La actividad ha sido eliminada exitosamente.',
+        });
+        navigate({ to: '/activities' });
+      },
+      onError: (error: any) => {
+        const message =
+          error?.response?.data?.message ||
+          'No se pudo eliminar la actividad. Inténtalo de nuevo.';
+        toast.error('Error al eliminar la actividad', {
+          description: Array.isArray(message) ? message.join(', ') : message,
+        });
+      },
+    },
+  });
 
   // Mock form interface for schedule integration (ActivityDetails doesn't have a form)
-  const mockSetValue = () => { }; // No-op since we don't have a form to update
+  const mockSetValue = () => {}; // No-op since we don't have a form to update
   const mockWatch = (field: string) => {
     if (field === 'startDate')
       return activityData?.startDate
@@ -193,6 +206,23 @@ export function ActivityDetails() {
 
   const handleEdit = () => {
     navigate({ to: `/activities/${params.activityId}/edit` });
+  };
+
+  const handleDelete = async () => {
+    if ((activityData.summary?.approvedOrdersCount || 0) > 0) {
+      toast.error('No se puede eliminar la actividad', {
+        description: 'La actividad tiene órdenes vendidas.',
+      });
+      return;
+    }
+
+    if (confirm('¿Estás seguro de que quieres eliminar esta actividad?')) {
+      try {
+        await deleteActivityMutation.mutateAsync({ id: params.activityId });
+      } catch (error) {
+        console.error('Delete error:', error);
+      }
+    }
   };
 
   const getInitials = (name?: string) => {
@@ -468,13 +498,17 @@ export function ActivityDetails() {
               <p className="text-muted-foreground leading-relaxed">
                 {String(
                   activityData.description ||
-                  'Sin descripción disponible para esta actividad.',
+                    'Sin descripción disponible para esta actividad.',
                 )}
               </p>
             </CardContent>
           </Card>
 
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="space-y-4"
+          >
             <div className="md:hidden">
               <Select value={activeTab} onValueChange={setActiveTab}>
                 <SelectTrigger className="w-full">
@@ -618,7 +652,10 @@ export function ActivityDetails() {
                   {participantsLoading ? (
                     <div className="space-y-3">
                       {Array.from({ length: 3 }).map((_, index) => (
-                        <div key={index} className="flex items-center space-x-4">
+                        <div
+                          key={index}
+                          className="flex items-center space-x-4"
+                        >
                           <Skeleton className="h-10 w-10 rounded-full" />
                           <div className="space-y-2">
                             <Skeleton className="h-4 w-[220px]" />
@@ -656,9 +693,7 @@ export function ActivityDetails() {
                                       </AvatarFallback>
                                     </Avatar>
                                     <div className="min-w-0">
-                                      <div className="font-medium">
-                                        {name}
-                                      </div>
+                                      <div className="font-medium">{name}</div>
                                       <div className="text-sm text-muted-foreground">
                                         {email}
                                       </div>
@@ -800,7 +835,10 @@ export function ActivityDetails() {
                   <CardTitle className="text-base">Reseñas</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <ReviewsBox activityId={activityData.id} variant="horizontal" />
+                  <ReviewsBox
+                    activityId={activityData.id}
+                    variant="horizontal"
+                  />
                 </CardContent>
               </Card>
             </TabsContent>
@@ -830,9 +868,7 @@ export function ActivityDetails() {
                         description: 'Envíalo a tus clientes',
                       }),
                     )
-                    .catch(() =>
-                      toast.error('No se pudo copiar el link'),
-                    );
+                    .catch(() => toast.error('No se pudo copiar el link'));
                 }}
               >
                 <MessageCircle className="h-4 w-4 mr-2" />
@@ -846,6 +882,16 @@ export function ActivityDetails() {
               >
                 <QrCode className="h-4 w-4 mr-3" />
                 Escanear QR
+              </Button>
+
+              <Button
+                variant="destructive"
+                className="w-full justify-start"
+                onClick={handleDelete}
+                disabled={deleteActivityMutation.isPending}
+              >
+                <Trash2 className="h-4 w-4 mr-3" />
+                Eliminar actividad
               </Button>
             </CardContent>
           </Card>
@@ -1003,14 +1049,14 @@ function ScheduleSlotsTable({
         {paginatedSlots.map((slot) => {
           const soldPercentage = slot.maxOccupancy
             ? Math.min(
-              100,
-              Math.max(
-                0,
-                Math.round(
-                  (1 - slot.availableOccupancy / slot.maxOccupancy) * 100,
+                100,
+                Math.max(
+                  0,
+                  Math.round(
+                    (1 - slot.availableOccupancy / slot.maxOccupancy) * 100,
+                  ),
                 ),
-              ),
-            )
+              )
             : 0;
           const isToggling = actionState.togglingId === slot.id;
           const isDeleting = actionState.deletingId === slot.id;
