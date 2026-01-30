@@ -26,6 +26,10 @@ export default function MapSection({
 
   const MapView = mapsModule.default;
   const Marker = mapsModule.Marker;
+  const provider =
+    Platform.OS === 'android' || Platform.OS === 'ios'
+      ? mapsModule.PROVIDER_GOOGLE
+      : undefined;
 
   const resolvedRegion: Region = {
     latitude: region.latitude,
@@ -49,6 +53,7 @@ export default function MapSection({
           pointerEvents="none"
           style={StyleSheet.absoluteFillObject}
           initialRegion={resolvedRegion}
+          provider={provider}
           liteMode={Platform.OS === 'android'}
           scrollEnabled={false}
           zoomEnabled={false}
@@ -63,8 +68,16 @@ export default function MapSection({
         </MapView>
 
         <View style={styles.mapOverlay}>
-          <Ionicons name="navigate-outline" size={18} color={colors.neutral[0]} />
-          <Text variant="label-large" color="inverse" style={styles.mapOverlayText}>
+          <Ionicons
+            name="navigate-outline"
+            size={18}
+            color={colors.neutral[0]}
+          />
+          <Text
+            variant="label-large"
+            color="inverse"
+            style={styles.mapOverlayText}
+          >
             Ver en Mapas
           </Text>
         </View>

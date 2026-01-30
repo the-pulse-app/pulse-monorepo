@@ -27,6 +27,7 @@ interface LocationPickerProps {
   id?: string;
   disabled?: boolean;
   className?: string;
+  showMap?: boolean;
 }
 
 // Debounce hook
@@ -54,6 +55,7 @@ export function LocationPicker({
   id,
   disabled = false,
   className,
+  showMap = true,
 }: LocationPickerProps) {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState(value);
@@ -180,7 +182,7 @@ export function LocationPicker({
       </Popover>
 
       {/* Map Display */}
-      {selectedLocation && (
+      {showMap && selectedLocation && (
         <div className="w-full h-48 bg-muted rounded-lg overflow-hidden border">
           <iframe
             src={`https://www.openstreetmap.org/export/embed.html?bbox=${
