@@ -25,7 +25,8 @@
     "db:studio": "prisma studio --schema=prisma/schema.prisma",
     "db:migrate:supabase": "node prisma/scripts/create-supabase-migration.js",
     "db:check:migrations": "bash scripts/check-supabase-migrations.sh",
-    "postinstall": "npm run db:generate"
+    "postinstall": "npm run db:generate",
+    "db:backfill:order-item-user-id": "ts-node prisma/backfill-order-item-user-id.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
