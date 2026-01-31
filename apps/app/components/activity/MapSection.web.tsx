@@ -10,7 +10,10 @@ export default function MapSection({
   formattedAddress,
   onOpenMaps,
 }: MapSectionProps) {
-  if (!region || !staticPreviewUrl) return null;
+  if (!region) return null;
+
+  const [previewError, setPreviewError] = React.useState(false);
+  const hasPreview = Boolean(staticPreviewUrl) && !previewError;
 
   return (
     <View style={styles.mapSection}>
@@ -23,15 +26,41 @@ export default function MapSection({
         onPress={onOpenMaps}
         style={styles.mapPreview}
       >
-        <Image
-          source={{ uri: staticPreviewUrl }}
-          style={styles.mapImage}
-          resizeMode="cover"
-        />
+        {hasPreview ? (
+          <Image
+            source={{ uri: staticPreviewUrl as string }}
+            style={styles.mapImage}
+            resizeMode="cover"
+            onError={() => setPreviewError(true)}
+          />
+        ) : (
+          <View style={styles.mapFallback}>
+            <Ionicons
+              name="map-outline"
+              size={28}
+              color={colors.neutral[200]}
+            />
+            <Text
+              variant="label-large"
+              color="muted"
+              style={styles.mapFallbackText}
+            >
+              Vista previa no disponible
+            </Text>
+          </View>
+        )}
 
         <View style={styles.mapOverlay}>
-          <Ionicons name="navigate-outline" size={18} color={colors.neutral[0]} />
-          <Text variant="label-large" color="inverse" style={styles.mapOverlayText}>
+          <Ionicons
+            name="navigate-outline"
+            size={18}
+            color={colors.neutral[0]}
+          />
+          <Text
+            variant="label-large"
+            color="inverse"
+            style={styles.mapOverlayText}
+          >
             Ver en Mapas
           </Text>
         </View>
@@ -67,6 +96,15 @@ const styles = StyleSheet.create({
   mapImage: {
     width: '100%',
     height: '100%',
+  },
+  mapFallback: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing[2],
+  },
+  mapFallbackText: {
+    textAlign: 'center',
   },
   mapOverlay: {
     position: 'absolute',

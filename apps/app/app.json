@@ -22,6 +22,7 @@
         "NSPhotoLibraryUsageDescription": "Allow Pulse to access your photos to upload profile pictures and activity images.",
         "NSCameraUsageDescription": "Allow Pulse to access your camera to take photos for your profile and activities.",
         "NSLocationWhenInUseUsageDescription": "Allow Pulse to access your location to show nearby activities and events.",
+        "LSApplicationQueriesSchemes": ["waze", "comgooglemaps", "maps"],
         "CFBundleURLTypes": [
           {
             "CFBundleURLName": "pulse",
