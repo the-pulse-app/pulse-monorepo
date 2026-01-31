@@ -99,6 +99,22 @@ export class OrderItemResponseDto {
   sellableType?: string | null;
 
   @ApiProperty({
+    description: 'Whether the sellable is transferable',
+    required: false,
+    nullable: true,
+    example: true,
+  })
+  transferable?: boolean | null;
+
+  @ApiProperty({
+    description: 'Ticket scan timestamp',
+    required: false,
+    nullable: true,
+    example: '2026-01-30T12:34:56.000Z',
+  })
+  scannedAt?: Date | null;
+
+  @ApiProperty({
     description: 'Schedule slot information, if applicable',
     required: false,
     type: () => OrderItemScheduleSlotResponseDto,

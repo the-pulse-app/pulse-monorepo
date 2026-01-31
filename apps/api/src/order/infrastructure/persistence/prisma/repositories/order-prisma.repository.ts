@@ -447,6 +447,35 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
+  async findTicketsByUserId(userId: string) {
+    return await this.prisma.orderItem.findMany({
+      where: {
+        OR: [
+          { userId },
+          {
+            userId: null,
+            order: {
+              userId,
+            },
+          },
+        ],
+      },
+      include: {
+        sellable: true,
+        scheduleSlot: true,
+        activity: true,
+        order: {
+          select: {
+            userId: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
   async markTicketAsScanned(
     orderItemId: string,
     scannerId: string,

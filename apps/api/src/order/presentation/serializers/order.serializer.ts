@@ -96,6 +96,8 @@ export class OrderSerializer {
       totalPrice: Number(item.totalPrice),
       sellableName,
       sellableType: get(item, 'sellable.type', null),
+      transferable: get(item, 'sellable.transferable', null),
+      scannedAt: item.scannedAt ?? null,
       scheduleSlot,
     };
   }

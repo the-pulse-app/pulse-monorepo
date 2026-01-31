@@ -1,18 +1,52 @@
-import { Body, Controller, HttpCode, HttpStatus, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 import type { RequestUser } from '@/auth/types/request-user.interface';
 import { TransferTicketUseCase } from '@/order/application/use-cases/transfer-ticket.use-case';
+import { FindUserTicketsUseCase } from '@/order/application/use-cases/find-user-tickets.use-case';
 import {
   TransferTicketRequestDto,
   TransferTicketResponseDto,
 } from '@/order/presentation/dtos/transfer-ticket.dto';
+import { TicketListResponseDto } from '@/order/presentation/dtos/ticket-response.dto';
+import { TicketSerializer } from '@/order/presentation/serializers/ticket.serializer';
 
 @ApiTags('Tickets')
 @Controller('tickets')
 export class TicketController {
-  constructor(private readonly transferTicketUseCase: TransferTicketUseCase) {}
+  constructor(
+    private readonly transferTicketUseCase: TransferTicketUseCase,
+    private readonly findUserTicketsUseCase: FindUserTicketsUseCase,
+  ) {}
+
+  @Get('my-tickets')
+  @UseGuards(SupabaseAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Get current user tickets' })
+  @ApiResponse({
+    status: 200,
+    description: 'Tickets retrieved successfully',
+    type: TicketListResponseDto,
+  })
+  async getMyTickets(
+    @CurrentUser() user: RequestUser,
+  ): Promise<TicketListResponseDto> {
+    const items = await this.findUserTicketsUseCase.execute(
+      user.profiles.customer.id,
+    );
+
+    return TicketSerializer.toListResponseDto(items);
+  }
 
   @Post(':ticketId/transfer')
   @UseGuards(SupabaseAuthGuard)
