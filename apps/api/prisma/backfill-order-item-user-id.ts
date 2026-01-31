@@ -1,24 +1,26 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, UserProfileType } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
 /**
- * Backfill script to populate OrderItem.userId from Order.userId
- * This script migrates existing tickets to have the userId field set
- * based on the original order buyer.
+ * Backfill script to populate OrderItem.userId (current owner) with UserProfile.id
+ * based on the original order buyer (Order.userId -> auth user id).
+ *
+ * DB constraint: order_items.user_id REFERENCES user_profiles(id)
+ * Therefore we must map auth user id -> customer profile id.
  */
 async function backfillOrderItemUserId() {
-  console.log('Starting backfill of OrderItem.userId...');
+  console.log('Starting backfill of OrderItem.userId (owner profile id)...');
 
   try {
-    // Find all order items without userId (or with null userId if nullable)
-    // Since we're adding a required field, we need to update all existing items
+    // Only items missing owner
     const orderItems = await prisma.orderItem.findMany({
-      include: {
+      where: { userId: null },
+      select: {
+        id: true,
         order: {
           select: {
-            id: true,
-            userId: true,
+            userId: true, // auth user id (buyer)
           },
         },
       },
@@ -27,22 +29,51 @@ async function backfillOrderItemUserId() {
     console.log(`Found ${orderItems.length} order items to process`);
 
     let updated = 0;
+    let skipped = 0;
     let errors = 0;
 
-    // Process in batches to avoid overwhelming the database
     const batchSize = 100;
+
     for (let i = 0; i < orderItems.length; i += batchSize) {
       const batch = orderItems.slice(i, i + batchSize);
+
+      // Collect unique auth user ids for this batch
+      const authUserIds = Array.from(
+        new Set(batch.map((it) => it.order.userId).filter(Boolean)),
+      ) as string[];
+
+      // Fetch matching customer profiles in one query
+      const profiles = await prisma.userProfile.findMany({
+        where: {
+          userId: { in: authUserIds },
+          type: UserProfileType.customer,
+        },
+        select: { id: true, userId: true },
+      });
+
+      // Map auth user id -> customer profile id
+      const authToProfileId = new Map<string, string>();
+      for (const p of profiles) authToProfileId.set(p.userId, p.id);
 
       await prisma.$transaction(
         async (tx) => {
           for (const item of batch) {
+            const authUserId = item.order.userId;
+            const profileId = authToProfileId.get(authUserId);
+
+            if (!profileId) {
+              console.warn(
+                `Skipping orderItem ${item.id}: no customer profile for auth user ${authUserId}`,
+              );
+              skipped++;
+              continue;
+            }
+
             try {
               await tx.orderItem.update({
                 where: { id: item.id },
-                // Prisma Client is generated with `userId`, but editor/tsserver can
-                // temporarily lag behind and flag this as an excess property.
-                data: { userId: item.order.userId } as any,
+                // TS cast kept to avoid stale editor type issues, as you had it
+                data: { userId: profileId } as any,
               });
               updated++;
             } catch (error) {
@@ -54,9 +85,7 @@ async function backfillOrderItemUserId() {
             }
           }
         },
-        {
-          timeout: 30000, // 30 seconds timeout for batch
-        },
+        { timeout: 30000 },
       );
 
       console.log(
@@ -66,17 +95,15 @@ async function backfillOrderItemUserId() {
 
     console.log('\n✅ Backfill completed!');
     console.log(`- Updated: ${updated} order items`);
+    console.log(`- Skipped (no profile): ${skipped}`);
     console.log(`- Errors: ${errors}`);
-    console.log(
-      `- All tickets now have userId set to their original order buyer`,
-    );
+    console.log(`- OrderItem.userId now points to customer UserProfile.id`);
   } catch (error) {
     console.error('❌ Backfill failed:', error);
     throw error;
   }
 }
 
-// Run the backfill
 backfillOrderItemUserId()
   .catch((e) => {
     console.error('Fatal error during backfill:', e);

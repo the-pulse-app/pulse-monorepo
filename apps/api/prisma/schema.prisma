@@ -105,6 +105,8 @@ model UserProfile {
   organization     Organization?
   ownedTickets     OrderItem[]   @relation("OwnedTickets") // Tickets owned by this user
   scannedTickets   OrderItem[]   @relation("ScannedTickets") // Tickets scanned by this user
+  ticketTransfersFrom TicketTransferLog[] @relation("TicketTransferFrom")
+  ticketTransfersTo   TicketTransferLog[] @relation("TicketTransferTo")
   accounts         Account[]
   reviews          Review[]
 
@@ -204,9 +206,25 @@ model OrderItem {
   scheduleSlot ScheduleSlot? @relation(fields: [scheduleSlotId], references: [id], onDelete: Cascade)
   owner        UserProfile? @relation("OwnedTickets", fields: [userId], references: [id], onDelete: Restrict)
   scanner      UserProfile? @relation("ScannedTickets", fields: [scannedBy], references: [id])
+  transferLogs TicketTransferLog[]
 
   @@index([userId])
   @@map("order_items")
+}
+
+model TicketTransferLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  orderItemId String  @map("order_item_id") @db.Uuid
+  fromUserId String   @map("from_user_id") @db.Uuid
+  toUserId   String   @map("to_user_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  orderItem OrderItem  @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  fromUser UserProfile @relation("TicketTransferFrom", fields: [fromUserId], references: [id], onDelete: Restrict)
+  toUser   UserProfile @relation("TicketTransferTo", fields: [toUserId], references: [id], onDelete: Restrict)
+
+  @@index([orderItemId])
+  @@map("order_item_transfer_logs")
 }
 
 model Membership {
