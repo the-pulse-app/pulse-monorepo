@@ -138,6 +138,12 @@ export class TicketResponseDto {
   scannedAt?: Date | null;
 
   @ApiProperty({
+    description: 'Ticket status derived from scan',
+    example: 'active',
+  })
+  status: 'active' | 'used';
+
+  @ApiProperty({
     description: 'Sellable summary',
     type: () => TicketSellableSummaryDto,
   })

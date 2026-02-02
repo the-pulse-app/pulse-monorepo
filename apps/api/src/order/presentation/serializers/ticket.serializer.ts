@@ -59,6 +59,7 @@ export class TicketSerializer {
       unitPrice: Number(item.unitPrice),
       totalPrice: Number(item.totalPrice),
       scannedAt: item.scannedAt ?? null,
+      status: item.scannedAt ? 'used' : 'active',
       sellable,
       scheduleSlot,
       activity,
