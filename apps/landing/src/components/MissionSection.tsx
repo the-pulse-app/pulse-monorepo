@@ -3,9 +3,9 @@ import { useState, useEffect } from 'react';
 
 const carouselData = [
   {
-    title: 'QUE ES',
+    title: '¿QUÉ ES',
     highlight: 'PULSE',
-    suffix: ' ?',
+    suffix: '?',
     description:
       'La plataforma que te conecta con las grandes aventuras de tu vida.',
     image: '/mockup.png',
@@ -16,7 +16,7 @@ const carouselData = [
     highlight: 'EVENTOS',
     suffix: '',
     description:
-      'Encuentra las mejores actividades outdoor cerca de ti y únete a la comunidad.',
+      'Encontrá las mejores actividades outdoor cerca de vos y unite a la comunidad.',
     image: '/mockup-2.png',
     alt: 'Pulse app events screen',
   },
@@ -25,7 +25,7 @@ const carouselData = [
     highlight: 'PERFIL',
     suffix: '',
     description:
-      'Personaliza tu experiencia y conecta con otros aventureros como tú.',
+      'Personalizá tu experiencia y conectá con otros aventureros como vos.',
     image: '/mockup-3.png',
     alt: 'Pulse app profile screen',
   },
