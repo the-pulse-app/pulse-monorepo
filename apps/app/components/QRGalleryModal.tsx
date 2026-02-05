@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+﻿import React, { useState, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -13,6 +13,7 @@ import { BlurView } from 'expo-blur';
 import { colors, spacing, Text } from '../design-system';
 import { QRCodeDisplay } from './QRCodeDisplay';
 import Button from './ui/Button';
+import { useAuth } from '../contexts/AuthContext';
 import type { OrderResponseDto } from '@pulse/api-client/react';
 import iconImage from '@/assets/icon.png';
 
@@ -30,6 +31,7 @@ export function QRGalleryModal({
   order,
 }: QRGalleryModalProps) {
   const router = useRouter();
+  const { userProfile } = useAuth();
   const [currentTicketIndex, setCurrentTicketIndex] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -43,6 +45,12 @@ export function QRGalleryModal({
       qrData: string;
       sellableName: string;
       ticketNumber: number;
+      scannedAt?: Date | null;
+      ownerUserId?: string | null;
+      scheduleStart?: Date | null;
+      scheduleEnd?: Date | null;
+      activityStart?: Date | null;
+      activityEnd?: Date | null;
     }[] = [];
 
     order.items.forEach((item) => {
@@ -60,6 +68,12 @@ export function QRGalleryModal({
           }),
           sellableName: item.sellableName,
           ticketNumber: ticketList.length + 1,
+          scannedAt: item.scannedAt ?? null,
+          ownerUserId: item.ownerUserId ?? null,
+          scheduleStart: item.scheduleSlot?.startDate ?? null,
+          scheduleEnd: item.scheduleSlot?.endDate ?? null,
+          activityStart: order.activity?.startDate ?? null,
+          activityEnd: order.activity?.endDate ?? null,
         });
       }
     });
@@ -68,9 +82,58 @@ export function QRGalleryModal({
   }, [order]);
 
   const currentTicket = tickets[currentTicketIndex];
+  const isTicketScanned = Boolean(currentTicket?.scannedAt);
+  const currentProfileId = userProfile?.id;
+  const isOwnerMismatch =
+    Boolean(currentTicket?.ownerUserId) &&
+    Boolean(currentProfileId) &&
+    currentTicket?.ownerUserId !== currentProfileId;
+  const now = new Date();
+  const parseDate = (value?: Date | string | null) => {
+    if (!value) return null;
+    if (value instanceof Date) return value;
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  };
+  const eventStart = parseDate(
+    currentTicket?.scheduleStart ?? currentTicket?.activityStart ?? null,
+  );
+  const eventEnd = parseDate(
+    currentTicket?.scheduleEnd ??
+      currentTicket?.activityEnd ??
+      currentTicket?.activityStart ??
+      null,
+  );
+  const isEventFinished = eventEnd ? eventEnd.getTime() < now.getTime() : false;
+  const isWithin72h = eventStart
+    ? eventStart.getTime() - now.getTime() <= 72 * 60 * 60 * 1000
+    : false;
+  const transferDisabled =
+    !currentTicket ||
+    isTicketScanned ||
+    isEventFinished ||
+    isWithin72h ||
+    isOwnerMismatch;
+  const transferHint = isTicketScanned
+    ? 'Ya fue escaneado - no se puede transferir'
+    : isEventFinished
+      ? 'El evento ya finalizó'
+      : isWithin72h
+        ? 'No se puede transferir 72hs antes'
+        : isOwnerMismatch
+          ? 'Ya no sos el dueño de este ticket'
+          : null;
 
   const handleTransferPress = () => {
-    if (!currentTicket?.orderItemId) return;
+    if (
+      !currentTicket?.orderItemId ||
+      isTicketScanned ||
+      isEventFinished ||
+      isWithin72h ||
+      isOwnerMismatch
+    ) {
+      return;
+    }
 
     onClose();
     router.push({
@@ -208,7 +271,7 @@ export function QRGalleryModal({
             <Button
               title="Transferir"
               onPress={handleTransferPress}
-              disabled={!currentTicket}
+              disabled={transferDisabled}
               variant="primary"
               size="large"
               fullWidth
@@ -222,6 +285,11 @@ export function QRGalleryModal({
                 />
               }
             />
+            {transferHint && (
+              <Text variant="body2" color="secondary" style={styles.transferHint}>
+                {transferHint}
+              </Text>
+            )}
           </View>
         </BlurView>
       </View>
@@ -337,4 +405,11 @@ const styles = StyleSheet.create({
     color: colors.neutral[1000],
     fontWeight: '700',
   },
+  transferHint: {
+    marginTop: spacing[1],
+    textAlign: 'center',
+  },
 });
+
+
+

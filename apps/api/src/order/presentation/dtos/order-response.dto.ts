@@ -115,6 +115,14 @@ export class OrderItemResponseDto {
   scannedAt?: Date | null;
 
   @ApiProperty({
+    description: 'Current owner profile ID',
+    required: false,
+    nullable: true,
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  ownerUserId?: string | null;
+
+  @ApiProperty({
     description: 'Schedule slot information, if applicable',
     required: false,
     type: () => OrderItemScheduleSlotResponseDto,
