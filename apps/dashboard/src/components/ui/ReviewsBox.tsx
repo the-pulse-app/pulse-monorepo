@@ -24,6 +24,9 @@ function formatTimeAgo(dateString: string) {
 
 function ReviewCard({ review }: { review: ReviewResponseDto }) {
   const timeAgo = formatTimeAgo(review.createdAt);
+  const avatarUrl =
+    (review as ReviewResponseDto & { userAvatarUrl?: string | null })
+      .userAvatarUrl ?? undefined;
   const initials = (review.userName || 'U')
     .split(' ')
     .filter(Boolean)
@@ -35,7 +38,10 @@ function ReviewCard({ review }: { review: ReviewResponseDto }) {
     <div className="w-full bg-card p-4 text-card-foreground shadow-sm">
       <div className="flex items-start gap-3">
         <Avatar className="h-10 w-10">
-          <AvatarImage src={review.media?.[0]} alt={review.userName || 'Usuario'} />
+          <AvatarImage
+            src={avatarUrl}
+            alt={review.userName || 'Usuario'}
+          />
           <AvatarFallback>{initials || 'U'}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
