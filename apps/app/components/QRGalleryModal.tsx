@@ -8,6 +8,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { BlurView } from 'expo-blur';
 import { colors, spacing, Text } from '../design-system';
 import { QRCodeDisplay } from './QRCodeDisplay';
@@ -28,6 +29,7 @@ export function QRGalleryModal({
   onClose,
   order,
 }: QRGalleryModalProps) {
+  const router = useRouter();
   const [currentTicketIndex, setCurrentTicketIndex] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -37,6 +39,7 @@ export function QRGalleryModal({
 
     const ticketList: {
       id: string;
+      orderItemId: string;
       qrData: string;
       sellableName: string;
       ticketNumber: number;
@@ -46,6 +49,7 @@ export function QRGalleryModal({
       for (let i = 0; i < item.quantity; i++) {
         ticketList.push({
           id: `${item.id}-${i}`,
+          orderItemId: item.id,
           qrData: JSON.stringify({
             orderId: order.id,
             itemId: item.id,
@@ -62,6 +66,18 @@ export function QRGalleryModal({
 
     return ticketList;
   }, [order]);
+
+  const currentTicket = tickets[currentTicketIndex];
+
+  const handleTransferPress = () => {
+    if (!currentTicket?.orderItemId) return;
+
+    onClose();
+    router.push({
+      pathname: '/order/transfer/[orderItemId]',
+      params: { orderItemId: currentTicket.orderItemId },
+    });
+  };
 
   const handlePreviousTicket = () => {
     const newIndex =
@@ -191,7 +207,8 @@ export function QRGalleryModal({
           <View style={styles.bottomSection}>
             <Button
               title="Transferir"
-              onPress={() => {}}
+              onPress={handleTransferPress}
+              disabled={!currentTicket}
               variant="primary"
               size="large"
               fullWidth
