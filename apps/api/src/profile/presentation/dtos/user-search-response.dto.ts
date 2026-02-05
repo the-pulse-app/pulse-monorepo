@@ -9,4 +9,10 @@ export class UserSearchResponseDto {
 
   @ApiProperty({ example: 'Lorenzo Thomas Guido', nullable: true })
   name: string | null;
+
+  @ApiProperty({
+    example: 'https://your-project.supabase.co/storage/v1/object/public/avatars/user-avatar.jpg',
+    nullable: true,
+  })
+  avatar: string | null;
 }
