@@ -64,19 +64,25 @@ enum PaymentAccountType {
   linked
 }
 
-model AuthUser {
-  id               String    @id @db.Uuid
-  email            String    @unique
-  createdAt        DateTime  @map("created_at")
-  updatedAt        DateTime  @map("updated_at")
-  emailConfirmedAt DateTime? @map("email_confirmed_at")
-  lastSignInAt     DateTime? @map("last_sign_in_at")
+enum DiscountType {
+  percent
+  flat
+  none
+}
+
+//model AuthUser {
+ // id               String    @id @db.Uuid
+ // email            String    @unique
+//  createdAt        DateTime  @map("created_at")
+//  updatedAt        DateTime  @map("updated_at")
+//  emailConfirmedAt DateTime? @map("email_confirmed_at")
+//  lastSignInAt     DateTime? @map("last_sign_in_at")
 
 // Relations
-  profiles UserProfile[]
+//  profiles UserProfile[]
   
-  @@map("auth_users_view")
-}
+//  @@map("auth_users_view")
+//}
 
 model UserProfile {
   id        String            @id @default(uuid()) @db.Uuid
@@ -95,13 +101,15 @@ model UserProfile {
   mpOauthExpiresAt DateTime? @map("mp_oauth_expires_at")
   mpIntegrationStatus MPIntegrationStatus @default(pending) @map("mp_integration_status")
 
-  user AuthUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  //user AuthUser @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Relations (userId references auth.users.id but without foreign key constraint)
   memberships      Membership[]
   activities       Activity[]
   orders           Order[] // Orders made by the user
   ambassadorOrders Order[]       @relation("AmbassadorOrders") // Orders where user is ambassador
+  ambassadorActivityCodes AmbassadorActivityCode[] @relation("AmbassadorActivityCodes")
+  createdAmbassadorActivityCodes AmbassadorActivityCode[] @relation("CreatedAmbassadorActivityCodes")
   organization     Organization?
   ownedTickets     OrderItem[]   @relation("OwnedTickets") // Tickets owned by this user
   scannedTickets   OrderItem[]   @relation("ScannedTickets") // Tickets scanned by this user
@@ -150,6 +158,8 @@ model Order {
   externalReference String @map("external_reference") @db.Uuid @default(uuid()) @unique
   date         DateTime @default(now())
   ambassadorId String?  @map("ambassador_id") @db.Uuid
+  ambassadorCodeId String? @map("ambassador_code_id") @db.Uuid
+  discountAmount   Int?    @map("discount_amount")
   paymentUrl   String?  @map("payment_url")
   paymentAccountType PaymentAccountType @default(platform) @map("payment_account_type")
   paymentAccountId   String? @map("payment_account_id") @db.Uuid
@@ -160,11 +170,35 @@ model Order {
   user       UserProfile  @relation(fields: [userId], references: [id], onDelete: Cascade)
   activity   Activity     @relation(fields: [activityId], references: [id], onDelete: Cascade)
   ambassador UserProfile? @relation("AmbassadorOrders", fields: [ambassadorId], references: [id])
+  ambassadorCode AmbassadorActivityCode? @relation(fields: [ambassadorCodeId], references: [id], onDelete: SetNull)
   payments   Payment[]
   items      OrderItem[]
   paymentAccount Account? @relation("PaymentAccountOrders", fields: [paymentAccountId], references: [id])
 
   @@map("orders")
+}
+
+model AmbassadorActivityCode {
+  id              String       @id @default(uuid()) @db.Uuid
+  activityId      String       @map("activity_id") @db.Uuid
+  ambassadorId    String       @map("ambassador_id") @db.Uuid
+  code            String
+  discountType    DiscountType @map("discount_type")
+  discountValue   Int?         @map("discount_value")
+  isActive        Boolean      @default(true) @map("is_active")
+  createdByUserId String       @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime     @default(now()) @map("created_at")
+  invalidatedAt   DateTime?    @map("invalidated_at")
+
+  activity   Activity    @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  ambassador UserProfile @relation("AmbassadorActivityCodes", fields: [ambassadorId], references: [id])
+  createdBy  UserProfile @relation("CreatedAmbassadorActivityCodes", fields: [createdByUserId], references: [id])
+  orders     Order[]
+
+  @@unique([code])
+  @@index([activityId])
+  @@index([ambassadorId])
+  @@map("ambassador_activity_codes")
 }
 
 
