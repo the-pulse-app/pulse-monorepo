@@ -34,6 +34,11 @@ export interface OrderItemResponseDto {
    * @nullable
    */
   scannedAt?: OrderItemResponseDtoScannedAt;
+  /**
+   * Current owner profile ID
+   * @nullable
+   */
+  ownerUserId?: string | null;
   /** Schedule slot information, if applicable */
   scheduleSlot?: OrderItemScheduleSlotResponseDto;
 }
