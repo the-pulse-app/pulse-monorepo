@@ -99,6 +99,7 @@ export class OrderSerializer {
       transferable: get(item, 'sellable.transferable', null),
       scannedAt: item.scannedAt ?? null,
       ownerUserId: item.userId ?? null,
+      receivedFromName: item.receivedFromName ?? null,
       scheduleSlot,
     };
   }

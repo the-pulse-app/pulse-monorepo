@@ -123,6 +123,14 @@ export class OrderItemResponseDto {
   ownerUserId?: string | null;
 
   @ApiProperty({
+    description: 'Name of the user who transferred this ticket',
+    required: false,
+    nullable: true,
+    example: 'Lorenzo Thomas Guido',
+  })
+  receivedFromName?: string | null;
+
+  @ApiProperty({
     description: 'Schedule slot information, if applicable',
     required: false,
     type: () => OrderItemScheduleSlotResponseDto,

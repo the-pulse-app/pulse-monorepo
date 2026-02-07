@@ -47,6 +47,7 @@ export function QRGalleryModal({
       ticketNumber: number;
       scannedAt?: Date | null;
       ownerUserId?: string | null;
+      receivedFromName?: string | null;
       scheduleStart?: Date | null;
       scheduleEnd?: Date | null;
       activityStart?: Date | null;
@@ -70,6 +71,7 @@ export function QRGalleryModal({
           ticketNumber: ticketList.length + 1,
           scannedAt: item.scannedAt ?? null,
           ownerUserId: item.ownerUserId ?? null,
+          receivedFromName: item.receivedFromName ?? null,
           scheduleStart: item.scheduleSlot?.startDate ?? null,
           scheduleEnd: item.scheduleSlot?.endDate ?? null,
           activityStart: order.activity?.startDate ?? null,
@@ -208,6 +210,16 @@ export function QRGalleryModal({
                     {order?.activity?.title || 'Tu Ticket'}
                   </Text>
 
+                  {ticket.receivedFromName &&
+                    currentProfileId &&
+                    ticket.ownerUserId === currentProfileId && (
+                    <View style={styles.receivedBadge}>
+                      <Text variant="body2" style={styles.receivedBadgeText}>
+                        Recibido de: {ticket.receivedFromName}
+                      </Text>
+                    </View>
+                  )}
+
                   <View style={styles.qrContainer}>
                     <QRCodeDisplay
                       data={ticket.qrData}
@@ -327,6 +339,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: 'bold',
     marginBottom: spacing[4],
+  },
+  receivedBadge: {
+    alignSelf: 'center',
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[1],
+    borderRadius: 999,
+    backgroundColor: colors.neutral[0],
+    marginBottom: spacing[2],
+  },
+  receivedBadgeText: {
+    color: colors.neutral[1000],
+    fontWeight: '700',
   },
   carouselContainer: {
     flex: 1,

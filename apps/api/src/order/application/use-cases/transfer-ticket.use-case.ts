@@ -50,6 +50,11 @@ export class TransferTicketUseCase {
     }
 
     return await this.prisma.$transaction(async (tx) => {
+      const requesterProfile = await tx.userProfile.findUnique({
+        where: { id: requesterUserId },
+        select: { name: true },
+      });
+
       const ticket = await tx.orderItem.findUnique({
         where: { id: ticketId },
         select: {
@@ -81,6 +86,7 @@ export class TransferTicketUseCase {
         },
         data: {
           userId: recipientId,
+          receivedFromName: requesterProfile?.name ?? null,
         },
       });
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   TextInput,
@@ -47,11 +47,10 @@ export default function OrderItemIdScreen() {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [hasBlurredEmail, setHasBlurredEmail] = useState(false);
   const [sheetStep, setSheetStep] = useState<'actions' | 'confirm'>('actions');
-  const [toastState, setToastState] = useState<{
-    open: boolean;
-    message?: string;
-    redirectOnClose?: boolean;
-  }>({ open: false });
+  const [toastState, setToastState] = useState<{ open: boolean; message?: string }>({
+    open: false,
+  });
+  const refreshPromiseRef = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     if (!selectedUser) return;
@@ -151,13 +150,11 @@ export default function OrderItemIdScreen() {
 
     try {
       await transferMutation.mutateAsync(recipient.email);
-      await refreshTicketViews();
-
       setToastState({
         open: true,
         message: 'Transferencia exitosa. El ticket fue transferido correctamente.',
-        redirectOnClose: true,
       });
+      refreshPromiseRef.current = refreshTicketViews();
     } catch (transferError) {
       Alert.alert('No se pudo transferir', mapTransferError(transferError));
     }
@@ -202,23 +199,24 @@ export default function OrderItemIdScreen() {
       : undefined;
   };
 
-  const handleToastClose = () => {
-    const shouldRedirect = toastState.redirectOnClose;
+  const handleToastClose = async () => {
     setToastState({ open: false });
-    if (shouldRedirect) router.back();
+    if (refreshPromiseRef.current) {
+      await refreshPromiseRef.current;
+    }
+    router.replace('/(tabs)/activities');
   };
 
   useEffect(() => {
-    if (!toastState.open || !toastState.redirectOnClose) return;
+    if (!toastState.open) return;
     const timer = setTimeout(() => {
-      handleToastClose();
-    }, 1200);
+      void handleToastClose();
+    }, 3000);
     return () => clearTimeout(timer);
-  }, [toastState.open, toastState.redirectOnClose]);
+  }, [toastState.open]);
 
   return (
-    <>
-      <View style={styles.screen}>
+    <View style={styles.screen}>
       {/* Top nav */}
       <View style={styles.headerNav}>
         <TouchableOpacity onPress={() => router.back()} style={styles.closeButton}>
@@ -415,12 +413,11 @@ export default function OrderItemIdScreen() {
           </View>
         </View>
       )}
-      </View>
 
       {toastState.open && (
-        <Toast message={toastState.message} onClose={handleToastClose} />
+        <Toast message={toastState.message} onClose={() => void handleToastClose()} />
       )}
-    </>
+    </View>
   );  
 }
 
@@ -543,7 +540,7 @@ const styles = StyleSheet.create({
   sheetLayer: {
     ...StyleSheet.absoluteFillObject,
     justifyContent: 'flex-end',
-    backgroundColor: colors.overlay.black.strong, // oscurece fondo como en el ejemplo
+    backgroundColor: colors.overlay.black.strong, 
   },
   
   sheet: {
