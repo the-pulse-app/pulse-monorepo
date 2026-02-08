@@ -70,19 +70,19 @@ enum DiscountType {
   none
 }
 
-//model AuthUser {
- // id               String    @id @db.Uuid
- // email            String    @unique
-//  createdAt        DateTime  @map("created_at")
-//  updatedAt        DateTime  @map("updated_at")
-//  emailConfirmedAt DateTime? @map("email_confirmed_at")
-//  lastSignInAt     DateTime? @map("last_sign_in_at")
+model AuthUser {
+  id               String    @id @db.Uuid
+  email            String    @unique
+  createdAt        DateTime  @map("created_at")
+  updatedAt        DateTime  @map("updated_at")
+  emailConfirmedAt DateTime? @map("email_confirmed_at")
+  lastSignInAt     DateTime? @map("last_sign_in_at")
 
 // Relations
-//  profiles UserProfile[]
+  profiles UserProfile[]
   
-//  @@map("auth_users_view")
-//}
+  @@map("auth_users_view")
+}
 
 model UserProfile {
   id        String            @id @default(uuid()) @db.Uuid
@@ -101,7 +101,7 @@ model UserProfile {
   mpOauthExpiresAt DateTime? @map("mp_oauth_expires_at")
   mpIntegrationStatus MPIntegrationStatus @default(pending) @map("mp_integration_status")
 
-  //user AuthUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user AuthUser @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Relations (userId references auth.users.id but without foreign key constraint)
   memberships      Membership[]
@@ -350,6 +350,7 @@ model Activity {
   schedules Schedule[]
 
   reviews      Review[]
+  ambassadorActivityCodes AmbassadorActivityCode[]
 
   @@map("activities")
 }
