@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
-import { BlurView } from 'expo-blur';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   TextInput,
@@ -27,6 +26,7 @@ import {
   useSearchUserByEmail,
   type SearchUserByEmailResult,
 } from '@/hooks/useSearchUserByEmail';
+import { Toast } from '../../../components/ui/Toast';
 
 const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
 
@@ -46,6 +46,17 @@ export default function OrderItemIdScreen() {
     useState<SearchUserByEmailResult | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [hasBlurredEmail, setHasBlurredEmail] = useState(false);
+  const [sheetStep, setSheetStep] = useState<'actions' | 'confirm'>('actions');
+  const [toastState, setToastState] = useState<{ open: boolean; message?: string }>({
+    open: false,
+  });
+  const refreshPromiseRef = useRef<Promise<void> | null>(null);
+
+  useEffect(() => {
+    if (!selectedUser) return;
+    setSheetStep('actions');
+  }, [selectedUser]);
+
 
   const {
     users,
@@ -106,9 +117,15 @@ export default function OrderItemIdScreen() {
     return 'No pudimos transferir el ticket. Intenta de nuevo.';
   };
 
-  const invalidateTicketViews = async () => {
+  const refreshTicketViews = async () => {
     await queryClient.invalidateQueries({
       queryKey: getTicketControllerGetMyTicketsQueryKey(),
+    });
+    await queryClient.invalidateQueries({
+      queryKey: getOrderControllerGetMyActivitiesQueryKey({ type: 'upcoming' }),
+    });
+    await queryClient.invalidateQueries({
+      queryKey: getOrderControllerGetMyActivitiesQueryKey({ type: 'past' }),
     });
     await queryClient.invalidateQueries({
       queryKey: getOrderControllerGetMyActivitiesQueryKey(),
@@ -119,6 +136,12 @@ export default function OrderItemIdScreen() {
         return typeof firstKey === 'string' && firstKey.startsWith('/orders/');
       },
     });
+    await queryClient.refetchQueries({
+      queryKey: getOrderControllerGetMyActivitiesQueryKey({ type: 'upcoming' }),
+    });
+    await queryClient.refetchQueries({
+      queryKey: getOrderControllerGetMyActivitiesQueryKey({ type: 'past' }),
+    });
   };
 
   const handleConfirmTransfer = async (recipient: SearchUserByEmailResult) => {
@@ -127,18 +150,11 @@ export default function OrderItemIdScreen() {
 
     try {
       await transferMutation.mutateAsync(recipient.email);
-      await invalidateTicketViews();
-
-      Alert.alert(
-        'Transferencia exitosa',
-        'El ticket fue transferido correctamente.',
-        [
-          {
-            text: 'Aceptar',
-            onPress: () => router.back(),
-          },
-        ],
-      );
+      setToastState({
+        open: true,
+        message: 'Transferencia exitosa. El ticket fue transferido correctamente.',
+      });
+      refreshPromiseRef.current = refreshTicketViews();
     } catch (transferError) {
       Alert.alert('No se pudo transferir', mapTransferError(transferError));
     }
@@ -183,66 +199,86 @@ export default function OrderItemIdScreen() {
       : undefined;
   };
 
+  const handleToastClose = async () => {
+    setToastState({ open: false });
+    if (refreshPromiseRef.current) {
+      await refreshPromiseRef.current;
+    }
+    router.replace('/(tabs)/activities');
+  };
+
+  useEffect(() => {
+    if (!toastState.open) return;
+    const timer = setTimeout(() => {
+      void handleToastClose();
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [toastState.open]);
+
   return (
-    <Modal transparent animationType="fade" statusBarTranslucent>
-      <View style={styles.modalRoot}>
-        <BlurView
-          intensity={20}
-          tint="dark"
-          style={StyleSheet.absoluteFillObject}
+    <View style={styles.screen}>
+      {/* Top nav */}
+      <View style={styles.headerNav}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.closeButton}>
+          <Ionicons name="close" size={22} color={colors.neutral[0]} />
+        </TouchableOpacity>
+      </View>
+  
+      {/* Content */}
+      <View style={styles.content}>
+        <Text variant="h1" style={styles.title}>
+          Transferir entrada
+        </Text>
+  
+        <Text variant="body2" style={styles.subtitle}>
+          Escribí el email y elegí un usuario de la lista.
+        </Text>
+  
+        <TextInput
+          value={email}
+          onChangeText={(value) => {
+            setEmail(value);
+            setSelectedUser(null); 
+          }}
+          onBlur={() => setHasBlurredEmail(true)}
+          placeholder="Email del usuario"
+          placeholderTextColor={colors.neutral[500]}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          autoCorrect={false}
+          style={[styles.input, showFormatError && styles.inputError]}
         />
-        <View style={styles.floatingCard}>
-          <View style={styles.header}>
-            <Text variant="h1" color="inverse">
-              Transferir entrada
-            </Text>
-            <TouchableOpacity
-              onPress={() => router.back()}
-              style={styles.backButton}
-            >
-              <Ionicons name="close" size={20} />
-            </TouchableOpacity>
+  
+        {showFormatError && (
+          <Text variant="body2" style={styles.errorText}>
+            Ingresa un email con formato valido.
+          </Text>
+        )}
+  
+        {!minCharsReached && normalizedEmail.length > 0 && (
+          <Text variant="body2" style={styles.hintText}>
+            Escribi al menos 3 caracteres para buscar.
+          </Text>
+        )}
+  
+        {isSelfSearch && (
+          <Text variant="body2" style={styles.errorText}>
+            No podes transferirte el ticket a vos mismo.
+          </Text>
+        )}
+  
+        {isLoading && (
+          <View style={styles.stateRow}>
+            <ActivityIndicator size="small" color={colors.primary[500]} />
+            <Text style={styles.loadingText}>Cargando...</Text>
           </View>
-
-          <TextInput
-            value={email}
-            onChangeText={(value) => {
-              setEmail(value);
-              setSelectedUser(null);
-            }}
-            onBlur={() => setHasBlurredEmail(true)}
-            placeholder="Email del usuario"
-            autoCapitalize="none"
-            keyboardType="email-address"
-            autoCorrect={false}
-            style={styles.input}
-          />
-
-          {showFormatError && (
-            <Text variant="body2" style={styles.errorText}>
-              Ingresa un email con formato valido.
-            </Text>
-          )}
-
-          {!minCharsReached && normalizedEmail.length > 0 && (
-            <Text variant="body2" style={styles.hintText}>
-              Escribi al menos 3 caracteres para buscar.
-            </Text>
-          )}
-
-          {isSelfSearch && (
-            <Text variant="body2" style={styles.errorText}>
-              No podes transferirte el ticket a vos mismo.
-            </Text>
-          )}
-
-          {isLoading && (
-            <View style={styles.stateRow}>
-              <ActivityIndicator size="small" />
-              <Text style = {styles.LoadingText}>Cargando...</Text>
-            </View>
-          )}
-
+        )}
+  
+        <ScrollView
+          style={styles.resultsList}
+          contentContainerStyle={styles.resultsContent}
+          showsVerticalScrollIndicator={false}
+        >
           {hasSearched &&
             !isLoading &&
             !isError &&
@@ -250,36 +286,27 @@ export default function OrderItemIdScreen() {
             users.length === 0 && (
               <Text style={styles.hintText}>No se encontro ningun usuario</Text>
             )}
-
+  
           {isError && (
             <Text variant="body2" style={styles.errorText}>
               {searchErrorMessage}
             </Text>
           )}
-
-          <ScrollView
-            style={styles.resultsList}
-            contentContainerStyle={styles.resultsContent}
-            showsVerticalScrollIndicator={false}
-          >
-            {users.map((u) => (
+  
+          {users.map((u) => {
+            const selected = selectedUser?.userId === u.userId;
+  
+            return (
               <Pressable
                 key={u.userId}
-                style={[
-                  styles.userRow,
-                  selectedUser?.userId === u.userId && styles.userRowSelected,
-                ]}
+                style={[styles.userRow, selected && styles.userRowSelected]}
                 onPress={() => handleSelectUser(u)}
                 disabled={transferMutation.isPending}
               >
                 <Avatar uri={getUserAvatarUrl(u)} size={40} />
                 <View style={styles.userInfo}>
                   <Text
-                    style={[
-                      styles.userName,
-                      selectedUser?.userId === u.userId &&
-                        styles.userNameSelected,
-                    ]}
+                    style={[styles.userName, selected && styles.userNameSelected]}
                   >
                     {typeof u.name === 'string' && u.name.trim().length > 0
                       ? u.name
@@ -289,171 +316,203 @@ export default function OrderItemIdScreen() {
                     variant="body2"
                     style={[
                       styles.userEmail,
-                      selectedUser?.userId === u.userId &&
-                        styles.userEmailSelected,
+                      selected && styles.userEmailSelected,
                     ]}
                   >
                     {u.email}
                   </Text>
                 </View>
               </Pressable>
-            ))}
-          </ScrollView>
-        </View>
-
-        <Modal
-          visible={showConfirmModal}
-          transparent
-          animationType="fade"
-          onRequestClose={() => {
-            setShowConfirmModal(false);
-            setPendingConfirmationUser(null);
-          }}
-        >
-          <View style={styles.confirmBackdrop}>
-            <BlurView
-              intensity={20}
-              tint="dark"
-              style={StyleSheet.absoluteFillObject}
-            />
-            <View style={styles.confirmCard}>
-              <Text variant="h2" style={styles.confirmTitle}>
-                Confirmar transferencia
-              </Text>
-              <Text style={styles.confirmMessage}>
-                Transferir ticket a{' '}
-                <Text style={styles.confirmUser}>{confirmationName}</Text>?
-              </Text>
-              <View style={styles.confirmActions}>
-                <TouchableOpacity
-                  style={[styles.confirmButton, styles.cancelButton]}
-                  onPress={() => {
-                    setShowConfirmModal(false);
-                    setPendingConfirmationUser(null);
-                  }}
-                >
-                  <Text style={styles.cancelButtonText}>Cancelar</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.confirmButton, styles.transferButton]}
-                  onPress={() => {
-                    if (pendingConfirmationUser) {
-                      void handleConfirmTransfer(pendingConfirmationUser);
-                    }
-                    setShowConfirmModal(false);
-                    setPendingConfirmationUser(null);
-                  }}
-                >
-                  <Text style={styles.transferButtonText}>Transferir</Text>
-                </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
+  
+      {/*aparece solo si hay usuario seleccionado */}
+      {!!selectedUser && (
+        <View style={styles.sheetLayer}>
+          <Pressable
+            style={StyleSheet.absoluteFillObject}
+            onPress={() => {
+              if (transferMutation.isPending) return;
+              setSelectedUser(null);
+            }}
+          />
+  
+          <View style={styles.sheet}>
+            {/* Usuario seleccionado */}
+            <View style={styles.sheetUserRow}>
+              <Avatar uri={getUserAvatarUrl(selectedUser)} size={44} />
+              <View style={styles.sheetUserInfo}>
+                <Text style={styles.sheetUserName}>
+                  {typeof selectedUser.name === 'string' &&
+                  selectedUser.name.trim().length > 0
+                    ? selectedUser.name
+                    : 'Sin nombre'}
+                </Text>
+                <Text variant="body2" style={styles.sheetUserEmail}>
+                  {selectedUser.email}
+                </Text>
               </View>
             </View>
+  
+            {/* Confirm */}
+            {sheetStep === 'confirm' && (
+              <Text style={styles.sheetConfirmText}>
+                Confirmar transferencia a{' '}
+                <Text style={styles.sheetConfirmUser}>{confirmationName}</Text>?
+              </Text>
+            )}
+  
+            {/* Loading */}
+            {transferMutation.isPending && (
+              <View style={styles.sheetLoadingRow}>
+                <ActivityIndicator size="small" color={colors.primary[400]} />
+                <Text style={styles.sheetLoadingText}>Transfiriendo...</Text>
+              </View>
+            )}
+  
+            {/* Acciones */}
+            <View style={styles.sheetActions}>
+              <TouchableOpacity
+                style={[styles.sheetButton, styles.sheetCancel]}
+                onPress={() => {
+                  if (transferMutation.isPending) return;
+  
+                  // si está confirmando, vuelve al paso anterior
+                  if (sheetStep === 'confirm') setSheetStep('actions');
+                  else setSelectedUser(null);
+                }}
+                disabled={transferMutation.isPending}
+              >
+                <Text style={styles.sheetCancelText}>Cancelar</Text>
+              </TouchableOpacity>
+  
+              {sheetStep === 'actions' ? (
+                <TouchableOpacity
+                  style={[styles.sheetButton, styles.sheetPrimary]}
+                  onPress={() => setSheetStep('confirm')}
+                  disabled={transferMutation.isPending}
+                >
+                  <Text style={styles.sheetPrimaryText}>Transferir</Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={[
+                    styles.sheetButton,
+                    styles.sheetPrimary,
+                    transferMutation.isPending && styles.sheetPrimaryDisabled,
+                  ]}
+                  onPress={() => void handleConfirmTransfer(selectedUser)}
+                  disabled={transferMutation.isPending}
+                >
+                  <Text style={styles.sheetPrimaryText}>Confirmar</Text>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
-        </Modal>
-      </View>
-    </Modal>
-  );
+        </View>
+      )}
+
+      {toastState.open && (
+        <Toast message={toastState.message} onClose={() => void handleToastClose()} />
+      )}
+    </View>
+  );  
 }
 
 const styles = StyleSheet.create({
-  modalRoot: {
+  screen: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: colors.neutral[1000],
   },
 
-  blurOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.overlay.black.soft,
-  },
-
-  container: {
-    width: '92%',
-    maxWidth: 420,
-    maxHeight: '80%',
-    backgroundColor: colors.neutral[900], // sólido
-    borderRadius: 16,
-    padding: spacing[4],
-    gap: spacing[3],
-    borderWidth: 1,
-    borderColor: colors.neutral[800],
-  },
-
-  header: {
+  headerNav: {
+    paddingTop: spacing[14],
+    paddingHorizontal: spacing[4],
+    paddingBottom: spacing[2],
     flexDirection: 'row',
+    justifyContent: 'flex-end',
     alignItems: 'center',
-    justifyContent: 'space-between',
   },
 
-  backButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.neutral[800],
+  closeButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.overlay.white.soft,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+
+  content: {
+    flex: 1,
+    paddingHorizontal: spacing[6],
+    paddingTop: spacing[2],
+    paddingBottom: spacing[6],
+  },
+
+  title: { color: colors.neutral[0] },
+  subtitle: {
+    color: colors.neutral[400],
+    marginTop: spacing[1],
+    marginBottom: spacing[4],
   },
 
   input: {
     borderWidth: 1,
-    borderColor: colors.neutral[700], // #404040
-    backgroundColor: colors.neutral[800], // #262626
-    padding: 12,
-    borderRadius: 10,
-    color: colors.neutral[0], // white text
+    borderColor: colors.neutral[700],
+    backgroundColor: colors.neutral[900],
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[3],
+    borderRadius: 16,
+    color: colors.neutral[0],
   },
 
-  inputError: {
-    borderColor: colors.error[500],
-  },
+  inputError: { borderColor: colors.error[500] },
 
-  stateRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[2],
-  },
+  hintText: { color: colors.neutral[400] },
+  errorText: { color: colors.error[500] },
 
-  resultsList: {
-    maxHeight: 280,
-  },
+  stateRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
+  loadingText: { color: colors.neutral[200] },
 
-  resultsContent: {
-    gap: spacing[2],
-    paddingBottom: spacing[1],
-  },
+  resultsList: { flex: 1, marginTop: spacing[3] },
+  resultsContent: { gap: spacing[2], paddingBottom: spacing[12] },
 
   userRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 10,
-    borderRadius: 12,
+    gap: spacing[3],
+    paddingVertical: spacing[3],
+    paddingHorizontal: spacing[3],
+    borderRadius: 16,
     backgroundColor: colors.neutral[900],
+    borderWidth: 1,
+    borderColor: colors.neutral[800],
   },
 
   userRowSelected: {
-    backgroundColor: colors.primary[400], // #CDDC2A (lime soft)
-    borderWidth: 1,
-    borderColor: colors.primary[500], // #D5FF2C
+    backgroundColor: colors.primary[400],
+    borderColor: colors.primary[500],
   },
 
-  userInfo: {
-    gap: 2,
-  },
+  userInfo: { gap: 2, flex: 1 },
+  userName: { color: colors.neutral[0] },
+  userEmail: { color: colors.neutral[300] },
+  userNameSelected: { color: colors.neutral[1000] },
+  userEmailSelected: { color: colors.neutral[700] },
 
-  hintText: {
-    color: colors.neutral[400], // #A3A3A3
-  },
+  sheetHeader: { gap: 4, marginBottom: spacing[4] },
+  sheetTitle: { color: colors.neutral[400] },
+  sheetSubtitle: { color: colors.neutral[0] },
 
-  errorText: {
-    color: colors.error[500],
-  },
-
+  // Confirm modal
   confirmBackdrop: {
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: spacing[4],
+    backgroundColor: colors.overlay.black.stronger,
   },
 
   confirmCard: {
@@ -463,101 +522,116 @@ const styles = StyleSheet.create({
     gap: spacing[3],
     borderWidth: 1,
     borderColor: colors.neutral[800],
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-    width: '92%',
-    maxWidth: 420,
-    maxHeight: '80%',
   },
 
-  confirmTitle: {
-    color: colors.neutral[0],
-  },
+  confirmTitle: { color: colors.neutral[0] },
+  confirmMessage: { color: colors.neutral[200] },
+  confirmUser: { color: colors.primary[500], fontWeight: '800' },
 
-  confirmMessage: {
-    color: colors.neutral[200],
-  },
+  confirmActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing[2] },
+  confirmButton: { borderRadius: 999, paddingHorizontal: spacing[4], paddingVertical: spacing[2], minHeight: 44 },
 
-  confirmUser: {
-    color: colors.primary[400],
-  },
+  cancelButton: { backgroundColor: colors.neutral[800], borderWidth: 1, borderColor: colors.neutral[700] },
+  transferButton: { backgroundColor: colors.primary[500] },
 
-  confirmActions: {
+  cancelButtonText: { color: colors.neutral[0], fontWeight: '700' },
+  transferButtonText: { color: colors.primary[900], fontWeight: '800' },
+
+  sheetLayer: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'flex-end',
+    backgroundColor: colors.overlay.black.strong, 
+  },
+  
+  sheet: {
+    paddingHorizontal: spacing[6],
+    paddingTop: spacing[4],
+    paddingBottom: spacing[8],
+    backgroundColor: colors.neutral[900],
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderTopWidth: 1,
+    borderColor: colors.neutral[800],
+  },
+  
+  sheetUserRow: {
     flexDirection: 'row',
-    // justifyContent: 'flex-end',
-    gap: spacing[2],
+    alignItems: 'center',
+    gap: spacing[3],
+    marginBottom: spacing[4],
   },
-
-  confirmButton: {
+  
+  sheetUserInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  
+  sheetUserName: {
+    color: colors.neutral[0],
+    fontWeight: '800',
+  },
+  
+  sheetUserEmail: {
+    color: colors.neutral[300],
+  },
+  
+  sheetActions: {
+    flexDirection: 'row',
+    gap: spacing[3],
+  },
+  
+  sheetButton: {
+    flex: 1,
+    height: 52,
     borderRadius: 999,
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[2],
-    minHeight: 44,
     justifyContent: 'center',
+    alignItems: 'center',
   },
-
-  cancelButton: {
+  
+  sheetCancel: {
     backgroundColor: colors.neutral[800],
     borderWidth: 1,
-    borderColor: colors.primary[100],
+    borderColor: colors.neutral[700],
   },
-
-  transferButton: {
-    backgroundColor: colors.primary[500], // main brand lime
-  },
-
-  cancelButtonText: {
+  
+  sheetCancelText: {
     color: colors.neutral[0],
+    fontWeight: '700',
+  },
+  
+  sheetPrimary: {
+    backgroundColor: colors.primary[500],
+  },
+  
+  sheetPrimaryText: {
+    color: colors.primary[900],
+    fontWeight: '800',
+    letterSpacing: 0.3,
   },
 
-  transferButtonText: {
-    color: colors.primary[900], // black text on lime
+  sheetConfirmText: {
+    color: colors.neutral[200],
+    marginBottom: spacing[4],
+    lineHeight: 20,
   },
-
-  userName: {
-    color: colors.neutral[200], // blanco
+  
+  sheetConfirmUser: {
+    color: colors.primary[400], // lime suave
+    fontWeight: '800',
   },
-
-  userEmail: {
-    color: colors.neutral[300], // gris claro
+  
+  sheetLoadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+    marginBottom: spacing[3],
   },
-
-  blurBackdrop: {
-    ...StyleSheet.absoluteFillObject,
+  
+  sheetLoadingText: {
+    color: colors.neutral[200],
   },
-
-  userNameSelected: {
-    color: colors.neutral[1000], // negro
-  },
-
-  userEmailSelected: {
-    color: colors.neutral[700], // gris oscuro
-  },
-
-  LoadingText:{
-    color: colors.neutral[200], // gris oscuro
-  },
-  floatingCard: {
-    width: '92%',
-    maxWidth: 420,
-    maxHeight: '80%',
-    backgroundColor: 'rgba(23,23,23,0.92)', // translúcido
-    borderRadius: 20,
-    padding: spacing[4],
-    gap: spacing[3],
-
-    // separación visual
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-
-    // sombra (iOS)
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.35,
-    shadowRadius: 20,
-
-    // sombra (Android)
-    elevation: 12,
+  
+  sheetPrimaryDisabled: {
+    opacity: 0.6,
   },
 });

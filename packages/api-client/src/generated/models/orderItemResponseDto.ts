@@ -39,6 +39,11 @@ export interface OrderItemResponseDto {
    * @nullable
    */
   ownerUserId?: string | null;
+  /**
+   * Name of the user who transferred this ticket
+   * @nullable
+   */
+  receivedFromName?: string | null;
   /** Schedule slot information, if applicable */
   scheduleSlot?: OrderItemScheduleSlotResponseDto;
 }
