@@ -189,6 +189,7 @@ model AmbassadorActivityCode {
   createdByUserId String       @map("created_by_user_id") @db.Uuid
   createdAt       DateTime     @default(now()) @map("created_at")
   invalidatedAt   DateTime?    @map("invalidated_at")
+  expiresAt       DateTime?    @map("expires_at")
 
   activity   Activity    @relation(fields: [activityId], references: [id], onDelete: Cascade)
   ambassador UserProfile @relation("AmbassadorActivityCodes", fields: [ambassadorId], references: [id])

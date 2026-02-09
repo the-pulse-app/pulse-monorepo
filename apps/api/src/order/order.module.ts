@@ -23,6 +23,7 @@ import { SupabaseModule } from '@/supabase/supabase.module';
 import { ProcessorsModule } from '@/processors/processors.module';
 import { ScheduleModule } from '@/schedule/schedule.module';
 import { ActivityModule } from '@/activity/activity.module';
+import { AmbassadorCodesModule } from '@/ambassador-codes/ambassador-codes.module';
 @Module({
   imports: [
     PrismaModule,
@@ -32,6 +33,7 @@ import { ActivityModule } from '@/activity/activity.module';
     ProcessorsModule,
     ScheduleModule,
     forwardRef(() => ActivityModule),
+    AmbassadorCodesModule,
   ],
   controllers: [OrderAdminController, OrderController, TicketController],
   providers: [
