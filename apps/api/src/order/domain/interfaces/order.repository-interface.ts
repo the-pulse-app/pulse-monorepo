@@ -1,4 +1,4 @@
-import { Order, OrderItem, Prisma } from '@prisma/client';
+﻿import { Order, OrderItem, Prisma } from '@prisma/client';
 import {
   OrderWithItems,
   FindOrdersOptions,
@@ -37,7 +37,7 @@ export abstract class OrderRepositoryInterface {
     orderItem: Partial<OrderItem>,
   ): Promise<OrderItem>;
   abstract findOrderItems(orderId: string): Promise<OrderItem[]>;
-  abstract findTicketsByUserId(userId: string): Promise<
+  abstract findTransferredTicketsByUserId(userId: string): Promise<
     Prisma.OrderItemGetPayload<{
       include: {
         sellable: true;
@@ -94,3 +94,4 @@ export abstract class OrderRepositoryInterface {
     sellableIds: string[],
   ): Promise<SoldQuantityBySellable[]>;
 }
+

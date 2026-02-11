@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+﻿import { Injectable } from '@nestjs/common';
 import { Order, OrderItem, OrderStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
@@ -447,15 +447,32 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
-  async findTicketsByUserId(userId: string) {
+  async findTransferredTicketsByUserId(userId: string) {
+    const now = new Date();
     return await this.prisma.orderItem.findMany({
       where: {
+        userId,
+        transferLogs: {
+          some: {
+            toUserId: userId,
+          },
+        },
         OR: [
-          { userId },
           {
-            userId: null,
-            order: {
-              userId,
+            scheduleSlot: {
+              endDate: {
+                gte: now,
+              },
+            },
+          },
+          {
+            scheduleSlot: {
+              is: null,
+            },
+            activity: {
+              endDate: {
+                gte: now,
+              },
             },
           },
         ],
@@ -660,3 +677,4 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     }));
   }
 }
+
