@@ -33,7 +33,7 @@ import { AmbassadorCodesModule } from '@/ambassador-codes/ambassador-codes.modul
     ProcessorsModule,
     ScheduleModule,
     forwardRef(() => ActivityModule),
-    AmbassadorCodesModule,
+    forwardRef(() => AmbassadorCodesModule),
   ],
   controllers: [OrderAdminController, OrderController, TicketController],
   providers: [

@@ -108,6 +108,8 @@ export class ProfileAdminController {
     });
   }
 
+  // Ambassador profiles are created by the authenticated user via /profiles/ambassador
+
   @Get()
   @ApiOperation({ summary: 'Get my profile' })
   @ApiResponse({

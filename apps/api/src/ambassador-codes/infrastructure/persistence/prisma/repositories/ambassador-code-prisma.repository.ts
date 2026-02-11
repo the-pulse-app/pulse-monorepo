@@ -13,10 +13,6 @@ export class AmbassadorCodePrismaRepository
 {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(data: Prisma.AmbassadorActivityCodeCreateInput) {
-    return this.prisma.ambassadorActivityCode.create({ data });
-  }
-
   findById(id: string): Promise<AmbassadorCodeWithRelations | null> {
     return this.prisma.ambassadorActivityCode.findUnique({
       where: { id },
@@ -76,17 +72,8 @@ export class AmbassadorCodePrismaRepository
     });
   }
 
-  create(
-    data: Prisma.AmbassadorActivityCodeCreateInput,
-  ): Promise<AmbassadorCodeWithRelations> {
-    return this.prisma.ambassadorActivityCode.create({
-      data,
-      include: {
-        activity: true,
-        ambassador: true,
-        createdBy: true,
-      },
-    });
+  create(data: Prisma.AmbassadorActivityCodeCreateInput) {
+    return this.prisma.ambassadorActivityCode.create({ data });
   }
 
   update(id: string, data: Prisma.AmbassadorActivityCodeUpdateInput) {

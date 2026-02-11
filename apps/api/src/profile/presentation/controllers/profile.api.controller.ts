@@ -63,7 +63,7 @@ export class ProfileController {
     const user = req.user as RequestUser;
     return this.createProfileUseCase.execute(user.id, {
       ...createProfileDto,
-      type: 'customer',
+      type: createProfileDto.type,
     });
   }
 
