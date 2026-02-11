@@ -22,6 +22,9 @@ export abstract class AmbassadorCodeRepositoryInterface {
   abstract findWithFilters(
     filters: AmbassadorCodeFilters,
   ): Promise<AmbassadorCodeWithRelations[]>;
+  abstract create(
+    data: Prisma.AmbassadorActivityCodeCreateInput,
+  ): Promise<AmbassadorCodeWithRelations>;
   abstract update(
     id: string,
     data: Prisma.AmbassadorActivityCodeUpdateInput,

@@ -7,6 +7,7 @@ import { AmbassadorCodePrismaRepository } from '@/ambassador-codes/infrastructur
 import { ValidateAmbassadorCodeUseCase } from '@/ambassador-codes/application/use-cases/validate-ambassador-code.use-case';
 import { FindAmbassadorCodesAdminUseCase } from '@/ambassador-codes/application/use-cases/find-ambassador-codes-admin.use-case';
 import { UpdateAmbassadorCodeUseCase } from '@/ambassador-codes/application/use-cases/update-ambassador-code.use-case';
+import { CreateAmbassadorCodeUseCase } from '@/ambassador-codes/application/use-cases/create-ambassador-code.use-case';
 import { AmbassadorCodesAdminController } from '@/ambassador-codes/presentation/controllers/ambassador-code.admin.controller';
 import { AmbassadorCodesController } from '@/ambassador-codes/presentation/controllers/ambassador-code.api.controller';
 import { CheckoutController } from '@/ambassador-codes/presentation/controllers/checkout.api.controller';
@@ -22,6 +23,7 @@ import { CheckoutController } from '@/ambassador-codes/presentation/controllers/
     ValidateAmbassadorCodeUseCase,
     FindAmbassadorCodesAdminUseCase,
     UpdateAmbassadorCodeUseCase,
+    CreateAmbassadorCodeUseCase,
     {
       provide: AmbassadorCodeRepositoryInterface,
       useClass: AmbassadorCodePrismaRepository,

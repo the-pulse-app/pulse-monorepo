@@ -72,6 +72,19 @@ export class AmbassadorCodePrismaRepository
     });
   }
 
+  create(
+    data: Prisma.AmbassadorActivityCodeCreateInput,
+  ): Promise<AmbassadorCodeWithRelations> {
+    return this.prisma.ambassadorActivityCode.create({
+      data,
+      include: {
+        activity: true,
+        ambassador: true,
+        createdBy: true,
+      },
+    });
+  }
+
   update(id: string, data: Prisma.AmbassadorActivityCodeUpdateInput) {
     return this.prisma.ambassadorActivityCode.update({
       where: { id },
