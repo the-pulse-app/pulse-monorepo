@@ -115,20 +115,21 @@ export class AmbassadorCodesAdminController {
       throw new BadRequestException('Organizer profile not found');
     }
 
-    const code = await this.createAmbassadorCodeUseCase.execute({
+    const created = await this.createAmbassadorCodeUseCase.execute({
       activityId: body.activityId,
-      ambassadorEmail: body.ambassadorEmail,
+      ambassadorId: body.ambassadorId,
       code: body.code,
       discountType: body.discountType,
-      discountValue: body.discountValue ?? null,
-      isActive: body.isActive,
-      expiresAt: body.expiresAt ?? null,
+      discountValue: body.discountValue,
+      expiresAt: body.expiresAt,
       createdByUserId,
       organizerId,
+      isAdmin: user.hasAdmin,
     });
 
     return {
-      code: AmbassadorCodeSerializer.toAdminDto(code),
+      message: 'Ambassador code created successfully',
+      ambassadorCodeId: created.id,
     };
   }
 }

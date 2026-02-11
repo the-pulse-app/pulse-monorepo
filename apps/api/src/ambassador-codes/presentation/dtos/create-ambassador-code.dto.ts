@@ -1,40 +1,46 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { DiscountType } from '@prisma/client';
 import {
-  IsBoolean,
-  IsDateString,
-  IsEmail,
-  IsEnum,
-  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUUID,
+  IsEnum,
+  IsInt,
   Min,
+  IsDateString,
 } from 'class-validator';
-import { AmbassadorCodeAdminDto } from '@/ambassador-codes/presentation/dtos/ambassador-code-admin.dto';
+import { DiscountType } from '@prisma/client';
 
 export class CreateAmbassadorCodeRequestDto {
   @ApiProperty({
-    description: 'Ambassador email address',
-    example: 'ambassador@pulse.com',
-    format: 'email',
+    description: 'Activity UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
   })
-  @IsEmail()
-  ambassadorEmail: string;
+  @IsNotEmpty()
+  @IsUUID()
+  activityId: string;
+
+  @ApiProperty({
+    description: 'Ambassador profile UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsNotEmpty()
+  @IsUUID()
+  ambassadorId: string;
 
   @ApiProperty({
     description: 'Ambassador code',
     example: 'PULSE-AMB-2026',
   })
-  @IsString()
   @IsNotEmpty()
+  @IsString()
   code: string;
 
   @ApiProperty({
     description: 'Discount type',
     enum: DiscountType,
   })
+  @IsNotEmpty()
   @IsEnum(DiscountType)
   discountType: DiscountType;
 
@@ -46,23 +52,7 @@ export class CreateAmbassadorCodeRequestDto {
   @IsOptional()
   @IsInt()
   @Min(0)
-  discountValue?: number | null;
-
-  @ApiProperty({
-    description: 'Activity ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @IsUUID()
-  activityId: string;
-
-  @ApiProperty({
-    description: 'Whether the code is active',
-    required: false,
-    example: true,
-  })
-  @IsOptional()
-  @IsBoolean()
-  isActive?: boolean;
+  discountValue?: number;
 
   @ApiProperty({
     description: 'Expiration timestamp',
@@ -71,13 +61,19 @@ export class CreateAmbassadorCodeRequestDto {
   })
   @IsOptional()
   @IsDateString()
-  expiresAt?: string | null;
+  expiresAt?: string;
 }
 
 export class CreateAmbassadorCodeResponseDto {
   @ApiProperty({
-    description: 'Created ambassador code',
-    type: AmbassadorCodeAdminDto,
+    description: 'Success message',
+    example: 'Ambassador code created successfully',
   })
-  code: AmbassadorCodeAdminDto;
+  message: string;
+
+  @ApiProperty({
+    description: 'Created ambassador code ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  ambassadorCodeId: string;
 }

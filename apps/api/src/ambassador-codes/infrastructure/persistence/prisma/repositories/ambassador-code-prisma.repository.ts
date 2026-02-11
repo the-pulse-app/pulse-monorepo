@@ -13,6 +13,10 @@ export class AmbassadorCodePrismaRepository
 {
   constructor(private readonly prisma: PrismaService) {}
 
+  create(data: Prisma.AmbassadorActivityCodeCreateInput) {
+    return this.prisma.ambassadorActivityCode.create({ data });
+  }
+
   findById(id: string): Promise<AmbassadorCodeWithRelations | null> {
     return this.prisma.ambassadorActivityCode.findUnique({
       where: { id },

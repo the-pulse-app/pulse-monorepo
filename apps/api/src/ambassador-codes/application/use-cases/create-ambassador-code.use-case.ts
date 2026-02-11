@@ -1,124 +1,77 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { Prisma, DiscountType, UserProfileType } from '@prisma/client';
-import { PrismaService } from '@/prisma/prisma.service';
-import {
-  AmbassadorCodeRepositoryInterface,
-  AmbassadorCodeWithRelations,
-} from '@/ambassador-codes/domain/interfaces/ambassador-code.repository-interface';
+import { Injectable, BadRequestException } from '@nestjs/common';
+import { DiscountType, Prisma } from '@prisma/client';
+import { AmbassadorCodeRepositoryInterface } from '@/ambassador-codes/domain/interfaces/ambassador-code.repository-interface';
+import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
 
-type CreateAmbassadorCodePayload = {
+interface CreateAmbassadorCodeParams {
   activityId: string;
-  ambassadorEmail: string;
+  ambassadorId: string;
   code: string;
   discountType: DiscountType;
-  discountValue?: number | null;
-  isActive?: boolean;
-  expiresAt?: string | null;
+  discountValue?: number;
+  expiresAt?: string;
   createdByUserId: string;
   organizerId?: string;
-};
+  isAdmin: boolean;
+}
 
 @Injectable()
 export class CreateAmbassadorCodeUseCase {
   constructor(
-    private readonly prisma: PrismaService,
     private readonly ambassadorCodeRepository: AmbassadorCodeRepositoryInterface,
+    private readonly activityRepository: ActivityRepositoryInterface,
   ) {}
 
-  async execute(
-    payload: CreateAmbassadorCodePayload,
-  ): Promise<AmbassadorCodeWithRelations> {
-    const normalizedCode = payload.code.trim();
-    if (!normalizedCode) {
-      throw new BadRequestException('Code is required');
-    }
+  async execute(params: CreateAmbassadorCodeParams) {
+    const {
+      activityId,
+      ambassadorId,
+      code,
+      discountType,
+      discountValue,
+      expiresAt,
+      createdByUserId,
+      organizerId,
+      isAdmin,
+    } = params;
 
-    const existing = await this.ambassadorCodeRepository.findByCode(
-      normalizedCode,
-    );
-    if (existing) {
-      throw new BadRequestException('Code already exists');
-    }
-
-    const activity = await this.prisma.activity.findUnique({
-      where: { id: payload.activityId },
-      select: { id: true, organizerId: true },
-    });
-
+    const activity = await this.activityRepository.findById(activityId);
     if (!activity) {
       throw new BadRequestException('Activity not found');
     }
 
-    if (payload.organizerId && activity.organizerId !== payload.organizerId) {
-      throw new BadRequestException('Access denied');
-    }
-
-    const email = payload.ambassadorEmail.trim().toLowerCase();
-    const rows = await this.prisma.$queryRaw<Array<{ id: string }>>(
-      Prisma.sql`
-        SELECT up.id
-        FROM public.user_profiles up
-        JOIN public.auth_users_view au ON up.user_id = au.id
-        WHERE lower(au.email) = ${email}
-          AND up."type" = CAST(${UserProfileType.ambassador} AS "UserProfileType")
-        LIMIT 1
-      `,
-    );
-
-    const ambassadorId = rows[0]?.id ?? null;
-    if (!ambassadorId) {
-      throw new BadRequestException('Ambassador not found');
-    }
-
-    const { discountType } = payload;
-    const discountValue = payload.discountValue ?? null;
-
-    if (discountType === DiscountType.none) {
-      if (discountValue !== null) {
-        throw new BadRequestException(
-          'Discount value must be empty when type is none',
-        );
-      }
-    } else if (discountType === DiscountType.percent) {
-      if (discountValue === null) {
-        throw new BadRequestException(
-          'Discount value is required for percent discount',
-        );
-      }
-      if (discountValue < 0 || discountValue > 100) {
-        throw new BadRequestException(
-          'Percent discount must be between 0 and 100',
-        );
-      }
-    } else if (discountType === DiscountType.flat) {
-      if (discountValue === null) {
-        throw new BadRequestException(
-          'Discount value is required for flat discount',
-        );
-      }
-      if (discountValue < 0) {
-        throw new BadRequestException('Flat discount must be 0 or greater');
+    if (!isAdmin) {
+      if (!organizerId || activity.organizerId !== organizerId) {
+        throw new BadRequestException('Access denied');
       }
     }
 
-    const isActive = payload.isActive ?? true;
-    const invalidatedAt = isActive ? null : new Date();
-    const expiresAt = payload.expiresAt ? new Date(payload.expiresAt) : null;
-
-    if (expiresAt && Number.isNaN(expiresAt.getTime())) {
-      throw new BadRequestException('Invalid expiration date');
+    if (discountType === DiscountType.percent) {
+      const percent = discountValue ?? 0;
+      if (percent < 0 || percent > 100) {
+        throw new BadRequestException('Discount percent must be between 0 and 100');
+      }
     }
 
-    return this.ambassadorCodeRepository.create({
-      activity: { connect: { id: activity.id } },
-      ambassador: { connect: { id: ambassadorId } },
-      createdBy: { connect: { id: payload.createdByUserId } },
-      code: normalizedCode,
+    if (discountType === DiscountType.flat) {
+      const flat = discountValue ?? 0;
+      if (flat < 0) {
+        throw new BadRequestException('Discount amount must be positive');
+      }
+    }
+
+    const data: Prisma.AmbassadorActivityCodeCreateInput = {
+      code,
       discountType,
-      discountValue: discountType === DiscountType.none ? null : discountValue,
-      isActive,
-      invalidatedAt,
-      expiresAt,
-    });
+      discountValue: discountType === DiscountType.none ? null : discountValue ?? 0,
+      isActive: true,
+      invalidatedAt: null,
+      expiresAt: expiresAt ? new Date(expiresAt) : null,
+      activity: { connect: { id: activityId } },
+      ambassador: { connect: { id: ambassadorId } },
+      createdBy: { connect: { id: createdByUserId } },
+    };
+
+    return this.ambassadorCodeRepository.create(data);
   }
 }
