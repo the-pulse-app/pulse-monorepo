@@ -1,5 +1,6 @@
-import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Max, Min, MinLength } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, Max, Min, MinLength } from 'class-validator';
+import { UserProfileType } from '@prisma/client';
 
 export class UserSearchQueryDto {
   @IsString()
@@ -18,4 +19,25 @@ export class UserSearchQueryDto {
   @IsInt()
   @Min(1)
   page: number = 1;
+
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  @IsEnum(UserProfileType, {
+    message: 'userType must be one of: customer, ambassador, organizer, collaborator, admin',
+  })
+  userType?: UserProfileType;
+
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  @IsEnum(UserProfileType, {
+    message: 'role must be one of: customer, ambassador, organizer, collaborator, admin',
+  })
+  role?: UserProfileType;
+
+  @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() === 'true' : value,
+  )
+  @IsBoolean()
+  onlyAmbassadors?: boolean;
 }

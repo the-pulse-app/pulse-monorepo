@@ -9,7 +9,7 @@ function escapeRegex(input: string) {
 }
 
 type SearchUserByEmailOptions = UserSearchQueryDto & {
-  types?: UserProfileType[]; 
+  types?: UserProfileType[];
 };
 
 @Injectable()
@@ -27,12 +27,22 @@ export class SearchUserByEmailUseCase {
     const pattern = `.*${escapeRegex(q)}.*`;
 
 
+    const explicitTypeFilters = [opts.userType, opts.role].filter(
+      (t): t is UserProfileType => Boolean(t),
+    );
+    const effectiveTypes =
+      explicitTypeFilters.length > 0
+        ? explicitTypeFilters
+        : opts.onlyAmbassadors
+          ? [UserProfileType.ambassador]
+          : opts.types;
+
     const typeFilter =
-  opts.types?.length
-    ? Prisma.sql`AND up."type" IN (${Prisma.join(
-        opts.types.map((t) => Prisma.sql`CAST(${t} AS "UserProfileType")`)
-      )})`
-    : Prisma.empty;
+      effectiveTypes?.length
+        ? Prisma.sql`AND up."type" IN (${Prisma.join(
+            effectiveTypes.map((t) => Prisma.sql`CAST(${t} AS "UserProfileType")`),
+          )})`
+        : Prisma.empty;
 
     const rows = await this.prisma.$queryRaw<
     Array<{ id: string; email: string; name: string | null; avatar: string | null }>

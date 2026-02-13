@@ -10,9 +10,31 @@ export type SearchUserByEmailResult = Awaited<
   ReturnType<typeof userControllerSearch>
 >[number];
 
-export function useSearchUserByEmail(email: string, enabled: boolean) {
+export type UserSearchFilters = {
+  userType?: 'customer' | 'ambassador' | 'organizer' | 'collaborator' | 'admin';
+  role?: 'customer' | 'ambassador' | 'organizer' | 'collaborator' | 'admin';
+  onlyAmbassadors?: boolean;
+  limit?: number;
+  page?: number;
+};
+
+export function useSearchUserByEmail(
+  email: string,
+  enabled: boolean,
+  filters?: UserSearchFilters,
+) {
   const { user } = useAuth();
   const [debouncedEmail, setDebouncedEmail] = useState<string | null>(null);
+  const stableFilters = useMemo(
+    () => ({
+      userType: filters?.userType,
+      role: filters?.role,
+      onlyAmbassadors: filters?.onlyAmbassadors,
+      limit: filters?.limit,
+      page: filters?.page,
+    }),
+    [filters?.userType, filters?.role, filters?.onlyAmbassadors, filters?.limit, filters?.page],
+  );
 
   const normalizedEmail = useMemo(() => email.trim().toLowerCase(), [email]);
   const currentUserEmail = useMemo(
@@ -39,8 +61,12 @@ export function useSearchUserByEmail(email: string, enabled: boolean) {
   }, [canSearch, normalizedEmail]);
 
   const query = useQuery({
-    queryKey: ['search-user-by-email', debouncedEmail],
-    queryFn: () => userControllerSearch({ email: debouncedEmail! }),
+    queryKey: ['search-user-by-email', debouncedEmail, stableFilters],
+    queryFn: () =>
+      userControllerSearch({
+        email: debouncedEmail!,
+        ...stableFilters,
+      } as any),
     enabled: !!debouncedEmail,
   });
 
@@ -57,4 +83,8 @@ export function useSearchUserByEmail(email: string, enabled: boolean) {
     minCharsReached,
     isSelfSearch,
   };
+}
+
+export function useSearchAmbassadorsByEmail(email: string, enabled: boolean) {
+  return useSearchUserByEmail(email, enabled, { onlyAmbassadors: true });
 }
