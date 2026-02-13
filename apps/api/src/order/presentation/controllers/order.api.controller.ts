@@ -41,6 +41,7 @@ import type { RequestUser } from '@/auth/types/request-user.interface';
 import { WebhookResponseDto } from '@/order/presentation/dtos/webhook-mercadopago.dto';
 import { OrderStatus } from '@prisma/client';
 import type { Response } from 'express';
+import type { OrderWithItems } from '@/order/application/types/order.types';
 
 @ApiTags('Orders')
 @Controller('orders')
@@ -53,6 +54,23 @@ export class OrderController {
     private readonly processWebhookPaymentUseCase: ProcessWebhookPaymentUseCase,
     private readonly configService: ConfigService,
   ) {}
+
+  private filterOrderItemsForUser(
+    order: OrderWithItems,
+    userId: string,
+  ): OrderWithItems {
+    const items = (order.items ?? []).filter((item: any) => {
+      if (item.userId) {
+        return item.userId === userId;
+      }
+      return order.userId === userId;
+    });
+
+    return {
+      ...order,
+      items,
+    };
+  }
 
   @Post('webhooks/mercadopago')
   @HttpCode(HttpStatus.OK)
@@ -205,12 +223,18 @@ export class OrderController {
     @CurrentUser() user: RequestUser,
     @Query('type') type?: 'upcoming' | 'past',
   ): Promise<UserActivitiesResponseDto> {
+    const userId = user.profiles.customer.id;
     const orders = await this.findOrderUseCase.findUserActivities(
-      user.profiles.customer.id,
+      userId,
       type,
     );
 
-    const response = UserActivitiesSerializer.toUserActivitiesResponse(orders);
+    const filteredOrders = orders
+      .map((order) => this.filterOrderItemsForUser(order, userId))
+      .filter((order) => (order.items?.length ?? 0) > 0);
+
+    const response =
+      UserActivitiesSerializer.toUserActivitiesResponse(filteredOrders);
 
     return response;
   }
@@ -232,13 +256,19 @@ export class OrderController {
     @Param('activityId') activityId: string,
     @CurrentUser() user: RequestUser,
   ): Promise<OrderListResponseDto> {
+    const userId = user.profiles.customer.id;
     const activityOrders =
       await this.findOrderUseCase.findByUserIdAndActivityId(
-        user.profiles.customer.id,
+        userId,
         activityId,
       );
 
-    const response = OrderSerializer.toListResponseDto(activityOrders);
+    const filteredOrders = activityOrders
+      .map((order) => this.filterOrderItemsForUser(order, userId))
+      .filter((order) => (order.items?.length ?? 0) > 0);
+
+    const response =
+      OrderSerializer.toListResponseDto(filteredOrders);
 
     return response;
   }
@@ -262,12 +292,14 @@ export class OrderController {
     @CurrentUser() user: RequestUser,
   ): Promise<OrderResponseDto> {
     const order = await this.findOrderUseCase.execute(id);
+    const userId = user.profiles.customer.id;
+    const filteredOrder = this.filterOrderItemsForUser(order, userId);
 
     // Ensure user can only access their own orders
-    if (order.userId !== user.profiles.customer.id) {
+    if ((filteredOrder.items?.length ?? 0) === 0) {
       throw new BadRequestException('Access denied');
     }
 
-    return OrderSerializer.toResponseDto(order);
+    return OrderSerializer.toResponseDto(filteredOrder);
   }
 }

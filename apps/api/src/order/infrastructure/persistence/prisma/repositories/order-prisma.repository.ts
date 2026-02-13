@@ -198,7 +198,19 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     activityId: string,
   ): Promise<OrderWithItems[]> {
     return this.prisma.order.findMany({
-      where: { userId, activityId },
+      where: {
+        activityId,
+        OR: [
+          { userId },
+          {
+            items: {
+              some: {
+                userId,
+              },
+            },
+          },
+        ],
+      },
       include: {
         items: {
           include: {
@@ -219,7 +231,18 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
 
   async findActivitiesByUserId(userId: string): Promise<OrderWithItems[]> {
     return this.prisma.order.findMany({
-      where: { userId },
+      where: {
+        OR: [
+          { userId },
+          {
+            items: {
+              some: {
+                userId,
+              },
+            },
+          },
+        ],
+      },
       include: {
         items: {
           include: {
@@ -250,36 +273,53 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
 
     return this.prisma.order.findMany({
       where: {
-        userId,
-        OR: [
+        AND: [
           {
-            items: {
-              some: {
-                scheduleSlot: {
-                  startDate: {
-                    gt: now,
+            OR: [
+              { userId },
+              {
+                items: {
+                  some: {
+                    userId,
                   },
                 },
               },
-            },
+            ],
           },
           {
-            AND: [
+            OR: [
               {
                 items: {
-                  none: {
+                  some: {
+                    userId,
                     scheduleSlot: {
-                      isNot: null,
+                      startDate: {
+                        gt: now,
+                      },
                     },
                   },
                 },
               },
               {
-                activity: {
-                  startDate: {
-                    gte: now,
+                AND: [
+                  {
+                    items: {
+                      none: {
+                        userId,
+                        scheduleSlot: {
+                          isNot: null,
+                        },
+                      },
+                    },
                   },
-                },
+                  {
+                    activity: {
+                      startDate: {
+                        gte: now,
+                      },
+                    },
+                  },
+                ],
               },
             ],
           },
@@ -313,58 +353,76 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
 
     return this.prisma.order.findMany({
       where: {
-        userId,
-        OR: [
+        AND: [
           {
-            AND: [
+            OR: [
+              { userId },
               {
                 items: {
                   some: {
-                    scheduleSlot: {
-                      endDate: {
-                        lt: now,
-                      },
-                    },
-                  },
-                },
-              },
-              {
-                items: {
-                  none: {
-                    scheduleSlot: {
-                      startDate: {
-                        gt: now,
-                      },
-                    },
+                    userId,
                   },
                 },
               },
             ],
           },
           {
-            AND: [
+            OR: [
               {
-                items: {
-                  none: {
-                    scheduleSlot: {
-                      isNot: null,
-                    },
-                  },
-                },
-              },
-              {
-                OR: [
+                AND: [
                   {
-                    activity: {
-                      startDate: {
-                        lte: now,
+                    items: {
+                      some: {
+                        userId,
+                        scheduleSlot: {
+                          endDate: {
+                            lt: now,
+                          },
+                        },
                       },
                     },
                   },
                   {
-                    activity: {
-                      startDate: undefined,
+                    items: {
+                      none: {
+                        userId,
+                        scheduleSlot: {
+                          startDate: {
+                            gt: now,
+                          },
+                        },
+                      },
                     },
+                  },
+                ],
+              },
+              {
+                AND: [
+                  {
+                    items: {
+                      none: {
+                        userId,
+                        scheduleSlot: {
+                          isNot: null,
+                        },
+                      },
+                    },
+                  },
+                  {
+                    OR: [
+                      {
+                        activity: {
+                          startDate: {
+                            lte: now,
+                          },
+                        },
+                      },
+                      {
+                        activity: {
+                          startDate: undefined,
+                        },
+                      },
+                    ],
                   },
                 ],
               },
@@ -443,52 +501,6 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       where: { orderId },
       include: {
         sellable: true,
-      },
-    });
-  }
-
-  async findTransferredTicketsByUserId(userId: string) {
-    const now = new Date();
-    return await this.prisma.orderItem.findMany({
-      where: {
-        userId,
-        transferLogs: {
-          some: {
-            toUserId: userId,
-          },
-        },
-        OR: [
-          {
-            scheduleSlot: {
-              endDate: {
-                gte: now,
-              },
-            },
-          },
-          {
-            scheduleSlot: {
-              is: null,
-            },
-            activity: {
-              endDate: {
-                gte: now,
-              },
-            },
-          },
-        ],
-      },
-      include: {
-        sellable: true,
-        scheduleSlot: true,
-        activity: true,
-        order: {
-          select: {
-            userId: true,
-          },
-        },
-      },
-      orderBy: {
-        createdAt: 'desc',
       },
     });
   }

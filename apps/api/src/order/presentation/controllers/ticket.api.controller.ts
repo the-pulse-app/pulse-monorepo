@@ -15,15 +15,12 @@ import { Roles } from '@/auth/decorators/roles.decorator';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 import type { RequestUser } from '@/auth/types/request-user.interface';
 import { TransferTicketUseCase } from '@/order/application/use-cases/transfer-ticket.use-case';
-import { FindUserTransferredTicketsUseCase } from '@/order/application/use-cases/find-user-transferred-tickets.use-case';
 import { FindTicketTransfersUseCase } from '@/order/application/use-cases/find-ticket-transfers.use-case';
 import {
   TransferTicketRequestDto,
   TransferTicketResponseDto,
 } from '@/order/presentation/dtos/transfer-ticket.dto';
-import { TicketListResponseDto } from '@/order/presentation/dtos/ticket-response.dto';
 import { TicketTransferLogListResponseDto } from '@/order/presentation/dtos/ticket-transfer-log.dto';
-import { TicketSerializer } from '@/order/presentation/serializers/ticket.serializer';
 import { UserProfileType } from '@prisma/client';
 
 @ApiTags('Tickets')
@@ -31,28 +28,8 @@ import { UserProfileType } from '@prisma/client';
 export class TicketController {
   constructor(
     private readonly transferTicketUseCase: TransferTicketUseCase,
-    private readonly findUserTransferredTicketsUseCase: FindUserTransferredTicketsUseCase,
     private readonly findTicketTransfersUseCase: FindTicketTransfersUseCase,
   ) {}
-
-  @Get('my-transf-tickets')
-  @UseGuards(SupabaseAuthGuard)
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Get current user transferred tickets' })
-  @ApiResponse({
-    status: 200,
-    description: 'Tickets retrieved successfully',
-    type: TicketListResponseDto,
-  })
-  async getMyTransferredTickets(
-    @CurrentUser() user: RequestUser,
-  ): Promise<TicketListResponseDto> {
-    const items = await this.findUserTransferredTicketsUseCase.execute(
-      user.profiles.customer.id,
-    );
-
-    return TicketSerializer.toListResponseDto(items);
-  }
 
   @Post(':ticketId/transfer')
   @UseGuards(SupabaseAuthGuard)
