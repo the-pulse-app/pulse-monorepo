@@ -45,9 +45,9 @@ export class SearchUserByEmailUseCase {
         : Prisma.empty;
 
     const rows = await this.prisma.$queryRaw<
-    Array<{ id: string; email: string; name: string | null; avatar: string | null }>
+    Array<{ profileId: string; userId: string; email: string; name: string | null; avatar: string | null }>
   >(Prisma.sql`
-    SELECT au.id, au.email, up.name, up.avatar
+    SELECT up.id AS "profileId", au.id AS "userId", au.email, up.name, up.avatar
     FROM public.auth_users_view au
     JOIN public.user_profiles up ON up.user_id = au.id
     WHERE au.email ~* ${pattern}
@@ -58,7 +58,8 @@ export class SearchUserByEmailUseCase {
   `);
 
     return rows.map(r => ({
-      userId: r.id,
+      profileId: r.profileId,
+      userId: r.userId,
       email: r.email,
       name: r.name ?? null,
       avatar: r.avatar ?? null,
