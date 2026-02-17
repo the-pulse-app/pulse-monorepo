@@ -8,6 +8,31 @@ export class ActivityServiceChargeResponseDto {
   activityId: string;
 
   @ApiProperty({
+    description: 'Whether organizer has an active Mercado Pago account linked',
+    example: true,
+  })
+  hasLinkedMercadoPagoAccount: boolean;
+
+  @ApiProperty({
+    description: 'Context applied for service-charge calculations',
+    enum: ['platform', 'marketplace'],
+    example: 'marketplace',
+  })
+  appliedContext: 'platform' | 'marketplace';
+
+  @ApiProperty({
+    description: 'Applied service charge rate in decimal format',
+    example: 0.05,
+  })
+  appliedRate: number;
+
+  @ApiProperty({
+    description: 'Applied service charge in basis points',
+    example: 500,
+  })
+  appliedBps: number;
+
+  @ApiProperty({
     description: 'Platform service charge rate in decimal format',
     example: 0.15,
   })
@@ -15,7 +40,7 @@ export class ActivityServiceChargeResponseDto {
 
   @ApiProperty({
     description: 'Marketplace service charge rate in decimal format',
-    example: 0.15,
+    example: 0.05,
   })
   marketplaceRate: number;
 
@@ -27,7 +52,7 @@ export class ActivityServiceChargeResponseDto {
 
   @ApiProperty({
     description: 'Marketplace service charge in basis points',
-    example: 1500,
+    example: 500,
   })
   marketplaceBps: number;
 

@@ -107,12 +107,11 @@ export class CreateOrderUseCase {
     const paymentAccountType: PaymentAccountType = userAccount
       ? 'linked'
       : 'platform';
-    const serviceChargeContext = userAccount ? 'marketplace' : 'platform';
-    const chargeCalculation = await this.serviceChargeService.calculateFromSubtotal(
-      activityId,
-      subtotal,
-      serviceChargeContext,
-    );
+    const chargeCalculation =
+      await this.serviceChargeService.calculateFromSubtotalWithAppliedContext(
+        activityId,
+        subtotal,
+      );
     const service = chargeCalculation.service;
     const total = chargeCalculation.total;
 

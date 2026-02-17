@@ -63,6 +63,7 @@ export * from './activityResponseDtoSellablesItem';
 export * from './activityResponseDtoSellablesItemType';
 export * from './activityResponseDtoStatus';
 export * from './activityServiceChargeResponseDto';
+export * from './activityServiceChargeResponseDtoAppliedContext';
 export * from './activityServiceChargeResponseDtoSource';
 export * from './activitySummaryDto';
 export * from './activitySummaryDtoBanner';

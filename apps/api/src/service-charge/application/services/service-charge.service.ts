@@ -1,12 +1,17 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@/prisma/prisma.service';
+import type { AccountRepositoryInterface } from '@/accounts/domain/interfaces/account.repository-interface';
 
 export type ServiceChargeSource = 'global_default';
 export type ServiceChargeContext = 'platform' | 'marketplace';
 
 export interface ServiceChargeRates {
   activityId: string;
+  hasLinkedMercadoPagoAccount: boolean;
+  appliedContext: ServiceChargeContext;
+  appliedRate: number;
+  appliedBps: number;
   platformRate: number;
   marketplaceRate: number;
   platformBps: number;
@@ -23,11 +28,14 @@ export interface ServiceChargeAmounts {
 
 @Injectable()
 export class ServiceChargeService {
-  private static readonly DEFAULT_RATE = 0.15;
+  private static readonly DEFAULT_PLATFORM_RATE = 0.15;
+  private static readonly DEFAULT_MARKETPLACE_RATE = 0.05;
 
   constructor(
     private readonly prismaService: PrismaService,
     private readonly configService: ConfigService,
+    @Inject('AccountRepositoryInterface')
+    private readonly accountRepository: AccountRepositoryInterface,
   ) {}
 
   async getRatesByActivityId(activityId: string): Promise<ServiceChargeRates> {
@@ -35,6 +43,7 @@ export class ServiceChargeService {
       where: { id: activityId },
       select: {
         id: true,
+        organizerId: true,
       },
     });
 
@@ -44,22 +53,32 @@ export class ServiceChargeService {
 
     const defaultPlatformRate = this.readRateFromConfig(
       'DEFAULT_PLATFORM_SERVICE_RATE',
-      ServiceChargeService.DEFAULT_RATE,
+      ServiceChargeService.DEFAULT_PLATFORM_RATE,
     );
     const defaultMarketplaceRate = this.readRateFromConfig(
       'DEFAULT_MARKETPLACE_SERVICE_RATE',
-      this.readRateFromConfig(
-        'MERCADOPAGO_MARKETPLACE_FEE',
-        ServiceChargeService.DEFAULT_RATE,
-      ),
+      ServiceChargeService.DEFAULT_MARKETPLACE_RATE,
     );
 
     const platformRate = defaultPlatformRate;
     const marketplaceRate = defaultMarketplaceRate;
+    // Reuse the same linked-account resolution used by order creation.
+    const hasLinkedMercadoPagoAccount = Boolean(
+      await this.accountRepository.findByUserId(activity.organizerId),
+    );
+    const appliedContext: ServiceChargeContext = hasLinkedMercadoPagoAccount
+      ? 'marketplace'
+      : 'platform';
+    const appliedRate =
+      appliedContext === 'marketplace' ? marketplaceRate : platformRate;
     const source: ServiceChargeSource = 'global_default';
 
     return {
       activityId: activity.id,
+      hasLinkedMercadoPagoAccount,
+      appliedContext,
+      appliedRate,
+      appliedBps: this.rateToBps(appliedRate),
       platformRate,
       marketplaceRate,
       platformBps: this.rateToBps(platformRate),
@@ -83,6 +102,21 @@ export class ServiceChargeService {
       service,
       total: subtotal + service,
       appliedRate,
+    };
+  }
+
+  async calculateFromSubtotalWithAppliedContext(
+    activityId: string,
+    subtotal: number,
+  ): Promise<ServiceChargeAmounts> {
+    const rates = await this.getRatesByActivityId(activityId);
+    const service = Math.round(subtotal * rates.appliedRate);
+
+    return {
+      subtotal,
+      service,
+      total: subtotal + service,
+      appliedRate: rates.appliedRate,
     };
   }
 

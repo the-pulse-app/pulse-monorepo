@@ -310,12 +310,12 @@ export default function Checkout() {
     [cartItems],
   );
 
-  const platformServiceRate = serviceChargeData?.platformRate ?? 0;
+  const effectiveServiceRate = serviceChargeData?.appliedRate ?? 0;
   const getPriceWithService = (basePrice: number): number =>
-    Math.round(basePrice * (1 + platformServiceRate));
+    Math.round(basePrice * (1 + effectiveServiceRate));
   const service = useMemo(
-    () => Math.round(subtotal * platformServiceRate),
-    [subtotal, platformServiceRate],
+    () => Math.round(subtotal * effectiveServiceRate),
+    [subtotal, effectiveServiceRate],
   );
   const total = useMemo(() => subtotal + service, [subtotal, service]);
   const hasAccessInCart = useMemo(

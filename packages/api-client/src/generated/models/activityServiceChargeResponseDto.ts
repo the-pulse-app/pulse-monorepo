@@ -4,11 +4,20 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { ActivityServiceChargeResponseDtoAppliedContext } from './activityServiceChargeResponseDtoAppliedContext';
 import type { ActivityServiceChargeResponseDtoSource } from './activityServiceChargeResponseDtoSource';
 
 export interface ActivityServiceChargeResponseDto {
   /** Activity UUID */
   activityId: string;
+  /** Whether organizer has an active Mercado Pago account linked */
+  hasLinkedMercadoPagoAccount: boolean;
+  /** Context applied for service-charge calculations */
+  appliedContext: ActivityServiceChargeResponseDtoAppliedContext;
+  /** Applied service charge rate in decimal format */
+  appliedRate: number;
+  /** Applied service charge in basis points */
+  appliedBps: number;
   /** Platform service charge rate in decimal format */
   platformRate: number;
   /** Marketplace service charge rate in decimal format */
