@@ -7,14 +7,16 @@ import {
   Param,
   UseGuards,
   Req,
+  Res,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   ApiTags,
   ApiOperation,
   ApiBearerAuth,
   ApiResponse,
 } from '@nestjs/swagger';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { MPOAuthService } from './mp-oauth.service';
 import { SupabaseAuthGuard } from './guards/supabase-auth.guard';
 import { NonProductionGuard } from './guards/non-production.guard';
@@ -24,7 +26,10 @@ import { RequestUser } from './types/request-user.interface';
 @ApiBearerAuth()
 @Controller('auth/mercadopago')
 export class MPOAuthController {
-  constructor(private readonly mpOAuthService: MPOAuthService) {}
+  constructor(
+    private readonly mpOAuthService: MPOAuthService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @Post('link')
   @UseGuards(SupabaseAuthGuard)
@@ -58,16 +63,36 @@ export class MPOAuthController {
   @Get('callback')
   @ApiOperation({ summary: 'Handle MercadoPago OAuth callback' })
   @ApiResponse({
-    status: 200,
-    description: 'OAuth callback handled successfully',
+    status: 302,
+    description: 'Redirects to dashboard after OAuth callback',
   })
   @ApiResponse({ status: 400, description: 'Invalid or expired OAuth state' })
   @ApiResponse({ status: 409, description: 'Account already linked' })
   async handleCallback(
     @Query() query: { code: string; state: string },
-  ): Promise<{ success: boolean }> {
-    await this.mpOAuthService.handleOAuthCallback(query.code, query.state);
-    return { success: true };
+    @Res() res: Response,
+  ): Promise<void> {
+    const dashboardUrl =
+      this.configService.get<string>('DASHBOARD_URL') || '/';
+
+    try {
+      await this.mpOAuthService.handleOAuthCallback(query.code, query.state);
+      return res.redirect(dashboardUrl);
+    } catch (error) {
+      const url = new URL(dashboardUrl, 'http://localhost');
+      url.searchParams.set('mp_oauth', 'error');
+
+      if (error?.message) {
+        url.searchParams.set('reason', String(error.message));
+      }
+
+      const redirectUrl =
+        dashboardUrl.startsWith('http') || dashboardUrl.startsWith('/')
+          ? url.toString().replace('http://localhost', '')
+          : dashboardUrl;
+
+      return res.redirect(redirectUrl);
+    }
   }
 
   @Post('refresh/:profileId')

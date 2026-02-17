@@ -3,7 +3,7 @@ set -euo pipefail
 
 API_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 SCHEMA_PATH="$API_ROOT/prisma/schema.prisma"
-MIGRATIONS_DIR="$API_ROOT/supabase/migration"
+MIGRATIONS_DIR="$API_ROOT/supabase/migrations"
 
 UPSTREAM=$(git rev-parse --abbrev-ref --symbolic-full-name "@{u}" 2>/dev/null || true)
 if [[ -z "$UPSTREAM" ]]; then
@@ -13,10 +13,10 @@ fi
 
 CHANGED_FILES=$(git diff --name-only "$UPSTREAM"...HEAD)
 SCHEMA_CHANGED=$(echo "$CHANGED_FILES" | grep -E "^apps/api/prisma/schema\.prisma$" || true)
-NEW_MIGRATIONS=$(git diff --name-only --diff-filter=A "$UPSTREAM"...HEAD -- "apps/api/supabase/migration" || true)
+NEW_MIGRATIONS=$(git diff --name-only --diff-filter=A "$UPSTREAM"...HEAD -- "apps/api/supabase/migrations" || true)
 
 if [[ -n "$SCHEMA_CHANGED" && -z "$NEW_MIGRATIONS" ]]; then
-  echo "Schema changed but no new Supabase migration file was added in apps/api/supabase/migration."
+  echo "Schema changed but no new Supabase migration file was added in apps/api/supabase/migrations."
   exit 1
 fi
 

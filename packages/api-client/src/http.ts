@@ -5,21 +5,43 @@ let globalConfig: {
   baseURL: string;
   authBaseURL?: string;
   getToken?: () => string | null;
-  onUnauthorized?: (error: any) => void;
+  onUnauthorized?: (error: any) => void | Promise<void>;
 } | null = null;
 let hasHandledUnauthorized = false;
 
 export const http = axios.create();
 
+const getUnauthorizedHandled = () => {
+  if (typeof window !== 'undefined') {
+    return Boolean((window as any).__PULSE_UNAUTHORIZED_HANDLED__);
+  }
+  return hasHandledUnauthorized;
+};
+
+const setUnauthorizedHandled = (value: boolean) => {
+  hasHandledUnauthorized = value;
+  if (typeof window !== 'undefined') {
+    (window as any).__PULSE_UNAUTHORIZED_HANDLED__ = value;
+  }
+};
+
+export const resetUnauthorizedHandled = () => setUnauthorizedHandled(false);
+
+export const handleUnauthorizedOnce = (error: any) => {
+  if (getUnauthorizedHandled()) return;
+  setUnauthorizedHandled(true);
+  void globalConfig?.onUnauthorized?.(error);
+};
+
 export function initApi(options: {
   baseURL: string;
   authBaseURL?: string;
   getToken?: () => string | null;
-  onUnauthorized?: (error: any) => void;
+  onUnauthorized?: (error: any) => void | Promise<void>;
 }) {
   globalConfig = options;
   http.defaults.baseURL = options.baseURL;
-  hasHandledUnauthorized = false;
+  resetUnauthorizedHandled();
 
   // idempotent interceptor init
   const key = 'pulse-auth-interceptor';
@@ -47,19 +69,8 @@ export function initApi(options: {
         }
 
         console.error('Error response:', error.response);
-        if (error.response.status === 401) {
-          const message =
-            error.response?.data?.message ||
-            error.response?.data?.error ||
-            error.message;
-          if (
-            !hasHandledUnauthorized &&
-            typeof message === 'string' &&
-            message.toLowerCase().includes('authentication failed')
-          ) {
-            hasHandledUnauthorized = true;
-            globalConfig?.onUnauthorized?.(error);
-          }
+        if (error.response.status === 401 || error.response.status === 403) {
+          handleUnauthorizedOnce(error);
           return Promise.reject(error);
         }
 

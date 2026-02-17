@@ -43,6 +43,7 @@ import {
 import { Info } from 'lucide-react';
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/lib/api-error';
+import { LocationPicker } from './ui/location-picker';
 
 interface LocationData {
   name?: { [key: string]: unknown };
@@ -738,6 +739,42 @@ export function ActivityForm({
             />
 
             {/* Location */}
+            <div className="space-y-2">
+              <Label htmlFor="location">Ubicación</Label>
+              <Controller
+                name="location"
+                control={control}
+                rules={{ required: 'La ubicación es requerida' }}
+                render={({ field }) => (
+                  <LocationPicker
+                    value={field.value?.address || ''}
+                    onChange={() => {
+                      // This is called when user types, we only update address if we have full location data
+                    }}
+                    onLocationChange={(location) => {
+                      if (location) {
+                        field.onChange({
+                          name: location?.display_name?.split(',')?.[0] || '', // Use first part as name
+                          address: location.display_name,
+                          latitude: parseFloat(location.lat),
+                          longitude: parseFloat(location.lon),
+                        });
+                      } else {
+                        field.onChange(undefined);
+                      }
+                    }}
+                    placeholder="Buscar ubicación..."
+                    id="location"
+                    disabled={isSubmitting}
+                  />
+                )}
+              />
+              {errors.location && (
+                <p className="text-sm text-destructive">
+                  {errors.location.message}
+                </p>
+              )}
+            </div>
             {mapCenter && (
               <div className="space-y-2">
                 <GoogleMapPreview center={mapCenter} height={192} />
@@ -1031,7 +1068,7 @@ export function ActivityForm({
           {/* Schedule Builder Modal */}
           {showScheduleBuilder && (
             <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="max-h-[90vh] overflow-y-auto">
+              <div className="max-h-[90vh] overflow-y-auto max-w-[90vw] w-full">
                 <ScheduleBuilder
                   initialData={getScheduleBuilderInitialData()}
                   onSave={handleScheduleSave}

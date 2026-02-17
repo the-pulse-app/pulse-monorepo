@@ -9,14 +9,12 @@ import ReactCrop, {
   type PixelCrop,
 } from 'react-image-crop';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogFooter,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 
 import 'react-image-crop/dist/ReactCrop.css';
@@ -107,15 +105,6 @@ export function ImageCropper({
 
   return (
     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-      <DialogTrigger>
-        <Avatar className="size-36 cursor-pointer ring-offset-2 ring-2 ring-slate-200">
-          <AvatarImage
-            src={croppedImage ? croppedImage : selectedFile?.preview}
-            alt="Activity Image"
-          />
-          <AvatarFallback>IMG</AvatarFallback>
-        </Avatar>
-      </DialogTrigger>
       <DialogContent className="p-0 gap-0 max-w-4xl max-h-[90vh]">
         <div className="p-6 flex justify-center items-center min-h-[400px] max-h-[600px] overflow-auto">
           <ReactCrop

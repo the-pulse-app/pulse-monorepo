@@ -78,6 +78,7 @@ export class UploadsController {
     }),
   )
   async uploadImage(@UploadedFile() file: Express.Multer.File) {
+    console.log('🚀 ~ UploadsController ~ file:', file);
     if (!file) throw new BadRequestException('file is required');
     const result = await this.uploads.uploadImage({
       buffer: file.buffer,

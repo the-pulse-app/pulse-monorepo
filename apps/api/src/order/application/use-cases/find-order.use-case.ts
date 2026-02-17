@@ -3,6 +3,8 @@ import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.reposi
 import {
   OrderWithItems,
   FindOrdersOptions,
+  FindOrganizerOrdersFilters,
+  OrganizerOrdersPaginatedResult,
 } from '@/order/application/types/order.types';
 
 @Injectable()
@@ -19,8 +21,30 @@ export class FindOrderUseCase {
     return order;
   }
 
+  async executeForOrganizer(
+    orderId: string,
+    organizerId: string,
+  ): Promise<OrderWithItems> {
+    const order = await this.orderRepository.findByIdForOrganizer(
+      orderId,
+      organizerId,
+    );
+
+    if (!order) {
+      throw new HttpException('Order not found', HttpStatus.NOT_FOUND);
+    }
+
+    return order;
+  }
+
   async findAll(options?: FindOrdersOptions): Promise<OrderWithItems[]> {
     return this.orderRepository.findAll(options);
+  }
+
+  async findByOrganizerPaginated(
+    filters: FindOrganizerOrdersFilters,
+  ): Promise<OrganizerOrdersPaginatedResult> {
+    return this.orderRepository.findByOrganizerPaginated(filters);
   }
 
   async findByUserId(userId: string): Promise<OrderWithItems[]> {

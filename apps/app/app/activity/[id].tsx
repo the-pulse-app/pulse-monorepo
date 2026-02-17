@@ -281,7 +281,13 @@ export default function ActivityId() {
       console.warn('Failed to share activity', error);
       showError('No se pudo compartir');
     }
-  }, [activityData?.title, copyToClipboardWeb, shareUrl, showError, showSuccess]);
+  }, [
+    activityData?.title,
+    copyToClipboardWeb,
+    shareUrl,
+    showError,
+    showSuccess,
+  ]);
 
   useEffect(() => {
     const fetchReviews = async () => {
@@ -492,6 +498,20 @@ export default function ActivityId() {
     return <ActivityDetailsSkeleton />;
   }
 
+  const hasAvailableSellables = (activityData.sellables || []).some(
+    (sellable) =>
+      sellable.type === 'access' &&
+      sellable.visible !== false &&
+      (sellable.availableAmount ?? 0) > 0,
+  );
+  const hasAvailableScheduleSlots = (activityData.schedules || []).some(
+    (schedule) =>
+      (schedule.slots || []).some(
+        (slot) => slot.isActive !== false && (slot.availableOccupancy ?? 0) > 0,
+      ),
+  );
+  const isSoldOut = !(hasAvailableSellables || hasAvailableScheduleSlots);
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -621,10 +641,15 @@ export default function ActivityId() {
       {/* Call to Action Button */}
       <View style={styles.ctaContainer}>
         <Button
-          title="COMPRAR"
+          title={isSoldOut ? 'SOLD OUT' : 'COMPRAR'}
           onPress={async () => {
             if (!session) {
               showAuthPrompt();
+              return;
+            }
+
+            if (isSoldOut) {
+              showError('Este evento está agotado.');
               return;
             }
 
@@ -668,6 +693,7 @@ export default function ActivityId() {
           variant="primary"
           size="large"
           fullWidth={true}
+          disabled={isSoldOut}
         />
       </View>
     </View>

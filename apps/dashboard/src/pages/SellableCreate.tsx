@@ -1,11 +1,12 @@
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { SellableForm } from '@/components/forms/SellableForm';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
 
 export function SellableCreate() {
   const navigate = useNavigate();
   const params = useParams({
+    from: '/activities/$activityId/sellables/create',
+  });
+  const search = useSearch({
     from: '/activities/$activityId/sellables/create',
   });
 
@@ -54,6 +55,7 @@ export function SellableCreate() {
       <div className="p-6">
         <SellableForm
           activityId={params.activityId}
+          sellableId={search.sellableId}
           onSuccess={handleSuccess}
           onCancel={handleCancel}
         />

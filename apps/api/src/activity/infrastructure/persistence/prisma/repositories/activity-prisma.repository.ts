@@ -334,4 +334,34 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
       orderBy: { startDate: 'asc' },
     });
   }
+
+  countByOrganizerAndStatus(params: {
+    organizerId?: string | null;
+    status: string;
+  }): Promise<number> {
+    const { organizerId, status } = params;
+    return this.prisma.activity.count({
+      where: {
+        ...(organizerId ? { organizerId } : {}),
+        status: status as ActivityStatus,
+      },
+    });
+  }
+
+  countByOrganizerAndStartDateRange(params: {
+    organizerId?: string | null;
+    startDateGte: Date;
+    startDateLte: Date;
+  }): Promise<number> {
+    const { organizerId, startDateGte, startDateLte } = params;
+    return this.prisma.activity.count({
+      where: {
+        ...(organizerId ? { organizerId } : {}),
+        startDate: {
+          gte: startDateGte,
+          lte: startDateLte,
+        },
+      },
+    });
+  }
 }

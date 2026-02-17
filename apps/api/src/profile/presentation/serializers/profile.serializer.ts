@@ -28,6 +28,14 @@ export class ProfileSerializer implements Partial<UserProfile> {
   name: string;
 
   @ApiProperty({
+    description: 'Avatar URL for the profile',
+    example: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e',
+    required: false,
+    nullable: true,
+  })
+  avatar?: string | null;
+
+  @ApiProperty({
     description: 'When the profile was created',
     example: '2024-03-14T12:00:00Z',
   })

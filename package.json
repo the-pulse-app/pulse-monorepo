@@ -18,7 +18,8 @@
     "orval:client": "orval --config orval.config.ts",
     "refresh:orval:client": "npm run orval:client && npm run build:api-client",
     "build:api-client": "cd packages/api-client && npm run build",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "seed:categories": "npm --workspace apps/api run seed:categories --"
   },
   "devDependencies": {
     "husky": "^9.0.11",

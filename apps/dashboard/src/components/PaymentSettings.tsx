@@ -89,7 +89,7 @@ export function PaymentSettings() {
           </CardTitle>
           <CardDescription>
             Vincula tu cuenta de MercadoPago para recibir pagos directamente.
-            Pulse retendrá una comisión del 15% por cada transacción.
+            Pulse retendrá una comisión del 5% por cada transacción.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -170,8 +170,8 @@ export function PaymentSettings() {
               <strong>Cómo funciona:</strong>
               <ul className="mt-2 space-y-1 text-sm">
                 <li>• Los pagos van directamente a tu cuenta de MercadoPago</li>
-                <li>• Pulse retiene automáticamente el 15% de comisión</li>
-                <li>• Recibes el 85% del monto total de cada venta</li>
+                <li>• Pulse retiene automáticamente el 5% de comisión</li>
+                <li>• Recibes el 95% del monto total de cada venta</li>
                 <li>
                   • Puedes ver el detalle de cada transacción en tu panel de MP
                 </li>

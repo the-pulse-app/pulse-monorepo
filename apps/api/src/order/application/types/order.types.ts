@@ -4,6 +4,7 @@ import {
   Location,
   Order,
   OrderItem,
+  OrderStatus,
   ScheduleSlot,
   Sellable,
 } from '@prisma/client';
@@ -37,6 +38,39 @@ export interface FindOrdersOptions {
   endDate?: Date;
   page?: number;
   limit?: number;
+}
+
+export type OrderListSortBy = 'createdAt' | 'date' | 'total';
+export type OrderListSortDir = 'asc' | 'desc';
+
+export interface FindOrganizerOrdersFilters {
+  organizerId: string;
+  page?: number;
+  limit?: number;
+  status?: OrderStatus[];
+  search?: string;
+  activityId?: string;
+  startDate?: Date;
+  endDate?: Date;
+  sortBy?: OrderListSortBy;
+  sortDir?: OrderListSortDir;
+}
+
+export interface OrganizerOrdersSummary {
+  totalOrders: number;
+  approvedCount: number;
+  pendingCount: number;
+  cancelledCount: number;
+  rejectedCount: number;
+  totalRevenueApprovedCents: number;
+}
+
+export interface OrganizerOrdersPaginatedResult {
+  rows: OrderWithItems[];
+  total: number;
+  page: number;
+  limit: number;
+  summary: OrganizerOrdersSummary;
 }
 
 export interface OrderStats {

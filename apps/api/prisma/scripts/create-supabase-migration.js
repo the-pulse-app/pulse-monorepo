@@ -7,7 +7,7 @@ const os = require('os');
 const { execFileSync } = require('child_process');
 
 const apiRoot = path.resolve(__dirname, '..', '..');
-const supabaseMigrationsDir = path.join(apiRoot, 'supabase', 'migration');
+const supabaseMigrationsDir = path.join(apiRoot, 'supabase', 'migrations');
 
 const args = process.argv.slice(2);
 const labelArgIndex = args.findIndex((arg) => arg === '--label');
