@@ -13,9 +13,20 @@ import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
 import { OrderModule } from '@/order/order.module';
+import { ScheduleModule } from '@/schedule/schedule.module';
+import { SellableModule } from '@/sellable/sellable.module';
+import { ServiceChargeModule } from '@/service-charge/service-charge.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, SupabaseModule, forwardRef(() => OrderModule)],
+  imports: [
+    PrismaModule,
+    AuthModule,
+    SupabaseModule,
+    ScheduleModule,
+    SellableModule,
+    ServiceChargeModule,
+    forwardRef(() => OrderModule),
+  ],
   controllers: [ActivityController, ActivityAdminController],
   providers: [
     // Use Cases

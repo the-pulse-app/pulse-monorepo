@@ -11,17 +11,22 @@ import {
   ActivityResponseDto,
   ActivityListResponseDto,
 } from '@/activity/presentation/dtos/activity-response.dto';
+import { ActivityServiceChargeResponseDto } from '@/activity/presentation/dtos/activity-service-charge-response.dto';
 import { ActivitySerializer } from '@/activity/presentation/serializers/activity.serializer';
 import {
   SupabaseAuthGuard,
   BypassAuth,
 } from '@/auth/guards/supabase-auth.guard';
 import { ActivityStatus } from '@prisma/client';
+import { ServiceChargeService } from '@/service-charge/application/services/service-charge.service';
 
 @ApiTags('activities')
 @Controller('activities')
 export class ActivityController {
-  constructor(private readonly findActivityUseCase: FindActivityUseCase) {}
+  constructor(
+    private readonly findActivityUseCase: FindActivityUseCase,
+    private readonly serviceChargeService: ServiceChargeService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Get all activities' })
@@ -129,6 +134,26 @@ export class ActivityController {
   ): Promise<ActivityListResponseDto> {
     const result = await this.findActivityUseCase.findByCategory(categoryId);
     return ActivitySerializer.toListResponseDto(result.activities);
+  }
+
+  @Get(':id/service-charge')
+  @ApiOperation({ summary: 'Get service charge rates by activity ID' })
+  @ApiParam({
+    name: 'id',
+    description: 'Activity ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Service charge rates retrieved successfully',
+    type: ActivityServiceChargeResponseDto,
+  })
+  @UseGuards(SupabaseAuthGuard)
+  @BypassAuth(true)
+  async findActivityServiceChargeById(
+    @Param('id') id: string,
+  ): Promise<ActivityServiceChargeResponseDto> {
+    return this.serviceChargeService.getRatesByActivityId(id);
   }
 
   @Get(':id')

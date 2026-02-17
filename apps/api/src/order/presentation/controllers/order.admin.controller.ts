@@ -10,6 +10,7 @@ import {
   HttpStatus,
   UseGuards,
   Query,
+  NotFoundException,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -32,9 +33,12 @@ import {
   UpdateOrderResponseDto,
 } from '@/order/presentation/dtos/update-order.dto';
 import {
-  OrderResponseDto,
   OrderListResponseDto,
 } from '@/order/presentation/dtos/order-response.dto';
+import {
+  OrdersAdminDetailResponseDto,
+  OrdersAdminListResponseDto,
+} from '@/order/presentation/dtos/order-admin-response.dto';
 import { ScanTicketRequestDto } from '@/order/presentation/dtos/scan-ticket-request.dto';
 import {
   ScanTicketSuccessResponseDto,
@@ -45,7 +49,8 @@ import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { RolesGuard } from '@/auth/guards/roles.guard';
 import { Roles } from '@/auth/decorators/roles.decorator';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
-import { UserProfileType } from '@prisma/client';
+import { OrderStatus, UserProfileType } from '@prisma/client';
+import type { RequestUser } from '@/auth/types/request-user.interface';
 
 @ApiTags('Admin - Orders')
 @Controller('orders-admin')
@@ -79,15 +84,22 @@ export class OrderAdminController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all orders' })
+  @ApiOperation({ summary: 'Get organizer orders (paginated)' })
   @ApiQuery({
-    name: 'userId',
-    description: 'Filter by user ID',
+    name: 'status',
+    description: 'Filter by status (multiple values accepted)',
+    required: false,
+    enum: OrderStatus,
+    isArray: true,
+  })
+  @ApiQuery({
+    name: 'search',
+    description: 'Search by buyer name/email, order id/reference, activity title',
     required: false,
   })
   @ApiQuery({
-    name: 'status',
-    description: 'Filter by status',
+    name: 'activityId',
+    description: 'Filter by activity ID',
     required: false,
   })
   @ApiQuery({
@@ -112,48 +124,82 @@ export class OrderAdminController {
     required: false,
     type: Number,
   })
+  @ApiQuery({
+    name: 'sortBy',
+    description: 'Sort by field',
+    required: false,
+    enum: ['createdAt', 'date', 'total'],
+  })
+  @ApiQuery({
+    name: 'sortDir',
+    description: 'Sort direction',
+    required: false,
+    enum: ['asc', 'desc'],
+  })
   @ApiResponse({
     status: 200,
     description: 'Orders retrieved successfully',
-    type: OrderListResponseDto,
+    type: OrdersAdminListResponseDto,
   })
   async findAllOrders(
-    @Query('userId') userId?: string,
-    @Query('status') status?: string,
+    @CurrentUser() currentUser: RequestUser,
+    @Query('status') status?: string | string[],
+    @Query('search') search?: string,
+    @Query('activityId') activityId?: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
     @Query('page') page?: number,
     @Query('limit') limit?: number,
-  ): Promise<OrderListResponseDto> {
-    const options = {
-      userId,
-      status,
+    @Query('sortBy') sortBy?: 'createdAt' | 'date' | 'total',
+    @Query('sortDir') sortDir?: 'asc' | 'desc',
+  ): Promise<OrdersAdminListResponseDto> {
+    const organizerId = currentUser?.profiles?.organizer?.id;
+    const parsedPage = page ? Number(page) : 1;
+    const parsedLimit = limit ? Number(limit) : 20;
+
+    if (!organizerId) {
+      return {
+        data: [],
+        meta: {
+          page: parsedPage,
+          limit: parsedLimit,
+          total: 0,
+          totalPages: 0,
+        },
+        summary: {
+          totalOrders: 0,
+          approvedCount: 0,
+          pendingCount: 0,
+          cancelledCount: 0,
+          rejectedCount: 0,
+          totalRevenueApprovedCents: 0,
+        },
+      };
+    }
+
+    const rawStatus = Array.isArray(status)
+      ? status
+      : status
+        ? status.split(',')
+        : [];
+    const statusValues = rawStatus.filter((value): value is OrderStatus =>
+      ['pending', 'approved', 'cancelled', 'rejected'].includes(value),
+    );
+
+    const orders = await this.findOrderUseCase.findByOrganizerPaginated({
+      organizerId,
+      page: parsedPage,
+      limit: parsedLimit,
+      status: statusValues.length ? statusValues : undefined,
+      search,
+      activityId,
       startDate: startDate ? new Date(startDate) : undefined,
       endDate: endDate ? new Date(endDate) : undefined,
-      page: page ? Number(page) : undefined,
-      limit: limit ? Number(limit) : undefined,
-    };
+      sortBy,
+      sortDir,
+    });
 
-    const orders = await this.findOrderUseCase.findAll(options);
-    return OrderSerializer.toListResponseDto(orders);
-  }
-
-  @Get(':id')
-  @ApiOperation({ summary: 'Get order by ID' })
-  @ApiParam({
-    name: 'id',
-    description: 'Order UUID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Order found',
-    type: OrderResponseDto,
-  })
-  @ApiResponse({ status: 404, description: 'Order not found' })
-  async findOrder(@Param('id') id: string): Promise<OrderResponseDto> {
-    const order = await this.findOrderUseCase.execute(id);
-    return OrderSerializer.toResponseDto(order);
+    return OrderSerializer.toAdminPaginatedListResponseDto(orders);
   }
 
   @Get('user/:userId')
@@ -173,6 +219,36 @@ export class OrderAdminController {
   ): Promise<OrderListResponseDto> {
     const orders = await this.findOrderUseCase.findByUserId(userId);
     return OrderSerializer.toListResponseDto(orders);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get organizer order by ID' })
+  @ApiParam({
+    name: 'id',
+    description: 'Order UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Order found',
+    type: OrdersAdminDetailResponseDto,
+  })
+  @ApiResponse({ status: 404, description: 'Order not found' })
+  async findOrder(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: RequestUser,
+  ): Promise<OrdersAdminDetailResponseDto> {
+    const organizerId = currentUser?.profiles?.organizer?.id;
+
+    if (!organizerId) {
+      throw new NotFoundException('Order not found');
+    }
+
+    const order = await this.findOrderUseCase.executeForOrganizer(
+      id,
+      organizerId,
+    );
+    return OrderSerializer.toAdminDetailResponseDto(order);
   }
 
 

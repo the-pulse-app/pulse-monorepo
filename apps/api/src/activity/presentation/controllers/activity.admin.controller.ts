@@ -27,7 +27,6 @@ import {
   ActivityAdminListResponseDto,
   ActivityAdminResponseDto,
 } from '@/activity/presentation/dtos/activity-admin-response.dto';
-import { ActivityOrdersAdminResponseDto } from '@/activity/presentation/dtos/activity-orders-admin.dto';
 import { ActivityParticipantsAdminResponseDto } from '@/activity/presentation/dtos/activity-participants-admin.dto';
 import { ActivitySerializer } from '@/activity/presentation/serializers/activity.serializer';
 import { ActivityAdminSerializer } from '@/activity/presentation/serializers/activity-admin.serializer';
@@ -94,68 +93,6 @@ export class ActivityAdminController {
     return activity
       ? ActivityAdminSerializer.toAdminResponseDto(activity)
       : null;
-  }
-
-  @Get(':id/orders')
-  @ApiOperation({ summary: 'Get activity orders for admin table view' })
-  @ApiParam({
-    name: 'id',
-    description: 'Activity ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Activity orders retrieved successfully',
-    type: ActivityOrdersAdminResponseDto,
-  })
-  @ApiResponse({
-    status: 404,
-    description: 'Activity not found',
-  })
-  async getActivityOrders(
-    @Param('id') id: string,
-  ): Promise<ActivityOrdersAdminResponseDto | null> {
-    const [activity, orders] = await Promise.all([
-      this.findActivityAdminUseCase.findByIdWithAggregations(id),
-      this.findActivityAdminUseCase.findActivityOrders(id),
-    ]);
-
-    if (!activity) return null;
-
-    return {
-      activityId: activity.id,
-      activityTitle: activity.title,
-      totalOrders: activity._aggregations.approvedOrdersCount,
-      totalRevenue: activity._aggregations.totalRevenue,
-      participantCount: activity._aggregations.participantCount,
-      orders: orders.map((order) => ({
-        id: order.id,
-        subtotal: Number(order.subtotal),
-        service: Number(order.service),
-        total: Number(order.total),
-        status: order.status,
-        date: order.date,
-        createdAt: order.createdAt,
-        updatedAt: order.updatedAt,
-        user: {
-          id: order.user.id,
-          name: order.user.name,
-          avatar: order.user.avatar,
-          userId: order.user.userId,
-        },
-        items: order.items.map((item) => ({
-          id: item.id,
-          quantity: item.quantity,
-          unitPrice: Number(item.unitPrice),
-          totalPrice: Number(item.totalPrice),
-          sellable: {
-            id: item.sellable.id,
-            name: item.sellable.name,
-            type: item.sellable.type,
-          },
-        })),
-      })),
-    };
   }
 
   @Get(':id/participants')

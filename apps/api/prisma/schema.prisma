@@ -409,9 +409,7 @@ model Account {
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   paymentOrders Order[] @relation("PaymentAccountOrders")
 
-  @@unique([userId, accountType])
-  @@unique([externalUserId, accountType])
-  @@unique([organizationId, accountType])
+  @@unique([userId, organizationId, externalUserId, accountType])
   @@index([userId])
   @@index([organizationId])
   @@index([externalUserId])
@@ -438,4 +436,3 @@ model Review {
   @@index([activityId])
   @@map("reviews")
 }
-

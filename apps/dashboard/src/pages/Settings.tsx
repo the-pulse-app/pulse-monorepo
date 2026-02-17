@@ -119,6 +119,7 @@ export function Settings() {
     setFormData((prev) => ({
       ...prev,
       displayName: profile.name || prev.displayName,
+      avatar: (profile as { avatar?: string }).avatar || prev.avatar,
       userType: 'organizer',
     }));
   }, [profileQuery.data]);

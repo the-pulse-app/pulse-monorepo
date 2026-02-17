@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import {
   useActivityAdminControllerCreateActivity,
@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { DatePicker } from '@/components/ui/date-picker';
-import { LocationPicker } from '@/components/ui/location-picker';
+import { GoogleMapPreview } from '@/components/ui/google-map';
 import {
   ImageCropper,
   type FileWithPreview,
@@ -41,6 +41,9 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { Info } from 'lucide-react';
+import { toast } from 'sonner';
+import { getApiErrorMessage } from '@/lib/api-error';
+import { LocationPicker } from './ui/location-picker';
 
 interface LocationData {
   name?: { [key: string]: unknown };
@@ -94,14 +97,22 @@ export function ActivityForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const hasToastedCategoriesError = useRef(false);
+  const hasToastedActivityTypesError = useRef(false);
 
   // Get categories from API
-  const { data: categoriesData, isLoading: categoriesLoading } =
-    useCategoryControllerFindAllCategories();
+  const {
+    data: categoriesData,
+    isLoading: categoriesLoading,
+    error: categoriesError,
+  } = useCategoryControllerFindAllCategories();
 
   // Get activity types from API
-  const { data: activityTypesData, isLoading: activityTypesLoading } =
-    useActivityTypeControllerFindAllActivityTypes();
+  const {
+    data: activityTypesData,
+    isLoading: activityTypesLoading,
+    error: activityTypesError,
+  } = useActivityTypeControllerFindAllActivityTypes();
 
   const createActivityMutation = useActivityAdminControllerCreateActivity();
   const updateActivityMutation = useActivityAdminControllerUpdateActivity();
@@ -115,6 +126,35 @@ export function ActivityForm({
       }
     };
   }, [selectedFile]);
+
+  useEffect(() => {
+    if (categoriesError && !hasToastedCategoriesError.current) {
+      hasToastedCategoriesError.current = true;
+      toast.error('Error al cargar las categorías', {
+        description:
+          getApiErrorMessage(categoriesError) ||
+          'No se pudieron cargar las categorías. Inténtalo de nuevo.',
+      });
+    }
+    if (!categoriesError) {
+      hasToastedCategoriesError.current = false;
+    }
+  }, [categoriesError]);
+
+  useEffect(() => {
+    console.log('🚀 ~ ActivityForm ~ activityTypesError:', activityTypesError);
+    if (activityTypesError && !hasToastedActivityTypesError.current) {
+      hasToastedActivityTypesError.current = true;
+      toast.error('Error al cargar los tipos de actividad', {
+        description:
+          getApiErrorMessage(activityTypesError) ||
+          'No se pudieron cargar los tipos de actividad. Inténtalo de nuevo.',
+      });
+    }
+    if (!activityTypesError) {
+      hasToastedActivityTypesError.current = false;
+    }
+  }, [activityTypesError]);
 
   // Mock banner URL for development
   const mockBannerUrl =
@@ -154,6 +194,21 @@ export function ActivityForm({
   const bannerValue = watch('banner');
   const requiredItems = watch('requiredItems');
   const includedItems = watch('includedItems');
+  const locationValue = watch('location');
+
+  const mapCenter =
+    locationValue?.latitude && locationValue?.longitude
+      ? { lat: locationValue.latitude, lng: locationValue.longitude }
+      : null;
+  const locationQuery =
+    mapCenter && locationValue
+      ? `${locationValue.latitude},${locationValue.longitude}`
+      : locationValue?.address || '';
+  const mapsLinkUrl = locationQuery
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+        locationQuery,
+      )}`
+    : null;
 
   // Schedule integration
   const {
@@ -240,7 +295,12 @@ export function ActivityForm({
     if (file) {
       // Check file size (5MB = 5 * 1024 * 1024 bytes)
       if (file.size > 5 * 1024 * 1024) {
-        alert('El archivo es demasiado grande. El tamaño máximo es 5MB.');
+        const errorMessage =
+          'El archivo es demasiado grande. El tamaño máximo es 5MB.';
+        setUploadError(errorMessage);
+        toast.error('No se pudo cargar la imagen', {
+          description: errorMessage,
+        });
         return;
       }
 
@@ -271,6 +331,20 @@ export function ActivityForm({
   const handleFormSubmit = async (data: ActivityFormData) => {
     if (isSubmitting || isUploading) return;
 
+    let hasShownErrorToast = false;
+    const showErrorToast = (
+      title: string,
+      error?: unknown,
+      fallbackDescription?: string,
+    ) => {
+      const description = getApiErrorMessage(error) ?? fallbackDescription;
+      hasShownErrorToast = true;
+      setUploadError(description || title);
+      toast.error(title, {
+        description: description || title,
+      });
+    };
+
     try {
       setIsSubmitting(true);
       setUploadError(null);
@@ -296,10 +370,13 @@ export function ActivityForm({
 
           // Update the form field with the uploaded URL to avoid re-uploading
           setValue('banner', bannerUrl);
-        } catch {
-          const errorMessage = 'Error al subir la imagen';
-          setUploadError(errorMessage);
-          throw new Error(errorMessage);
+        } catch (error) {
+          showErrorToast(
+            'Error al subir la imagen',
+            error,
+            'No se pudo subir la imagen. Inténtalo de nuevo.',
+          );
+          throw error;
         } finally {
           setIsUploading(false);
         }
@@ -354,9 +431,12 @@ export function ActivityForm({
       await onSubmit();
     } catch (error) {
       console.error('Error submitting activity form:', error);
-      if (!uploadError) {
-        // Only set a generic error if we don't already have an upload error
-        setUploadError('Error al procesar el formulario');
+      if (!hasShownErrorToast) {
+        showErrorToast(
+          'Error al guardar la actividad',
+          error,
+          'No se pudo guardar la actividad. Inténtalo de nuevo.',
+        );
       }
     } finally {
       setIsSubmitting(false);
@@ -695,6 +775,21 @@ export function ActivityForm({
                 </p>
               )}
             </div>
+            {mapCenter && (
+              <div className="space-y-2">
+                <GoogleMapPreview center={mapCenter} height={192} />
+                {mapsLinkUrl && (
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="h-auto p-0 text-primary"
+                    onClick={() => window.open(mapsLinkUrl, '_blank')}
+                  >
+                    Ver en Google Maps
+                  </Button>
+                )}
+              </div>
+            )}
 
             {/* Location Name */}
             <div className="space-y-2">
@@ -973,7 +1068,7 @@ export function ActivityForm({
           {/* Schedule Builder Modal */}
           {showScheduleBuilder && (
             <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="max-h-[90vh] overflow-y-auto">
+              <div className="max-h-[90vh] overflow-y-auto max-w-[90vw] w-full">
                 <ScheduleBuilder
                   initialData={getScheduleBuilderInitialData()}
                   onSave={handleScheduleSave}

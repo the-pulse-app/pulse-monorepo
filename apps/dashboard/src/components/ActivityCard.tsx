@@ -3,14 +3,21 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
   MapPin,
   Calendar as CalendarIcon,
   Users,
-  Star,
   MoreHorizontal,
   Clock,
   DollarSign,
   TrendingUp,
+  Trash2,
+  Share2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -34,6 +41,7 @@ interface ActivityData {
     participantCount?: number;
     totalRevenue?: number;
     occupationPercentage?: number;
+    approvedOrdersCount?: number;
   };
   categoryId?: string;
 }
@@ -42,7 +50,8 @@ interface ActivityCardProps {
   activity: ActivityData;
   onViewDetails?: (activityId: string) => void;
   onManage?: (activityId: string) => void;
-  onMenuClick?: (activityId: string) => void;
+  onShare?: (activityId: string) => void;
+  onDelete?: (activityId: string) => void;
   onClick?: () => void;
   variant?: 'vertical' | 'horizontal';
 }
@@ -51,10 +60,12 @@ export function ActivityCard({
   activity,
   onViewDetails,
   onManage,
-  onMenuClick,
+  onShare,
+  onDelete,
   onClick,
   variant = 'vertical',
 }: ActivityCardProps) {
+  const hasMenuActions = Boolean(onDelete || onShare);
   if (variant === 'horizontal') {
     return (
       <ActivityCardHorizontal
@@ -81,16 +92,47 @@ export function ActivityCard({
                 : activity.category?.name || 'Sin categoría'}
             </Badge>
           </div>
-          <div className="absolute top-3 right-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 w-8 p-0"
-              onClick={() => onMenuClick?.(activity.id)}
-            >
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
-          </div>
+          {hasMenuActions && (
+            <div className="absolute top-3 right-3">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 w-8 p-0"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {onShare && (
+                    <DropdownMenuItem
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onShare(activity.id);
+                      }}
+                    >
+                      <Share2 className="mr-2 h-4 w-4" />
+                      Compartir
+                    </DropdownMenuItem>
+                  )}
+                  {onDelete && (
+                    <DropdownMenuItem
+                      className="text-red-600"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onDelete(activity.id);
+                      }}
+                    >
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      Eliminar
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4">
             <h3 className="text-white font-semibold text-lg leading-tight">
               {activity.title}

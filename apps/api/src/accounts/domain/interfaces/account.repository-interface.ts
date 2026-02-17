@@ -12,6 +12,14 @@ export abstract class AccountRepositoryInterface {
     data: Prisma.AccountCreateInput,
   ): Promise<AccountWithRelations>;
   abstract findByUserId(userId: string): Promise<AccountWithRelations | null>;
+  abstract findAnyByExternalUserId(
+    externalUserId: string,
+  ): Promise<AccountWithRelations | null>;
+  abstract findAnyByUserOrganizationAndExternalUserId(
+    userId: string,
+    organizationId: string | null,
+    externalUserId: string,
+  ): Promise<AccountWithRelations | null>;
   abstract findByExternalUserId(
     externalUserId: string,
   ): Promise<AccountWithRelations | null>;
@@ -22,6 +30,11 @@ export abstract class AccountRepositoryInterface {
     accountId: string,
     data: Prisma.AccountUpdateInput,
   ): Promise<AccountWithRelations>;
+  abstract deactivateActiveByOrganizationId(
+    organizationId: string,
+    accountType: string,
+    excludeAccountId?: string,
+  ): Promise<void>;
   abstract deactivateAccount(userId: string): Promise<void>;
   abstract findExpiredTokens(): Promise<AccountWithRelations[]>;
 }

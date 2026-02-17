@@ -78,6 +78,7 @@ export class ActivityDomainService {
    */
   validateActivityDeletion(
     activity: Activity | null,
+    hasSoldOrders = false,
   ): ActivityValidationResult {
     if (!activity) {
       return {
@@ -86,20 +87,27 @@ export class ActivityDomainService {
       };
     }
 
-    // Cannot delete completed activities
-    if (activity.status === ActivityStatus.active) {
-      return {
-        canCreate: false,
-        reason: 'Cannot delete active activities',
-      };
-    }
+    // // Cannot delete completed activities
+    // if (activity.status === ActivityStatus.active) {
+    //   return {
+    //     canCreate: false,
+    //     reason: 'Cannot delete active activities',
+    //   };
+    // }
 
-    // Check if activity has started
-    const now = new Date();
-    if (activity.startDate <= now) {
+    // // Check if activity has started
+    // const now = new Date();
+    // if (activity.startDate <= now) {
+    //   return {
+    //     canCreate: false,
+    //     reason: 'Cannot delete activities that have already started',
+    //   };
+    // }
+
+    if (hasSoldOrders) {
       return {
         canCreate: false,
-        reason: 'Cannot delete activities that have already started',
+        reason: 'Cannot delete activity with sold orders',
       };
     }
 

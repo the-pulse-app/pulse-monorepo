@@ -23,8 +23,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { toast } from 'sonner';
+import { copyToClipboard } from '@/utils/clipboard';
 
-import { useActivityAdminControllerFindActivitiesByOrganizer } from '@pulse/api-client/react';
+import {
+  useActivityAdminControllerFindActivitiesByOrganizer,
+  useActivityAdminControllerDeleteActivity,
+} from '@pulse/api-client/react';
 
 export function Activities() {
   const navigate = useNavigate();
@@ -40,6 +45,25 @@ export function Activities() {
     error: activitiesError,
     refetch: refetchActivities,
   } = useActivityAdminControllerFindActivitiesByOrganizer();
+
+  const deleteActivityMutation = useActivityAdminControllerDeleteActivity({
+    mutation: {
+      onSuccess: async () => {
+        toast.success('Actividad eliminada', {
+          description: 'La actividad ha sido eliminada exitosamente.',
+        });
+        await refetchActivities();
+      },
+      onError: (error: any) => {
+        const message =
+          error?.response?.data?.message ||
+          'No se pudo eliminar la actividad. Inténtalo de nuevo.';
+        toast.error('Error al eliminar la actividad', {
+          description: Array.isArray(message) ? message.join(', ') : message,
+        });
+      },
+    },
+  });
 
   useEffect(() => {
     const checkIfMobile = () => {
@@ -103,6 +127,41 @@ export function Activities() {
 
   const handleFormCancel = () => {
     setIsPopoverOpen(false);
+  };
+
+  const handleDeleteActivity = async (activityId: string) => {
+    const activityToDelete = mappedActivities.find(
+      (activity) => activity.id === activityId,
+    );
+
+    if ((activityToDelete?.summary?.approvedOrdersCount || 0) > 0) {
+      toast.error('No se puede eliminar la actividad', {
+        description: 'La actividad tiene órdenes vendidas.',
+      });
+      return;
+    }
+
+    if (confirm('¿Estás seguro de que quieres eliminar esta actividad?')) {
+      try {
+        await deleteActivityMutation.mutateAsync({ id: activityId });
+        await refetchActivities();
+      } catch (error) {
+        console.error('Delete error:', error);
+      }
+    }
+  };
+
+  const handleShareActivity = (activityId: string) => {
+    const baseUrl = import.meta.env.VITE_APP_URL || 'http://localhost:8081';
+    const activityUrl = `${baseUrl}/activity/${activityId}`;
+
+    copyToClipboard(activityUrl)
+      .then(() =>
+        toast.success('Link copiado', {
+          description: 'Envíalo a quien quieras invitar',
+        }),
+      )
+      .catch(() => toast.error('No se pudo copiar el link'));
   };
 
   // Show error state
@@ -234,9 +293,8 @@ export function Activities() {
                   setIsEditDialogOpen(true);
                 }
               }}
-              onMenuClick={(activityId) => {
-                // TODO: Implement menu functionality
-              }}
+              onDelete={handleDeleteActivity}
+              onShare={handleShareActivity}
             />
           ))
         )}

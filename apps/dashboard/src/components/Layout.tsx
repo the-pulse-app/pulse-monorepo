@@ -3,12 +3,7 @@ import { useState, useEffect } from 'react';
 import {
   Home,
   Sparkles,
-  BarChart3,
-  Calendar,
-  Users,
-  UserCheck,
-  Bell,
-  MessageSquare,
+  Receipt,
   Settings,
   Moon,
   Sun,
@@ -45,6 +40,11 @@ const navigation = [
     title: 'Actividades',
     url: '/activities',
     icon: Sparkles,
+  },
+  {
+    title: 'Órdenes',
+    url: '/orders',
+    icon: Receipt,
   },
   // {
   //   title: 'Reservas',
@@ -110,9 +110,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Check for saved theme preference or default to dark
     const savedTheme = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia(
-      '(prefers-color-scheme: dark)',
-    ).matches;
     const shouldBeDark = savedTheme ? savedTheme === 'dark' : true;
 
     setIsDark(shouldBeDark);

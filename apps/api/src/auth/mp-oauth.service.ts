@@ -3,6 +3,7 @@ import {
   BadRequestException,
   ConflictException,
   Inject,
+  Logger,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { v4 as uuid } from 'uuid';
@@ -15,6 +16,8 @@ import type { UserProfile } from '@prisma/client';
 
 @Injectable()
 export class MPOAuthService {
+  private readonly logger = new Logger(MPOAuthService.name);
+
   constructor(
     private readonly configService: ConfigService,
     @Inject('AccountRepositoryInterface')
@@ -92,57 +95,77 @@ export class MPOAuthService {
     if (profile.type === 'organizer' && !organization) {
       throw new BadRequestException('Organizer does not have an organization');
     }
-    // Check for existing account to prevent conflicts
-    const existingAccount = await this.accountsRepository.findByUserId(
-      profile.id,
-    );
-    if (existingAccount) {
-      throw new ConflictException(
-        'User already has a linked MercadoPago account',
-      );
-    }
-    if (organization) {
-      const existingOrgAccount =
-        await this.accountsRepository.findByOrganizationId(organization.id);
-      if (existingOrgAccount) {
-        throw new ConflictException(
-          'Organization already has a linked MercadoPago account',
-        );
-      }
-    }
     try {
       // Exchange code for tokens
       const tokenData = await this.exchangeCodeForTokens(code);
       const externalUserId = String(tokenData.user_id);
-      // Validate external user ID uniqueness
-      const existingExternalAccount =
-        await this.accountsRepository.findByExternalUserId(externalUserId);
-      if (existingExternalAccount) {
+
+      const existingUserOrgAccount =
+        await this.accountsRepository.findAnyByUserOrganizationAndExternalUserId(
+          profile.id,
+          organization?.id ?? null,
+          externalUserId,
+        );
+      const anyAccountWithExternalUserId =
+        await this.accountsRepository.findAnyByExternalUserId(externalUserId);
+
+      const tokenExpiration = new Date(
+        Date.now() + tokenData.expires_in * 1000,
+      );
+
+      if (
+        anyAccountWithExternalUserId &&
+        anyAccountWithExternalUserId.userId !== profile.id
+      ) {
         throw new ConflictException(
           'This MercadoPago account is already linked to another user',
         );
       }
-      // Create account record
-      await this.accountsRepository.create({
-        user: {
-          connect: {
-            id: profile.id,
-          },
+
+      const upsertedAccount = existingUserOrgAccount
+        ? await this.relinkExistingAccount({
+            existingAccount: existingUserOrgAccount,
+            profileId: profile.id,
+            organizationId: organization?.id ?? null,
+            externalUserId,
+            accessToken: tokenData.access_token,
+            refreshToken: tokenData.refresh_token,
+            tokenExpiration,
+          })
+        : await this.accountsRepository.create({
+            user: { connect: { id: profile.id } },
+            organization: organization
+              ? { connect: { id: organization.id } }
+              : undefined,
+            externalUserId,
+            accessToken: tokenData.access_token,
+            refreshToken: tokenData.refresh_token,
+            tokenExpiration,
+            accountType: 'mercadopago',
+            isActive: true,
+          });
+
+      this.logger.log(
+        existingUserOrgAccount
+          ? 'MercadoPago account relinked'
+          : 'MercadoPago account linked',
+        {
+          profileId: profile.id,
+          organizationId: organization?.id ?? null,
+          externalUserId,
+          accountId: upsertedAccount.id,
         },
-        organization: organization
-          ? {
-              connect: {
-                id: organization.id,
-              },
-            }
-          : undefined,
-        externalUserId,
-        accessToken: tokenData.access_token,
-        refreshToken: tokenData.refresh_token,
-        tokenExpiration: new Date(Date.now() + tokenData.expires_in * 1000),
-        accountType: 'mercadopago',
-        isActive: true,
-      });
+      );
+
+      // Keep a single active MercadoPago account per organization.
+      if (organization) {
+        await this.accountsRepository.deactivateActiveByOrganizationId(
+          organization.id,
+          'mercadopago',
+          upsertedAccount.id,
+        );
+      }
+
       // Update user profile status
       await this.profileRepository.update(profile.id, {
         mpIntegrationStatus: 'linked',
@@ -158,6 +181,41 @@ export class MPOAuthService {
       });
       throw error;
     }
+  }
+
+  private async relinkExistingAccount(params: {
+    existingAccount: { id: string; userId: string };
+    profileId: string;
+    organizationId: string | null;
+    externalUserId: string;
+    accessToken: string;
+    refreshToken: string;
+    tokenExpiration: Date;
+  }) {
+    const {
+      existingAccount,
+      profileId,
+      organizationId,
+      accessToken,
+      refreshToken,
+      tokenExpiration,
+    } = params;
+
+    if (existingAccount.userId !== profileId) {
+      throw new ConflictException(
+        'This MercadoPago account is already linked to another user',
+      );
+    }
+
+    return this.accountsRepository.updateById(existingAccount.id, {
+      accessToken,
+      refreshToken,
+      tokenExpiration,
+      isActive: true,
+      organization: organizationId
+        ? { connect: { id: organizationId } }
+        : { disconnect: true },
+    });
   }
   /**
    * Refresh expired access tokens

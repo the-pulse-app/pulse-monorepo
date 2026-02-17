@@ -13,12 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Select,
   SelectContent,
@@ -32,8 +27,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
 import {
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
   Share2,
   Edit,
   Calendar,
@@ -50,8 +48,9 @@ import {
 } from 'lucide-react';
 import {
   useActivityAdminControllerGetActivityDetails,
-  useActivityAdminControllerGetActivityOrders,
   useActivityAdminControllerGetActivityParticipants,
+  useActivityAdminControllerDeleteActivity,
+  useOrderAdminControllerFindAllOrders,
 } from '@pulse/api-client/react';
 import { SellableForm } from '@/components/forms/SellableForm';
 import { SellableCard } from '@/components/SellableCard';
@@ -67,6 +66,35 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { copyToClipboard } from '@/utils/clipboard';
+import { GoogleMapPreview } from '@/components/ui/google-map';
+
+type ActivityOrderRow = {
+  id: string;
+  status: string;
+  date: string;
+  createdAt: string;
+  updatedAt: string;
+  externalReference: string;
+  subtotal: number;
+  service: number;
+  total: number;
+  itemsCount: number;
+  paymentAccountType?: string;
+  user?: {
+    id?: string;
+    name?: string | null;
+    email?: string | null;
+    avatar?: string | null;
+  };
+  activity?: {
+    id?: string;
+    title?: string | null;
+    categoryName?: string | null;
+    locationAddress?: string | null;
+    locationName?: string | null;
+  };
+};
 
 export function ActivityDetails() {
   const params = useParams({ from: '/activities/$activityId' });
@@ -77,6 +105,10 @@ export function ActivityDetails() {
   const [editingSellableId, setEditingSellableId] = useState<string | null>(
     null,
   );
+  const [selectedOrder, setSelectedOrder] = useState<ActivityOrderRow | null>(
+    null,
+  );
+  const [ordersPage, setOrdersPage] = useState(1);
   const isMobile = useIsMobile();
 
   // Get the activity data from API with aggregations
@@ -86,17 +118,40 @@ export function ActivityDetails() {
     error,
   } = useActivityAdminControllerGetActivityDetails(params.activityId);
 
-  // Get activity orders
+  // Get activity orders from global paginated endpoint
   const { data: ordersData, isPending: ordersLoading } =
-    useActivityAdminControllerGetActivityOrders(params.activityId);
+    useOrderAdminControllerFindAllOrders({
+      activityId: params.activityId,
+      page: ordersPage,
+      limit: 20,
+      sortBy: 'createdAt',
+      sortDir: 'desc',
+    });
 
-  const {
-    data: participantsData,
-    isPending: participantsLoading,
-  } = useActivityAdminControllerGetActivityParticipants(params.activityId);
+  const { data: participantsData, isPending: participantsLoading } =
+    useActivityAdminControllerGetActivityParticipants(params.activityId);
+
+  const deleteActivityMutation = useActivityAdminControllerDeleteActivity({
+    mutation: {
+      onSuccess: () => {
+        toast.success('Actividad eliminada', {
+          description: 'La actividad ha sido eliminada exitosamente.',
+        });
+        navigate({ to: '/activities' });
+      },
+      onError: (error: any) => {
+        const message =
+          error?.response?.data?.message ||
+          'No se pudo eliminar la actividad. Inténtalo de nuevo.';
+        toast.error('Error al eliminar la actividad', {
+          description: Array.isArray(message) ? message.join(', ') : message,
+        });
+      },
+    },
+  });
 
   // Mock form interface for schedule integration (ActivityDetails doesn't have a form)
-  const mockSetValue = () => { }; // No-op since we don't have a form to update
+  const mockSetValue = () => {}; // No-op since we don't have a form to update
   const mockWatch = (field: string) => {
     if (field === 'startDate')
       return activityData?.startDate
@@ -188,11 +243,37 @@ export function ActivityDetails() {
   };
 
   const handleShare = () => {
-    // Implement share functionality
+    const baseUrl = import.meta.env.VITE_APP_URL || 'http://localhost:8081';
+    const activityUrl = `${baseUrl}/activity/${activityData.id}`;
+
+    copyToClipboard(activityUrl)
+      .then(() =>
+        toast.success('Link copiado', {
+          description: 'Envíalo a quien quieras invitar',
+        }),
+      )
+      .catch(() => toast.error('No se pudo copiar el link'));
   };
 
   const handleEdit = () => {
     navigate({ to: `/activities/${params.activityId}/edit` });
+  };
+
+  const handleDelete = async () => {
+    if ((activityData.summary?.approvedOrdersCount || 0) > 0) {
+      toast.error('No se puede eliminar la actividad', {
+        description: 'La actividad tiene órdenes vendidas.',
+      });
+      return;
+    }
+
+    if (confirm('¿Estás seguro de que quieres eliminar esta actividad?')) {
+      try {
+        await deleteActivityMutation.mutateAsync({ id: params.activityId });
+      } catch (error) {
+        console.error('Delete error:', error);
+      }
+    }
   };
 
   const getInitials = (name?: string) => {
@@ -206,6 +287,30 @@ export function ActivityDetails() {
   };
 
   const occupationPercentage = activityData.summary?.occupationPercentage || 0;
+  const locationAddress =
+    typeof activityData.location?.address === 'string'
+      ? activityData.location.address
+      : '';
+  const locationLatitude =
+    typeof activityData.location?.latitude === 'number'
+      ? activityData.location.latitude
+      : null;
+  const locationLongitude =
+    typeof activityData.location?.longitude === 'number'
+      ? activityData.location.longitude
+      : null;
+  const mapCenter =
+    locationLatitude !== null && locationLongitude !== null
+      ? { lat: locationLatitude, lng: locationLongitude }
+      : null;
+  const mapQuery = mapCenter
+    ? `${locationLatitude},${locationLongitude}`
+    : locationAddress;
+  const mapsLinkUrl = mapQuery
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+        mapQuery,
+      )}`
+    : null;
   const quickStats = [
     {
       label: 'Participantes',
@@ -468,13 +573,17 @@ export function ActivityDetails() {
               <p className="text-muted-foreground leading-relaxed">
                 {String(
                   activityData.description ||
-                  'Sin descripción disponible para esta actividad.',
+                    'Sin descripción disponible para esta actividad.',
                 )}
               </p>
             </CardContent>
           </Card>
 
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="space-y-4"
+          >
             <div className="md:hidden">
               <Select value={activeTab} onValueChange={setActiveTab}>
                 <SelectTrigger className="w-full">
@@ -501,7 +610,7 @@ export function ActivityDetails() {
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base">
-                    Órdenes ({ordersData?.totalOrders || 0})
+                    Órdenes ({ordersData?.meta?.total || 0})
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -520,7 +629,7 @@ export function ActivityDetails() {
                         </div>
                       ))}
                     </div>
-                  ) : ordersData?.orders && ordersData.orders.length > 0 ? (
+                  ) : ordersData?.data && ordersData.data.length > 0 ? (
                     <div className="space-y-4">
                       <Table>
                         <TableHeader>
@@ -532,19 +641,29 @@ export function ActivityDetails() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {ordersData.orders.map((order: any) => (
-                            <TableRow key={order.id}>
+                          {ordersData.data.map((order: any) => (
+                            <TableRow
+                              key={order.id}
+                              className="cursor-pointer"
+                              onClick={() => setSelectedOrder(order)}
+                            >
                               <TableCell>
                                 <div className="flex items-center gap-3">
-                                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                                    <Users className="h-4 w-4 text-primary" />
-                                  </div>
+                                  <Avatar className="h-8 w-8">
+                                    <AvatarImage
+                                      src={order.user?.avatar || ''}
+                                      alt={order.user?.name || 'Cliente'}
+                                    />
+                                    <AvatarFallback>
+                                      {getInitials(order.user?.name)}
+                                    </AvatarFallback>
+                                  </Avatar>
                                   <div>
                                     <div className="font-medium">
-                                      {order.user.name || 'Cliente sin nombre'}
+                                      {order.user?.name || 'Cliente sin nombre'}
                                     </div>
                                     <div className="text-sm text-muted-foreground">
-                                      {order.items.length} items
+                                      {(order.itemsCount ?? 0).toString()} items
                                     </div>
                                   </div>
                                 </div>
@@ -563,7 +682,7 @@ export function ActivityDetails() {
                               </TableCell>
                               <TableCell>
                                 <div className="font-medium">
-                                  ${order.total.toLocaleString('es-AR')}
+                                  ${Number(order.total).toLocaleString('es-AR')}
                                 </div>
                               </TableCell>
                               <TableCell>
@@ -588,6 +707,44 @@ export function ActivityDetails() {
                           ))}
                         </TableBody>
                       </Table>
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm text-muted-foreground">
+                          Página {ordersData?.meta?.page ?? 1} de{' '}
+                          {ordersData?.meta?.totalPages ?? 1}
+                        </p>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            disabled={(ordersData?.meta?.page ?? 1) <= 1}
+                            onClick={() =>
+                              setOrdersPage((prev) => Math.max(1, prev - 1))
+                            }
+                            aria-label="Página anterior"
+                          >
+                            <ChevronLeft className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            disabled={
+                              (ordersData?.meta?.page ?? 1) >=
+                              (ordersData?.meta?.totalPages ?? 1)
+                            }
+                            onClick={() =>
+                              setOrdersPage((prev) =>
+                                Math.min(
+                                  ordersData?.meta?.totalPages ?? prev + 1,
+                                  prev + 1,
+                                ),
+                              )
+                            }
+                            aria-label="Página siguiente"
+                          >
+                            <ChevronRight className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
                     </div>
                   ) : (
                     <div className="text-center py-8">
@@ -618,7 +775,10 @@ export function ActivityDetails() {
                   {participantsLoading ? (
                     <div className="space-y-3">
                       {Array.from({ length: 3 }).map((_, index) => (
-                        <div key={index} className="flex items-center space-x-4">
+                        <div
+                          key={index}
+                          className="flex items-center space-x-4"
+                        >
                           <Skeleton className="h-10 w-10 rounded-full" />
                           <div className="space-y-2">
                             <Skeleton className="h-4 w-[220px]" />
@@ -656,9 +816,7 @@ export function ActivityDetails() {
                                       </AvatarFallback>
                                     </Avatar>
                                     <div className="min-w-0">
-                                      <div className="font-medium">
-                                        {name}
-                                      </div>
+                                      <div className="font-medium">{name}</div>
                                       <div className="text-sm text-muted-foreground">
                                         {email}
                                       </div>
@@ -756,7 +914,11 @@ export function ActivityDetails() {
                         sellable={sellable}
                         onEdit={(sellableId) => {
                           if (isMobile) {
-                            // TODO: Navigate to mobile edit page when implemented
+                            navigate({
+                              to: '/activities/$activityId/sellables/create',
+                              params: { activityId: params.activityId },
+                              search: { sellableId },
+                            });
                           } else {
                             // Open desktop edit dialog
                             setEditingSellableId(sellableId);
@@ -800,7 +962,10 @@ export function ActivityDetails() {
                   <CardTitle className="text-base">Reseñas</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <ReviewsBox activityId={activityData.id} variant="horizontal" />
+                  <ReviewsBox
+                    activityId={activityData.id}
+                    variant="horizontal"
+                  />
                 </CardContent>
               </Card>
             </TabsContent>
@@ -823,16 +988,13 @@ export function ActivityDetails() {
                     import.meta.env.VITE_APP_URL || 'http://localhost:8081';
                   const reviewUrl = `${baseUrl}/review/${activityData.id}`;
 
-                  navigator.clipboard
-                    .writeText(reviewUrl)
+                  copyToClipboard(reviewUrl)
                     .then(() =>
                       toast.success('Link copiado', {
                         description: 'Envíalo a tus clientes',
                       }),
                     )
-                    .catch(() =>
-                      toast.error('No se pudo copiar el link'),
-                    );
+                    .catch(() => toast.error('No se pudo copiar el link'));
                 }}
               >
                 <MessageCircle className="h-4 w-4 mr-2" />
@@ -847,6 +1009,48 @@ export function ActivityDetails() {
                 <QrCode className="h-4 w-4 mr-3" />
                 Escanear QR
               </Button>
+
+              <Button
+                variant="destructive"
+                className="w-full justify-start"
+                onClick={handleDelete}
+                disabled={deleteActivityMutation.isPending}
+              >
+                <Trash2 className="h-4 w-4 mr-3" />
+                Eliminar actividad
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Location */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Ubicación</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {mapCenter ? (
+                <GoogleMapPreview center={mapCenter} height={192} />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Ubicación no especificada.
+                </p>
+              )}
+
+              {locationAddress && (
+                <p className="text-sm text-muted-foreground">
+                  {locationAddress}
+                </p>
+              )}
+
+              {mapsLinkUrl && (
+                <Button
+                  variant="link"
+                  className="h-auto p-0 text-primary"
+                  onClick={() => window.open(mapsLinkUrl, '_blank')}
+                >
+                  Ver en Google Maps
+                </Button>
+              )}
             </CardContent>
           </Card>
 
@@ -946,6 +1150,155 @@ export function ActivityDetails() {
           </div>
         </div>
       )}
+
+      <Sheet
+        open={Boolean(selectedOrder)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedOrder(null);
+        }}
+      >
+        <SheetContent
+          side={isMobile ? 'bottom' : 'right'}
+          className={
+            isMobile
+              ? 'h-[100dvh] w-full max-w-none rounded-none overflow-y-auto'
+              : 'w-[560px] max-w-[95vw] overflow-y-auto'
+          }
+        >
+          {selectedOrder ? (
+            <div className="space-y-6 mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Resumen</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span>Estado</span>
+                    <Badge
+                      variant={
+                        selectedOrder.status === 'approved'
+                          ? 'default'
+                          : 'secondary'
+                      }
+                      className={
+                        selectedOrder.status === 'approved'
+                          ? 'bg-green-100 text-green-800'
+                          : ''
+                      }
+                    >
+                      {selectedOrder.status === 'approved'
+                        ? 'Aprobado'
+                        : selectedOrder.status}
+                    </Badge>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Fecha</span>
+                    <span>
+                      {new Date(selectedOrder.date).toLocaleString('es-AR')}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Total</span>
+                    <span>
+                      ${Number(selectedOrder.total).toLocaleString('es-AR')}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Cliente</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage
+                        src={selectedOrder.user?.avatar || ''}
+                        alt={selectedOrder.user?.name || 'Cliente'}
+                      />
+                      <AvatarFallback>
+                        {getInitials(selectedOrder.user?.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p>{selectedOrder.user?.name || 'Sin nombre'}</p>
+                      <p className="text-muted-foreground">
+                        {selectedOrder.user?.email || 'Sin email'}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Actividad</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-1 text-sm">
+                  <p>
+                    {selectedOrder.activity?.title ||
+                      activityData?.title ||
+                      'Sin título'}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {selectedOrder.activity?.categoryName ||
+                      activityData?.category?.name ||
+                      'Sin categoría'}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {String(
+                      selectedOrder.activity?.locationAddress ||
+                        selectedOrder.activity?.locationName ||
+                        activityData?.location?.address ||
+                        'Sin ubicación',
+                    )}
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Finanzas</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span>Subtotal</span>
+                    <span>
+                      $
+                      {Number(selectedOrder.subtotal).toLocaleString('es-AR')}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Servicio</span>
+                    <span>
+                      ${Number(selectedOrder.service).toLocaleString('es-AR')}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Total</span>
+                    <span>
+                      ${Number(selectedOrder.total).toLocaleString('es-AR')}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Items</CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm">
+                  <p className="text-muted-foreground">
+                    Esta vista usa listado paginado. Items totales en la orden:{' '}
+                    {selectedOrder.itemsCount ?? 0}
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          ) : null}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
@@ -1003,14 +1356,14 @@ function ScheduleSlotsTable({
         {paginatedSlots.map((slot) => {
           const soldPercentage = slot.maxOccupancy
             ? Math.min(
-              100,
-              Math.max(
-                0,
-                Math.round(
-                  (1 - slot.availableOccupancy / slot.maxOccupancy) * 100,
+                100,
+                Math.max(
+                  0,
+                  Math.round(
+                    (1 - slot.availableOccupancy / slot.maxOccupancy) * 100,
+                  ),
                 ),
-              ),
-            )
+              )
             : 0;
           const isToggling = actionState.togglingId === slot.id;
           const isDeleting = actionState.deletingId === slot.id;
