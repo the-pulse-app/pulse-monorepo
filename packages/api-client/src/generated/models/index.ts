@@ -62,6 +62,8 @@ export * from './activityResponseDtoRequiredItems';
 export * from './activityResponseDtoSellablesItem';
 export * from './activityResponseDtoSellablesItemType';
 export * from './activityResponseDtoStatus';
+export * from './activityServiceChargeResponseDto';
+export * from './activityServiceChargeResponseDtoSource';
 export * from './activitySummaryDto';
 export * from './activitySummaryDtoBanner';
 export * from './activitySummaryDtoCategory';

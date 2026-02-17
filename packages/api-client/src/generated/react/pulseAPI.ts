@@ -24,9 +24,9 @@ import type {
   ActivityControllerFindActivitiesParams,
   ActivityControllerFindUpcomingActivitiesParams,
   ActivityListResponseDto,
-  ActivityOrdersAdminResponseDto,
   ActivityParticipantsAdminResponseDto,
   ActivityResponseDto,
+  ActivityServiceChargeResponseDto,
   ActivityTypeListResponseDto,
   ActivityTypeResponseDto,
   AuthUserResponseDto,
@@ -2761,6 +2761,75 @@ export function useActivityControllerFindActivitiesByCategory<TData = Awaited<Re
 
 
 /**
+ * @summary Get service charge rates by activity ID
+ */
+export const activityControllerFindActivityServiceChargeById = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ActivityServiceChargeResponseDto>(
+      {url: `/activities/${id}/service-charge`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getActivityControllerFindActivityServiceChargeByIdQueryKey = (id?: string,) => {
+    return [
+    `/activities/${id}/service-charge`
+    ] as const;
+    }
+
+    
+export const getActivityControllerFindActivityServiceChargeByIdQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>, TError = unknown>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getActivityControllerFindActivityServiceChargeByIdQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>> = ({ signal }) => activityControllerFindActivityServiceChargeById(id, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ActivityControllerFindActivityServiceChargeByIdQueryResult = NonNullable<Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>>
+export type ActivityControllerFindActivityServiceChargeByIdQueryError = unknown
+
+
+/**
+ * @summary Get service charge rates by activity ID
+ */
+
+export function useActivityControllerFindActivityServiceChargeById<TData = Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>, TError = unknown>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getActivityControllerFindActivityServiceChargeByIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
  * @summary Get activity by ID
  */
 export const activityControllerFindActivityById = (
@@ -3020,75 +3089,6 @@ export function useActivityAdminControllerGetActivityDetails<TData = Awaited<Ret
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getActivityAdminControllerGetActivityDetailsQueryOptions(id,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-
-/**
- * @summary Get activity orders for admin table view
- */
-export const activityAdminControllerGetActivityOrders = (
-    id: string,
- signal?: AbortSignal
-) => {
-      
-      
-      return client<ActivityOrdersAdminResponseDto>(
-      {url: `/activities-admin/${id}/orders`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
-
-export const getActivityAdminControllerGetActivityOrdersQueryKey = (id?: string,) => {
-    return [
-    `/activities-admin/${id}/orders`
-    ] as const;
-    }
-
-    
-export const getActivityAdminControllerGetActivityOrdersQueryOptions = <TData = Awaited<ReturnType<typeof activityAdminControllerGetActivityOrders>>, TError = void>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityAdminControllerGetActivityOrders>>, TError, TData>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getActivityAdminControllerGetActivityOrdersQueryKey(id);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityAdminControllerGetActivityOrders>>> = ({ signal }) => activityAdminControllerGetActivityOrders(id, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof activityAdminControllerGetActivityOrders>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type ActivityAdminControllerGetActivityOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof activityAdminControllerGetActivityOrders>>>
-export type ActivityAdminControllerGetActivityOrdersQueryError = void
-
-
-/**
- * @summary Get activity orders for admin table view
- */
-
-export function useActivityAdminControllerGetActivityOrders<TData = Awaited<ReturnType<typeof activityAdminControllerGetActivityOrders>>, TError = void>(
- id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityAdminControllerGetActivityOrders>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getActivityAdminControllerGetActivityOrdersQueryOptions(id,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

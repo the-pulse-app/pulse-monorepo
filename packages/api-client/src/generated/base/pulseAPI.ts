@@ -10,9 +10,9 @@ import type {
   ActivityControllerFindActivitiesParams,
   ActivityControllerFindUpcomingActivitiesParams,
   ActivityListResponseDto,
-  ActivityOrdersAdminResponseDto,
   ActivityParticipantsAdminResponseDto,
   ActivityResponseDto,
+  ActivityServiceChargeResponseDto,
   ActivityTypeListResponseDto,
   ActivityTypeResponseDto,
   AuthUserResponseDto,
@@ -597,6 +597,18 @@ const activityControllerFindActivitiesByCategory = (
     }
   
 /**
+ * @summary Get service charge rates by activity ID
+ */
+const activityControllerFindActivityServiceChargeById = (
+    id: string,
+ ) => {
+      return client<ActivityServiceChargeResponseDto>(
+      {url: `/activities/${id}/service-charge`, method: 'GET'
+    },
+      );
+    }
+  
+/**
  * @summary Get activity by ID
  */
 const activityControllerFindActivityById = (
@@ -642,18 +654,6 @@ const activityAdminControllerGetActivityDetails = (
  ) => {
       return client<ActivityAdminResponseDto>(
       {url: `/activities-admin/${id}/details`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get activity orders for admin table view
- */
-const activityAdminControllerGetActivityOrders = (
-    id: string,
- ) => {
-      return client<ActivityOrdersAdminResponseDto>(
-      {url: `/activities-admin/${id}/orders`, method: 'GET'
     },
       );
     }
@@ -1057,7 +1057,7 @@ const dashboardAdminControllerGetKpis = (
       );
     }
   
-return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileControllerUpdateMyProfile,profileControllerDeleteUser,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,profileAdminControllerUpdateProfile,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,mPOAuthControllerGenerateMPLink,mPOAuthControllerGetPaymentSettings,mPOAuthControllerHandleCallback,mPOAuthControllerRefreshTokens,mPOAuthControllerRevokeMPAccount,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityTypeAdminControllerCreateActivityType,activityTypeAdminControllerFindAllActivityTypes,activityTypeAdminControllerFindActivityType,activityTypeAdminControllerUpdateActivityType,activityTypeAdminControllerDeleteActivityType,activityTypeControllerFindAllActivityTypes,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerGetActivityDetails,activityAdminControllerGetActivityOrders,activityAdminControllerGetActivityParticipants,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,scheduleAdminControllerCreateSchedule,scheduleAdminControllerGetSchedulesByActivityId,scheduleAdminControllerGetScheduleById,scheduleAdminControllerUpdateSchedule,scheduleAdminControllerDeleteSchedule,scheduleAdminControllerUpdateScheduleSlot,scheduleAdminControllerDeleteScheduleSlot,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable,orderAdminControllerCreateOrder,orderAdminControllerFindAllOrders,orderAdminControllerFindOrdersByUserId,orderAdminControllerFindOrder,orderAdminControllerUpdateOrder,orderAdminControllerDeleteOrder,orderAdminControllerScanTicket,orderControllerCreateOrder,orderControllerGetMyActivities,orderControllerGetActivityOrders,orderControllerFindOrder,reviewControllerCreate,reviewControllerFind,reviewControllerFindById,reviewsAdminControllerSendReviewNotificationsNow,dashboardAdminControllerGetKpis}};
+return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileControllerUpdateMyProfile,profileControllerDeleteUser,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,profileAdminControllerUpdateProfile,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,mPOAuthControllerGenerateMPLink,mPOAuthControllerGetPaymentSettings,mPOAuthControllerHandleCallback,mPOAuthControllerRefreshTokens,mPOAuthControllerRevokeMPAccount,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityTypeAdminControllerCreateActivityType,activityTypeAdminControllerFindAllActivityTypes,activityTypeAdminControllerFindActivityType,activityTypeAdminControllerUpdateActivityType,activityTypeAdminControllerDeleteActivityType,activityTypeControllerFindAllActivityTypes,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityServiceChargeById,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerGetActivityDetails,activityAdminControllerGetActivityParticipants,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,scheduleAdminControllerCreateSchedule,scheduleAdminControllerGetSchedulesByActivityId,scheduleAdminControllerGetScheduleById,scheduleAdminControllerUpdateSchedule,scheduleAdminControllerDeleteSchedule,scheduleAdminControllerUpdateScheduleSlot,scheduleAdminControllerDeleteScheduleSlot,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable,orderAdminControllerCreateOrder,orderAdminControllerFindAllOrders,orderAdminControllerFindOrdersByUserId,orderAdminControllerFindOrder,orderAdminControllerUpdateOrder,orderAdminControllerDeleteOrder,orderAdminControllerScanTicket,orderControllerCreateOrder,orderControllerGetMyActivities,orderControllerGetActivityOrders,orderControllerFindOrder,reviewControllerCreate,reviewControllerFind,reviewControllerFindById,reviewsAdminControllerSendReviewNotificationsNow,dashboardAdminControllerGetKpis}};
 export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
 export type AppControllerSubscribeToWaitlistResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerSubscribeToWaitlist']>>>
 export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
@@ -1098,11 +1098,11 @@ export type ActivityTypeControllerFindAllActivityTypesResult = NonNullable<Await
 export type ActivityControllerFindActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivities']>>>
 export type ActivityControllerFindUpcomingActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindUpcomingActivities']>>>
 export type ActivityControllerFindActivitiesByCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivitiesByCategory']>>>
+export type ActivityControllerFindActivityServiceChargeByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivityServiceChargeById']>>>
 export type ActivityControllerFindActivityByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivityById']>>>
 export type ActivityAdminControllerFindActivitiesByOrganizerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerFindActivitiesByOrganizer']>>>
 export type ActivityAdminControllerCreateActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerCreateActivity']>>>
 export type ActivityAdminControllerGetActivityDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerGetActivityDetails']>>>
-export type ActivityAdminControllerGetActivityOrdersResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerGetActivityOrders']>>>
 export type ActivityAdminControllerGetActivityParticipantsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerGetActivityParticipants']>>>
 export type ActivityAdminControllerUpdateActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerUpdateActivity']>>>
 export type ActivityAdminControllerDeleteActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerDeleteActivity']>>>

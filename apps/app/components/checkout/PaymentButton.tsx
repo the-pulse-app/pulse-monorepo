@@ -51,7 +51,8 @@ export default function PaymentButton({
   };
 
   const showTotal = total !== undefined && total > 0;
-  const hasBreakdown = subtotal !== undefined && service !== undefined;
+  const hasBreakdown = subtotal !== undefined && total !== undefined;
+  const showServiceRow = service !== undefined && service > 0;
 
   const getButtonTitle = () => {
     if (loading) return 'PROCESANDO...';
@@ -127,7 +128,7 @@ export default function PaymentButton({
                     color="primary"
                     style={styles.detailLabel}
                   >
-                    Subtotal
+                    {showServiceRow ? 'Subtotal' : 'Total (incluye servicio)'}
                   </Text>
                   <Text
                     variant="body1"
@@ -138,36 +139,40 @@ export default function PaymentButton({
                   </Text>
                 </View>
 
-                <View style={styles.detailRow}>
-                  <Text
-                    variant="body1"
-                    color="primary"
-                    style={styles.detailLabel}
-                  >
-                    Tarifa de servicio
-                  </Text>
-                  <Text
-                    variant="body1"
-                    color="primary"
-                    style={styles.detailAmount}
-                  >
-                    {currency} {service}
-                  </Text>
-                </View>
+                {showServiceRow && (
+                  <View style={styles.detailRow}>
+                    <Text
+                      variant="body1"
+                      color="primary"
+                      style={styles.detailLabel}
+                    >
+                      Tarifa de servicio
+                    </Text>
+                    <Text
+                      variant="body1"
+                      color="primary"
+                      style={styles.detailAmount}
+                    >
+                      {currency} {service}
+                    </Text>
+                  </View>
+                )}
 
-                <View
-                  style={[
-                    styles.totalRow,
-                    { borderTopColor: theme.colors.neutral[200] },
-                  ]}
-                >
-                  <Text variant="h2" color="primary" style={styles.totalLabel}>
-                    Total
-                  </Text>
-                  <Text variant="h2" color="primary" style={styles.totalAmount}>
-                    {currency} {total}
-                  </Text>
-                </View>
+                {showServiceRow && (
+                  <View
+                    style={[
+                      styles.totalRow,
+                      { borderTopColor: theme.colors.neutral[200] },
+                    ]}
+                  >
+                    <Text variant="h2" color="primary" style={styles.totalLabel}>
+                      Total
+                    </Text>
+                    <Text variant="h2" color="primary" style={styles.totalAmount}>
+                      {currency} {total}
+                    </Text>
+                  </View>
+                )}
               </View>
             </View>
           </View>

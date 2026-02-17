@@ -1,12 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Order, OrderItem, Sellable } from '@prisma/client';
-import { OrderItemDto } from '@/order/presentation/dtos/create-order.dto';
-
-export interface OrderCalculation {
-  subtotal: number; // Total of all items
-  service: number; // Service fee (15% of subtotal)
-  total: number; // Subtotal + service amount
-}
+import { Order, OrderItem } from '@prisma/client';
 
 export interface ValidationResult {
   canCreate: boolean;
@@ -108,49 +101,6 @@ export class OrderDomainService {
     return orderItems.reduce((total, item) => {
       return total + Number(item.totalPrice);
     }, 0);
-  }
-
-  calculateOrderFromItems(
-    items: OrderItemDto[],
-    sellables: Sellable[],
-  ): OrderCalculation {
-    let subtotal = 0;
-
-    for (const item of items) {
-      const sellable = sellables.find((s) => s.id === item.sellableId);
-      if (!sellable) {
-        throw new Error(`Sellable with ID ${item.sellableId} not found`);
-      }
-
-      const itemTotal = Number(sellable.price) * item.quantity;
-      subtotal += itemTotal;
-    }
-
-    const service = Math.round(subtotal * 0.15); // 15% service fee
-    const total = subtotal + service;
-
-    return {
-      subtotal,
-      service,
-      total,
-    };
-  }
-
-  createOrderData(
-    userId: string,
-    activityId: string,
-    calculation: OrderCalculation,
-    ambassadorId?: string,
-  ): Partial<Order> {
-    return {
-      userId,
-      activityId,
-      subtotal: calculation.subtotal,
-      service: calculation.service,
-      total: calculation.total,
-      date: new Date(),
-      ambassadorId,
-    };
   }
 
   validateOrderItem(orderItem: Partial<OrderItem>): ValidationResult {

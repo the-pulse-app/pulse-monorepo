@@ -14,16 +14,27 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
+  activityControllerFindActivityServiceChargeById,
+  getActivityControllerFindActivityServiceChargeByIdQueryKey,
   orderControllerCreateOrder,
   profileControllerGetMyProfile,
   getProfileControllerGetMyProfileQueryKey,
 } from '@pulse/api-client/react';
 import type {
+  ActivityServiceChargeResponseDto,
   SellableResponseDto,
   ScheduleResponseDto,
   ScheduleSlotResponseDto,
 } from '@pulse/api-client';
-import { spacing, useTheme, Text, useSnackbar, shadows, borderRadius, colors } from '../design-system';
+import {
+  spacing,
+  useTheme,
+  Text,
+  useSnackbar,
+  shadows,
+  borderRadius,
+  colors,
+} from '../design-system';
 import PaymentMethod from '../components/checkout/PaymentMethod';
 import PaymentButton from '../components/checkout/PaymentButton';
 import SellableItem from '../components/SellableItem';
@@ -94,7 +105,6 @@ export default function Checkout() {
   const paymentMethodOpacity = useRef(new Animated.Value(0)).current;
   const previousStepIndex = useRef(0);
 
-
   const {
     data: apiUserProfile,
     isPending: isApiProfileLoading,
@@ -103,6 +113,20 @@ export default function Checkout() {
     queryKey: getProfileControllerGetMyProfileQueryKey(),
     queryFn: () => profileControllerGetMyProfile(),
     enabled: shouldLoadFromAPI,
+  });
+  const {
+    data: serviceChargeData,
+    isPending: isServiceChargeLoading,
+    error: serviceChargeError,
+  } = useQuery<ActivityServiceChargeResponseDto>({
+    queryKey: checkoutData?.activityId
+      ? getActivityControllerFindActivityServiceChargeByIdQueryKey(
+          checkoutData.activityId,
+        )
+      : ['activityServiceCharge', 'missing-activity'],
+    queryFn: () =>
+      activityControllerFindActivityServiceChargeById(checkoutData!.activityId),
+    enabled: Boolean(checkoutData?.activityId),
   });
 
   const createOrderMutation = useMutation({
@@ -221,6 +245,14 @@ export default function Checkout() {
     }
   }, [apiUserProfile, apiProfileError, shouldLoadFromAPI, router, showError]);
 
+  useEffect(() => {
+    if (serviceChargeError) {
+      showError(
+        'No pudimos cargar el cargo por servicio. Reintenta en unos segundos.',
+      );
+    }
+  }, [serviceChargeError, showError]);
+
   const steps = useMemo<Step[]>(
     () =>
       needsScheduleSelection
@@ -278,7 +310,13 @@ export default function Checkout() {
     [cartItems],
   );
 
-  const service = useMemo(() => Math.round(subtotal * 0.15), [subtotal]);
+  const platformServiceRate = serviceChargeData?.platformRate ?? 0;
+  const getPriceWithService = (basePrice: number): number =>
+    Math.round(basePrice * (1 + platformServiceRate));
+  const service = useMemo(
+    () => Math.round(subtotal * platformServiceRate),
+    [subtotal, platformServiceRate],
+  );
   const total = useMemo(() => subtotal + service, [subtotal, service]);
   const hasAccessInCart = useMemo(
     () => cartItems.some((item) => item.type === 'access' && item.quantity > 0),
@@ -480,6 +518,11 @@ export default function Checkout() {
       return;
     }
 
+    if (!serviceChargeData) {
+      showError('No se pudo obtener el cargo por servicio.');
+      return;
+    }
+
     if (needsScheduleSelection) {
       if (!selectedScheduleSlot) {
         showError('Selecciona un horario antes de pagar.');
@@ -531,6 +574,7 @@ export default function Checkout() {
   if (
     isLoadingProfile ||
     isApiProfileLoading ||
+    isServiceChargeLoading ||
     !checkoutData ||
     (needsScheduleSelection && checkoutData.schedules.length === 0) ||
     !userProfile
@@ -568,7 +612,7 @@ export default function Checkout() {
                 id: item.id,
                 name: item.name,
                 description: item.description || undefined,
-                price: item.price,
+                price: getPriceWithService(item.price),
                 minQuantity: item.minQuantity,
                 maxQuantity: item.maxQuantity,
                 step: item.step,
@@ -606,7 +650,7 @@ export default function Checkout() {
                   id: sellable.id,
                   name: sellable.name,
                   description: getSellableDescription(sellable.description),
-                  price: sellable.price,
+                  price: getPriceWithService(sellable.price),
                   minQuantity: sellable.minQuantity,
                   maxQuantity: sellable.maxQuantity,
                   step: sellable.step,
@@ -769,7 +813,11 @@ export default function Checkout() {
             <>
               {needsScheduleSelection && selectedScheduleSlot && (
                 <View style={styles.section}>
-                  <Text variant="h2" color="inverse" style={styles.sectionTitle}>
+                  <Text
+                    variant="h2"
+                    color="inverse"
+                    style={styles.sectionTitle}
+                  >
                     Horario seleccionado
                   </Text>
                   <ScheduleSlotSummary
@@ -824,7 +872,10 @@ export default function Checkout() {
             }
             disabled={
               currentStep === 'payment'
-                ? isProcessingPayment || cartItems.length === 0
+                ? isProcessingPayment ||
+                  cartItems.length === 0 ||
+                  isServiceChargeLoading ||
+                  !serviceChargeData
                 : currentStep === 'schedule'
                   ? isScheduleContinueDisabled
                   : isSellablesContinueDisabled
@@ -832,8 +883,8 @@ export default function Checkout() {
             loading={currentStep === 'payment' ? isProcessingPayment : false}
             total={total}
             currency="$"
-            subtotal={subtotal}
-            service={service}
+            subtotal={total}
+            service={0}
           />
         </View>
       </View>
@@ -911,17 +962,17 @@ const styles = StyleSheet.create({
     ...shadows.lg,
   },
   primaryButton: {
-      position: 'absolute',
-      bottom: 0,
-      left: 0,
-      right: 0,
-      paddingHorizontal: spacing[5],
-      paddingBottom: spacing[8],
-      paddingTop: spacing[4],
-      backgroundColor: colors.neutral[0],
-      borderTopEndRadius: borderRadius.xl,
-      borderTopStartRadius: borderRadius.xl,
-      ...shadows.lg,
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: spacing[5],
+    paddingBottom: spacing[8],
+    paddingTop: spacing[4],
+    backgroundColor: colors.neutral[0],
+    borderTopEndRadius: borderRadius.xl,
+    borderTopStartRadius: borderRadius.xl,
+    ...shadows.lg,
   },
   loadingContainer: {
     flex: 1,

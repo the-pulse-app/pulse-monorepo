@@ -12,6 +12,7 @@ import {
   OrderPaymentPayload,
 } from '../../domain/types/payment.types';
 import type { AccountRepositoryInterface } from '../../../accounts/domain/interfaces/account.repository-interface';
+import { ServiceChargeService } from '@/service-charge/application/services/service-charge.service';
 
 interface EnhancedPaymentPayload extends PaymentPayload {
   organizationId?: string;
@@ -24,10 +25,10 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
   readonly method = PaymentMethod.MERCADOPAGO;
 
   private static readonly DEFAULT_CURRENCY = 'ARS';
-  private static readonly DEFAULT_SERVICE_RATE = 0.15;
 
   constructor(
     private readonly configService: ConfigService,
+    private readonly serviceChargeService: ServiceChargeService,
     @Inject('AccountRepositoryInterface')
     private readonly accountsRepository: AccountRepositoryInterface,
   ) {}
@@ -89,14 +90,13 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
       `${backUrlBase}/pending`;
 
     const subtotal = this.calculateSubtotalFromItems(payload.items);
-    const serviceRate = parseFloat(
-      this.configService.get<string>(
-        'MERCADOPAGO_MARKETPLACE_FEE',
-        `${MercadoPagoProcessor.DEFAULT_SERVICE_RATE}`,
-      ),
+    const chargeCalculation = await this.serviceChargeService.calculateFromSubtotal(
+      payload.activityId,
+      subtotal,
+      'marketplace',
     );
-    const serviceAmount = Number((subtotal * serviceRate).toFixed(2));
-    const total = Number((subtotal + serviceAmount).toFixed(2));
+    const serviceAmount = chargeCalculation.service;
+    const total = chargeCalculation.total;
 
     // Build items
     const items: Items[] = payload.items.map((item) => ({
@@ -123,7 +123,7 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
     }
 
     const marketplaceFee = serviceAmount;
-    const marketplaceFeeRate = subtotal > 0 ? marketplaceFee / subtotal : 0;
+    const marketplaceFeeRate = chargeCalculation.appliedRate;
     const merchantAmount = total - marketplaceFee;
 
     const body: PreferenceRequest = {
@@ -203,10 +203,13 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
       `${backUrlBase}/pending`;
 
     const subtotal = this.calculateSubtotalFromItems(payload.items);
-    const serviceAmount = Number(
-      (subtotal * MercadoPagoProcessor.DEFAULT_SERVICE_RATE).toFixed(2),
+    const chargeCalculation = await this.serviceChargeService.calculateFromSubtotal(
+      payload.activityId,
+      subtotal,
+      'platform',
     );
-    const total = Number((subtotal + serviceAmount).toFixed(2));
+    const serviceAmount = chargeCalculation.service;
+    const total = chargeCalculation.total;
 
     const items: Items[] = payload.items.map((item) => ({
       id: item.id,

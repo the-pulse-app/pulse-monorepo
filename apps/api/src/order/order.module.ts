@@ -19,6 +19,7 @@ import { SupabaseModule } from '@/supabase/supabase.module';
 import { ProcessorsModule } from '@/processors/processors.module';
 import { ScheduleModule } from '@/schedule/schedule.module';
 import { ActivityModule } from '@/activity/activity.module';
+import { ServiceChargeModule } from '@/service-charge/service-charge.module';
 @Module({
   imports: [
     PrismaModule,
@@ -27,6 +28,7 @@ import { ActivityModule } from '@/activity/activity.module';
     SellableModule,
     ProcessorsModule,
     ScheduleModule,
+    ServiceChargeModule,
     forwardRef(() => ActivityModule),
   ],
   controllers: [OrderAdminController, OrderController],
