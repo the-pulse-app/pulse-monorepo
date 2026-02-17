@@ -355,6 +355,70 @@ export function useProfileControllerGetMyProfile<TData = Awaited<ReturnType<type
 
 
 /**
+ * @summary Update profile for user
+ */
+export const profileControllerUpdateMyProfile = (
+    updateProfileDto: UpdateProfileDto,
+ ) => {
+      
+      
+      return client<ProfileSerializer>(
+      {url: `/profiles`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateProfileDto
+    },
+      );
+    }
+  
+
+
+export const getProfileControllerUpdateMyProfileMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdateMyProfile>>, TError,{data: UpdateProfileDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdateMyProfile>>, TError,{data: UpdateProfileDto}, TContext> => {
+
+const mutationKey = ['profileControllerUpdateMyProfile'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof profileControllerUpdateMyProfile>>, {data: UpdateProfileDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  profileControllerUpdateMyProfile(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProfileControllerUpdateMyProfileMutationResult = NonNullable<Awaited<ReturnType<typeof profileControllerUpdateMyProfile>>>
+    export type ProfileControllerUpdateMyProfileMutationBody = UpdateProfileDto
+    export type ProfileControllerUpdateMyProfileMutationError = void
+
+    /**
+ * @summary Update profile for user
+ */
+export const useProfileControllerUpdateMyProfile = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdateMyProfile>>, TError,{data: UpdateProfileDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof profileControllerUpdateMyProfile>>,
+        TError,
+        {data: UpdateProfileDto},
+        TContext
+      > => {
+
+      const mutationOptions = getProfileControllerUpdateMyProfileMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+/**
  * @summary Delete user profile(s)
  */
 export const profileControllerDeleteUser = (
@@ -1095,7 +1159,7 @@ export const mPOAuthControllerHandleCallback = (
 ) => {
       
       
-      return client<void>(
+      return client<unknown>(
       {url: `/auth/mercadopago/callback`, method: 'GET', signal
     },
       );

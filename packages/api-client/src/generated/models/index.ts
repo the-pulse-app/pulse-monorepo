@@ -137,6 +137,7 @@ export * from './organizationSerializer';
 export * from './organizationSerializerSocialLinks';
 export * from './organizationSerializerStatus';
 export * from './profileSerializer';
+export * from './profileSerializerAvatar';
 export * from './profileSerializerType';
 export * from './recurrenceConfigDto';
 export * from './reviewControllerFindParams';
