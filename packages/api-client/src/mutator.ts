@@ -36,6 +36,24 @@ export const client = async <T>(config: AxiosRequestConfig): Promise<T> => {
   // Add auth interceptor if getToken is available
   if (apiConfig.getToken) {
     httpInstance.interceptors.request.use((requestConfig: any) => {
+      const requestData = requestConfig.data;
+      const isFormDataPayload =
+        (typeof FormData !== 'undefined' && requestData instanceof FormData) ||
+        (requestData &&
+          typeof requestData === 'object' &&
+          typeof requestData.append === 'function');
+
+      if (isFormDataPayload) {
+        requestConfig.headers = requestConfig.headers ?? {};
+        if (typeof requestConfig.headers.delete === 'function') {
+          requestConfig.headers.delete('Content-Type');
+          requestConfig.headers.delete('content-type');
+        } else {
+          delete requestConfig.headers['Content-Type'];
+          delete requestConfig.headers['content-type'];
+        }
+      }
+
       const token = apiConfig.getToken?.();
       if (token) {
         requestConfig.headers = requestConfig.headers ?? {};
