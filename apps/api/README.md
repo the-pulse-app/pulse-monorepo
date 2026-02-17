@@ -87,9 +87,9 @@ We use the Prisma schema as the source of truth and generate SQL migrations for 
 npm run db:migrate:supabase
 ```
 
-This creates a timestamped SQL file in `supabase/migration/` based on the diff between `origin/main` and your current schema.
+This creates a timestamped SQL file in `supabase/migrations/` based on the diff between `origin/main` and your current schema.
 
-3. Commit the new SQL file under `supabase/migration/`.
+3. Commit the new SQL file under `supabase/migrations/`.
 4. Before pushing, run the migration check:
 
 ```bash
@@ -127,7 +127,7 @@ timestamp=$(date +%Y%m%d%H%M%S)
 npx prisma migrate diff \
   --from-empty \
   --to-schema-datamodel prisma/schema.prisma \
-  --script > supabase/migration/${timestamp}_init.sql
+  --script > supabase/migrations/${timestamp}_init.sql
 ```
 
 4. Commit the new baseline as the starting point going forward.
