@@ -54,31 +54,6 @@ export abstract class OrderRepositoryInterface {
     externalReference: string,
   ): Promise<OrderWithItems | null>;
 
-  abstract findApprovedOrdersByActivityId(activityId: string): Promise<
-    Prisma.OrderGetPayload<{
-      include: {
-        user: {
-          select: {
-            id: true;
-            name: true;
-            avatar: true;
-            userId: true;
-          };
-        };
-        items: {
-          include: {
-            sellable: {
-              select: {
-                id: true;
-                name: true;
-                type: true;
-              };
-            };
-          };
-        };
-      };
-    }>[]
-  >;
   abstract findActivityParticipants(
     activityId: string,
   ): Promise<ActivityParticipantSummary[]>;

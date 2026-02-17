@@ -30,6 +30,8 @@ import {
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import {
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
   Share2,
   Edit,
   Calendar,
@@ -46,9 +48,9 @@ import {
 } from 'lucide-react';
 import {
   useActivityAdminControllerGetActivityDetails,
-  useActivityAdminControllerGetActivityOrders,
   useActivityAdminControllerGetActivityParticipants,
   useActivityAdminControllerDeleteActivity,
+  useOrderAdminControllerFindAllOrders,
 } from '@pulse/api-client/react';
 import { SellableForm } from '@/components/forms/SellableForm';
 import { SellableCard } from '@/components/SellableCard';
@@ -72,22 +74,26 @@ type ActivityOrderRow = {
   status: string;
   date: string;
   createdAt: string;
+  updatedAt: string;
+  externalReference: string;
   subtotal: number;
   service: number;
   total: number;
+  itemsCount: number;
+  paymentAccountType?: string;
   user?: {
+    id?: string;
     name?: string | null;
     email?: string | null;
+    avatar?: string | null;
   };
-  items?: Array<{
-    id: string;
-    quantity: number;
-    unitPrice: number;
-    totalPrice: number;
-    sellable?: {
-      name?: string | null;
-    };
-  }>;
+  activity?: {
+    id?: string;
+    title?: string | null;
+    categoryName?: string | null;
+    locationAddress?: string | null;
+    locationName?: string | null;
+  };
 };
 
 export function ActivityDetails() {
@@ -102,6 +108,7 @@ export function ActivityDetails() {
   const [selectedOrder, setSelectedOrder] = useState<ActivityOrderRow | null>(
     null,
   );
+  const [ordersPage, setOrdersPage] = useState(1);
   const isMobile = useIsMobile();
 
   // Get the activity data from API with aggregations
@@ -111,9 +118,15 @@ export function ActivityDetails() {
     error,
   } = useActivityAdminControllerGetActivityDetails(params.activityId);
 
-  // Get activity orders
+  // Get activity orders from global paginated endpoint
   const { data: ordersData, isPending: ordersLoading } =
-    useActivityAdminControllerGetActivityOrders(params.activityId);
+    useOrderAdminControllerFindAllOrders({
+      activityId: params.activityId,
+      page: ordersPage,
+      limit: 20,
+      sortBy: 'createdAt',
+      sortDir: 'desc',
+    });
 
   const { data: participantsData, isPending: participantsLoading } =
     useActivityAdminControllerGetActivityParticipants(params.activityId);
@@ -597,7 +610,7 @@ export function ActivityDetails() {
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base">
-                    Órdenes ({ordersData?.totalOrders || 0})
+                    Órdenes ({ordersData?.meta?.total || 0})
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -616,7 +629,7 @@ export function ActivityDetails() {
                         </div>
                       ))}
                     </div>
-                  ) : ordersData?.orders && ordersData.orders.length > 0 ? (
+                  ) : ordersData?.data && ordersData.data.length > 0 ? (
                     <div className="space-y-4">
                       <Table>
                         <TableHeader>
@@ -628,7 +641,7 @@ export function ActivityDetails() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {ordersData.orders.map((order: any) => (
+                          {ordersData.data.map((order: any) => (
                             <TableRow
                               key={order.id}
                               className="cursor-pointer"
@@ -636,15 +649,21 @@ export function ActivityDetails() {
                             >
                               <TableCell>
                                 <div className="flex items-center gap-3">
-                                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                                    <Users className="h-4 w-4 text-primary" />
-                                  </div>
+                                  <Avatar className="h-8 w-8">
+                                    <AvatarImage
+                                      src={order.user?.avatar || ''}
+                                      alt={order.user?.name || 'Cliente'}
+                                    />
+                                    <AvatarFallback>
+                                      {getInitials(order.user?.name)}
+                                    </AvatarFallback>
+                                  </Avatar>
                                   <div>
                                     <div className="font-medium">
-                                      {order.user.name || 'Cliente sin nombre'}
+                                      {order.user?.name || 'Cliente sin nombre'}
                                     </div>
                                     <div className="text-sm text-muted-foreground">
-                                      {order.items.length} items
+                                      {(order.itemsCount ?? 0).toString()} items
                                     </div>
                                   </div>
                                 </div>
@@ -663,7 +682,7 @@ export function ActivityDetails() {
                               </TableCell>
                               <TableCell>
                                 <div className="font-medium">
-                                  ${order.total.toLocaleString('es-AR')}
+                                  ${Number(order.total).toLocaleString('es-AR')}
                                 </div>
                               </TableCell>
                               <TableCell>
@@ -688,6 +707,44 @@ export function ActivityDetails() {
                           ))}
                         </TableBody>
                       </Table>
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm text-muted-foreground">
+                          Página {ordersData?.meta?.page ?? 1} de{' '}
+                          {ordersData?.meta?.totalPages ?? 1}
+                        </p>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            disabled={(ordersData?.meta?.page ?? 1) <= 1}
+                            onClick={() =>
+                              setOrdersPage((prev) => Math.max(1, prev - 1))
+                            }
+                            aria-label="Página anterior"
+                          >
+                            <ChevronLeft className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            disabled={
+                              (ordersData?.meta?.page ?? 1) >=
+                              (ordersData?.meta?.totalPages ?? 1)
+                            }
+                            onClick={() =>
+                              setOrdersPage((prev) =>
+                                Math.min(
+                                  ordersData?.meta?.totalPages ?? prev + 1,
+                                  prev + 1,
+                                ),
+                              )
+                            }
+                            aria-label="Página siguiente"
+                          >
+                            <ChevronRight className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
                     </div>
                   ) : (
                     <div className="text-center py-8">
@@ -1153,11 +1210,24 @@ export function ActivityDetails() {
                 <CardHeader>
                   <CardTitle className="text-base">Cliente</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-1 text-sm">
-                  <p>{selectedOrder.user?.name || 'Sin nombre'}</p>
-                  <p className="text-muted-foreground">
-                    {selectedOrder.user?.email || 'Sin email'}
-                  </p>
+                <CardContent className="space-y-2 text-sm">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage
+                        src={selectedOrder.user?.avatar || ''}
+                        alt={selectedOrder.user?.name || 'Cliente'}
+                      />
+                      <AvatarFallback>
+                        {getInitials(selectedOrder.user?.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p>{selectedOrder.user?.name || 'Sin nombre'}</p>
+                      <p className="text-muted-foreground">
+                        {selectedOrder.user?.email || 'Sin email'}
+                      </p>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
 
@@ -1166,12 +1236,23 @@ export function ActivityDetails() {
                   <CardTitle className="text-base">Actividad</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-1 text-sm">
-                  <p>{activityData?.title || 'Sin título'}</p>
-                  <p className="text-muted-foreground">
-                    {activityData?.category?.name || 'Sin categoría'}
+                  <p>
+                    {selectedOrder.activity?.title ||
+                      activityData?.title ||
+                      'Sin título'}
                   </p>
                   <p className="text-muted-foreground">
-                    {String(activityData?.location?.address || 'Sin ubicación')}
+                    {selectedOrder.activity?.categoryName ||
+                      activityData?.category?.name ||
+                      'Sin categoría'}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {String(
+                      selectedOrder.activity?.locationAddress ||
+                        selectedOrder.activity?.locationName ||
+                        activityData?.location?.address ||
+                        'Sin ubicación',
+                    )}
                   </p>
                 </CardContent>
               </Card>
@@ -1207,25 +1288,11 @@ export function ActivityDetails() {
                 <CardHeader>
                   <CardTitle className="text-base">Items</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  {(selectedOrder.items ?? []).map((item) => (
-                    <div
-                      key={item.id}
-                      className="border rounded-md p-3 text-sm space-y-1"
-                    >
-                      <p className="font-medium">
-                        {item.sellable?.name || 'Item'}
-                      </p>
-                      <p className="text-muted-foreground">
-                        {item.quantity} x $
-                        {Number(item.unitPrice).toLocaleString('es-AR')}
-                      </p>
-                      <p>
-                        Total: $
-                        {Number(item.totalPrice).toLocaleString('es-AR')}
-                      </p>
-                    </div>
-                  ))}
+                <CardContent className="text-sm">
+                  <p className="text-muted-foreground">
+                    Esta vista usa listado paginado. Items totales en la orden:{' '}
+                    {selectedOrder.itemsCount ?? 0}
+                  </p>
                 </CardContent>
               </Card>
             </div>

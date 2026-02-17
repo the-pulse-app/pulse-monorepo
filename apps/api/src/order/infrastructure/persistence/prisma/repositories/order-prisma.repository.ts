@@ -673,39 +673,6 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
-  async findApprovedOrdersByActivityId(activityId: string) {
-    return this.prisma.order.findMany({
-      where: {
-        activityId,
-        status: 'approved',
-      },
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            avatar: true,
-            userId: true,
-          },
-        },
-        items: {
-          include: {
-            sellable: {
-              select: {
-                id: true,
-                name: true,
-                type: true,
-              },
-            },
-          },
-        },
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
-  }
-
   async findActivityParticipants(
     activityId: string,
   ): Promise<ActivityParticipantSummary[]> {

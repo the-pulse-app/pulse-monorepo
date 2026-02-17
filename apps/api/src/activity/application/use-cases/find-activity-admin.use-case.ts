@@ -35,10 +35,6 @@ export class FindActivityAdminUseCase {
     return enrichedActivity;
   }
 
-  async findActivityOrders(activityId: string) {
-    return this.orderRepository.findApprovedOrdersByActivityId(activityId);
-  }
-
   async findActivityParticipants(activityId: string) {
     return this.orderRepository.findActivityParticipants(activityId);
   }
