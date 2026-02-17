@@ -27,6 +27,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
 import {
   ArrowLeft,
   Share2,
@@ -66,6 +67,29 @@ import { toast } from 'sonner';
 import { copyToClipboard } from '@/utils/clipboard';
 import { GoogleMapPreview } from '@/components/ui/google-map';
 
+type ActivityOrderRow = {
+  id: string;
+  status: string;
+  date: string;
+  createdAt: string;
+  subtotal: number;
+  service: number;
+  total: number;
+  user?: {
+    name?: string | null;
+    email?: string | null;
+  };
+  items?: Array<{
+    id: string;
+    quantity: number;
+    unitPrice: number;
+    totalPrice: number;
+    sellable?: {
+      name?: string | null;
+    };
+  }>;
+};
+
 export function ActivityDetails() {
   const params = useParams({ from: '/activities/$activityId' });
   const navigate = useNavigate();
@@ -73,6 +97,9 @@ export function ActivityDetails() {
   const [isCreateSellableOpen, setIsCreateSellableOpen] = useState(false);
   const [isEditSellableOpen, setIsEditSellableOpen] = useState(false);
   const [editingSellableId, setEditingSellableId] = useState<string | null>(
+    null,
+  );
+  const [selectedOrder, setSelectedOrder] = useState<ActivityOrderRow | null>(
     null,
   );
   const isMobile = useIsMobile();
@@ -602,7 +629,11 @@ export function ActivityDetails() {
                         </TableHeader>
                         <TableBody>
                           {ordersData.orders.map((order: any) => (
-                            <TableRow key={order.id}>
+                            <TableRow
+                              key={order.id}
+                              className="cursor-pointer"
+                              onClick={() => setSelectedOrder(order)}
+                            >
                               <TableCell>
                                 <div className="flex items-center gap-3">
                                   <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
@@ -826,7 +857,11 @@ export function ActivityDetails() {
                         sellable={sellable}
                         onEdit={(sellableId) => {
                           if (isMobile) {
-                            // TODO: Navigate to mobile edit page when implemented
+                            navigate({
+                              to: '/activities/$activityId/sellables/create',
+                              params: { activityId: params.activityId },
+                              search: { sellableId },
+                            });
                           } else {
                             // Open desktop edit dialog
                             setEditingSellableId(sellableId);
@@ -1058,6 +1093,145 @@ export function ActivityDetails() {
           </div>
         </div>
       )}
+
+      <Sheet
+        open={Boolean(selectedOrder)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedOrder(null);
+        }}
+      >
+        <SheetContent
+          side={isMobile ? 'bottom' : 'right'}
+          className={
+            isMobile
+              ? 'h-[100dvh] w-full max-w-none rounded-none overflow-y-auto'
+              : 'w-[560px] max-w-[95vw] overflow-y-auto'
+          }
+        >
+          {selectedOrder ? (
+            <div className="space-y-6 mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Resumen</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span>Estado</span>
+                    <Badge
+                      variant={
+                        selectedOrder.status === 'approved'
+                          ? 'default'
+                          : 'secondary'
+                      }
+                      className={
+                        selectedOrder.status === 'approved'
+                          ? 'bg-green-100 text-green-800'
+                          : ''
+                      }
+                    >
+                      {selectedOrder.status === 'approved'
+                        ? 'Aprobado'
+                        : selectedOrder.status}
+                    </Badge>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Fecha</span>
+                    <span>
+                      {new Date(selectedOrder.date).toLocaleString('es-AR')}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Total</span>
+                    <span>
+                      ${Number(selectedOrder.total).toLocaleString('es-AR')}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Cliente</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-1 text-sm">
+                  <p>{selectedOrder.user?.name || 'Sin nombre'}</p>
+                  <p className="text-muted-foreground">
+                    {selectedOrder.user?.email || 'Sin email'}
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Actividad</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-1 text-sm">
+                  <p>{activityData?.title || 'Sin título'}</p>
+                  <p className="text-muted-foreground">
+                    {activityData?.category?.name || 'Sin categoría'}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {String(activityData?.location?.address || 'Sin ubicación')}
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Finanzas</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span>Subtotal</span>
+                    <span>
+                      $
+                      {Number(selectedOrder.subtotal).toLocaleString('es-AR')}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Servicio</span>
+                    <span>
+                      ${Number(selectedOrder.service).toLocaleString('es-AR')}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Total</span>
+                    <span>
+                      ${Number(selectedOrder.total).toLocaleString('es-AR')}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Items</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {(selectedOrder.items ?? []).map((item) => (
+                    <div
+                      key={item.id}
+                      className="border rounded-md p-3 text-sm space-y-1"
+                    >
+                      <p className="font-medium">
+                        {item.sellable?.name || 'Item'}
+                      </p>
+                      <p className="text-muted-foreground">
+                        {item.quantity} x $
+                        {Number(item.unitPrice).toLocaleString('es-AR')}
+                      </p>
+                      <p>
+                        Total: $
+                        {Number(item.totalPrice).toLocaleString('es-AR')}
+                      </p>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            </div>
+          ) : null}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

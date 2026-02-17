@@ -57,6 +57,8 @@ import type {
   OrderControllerGetMyActivitiesParams,
   OrderListResponseDto,
   OrderResponseDto,
+  OrdersAdminDetailResponseDto,
+  OrdersAdminListResponseDto,
   OrganizationSerializer,
   ProfileSerializer,
   ReviewControllerFindParams,
@@ -4148,7 +4150,7 @@ export const useOrderAdminControllerCreateOrder = <TError = void,
     }
     
 /**
- * @summary Get all orders
+ * @summary Get organizer orders (paginated)
  */
 export const orderAdminControllerFindAllOrders = (
     params?: OrderAdminControllerFindAllOrdersParams,
@@ -4156,7 +4158,7 @@ export const orderAdminControllerFindAllOrders = (
 ) => {
       
       
-      return client<OrderListResponseDto>(
+      return client<OrdersAdminListResponseDto>(
       {url: `/orders-admin`, method: 'GET',
         params, signal
     },
@@ -4196,7 +4198,7 @@ export type OrderAdminControllerFindAllOrdersQueryError = unknown
 
 
 /**
- * @summary Get all orders
+ * @summary Get organizer orders (paginated)
  */
 
 export function useOrderAdminControllerFindAllOrders<TData = Awaited<ReturnType<typeof orderAdminControllerFindAllOrders>>, TError = unknown>(
@@ -4218,7 +4220,76 @@ export function useOrderAdminControllerFindAllOrders<TData = Awaited<ReturnType<
 
 
 /**
- * @summary Get order by ID
+ * @summary Get orders by user ID
+ */
+export const orderAdminControllerFindOrdersByUserId = (
+    userId: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<OrderListResponseDto>(
+      {url: `/orders-admin/user/${userId}`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getOrderAdminControllerFindOrdersByUserIdQueryKey = (userId?: string,) => {
+    return [
+    `/orders-admin/user/${userId}`
+    ] as const;
+    }
+
+    
+export const getOrderAdminControllerFindOrdersByUserIdQueryOptions = <TData = Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError = unknown>(userId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrderAdminControllerFindOrdersByUserIdQueryKey(userId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>> = ({ signal }) => orderAdminControllerFindOrdersByUserId(userId, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(userId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type OrderAdminControllerFindOrdersByUserIdQueryResult = NonNullable<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>>
+export type OrderAdminControllerFindOrdersByUserIdQueryError = unknown
+
+
+/**
+ * @summary Get orders by user ID
+ */
+
+export function useOrderAdminControllerFindOrdersByUserId<TData = Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError = unknown>(
+ userId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getOrderAdminControllerFindOrdersByUserIdQueryOptions(userId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
+ * @summary Get organizer order by ID
  */
 export const orderAdminControllerFindOrder = (
     id: string,
@@ -4226,7 +4297,7 @@ export const orderAdminControllerFindOrder = (
 ) => {
       
       
-      return client<OrderResponseDto>(
+      return client<OrdersAdminDetailResponseDto>(
       {url: `/orders-admin/${id}`, method: 'GET', signal
     },
       );
@@ -4265,7 +4336,7 @@ export type OrderAdminControllerFindOrderQueryError = void
 
 
 /**
- * @summary Get order by ID
+ * @summary Get organizer order by ID
  */
 
 export function useOrderAdminControllerFindOrder<TData = Awaited<ReturnType<typeof orderAdminControllerFindOrder>>, TError = void>(
@@ -4413,75 +4484,6 @@ export const useOrderAdminControllerDeleteOrder = <TError = void,
       return useMutation(mutationOptions);
     }
     
-/**
- * @summary Get orders by user ID
- */
-export const orderAdminControllerFindOrdersByUserId = (
-    userId: string,
- signal?: AbortSignal
-) => {
-      
-      
-      return client<OrderListResponseDto>(
-      {url: `/orders-admin/user/${userId}`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
-
-export const getOrderAdminControllerFindOrdersByUserIdQueryKey = (userId?: string,) => {
-    return [
-    `/orders-admin/user/${userId}`
-    ] as const;
-    }
-
-    
-export const getOrderAdminControllerFindOrdersByUserIdQueryOptions = <TData = Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError = unknown>(userId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError, TData>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getOrderAdminControllerFindOrdersByUserIdQueryKey(userId);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>> = ({ signal }) => orderAdminControllerFindOrdersByUserId(userId, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(userId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type OrderAdminControllerFindOrdersByUserIdQueryResult = NonNullable<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>>
-export type OrderAdminControllerFindOrdersByUserIdQueryError = unknown
-
-
-/**
- * @summary Get orders by user ID
- */
-
-export function useOrderAdminControllerFindOrdersByUserId<TData = Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError = unknown>(
- userId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerFindOrdersByUserId>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getOrderAdminControllerFindOrdersByUserIdQueryOptions(userId,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-
-
-
-
 /**
  * @summary Scan ticket QR code
  */

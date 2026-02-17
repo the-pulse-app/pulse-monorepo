@@ -5,6 +5,8 @@ import {
   ActivityOrderAggregation,
   ActivityParticipantSummary,
   SoldQuantityBySellable,
+  FindOrganizerOrdersFilters,
+  OrganizerOrdersPaginatedResult,
 } from '@/order/application/types/order.types';
 import { OrderItemDto } from '@/order/presentation/dtos/create-order.dto';
 
@@ -15,7 +17,14 @@ export abstract class OrderRepositoryInterface {
     items: OrderItemDto[],
   ): Promise<OrderWithItems>;
   abstract findById(id: string): Promise<OrderWithItems | null>;
+  abstract findByIdForOrganizer(
+    orderId: string,
+    organizerId: string,
+  ): Promise<OrderWithItems | null>;
   abstract findAll(options?: FindOrdersOptions): Promise<OrderWithItems[]>;
+  abstract findByOrganizerPaginated(
+    filters: FindOrganizerOrdersFilters,
+  ): Promise<OrganizerOrdersPaginatedResult>;
   abstract findByUserId(userId: string): Promise<OrderWithItems[]>;
   abstract findByUserIdAndActivityId(
     userId: string,
