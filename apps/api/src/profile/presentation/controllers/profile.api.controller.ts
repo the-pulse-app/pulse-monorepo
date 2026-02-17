@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards, Req, Get, Delete } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Req, Get, Delete, Put } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -13,6 +13,8 @@ import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { RequestUser } from '@/auth/types/request-user.interface';
 import { FindProfileUseCase } from '@/profile/application/use-cases/find-profile.use-case';
 import { DeleteUserUseCase } from '@/profile/application/use-cases/delete-user.use-case';
+import { UpdateProfileDto } from '@/profile/presentation/dtos/update-profile.dto';
+import { UpdateProfileUseCase } from '@/profile/application/use-cases/update-profile.use-case';
 import { UserProfileType } from '@prisma/client';
 
 @ApiTags('Profiles')
@@ -24,6 +26,7 @@ export class ProfileController {
     private readonly createProfileUseCase: CreateProfileUseCase,
     private readonly findProfileUseCase: FindProfileUseCase,
     private readonly deleteUserUseCase: DeleteUserUseCase,
+    private readonly updateProfileUseCase: UpdateProfileUseCase,
   ) {}
 
   @Post()
@@ -83,6 +86,40 @@ export class ProfileController {
       UserProfileType.customer,
       UserProfileType.ambassador,
     ]);
+  }
+
+  @Put()
+  @ApiOperation({ summary: 'Update profile for user' })
+  @ApiBody({
+    type: UpdateProfileDto,
+    description: 'Profile update data. Only name and avatar are supported.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Profile updated successfully',
+    type: ProfileSerializer,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Profile not found',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Valid authentication token required',
+  })
+  async updateMyProfile(
+    @Body() updateProfileDto: UpdateProfileDto,
+    @Req() req: Request & { user: RequestUser },
+  ) {
+    const profile = await this.findProfileUseCase.execute(req.user.id, [
+      UserProfileType.customer,
+      UserProfileType.ambassador,
+    ]);
+
+    return this.updateProfileUseCase.execute(profile.id, {
+      name: updateProfileDto.name,
+      avatar: updateProfileDto.avatar,
+    });
   }
 
   @Delete()

@@ -45,8 +45,12 @@ export function OnboardingForm({
   const [selectedFile, setSelectedFile] = useState<FileWithPreview | null>(
     null,
   );
+  const [selectedOrgFile, setSelectedOrgFile] =
+    useState<FileWithPreview | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [orgDialogOpen, setOrgDialogOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isOrgUploading, setIsOrgUploading] = useState(false);
   const [error, setError] = useState<{
     type: 'profile' | 'organization' | 'general';
     title: string;
@@ -126,6 +130,16 @@ export function OnboardingForm({
     }
   }, [categories, formData.favoriteCategoryId]);
 
+  // Prefill avatar from Supabase user metadata (e.g. Google OAuth picture)
+  useEffect(() => {
+    if (!_user || formData.avatar) return;
+    const metadata = (_user.user_metadata ?? {}) as Record<string, unknown>;
+    const avatar = metadata.avatar_url;
+    if (typeof avatar === 'string' && avatar.trim()) {
+      setFormData((prev) => ({ ...prev, avatar }));
+    }
+  }, [_user, formData.avatar]);
+
   // Clear errors when navigating between steps
   const clearAlerts = () => {
     setError(null);
@@ -192,6 +206,65 @@ export function OnboardingForm({
       });
     } finally {
       setIsUploading(false);
+    }
+  };
+
+  const handleOrganizationAvatarUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        setError({
+          type: 'general',
+          title: 'File Too Large',
+          message: 'El archivo es demasiado grande. El tamaño máximo es 5MB.',
+        });
+        return;
+      }
+
+      const preview = URL.createObjectURL(file);
+      const fileWithPreview = Object.assign(file, {
+        preview,
+      }) as FileWithPreview;
+
+      setSelectedOrgFile(fileWithPreview);
+      setOrgDialogOpen(true);
+    }
+  };
+
+  const handleOrganizationImageCrop = async (croppedImageUrl: string) => {
+    try {
+      setIsOrgUploading(true);
+      setOrgDialogOpen(false);
+
+      const response = await fetch(croppedImageUrl);
+      const blob = await response.blob();
+      const file = new File([blob], 'organization-avatar.jpg', {
+        type: blob.type,
+      });
+
+      const uploadResult = await uploadImageMutation.mutateAsync({
+        data: { file },
+      });
+
+      setFormData((prev) => ({
+        ...prev,
+        organizationAvatar: uploadResult.publicUrl || croppedImageUrl,
+      }));
+
+      if (selectedOrgFile) {
+        URL.revokeObjectURL(selectedOrgFile.preview);
+      }
+      setSelectedOrgFile(null);
+    } catch (error) {
+      setError({
+        type: 'general',
+        title: 'Upload Failed',
+        message: 'Error al subir la imagen. Inténtalo de nuevo.',
+      });
+    } finally {
+      setIsOrgUploading(false);
     }
   };
 
@@ -314,7 +387,7 @@ export function OnboardingForm({
                 formData.userType === 'collaborator'
                   ? 'customer'
                   : formData.userType,
-              // TODO: Add avatar support once API client is regenerated
+              avatar: formData.avatar || undefined,
             },
           });
         } catch (profileError) {
@@ -444,6 +517,8 @@ export function OnboardingForm({
             onSubmit={handleOrganizerSubmit}
             onBack={() => setCurrentStep(hasExistingProfile ? 2 : 1)}
             onFormDataChange={setFormData}
+            onAvatarChange={handleOrganizationAvatarUpload}
+            isUploading={isOrgUploading}
           />
         )}
         {/* Step 2B: Collaborator Flow */}
@@ -574,6 +649,16 @@ export function OnboardingForm({
           setSelectedFile={setSelectedFile}
           onCrop={handleImageCrop}
           aspect={1} // Square aspect ratio for avatars
+        />
+      )}
+      {selectedOrgFile && (
+        <ImageCropper
+          selectedFile={selectedOrgFile}
+          dialogOpen={orgDialogOpen}
+          setDialogOpen={setOrgDialogOpen}
+          setSelectedFile={setSelectedOrgFile}
+          onCrop={handleOrganizationImageCrop}
+          aspect={1}
         />
       )}
     </Card>

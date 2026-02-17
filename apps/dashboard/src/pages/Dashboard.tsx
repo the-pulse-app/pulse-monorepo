@@ -67,7 +67,7 @@ export function Dashboard() {
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate({ to: '/' });
+      navigate({ to: '/landing' });
       return;
     }
   }, [loading, user, navigate]);
