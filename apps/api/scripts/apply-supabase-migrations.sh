@@ -2,7 +2,7 @@
 set -euo pipefail
 
 API_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-MIGRATIONS_DIR="$API_ROOT/supabase/migration"
+MIGRATIONS_DIR="$API_ROOT/supabase/migrations"
 DB_URL="${SUPABASE_DB_URL:-}"
 
 if [[ -z "$DB_URL" ]]; then
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS public.supabase_migrations (
 SQL
 
 shopt -s nullglob
-mapfile -t files < <(ls -1 "$MIGRATIONS_DIR"/*.sql | sort)
+files=("$MIGRATIONS_DIR"/*.sql)
 
 for file in "${files[@]}"; do
   name=$(basename "$file")
@@ -39,4 +39,4 @@ for file in "${files[@]}"; do
   psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file"
   psql "$DB_URL" -v ON_ERROR_STOP=1 -c "INSERT INTO public.supabase_migrations (name) VALUES ('${name_escaped}');"
   echo "Applied migration: $name"
- done
+done
