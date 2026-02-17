@@ -24,6 +24,7 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
   readonly method = PaymentMethod.MERCADOPAGO;
 
   private static readonly DEFAULT_CURRENCY = 'ARS';
+  private static readonly DEFAULT_SERVICE_RATE = 0.15;
 
   constructor(
     private readonly configService: ConfigService,
@@ -87,6 +88,16 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
       this.configService.get<string>('MERCADOPAGO_PENDING_URL') ||
       `${backUrlBase}/pending`;
 
+    const subtotal = this.calculateSubtotalFromItems(payload.items);
+    const serviceRate = parseFloat(
+      this.configService.get<string>(
+        'MERCADOPAGO_MARKETPLACE_FEE',
+        `${MercadoPagoProcessor.DEFAULT_SERVICE_RATE}`,
+      ),
+    );
+    const serviceAmount = Number((subtotal * serviceRate).toFixed(2));
+    const total = Number((subtotal + serviceAmount).toFixed(2));
+
     // Build items
     const items: Items[] = payload.items.map((item) => ({
       id: item.id,
@@ -99,12 +110,21 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
         MercadoPagoProcessor.DEFAULT_CURRENCY,
     }));
 
-    // Calculate marketplace fee (15% like Bombo)
-    const marketplaceFeeRate = parseFloat(
-      this.configService.get<string>('MERCADOPAGO_MARKETPLACE_FEE', '0.15'),
-    );
-    const marketplaceFee = payload.total * marketplaceFeeRate;
-    const merchantAmount = payload.total - marketplaceFee;
+    // Add service fee as a separate item so the payer pays (subtotal + service),
+    // while the seller still "sells" the original item amount.
+    if (serviceAmount > 0) {
+      items.push({
+        id: 'service_fee',
+        title: 'Service Fee',
+        quantity: 1,
+        unit_price: serviceAmount,
+        currency_id: payload.currency || MercadoPagoProcessor.DEFAULT_CURRENCY,
+      });
+    }
+
+    const marketplaceFee = serviceAmount;
+    const marketplaceFeeRate = subtotal > 0 ? marketplaceFee / subtotal : 0;
+    const merchantAmount = total - marketplaceFee;
 
     const body: PreferenceRequest = {
       items,
@@ -117,18 +137,6 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
         pending: pendingUrl,
       },
       auto_return: 'approved',
-      // Restrict payment methods like Bombo offers
-      payment_methods: {
-        excluded_payment_types: [
-          { id: 'credit_card' },
-          { id: 'atm' },
-          { id: 'ticket' },
-          { id: 'digital_currency' },
-          { id: 'prepaid_card' },
-        ],
-      },
-      // Only allow registered MP users
-      purpose: 'wallet_purchase',
       metadata: {
         organization_id: organizationId,
         activity_owner_id: activityOwnerId,
@@ -140,6 +148,9 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
         fee_rate: marketplaceFeeRate,
         activity_id: payload.activityId,
         user_id: payload.userId,
+        subtotal,
+        service: serviceAmount,
+        total,
       },
     };
 
@@ -191,6 +202,12 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
       this.configService.get<string>('MERCADOPAGO_PENDING_URL') ||
       `${backUrlBase}/pending`;
 
+    const subtotal = this.calculateSubtotalFromItems(payload.items);
+    const serviceAmount = Number(
+      (subtotal * MercadoPagoProcessor.DEFAULT_SERVICE_RATE).toFixed(2),
+    );
+    const total = Number((subtotal + serviceAmount).toFixed(2));
+
     const items: Items[] = payload.items.map((item) => ({
       id: item.id,
       title: item.title,
@@ -202,9 +219,7 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
         MercadoPagoProcessor.DEFAULT_CURRENCY,
     }));
 
-    // Add service fee (existing logic)
-    const serviceAmount =
-      payload.service ?? Number((payload.subtotal * 0.15).toFixed(2));
+    // Add service fee (recalculated server-side from item subtotal)
     if (serviceAmount > 0) {
       items.push({
         id: 'service_fee',
@@ -232,9 +247,9 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
         payment_account_type: 'platform',
         activity_id: payload.activityId,
         user_id: payload.userId,
-        subtotal: payload.subtotal,
-        service: payload.service,
-        total: payload.total,
+        subtotal,
+        service: serviceAmount,
+        total,
       },
     };
 
@@ -275,5 +290,17 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
     }
 
     return candidate;
+  }
+
+  private calculateSubtotalFromItems(items: OrderPaymentPayload['items']): number {
+    return Number(
+      items
+        .reduce(
+          (sum, item) =>
+            sum + Number(item.unitPrice) * Number(item.quantity),
+          0,
+        )
+        .toFixed(2),
+    );
   }
 }

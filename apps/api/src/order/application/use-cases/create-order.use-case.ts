@@ -39,9 +39,9 @@ export class CreateOrderUseCase {
   ): Promise<CreateOrderResponse> {
     const {
       userId,
-      subtotal,
-      service,
-      total,
+      subtotal: clientSubtotal,
+      service: clientService,
+      total: clientTotal,
       ambassadorId,
       items,
       paymentMethod,
@@ -85,14 +85,9 @@ export class CreateOrderUseCase {
       sellables,
     );
 
-    if (
-      Math.abs(calculation.subtotal - subtotal) > 1 ||
-      Math.abs(calculation.total - total) > 1
-    ) {
-      throw new BadRequestException(
-        'Order totals do not match expected calculations',
-      );
-    }
+    const subtotal = calculation.subtotal;
+    const service = calculation.service;
+    const total = calculation.total;
 
     const activityId = get(sellables, '0.activityId', '');
 
@@ -111,6 +106,23 @@ export class CreateOrderUseCase {
     const paymentAccountType: PaymentAccountType = userAccount
       ? 'linked'
       : 'platform';
+
+    if (
+      Math.abs(subtotal - clientSubtotal) > 1 ||
+      Math.abs(service - clientService) > 1 ||
+      Math.abs(total - clientTotal) > 1
+    ) {
+      console.warn('Order totals mismatch: using server-calculated amounts', {
+        clientSubtotal,
+        clientService,
+        clientTotal,
+        subtotal,
+        service,
+        total,
+        userId,
+        activityId,
+      });
+    }
 
     const externalReference = uuid();
 
