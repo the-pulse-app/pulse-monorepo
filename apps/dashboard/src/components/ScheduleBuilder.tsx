@@ -613,7 +613,9 @@ export function ScheduleBuilder({
                                   field.onChange(updated);
                                 } else {
                                   field.onChange(
-                                    normalized.filter((value) => value !== day.value),
+                                    normalized.filter(
+                                      (value) => value !== day.value,
+                                    ),
                                   );
                                 }
                               }}
