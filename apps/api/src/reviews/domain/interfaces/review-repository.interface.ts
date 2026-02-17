@@ -10,6 +10,11 @@ export type ReviewWithRelations = Prisma.ReviewGetPayload<{
   };
 }>;
 
+export type ReviewAggregations = {
+  averageRating: number | null;
+  reviewsCount: number;
+};
+
 export abstract class ReviewRepositoryInterface {
   abstract save(data: Prisma.ReviewCreateInput): Promise<ReviewWithRelations>;
   abstract findById(id: string): Promise<ReviewWithRelations | null>;
@@ -20,4 +25,8 @@ export abstract class ReviewRepositoryInterface {
     userId: string,
     activityId: string,
   ): Promise<ReviewWithRelations | null>;
+
+  abstract getAggregationsByOrganizer(params: {
+    organizerId?: string | null;
+  }): Promise<ReviewAggregations>;
 }

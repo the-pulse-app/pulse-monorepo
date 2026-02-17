@@ -47,6 +47,7 @@ import type {
   CreateScheduleResponseDto,
   CreateSellableRequestDto,
   CreateSellableResponseDto,
+  DashboardKpisResponseDto,
   DeleteActivityResponseDto,
   DeleteScheduleResponseDto,
   DeleteScheduleSlotResponseDto,
@@ -5080,3 +5081,72 @@ const {mutation: mutationOptions} = options ?
       return useMutation(mutationOptions);
     }
     
+/**
+ * @summary Get dashboard KPIs for current organizer
+ */
+export const dashboardAdminControllerGetKpis = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<DashboardKpisResponseDto>(
+      {url: `/dashboard-admin/kpis`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getDashboardAdminControllerGetKpisQueryKey = () => {
+    return [
+    `/dashboard-admin/kpis`
+    ] as const;
+    }
+
+    
+export const getDashboardAdminControllerGetKpisQueryOptions = <TData = Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDashboardAdminControllerGetKpisQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>> = ({ signal }) => dashboardAdminControllerGetKpis(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DashboardAdminControllerGetKpisQueryResult = NonNullable<Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>>
+export type DashboardAdminControllerGetKpisQueryError = unknown
+
+
+/**
+ * @summary Get dashboard KPIs for current organizer
+ */
+
+export function useDashboardAdminControllerGetKpis<TData = Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>, TError = unknown>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDashboardAdminControllerGetKpisQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+

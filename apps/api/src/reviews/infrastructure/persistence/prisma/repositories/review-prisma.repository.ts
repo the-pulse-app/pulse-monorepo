@@ -3,6 +3,7 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import {
   ReviewFilters,
+  ReviewAggregations,
   ReviewRepositoryInterface,
   ReviewWithRelations,
 } from '@/reviews/domain/interfaces/review-repository.interface';
@@ -45,5 +46,22 @@ export class ReviewPrismaRepository implements ReviewRepositoryInterface {
       },
       include: { user: true },
     });
+  }
+
+  async getAggregationsByOrganizer(params: {
+    organizerId?: string | null;
+  }): Promise<ReviewAggregations> {
+    const organizerId = params.organizerId ?? null;
+
+    const result = await this.prisma.review.aggregate({
+      where: organizerId ? { activity: { organizerId } } : undefined,
+      _avg: { rating: true },
+      _count: { _all: true },
+    });
+
+    return {
+      averageRating: result._avg.rating ?? null,
+      reviewsCount: result._count._all ?? 0,
+    };
   }
 }

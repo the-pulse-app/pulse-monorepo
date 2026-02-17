@@ -107,6 +107,7 @@ export * from './createSellableRequestDto';
 export * from './createSellableRequestDtoType';
 export * from './createSellableResponseDto';
 export * from './createSellableResponseDtoSellable';
+export * from './dashboardKpisResponseDto';
 export * from './deleteActivityResponseDto';
 export * from './deleteScheduleResponseDto';
 export * from './deleteScheduleSlotResponseDto';

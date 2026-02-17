@@ -79,4 +79,12 @@ export abstract class OrderRepositoryInterface {
   abstract getSoldQuantitiesBySellableIds(
     sellableIds: string[],
   ): Promise<SoldQuantityBySellable[]>;
+
+  abstract getApprovedRevenueTotalCents(params: {
+    organizerId?: string | null;
+  }): Promise<number>;
+
+  abstract countDistinctApprovedParticipants(params: {
+    organizerId?: string | null;
+  }): Promise<number>;
 }

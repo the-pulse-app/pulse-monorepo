@@ -627,4 +627,37 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       soldQuantity: sq._sum.quantity || 0,
     }));
   }
+
+  async getApprovedRevenueTotalCents(params: {
+    organizerId?: string | null;
+  }): Promise<number> {
+    const organizerId = params.organizerId ?? null;
+
+    const result = await this.prisma.order.aggregate({
+      where: {
+        status: 'approved',
+        ...(organizerId ? { activity: { organizerId } } : {}),
+      },
+      _sum: { total: true },
+    });
+
+    return result._sum.total ?? 0;
+  }
+
+  async countDistinctApprovedParticipants(params: {
+    organizerId?: string | null;
+  }): Promise<number> {
+    const organizerId = params.organizerId ?? null;
+
+    const rows = await this.prisma.order.findMany({
+      where: {
+        status: 'approved',
+        ...(organizerId ? { activity: { organizerId } } : {}),
+      },
+      select: { userId: true },
+      distinct: ['userId'],
+    });
+
+    return rows.length;
+  }
 }

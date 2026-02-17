@@ -6,6 +6,8 @@ import {
   useActivityAdminControllerFindActivitiesByOrganizer,
   useCategoryAdminControllerFindAllCategories,
 } from '@pulse/api-client/react';
+import { useDashboardKpis } from '../hooks/useDashboardKpis';
+import { useDashboardReload } from '../hooks/useDashboardReload';
 import { Button } from '../components/ui/button';
 import { LoadingSpinner } from '../components/ui/loading-spinner';
 import { OnboardingForm } from '../components/onboarding';
@@ -50,6 +52,9 @@ export function Dashboard() {
   const { data: categoriesData } =
     useCategoryAdminControllerFindAllCategories();
 
+  const { data: kpisData, isPending: kpisLoading } = useDashboardKpis();
+  const { reloadDashboard } = useDashboardReload();
+
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -86,6 +91,7 @@ export function Dashboard() {
     setIsOnboardingOpen(false);
     // Refetch profile data to get updated information
     await refetchProfile();
+    await reloadDashboard();
   };
 
   const handleExpandOnboarding = () => {
@@ -103,88 +109,52 @@ export function Dashboard() {
     );
   }, [activitiesData, selectedCategories]);
 
-  // Calculate KPIs from activities data
-  const calculatedKpis = useMemo(() => {
-    if (!activitiesData?.activities) {
-      return {
-        totalRevenue: 0,
-        activeExperiences: 0,
-        totalParticipants: 0,
-        upcomingThisMonth: 0,
-      };
-    }
-
-    const now = new Date();
-    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-
-    const totalRevenue = activitiesData.activities.reduce(
-      (sum, activity) => sum + (activity.summary?.totalRevenue || 0),
-      0,
-    );
-
-    const activeExperiences = activitiesData.activities.filter(
-      (activity) => activity.status === 'active',
-    ).length;
-
-    const totalParticipants = activitiesData.activities.reduce(
-      (sum, activity) => sum + (activity.summary?.participantCount || 0),
-      0,
-    );
-
-    const upcomingThisMonth = activitiesData.activities.filter((activity) => {
-      if (!activity.startDate) return false;
-      const startDate = new Date(activity.startDate);
-      return startDate >= now && startDate <= endOfMonth;
-    }).length;
-
-    return {
-      totalRevenue,
-      activeExperiences,
-      totalParticipants,
-      upcomingThisMonth,
-    };
-  }, [activitiesData]);
-
   if (loading || profilePending) {
     return <LoadingSpinner fullScreen />;
   }
 
   // KPI values with real data
+  const totalRevenue = kpisData?.totalRevenue ?? 0;
+  const activeExperiences = kpisData?.activeExperiences ?? 0;
+  const totalParticipants = kpisData?.totalParticipants ?? 0;
+  const upcomingThisMonth = kpisData?.upcomingThisMonth ?? 0;
+  const averageRating = kpisData?.averageRating ?? 0;
+  const reviewsCount = kpisData?.reviewsCount ?? 0;
+
   const kpis = [
     {
       title: 'Ganancias Totales',
       value:
-        calculatedKpis.totalRevenue > 0
-          ? `$${calculatedKpis.totalRevenue.toLocaleString('es-AR')}`
-          : '$0',
+        totalRevenue > 0 ? `$${totalRevenue.toLocaleString('es-AR')}` : '$0',
       change:
-        calculatedKpis.totalRevenue > 0
+        totalRevenue > 0
           ? 'Total de todas las experiencias'
           : 'Sin ganancias aún',
       icon: DollarSign,
     },
     {
       title: 'Experiencias Activas',
-      value: calculatedKpis.activeExperiences.toString(),
+      value: activeExperiences.toString(),
       change:
-        calculatedKpis.upcomingThisMonth > 0
-          ? `${calculatedKpis.upcomingThisMonth} próximas este mes`
+        upcomingThisMonth > 0
+          ? `${upcomingThisMonth} próximas este mes`
           : 'Sin experiencias este mes',
       icon: Calendar,
     },
     {
       title: 'Participantes Totales',
-      value: calculatedKpis.totalParticipants.toLocaleString('es-AR'),
+      value: totalParticipants.toLocaleString('es-AR'),
       change:
-        calculatedKpis.totalParticipants > 0
+        totalParticipants > 0
           ? 'En todas las experiencias'
           : 'Sin participantes aún',
       icon: Users,
     },
     {
       title: 'Valoración Promedio',
-      value: '4.8',
-      change: 'De 156 reseñas',
+      value: averageRating > 0 ? averageRating.toFixed(1) : '0.0',
+      change:
+        reviewsCount > 0 ? `De ${reviewsCount} reseñas` : 'Sin reseñas aún',
       icon: TrendingUp,
     },
   ];
@@ -201,7 +171,7 @@ export function Dashboard() {
 
       {/* KPI Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {activitiesLoading
+        {kpisLoading
           ? // KPI Loading Skeletons
             [...Array(4)].map((_, index) => (
               <Card key={index}>
