@@ -22,6 +22,21 @@ import { SupabaseAuthGuard } from './guards/supabase-auth.guard';
 import { NonProductionGuard } from './guards/non-production.guard';
 import { RequestUser } from './types/request-user.interface';
 
+interface PaymentSettingsResponse {
+  userId: string;
+  mpIntegrationStatus: string;
+  hasLinkedAccount: boolean;
+  platformRate: number;
+  marketplaceRate: number;
+  platformBps: number;
+  marketplaceBps: number;
+  accountInfo: {
+    externalUserId: string;
+    tokenExpiration: Date;
+    isActive: boolean;
+  } | null;
+}
+
 @ApiTags('MercadoPago OAuth')
 @ApiBearerAuth()
 @Controller('auth/mercadopago')
@@ -56,7 +71,9 @@ export class MPOAuthController {
   @ApiOperation({ summary: 'Get MercadoPago payment settings for user' })
   @ApiResponse({ status: 200, description: 'Payment settings retrieved' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  async getPaymentSettings(@Req() req: Request & { user: RequestUser }) {
+  async getPaymentSettings(
+    @Req() req: Request & { user: RequestUser },
+  ): Promise<PaymentSettingsResponse> {
     return this.mpOAuthService.getPaymentSettings(req.user);
   }
 

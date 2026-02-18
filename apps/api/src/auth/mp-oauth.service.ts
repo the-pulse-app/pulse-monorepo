@@ -17,6 +17,8 @@ import type { UserProfile } from '@prisma/client';
 @Injectable()
 export class MPOAuthService {
   private readonly logger = new Logger(MPOAuthService.name);
+  private static readonly DEFAULT_PLATFORM_RATE = 0.15;
+  private static readonly DEFAULT_MARKETPLACE_RATE = 0.05;
 
   constructor(
     private readonly configService: ConfigService,
@@ -33,11 +35,23 @@ export class MPOAuthService {
   async getPaymentSettings(user: RequestUser) {
     const { profile } = await this.resolveProfileAndOrganization(user);
     const account = await this.accountsRepository.findByUserId(profile.id);
+    const platformRate = this.readRateFromConfig(
+      'DEFAULT_PLATFORM_SERVICE_RATE',
+      MPOAuthService.DEFAULT_PLATFORM_RATE,
+    );
+    const marketplaceRate = this.readRateFromConfig(
+      'DEFAULT_MARKETPLACE_SERVICE_RATE',
+      MPOAuthService.DEFAULT_MARKETPLACE_RATE,
+    );
 
     return {
       userId: profile.id,
       mpIntegrationStatus: profile.mpIntegrationStatus,
       hasLinkedAccount: Boolean(account),
+      platformRate,
+      marketplaceRate,
+      platformBps: this.rateToBps(platformRate),
+      marketplaceBps: this.rateToBps(marketplaceRate),
       accountInfo: account
         ? {
             externalUserId: account.externalUserId,
@@ -353,5 +367,19 @@ export class MPOAuthService {
       },
     );
     return response.data;
+  }
+
+  private readRateFromConfig(key: string, fallback: number): number {
+    const raw = this.configService.get<string>(key);
+    if (!raw) {
+      return fallback;
+    }
+
+    const parsed = Number.parseFloat(raw);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+
+  private rateToBps(rate: number): number {
+    return Math.round(rate * 10_000);
   }
 }

@@ -14,7 +14,7 @@ export function BenefitsSection() {
             letterSpacing: '0.02em',
           }}
         >
-          PORQUE ELEGIR <span style={{ color: '#BFFF00' }}>PULSE</span>?
+          ¿POR QUÉ ELEGIR <span style={{ color: '#BFFF00' }}>PULSE</span>?
         </h2>
       </div>
 
@@ -25,7 +25,7 @@ export function BenefitsSection() {
           <BenefitItem
             iconSrc="/icons/pinpoint.png"
             title="DESCUBRÍ"
-            description="Explora cientos de actividades outdoor curadas por expertos locales en toda LATAM."
+            description="Explorá cientos de actividades outdoor curadas por expertos locales en toda LATAM."
           />
 
           <BenefitItem
@@ -37,20 +37,20 @@ export function BenefitsSection() {
           <BenefitItem
             iconSrc="/icons/security.png"
             title="100% SEGURO"
-            description="Pagos protegidos, reembolso claros y organizadores verificados para tu tranquilidad."
+            description="Pagos protegidos, reembolsos claros y organizadores verificados para tu tranquilidad."
           />
 
           {/* Second row */}
           <BenefitItem
             iconSrc="/icons/community.png"
             title="COMUNIDAD"
-            description="Conecta con otros aventureros, comparte experiencias y forma grupos para nuevas aventuras."
+            description="Conectá con otros aventureros, compartí experiencias y formá grupos para nuevas aventuras."
           />
 
           <BenefitItem
             iconSrc="/icons/ticket.png"
             title="TICKET DIGITAL"
-            description="Tickets transferibles, recordatorios automáticos y toda la info que necesitas en tu celular."
+            description="Tickets transferibles, recordatorios automáticos y toda la info que necesitás en tu celular."
           />
           {/*
           <BenefitItem

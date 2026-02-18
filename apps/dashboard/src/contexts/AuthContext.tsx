@@ -57,7 +57,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setUser(session?.user ?? null);
     } catch (err) {
       setError(
-        err instanceof Error ? err : new Error('Failed to initialize auth'),
+        err instanceof Error
+          ? err
+          : new Error('No se pudo inicializar la autenticación'),
       );
       setSession(null);
       setUser(null);
@@ -70,7 +72,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       await AuthService.sendMagicLink(email);
     } catch (error: any) {
-      throw new Error(error?.message || 'Failed to send magic link');
+      throw new Error(error?.message || 'No se pudo enviar el enlace mágico');
     }
   };
 
@@ -78,7 +80,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       await AuthService.signInWithGoogle();
     } catch (error: any) {
-      throw new Error(error?.message || 'Failed to initiate Google sign in');
+      throw new Error(
+        error?.message || 'No se pudo iniciar sesión con Google',
+      );
     }
   };
 
@@ -86,7 +90,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       await AuthService.signOut();
     } catch (error: any) {
-      throw new Error(error?.message || 'Failed to sign out');
+      throw new Error(error?.message || 'No se pudo cerrar sesión');
     }
   };
 

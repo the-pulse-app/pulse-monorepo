@@ -96,7 +96,7 @@ function AuthCallback() {
         console.error('Auth callback error:', error);
         navigate({
           to: '/landing',
-          search: { error: 'Authentication failed' },
+          search: { error: 'Falló la autenticación' },
         });
       }
     };
@@ -112,7 +112,7 @@ function AuthCallback() {
     <LoadingSpinner
       fullScreen
       size="lg"
-      text="Completing sign in... Please wait while we authenticate you."
+      text="Completando inicio de sesión... Espera mientras te autenticamos."
     />
   );
 }

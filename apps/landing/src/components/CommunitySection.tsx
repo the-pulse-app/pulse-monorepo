@@ -65,7 +65,7 @@ export function CommunitySection({ onCtaClick }: CommunitySectionProps) {
             </div>
 
             <p className="text-base md:text-xl text-white mb-12 leading-tight">
-              Se parte de nuestra comunidad, se parte del cambio.
+              Sé parte de nuestra comunidad, sé parte del cambio.
             </p>
 
             {/* Statistics */}

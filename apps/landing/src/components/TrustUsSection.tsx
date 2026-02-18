@@ -30,7 +30,7 @@ export function TrustUsSection() {
             letterSpacing: '0.02em',
           }}
         >
-          +30 EMPRESAS CONFIAN EN NOSOTROS
+          +30 EMPRESAS CONFÍAN EN NOSOTROS
         </h2>
       </div>
 
