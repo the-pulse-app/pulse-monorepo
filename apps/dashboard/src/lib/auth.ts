@@ -13,7 +13,7 @@ export class AuthService {
     });
 
     if (error) {
-      throw new Error(`Failed to send magic link: ${error.message}`);
+      throw new Error(`No se pudo enviar el enlace mágico: ${error.message}`);
     }
 
     return { success: true };
@@ -31,7 +31,9 @@ export class AuthService {
     });
 
     if (error) {
-      throw new Error(`Failed to initiate Google sign in: ${error.message}`);
+      throw new Error(
+        `No se pudo iniciar sesión con Google: ${error.message}`,
+      );
     }
   }
 
@@ -43,7 +45,7 @@ export class AuthService {
     } = await supabase.auth.getSession();
 
     if (error) {
-      throw new Error(`Failed to get session: ${error.message}`);
+      throw new Error(`No se pudo obtener la sesión: ${error.message}`);
     }
 
     return session;
@@ -57,7 +59,7 @@ export class AuthService {
     } = await supabase.auth.getUser();
 
     if (error) {
-      throw new Error(`Failed to get user: ${error.message}`);
+      throw new Error(`No se pudo obtener el usuario: ${error.message}`);
     }
 
     return user;
@@ -68,7 +70,7 @@ export class AuthService {
     const { error } = await supabase.auth.signOut();
 
     if (error) {
-      throw new Error(`Failed to sign out: ${error.message}`);
+      throw new Error(`No se pudo cerrar sesión: ${error.message}`);
     }
   }
 

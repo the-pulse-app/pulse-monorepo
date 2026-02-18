@@ -78,14 +78,34 @@ export function Dashboard() {
   }, [loading, user, navigate]);
 
   useEffect(() => {
-    if (!profilePending && !profileData) {
+    if (profilePending || loading || !user) {
+      return;
+    }
+
+    if (profileData) {
+      if (isOnboardingOpen) {
+        setIsOnboardingOpen(false);
+      }
+      return;
+    }
+
+    if (!profileData) {
       if (isMobile) {
         navigate({ to: '/onboarding' });
       } else if (!isOnboardingOpen) {
         setIsOnboardingOpen(true);
       }
     }
-  }, [profilePending, profileError, profileData]);
+  }, [
+    loading,
+    user,
+    profilePending,
+    profileError,
+    profileData,
+    isMobile,
+    isOnboardingOpen,
+    navigate,
+  ]);
 
   const handleOnboardingComplete = async () => {
     setIsOnboardingOpen(false);

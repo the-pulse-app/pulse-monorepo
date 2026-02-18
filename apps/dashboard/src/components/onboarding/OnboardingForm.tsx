@@ -18,6 +18,8 @@ import {
   useProfileAdminControllerCreateOrganizer,
   useCategoryControllerFindAllCategories,
   useOrganizationControllerCreate,
+  useMPOAuthControllerGenerateMPLink,
+  useMPOAuthControllerGetPaymentSettings,
   useUploadsControllerUploadImage,
   type ProfileControllerGetMyProfileQueryResult,
 } from '@pulse/api-client/react';
@@ -25,12 +27,28 @@ import { ImageCropper, type FileWithPreview } from '../ui/image-crop';
 import { ProfileSetupStep } from './ProfileSetupStep';
 import { OrganizerSetupStep } from './OrganizerSetupStep';
 import { CollaboratorSetupStep } from './CollaboratorSetupStep';
+import { PaymentAccountSetupStep } from './PaymentAccountSetupStep';
 import type { OnboardingFormData, UserType } from './types';
 
 interface OnboardingFormProps {
   onComplete?: () => void;
   onCancel?: () => void;
   existingProfile?: ProfileControllerGetMyProfileQueryResult;
+}
+
+interface PaymentSettingsData {
+  userId: string;
+  mpIntegrationStatus: string;
+  hasLinkedAccount: boolean;
+  accountInfo: {
+    externalUserId: string;
+    tokenExpiration: string;
+    isActive: boolean;
+  } | null;
+  platformRate?: number;
+  marketplaceRate?: number;
+  platformBps?: number;
+  marketplaceBps?: number;
 }
 
 export function OnboardingForm({
@@ -51,6 +69,9 @@ export function OnboardingForm({
   const [orgDialogOpen, setOrgDialogOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isOrgUploading, setIsOrgUploading] = useState(false);
+  const [isPreparingOrganizerSetup, setIsPreparingOrganizerSetup] =
+    useState(false);
+  const [organizerSetupReady, setOrganizerSetupReady] = useState(false);
   const [error, setError] = useState<{
     type: 'profile' | 'organization' | 'general';
     title: string;
@@ -61,6 +82,7 @@ export function OnboardingForm({
     userType: 'organizer',
     displayName: '',
     avatar: '',
+    paymentChoice: undefined,
     organizationName: '',
     organizationAvatar: '',
     organizationPhone: '',
@@ -83,6 +105,16 @@ export function OnboardingForm({
     useProfileAdminControllerCreateOrganizer();
   const { mutateAsync: createOrganization } = useOrganizationControllerCreate();
   const { data: categories } = useCategoryControllerFindAllCategories();
+  const {
+    data: paymentSettings,
+    isLoading: paymentSettingsLoading,
+    refetch: refetchPaymentSettings,
+  } = useMPOAuthControllerGetPaymentSettings<PaymentSettingsData>({
+    query: {
+      enabled: formData.userType === 'organizer',
+    },
+  });
+  const linkAccountMutation = useMPOAuthControllerGenerateMPLink();
   const uploadImageMutation = useUploadsControllerUploadImage();
 
   const categoryOptions =
@@ -92,7 +124,12 @@ export function OnboardingForm({
     })) ?? [];
 
   // Calculate total steps and progress based on whether user has existing profile
-  const totalSteps = hasExistingProfile ? 2 : 3;
+  const organizerTotalSteps = hasExistingProfile ? 3 : 4;
+  const collaboratorTotalSteps = hasExistingProfile ? 2 : 3;
+  const totalSteps =
+    formData.userType === 'organizer'
+      ? organizerTotalSteps
+      : collaboratorTotalSteps;
   const adjustedCurrentStep = hasExistingProfile
     ? currentStep - 1
     : currentStep;
@@ -156,7 +193,7 @@ export function OnboardingForm({
       if (file.size > 5 * 1024 * 1024) {
         setError({
           type: 'general',
-          title: 'File Too Large',
+          title: 'Archivo demasiado grande',
           message: 'El archivo es demasiado grande. El tamaño máximo es 5MB.',
         });
         return;
@@ -198,10 +235,10 @@ export function OnboardingForm({
         URL.revokeObjectURL(selectedFile.preview);
       }
       setSelectedFile(null);
-    } catch (error) {
+    } catch {
       setError({
         type: 'general',
-        title: 'Upload Failed',
+        title: 'Error de subida',
         message: 'Error al subir la imagen. Inténtalo de nuevo.',
       });
     } finally {
@@ -217,7 +254,7 @@ export function OnboardingForm({
       if (file.size > 5 * 1024 * 1024) {
         setError({
           type: 'general',
-          title: 'File Too Large',
+          title: 'Archivo demasiado grande',
           message: 'El archivo es demasiado grande. El tamaño máximo es 5MB.',
         });
         return;
@@ -257,10 +294,10 @@ export function OnboardingForm({
         URL.revokeObjectURL(selectedOrgFile.preview);
       }
       setSelectedOrgFile(null);
-    } catch (error) {
+    } catch {
       setError({
         type: 'general',
-        title: 'Upload Failed',
+        title: 'Error de subida',
         message: 'Error al subir la imagen. Inténtalo de nuevo.',
       });
     } finally {
@@ -277,8 +314,8 @@ export function OnboardingForm({
     if (!formData.displayName.trim()) {
       setError({
         type: 'general',
-        title: 'Validation Error',
-        message: 'Please enter your display name to continue.',
+        title: 'Error de validación',
+        message: 'Ingresa tu nombre para continuar.',
       });
       return;
     }
@@ -286,8 +323,8 @@ export function OnboardingForm({
     if (formData.displayName.trim().length < 2) {
       setError({
         type: 'general',
-        title: 'Validation Error',
-        message: 'Display name must be at least 2 characters long.',
+        title: 'Error de validación',
+        message: 'El nombre debe tener al menos 2 caracteres.',
       });
       return;
     }
@@ -296,16 +333,19 @@ export function OnboardingForm({
   };
 
   // Step 2A: Handle organizer form submission
-  const handleOrganizerSubmit = (e: React.FormEvent) => {
+  const handleOrganizerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     clearAlerts();
+    if (isPreparingOrganizerSetup) {
+      return;
+    }
 
     // Validation
     if (!formData.organizationName?.trim()) {
       setError({
         type: 'organization',
-        title: 'Validation Error',
-        message: 'Please enter your organization name to continue.',
+        title: 'Error de validación',
+        message: 'Ingresa el nombre de tu organización para continuar.',
       });
       return;
     }
@@ -313,8 +353,8 @@ export function OnboardingForm({
     if (formData.organizationName.trim().length < 2) {
       setError({
         type: 'organization',
-        title: 'Validation Error',
-        message: 'Organization name must be at least 2 characters long.',
+        title: 'Error de validación',
+        message: 'El nombre de la organización debe tener al menos 2 caracteres.',
       });
       return;
     }
@@ -325,8 +365,8 @@ export function OnboardingForm({
       if (!emailRegex.test(formData.organizationEmail.trim())) {
         setError({
           type: 'organization',
-          title: 'Validation Error',
-          message: 'Please enter a valid email address.',
+          title: 'Error de validación',
+          message: 'Ingresa una dirección de correo válida.',
         });
         return;
       }
@@ -339,15 +379,67 @@ export function OnboardingForm({
       } catch {
         setError({
           type: 'organization',
-          title: 'Validation Error',
-          message:
-            'Please enter a valid website URL (e.g., https://example.com).',
+          title: 'Error de validación',
+          message: 'Ingresa una URL válida (ej.: https://ejemplo.com).',
         });
         return;
       }
     }
 
-    setCurrentStep(3);
+    try {
+      setIsPreparingOrganizerSetup(true);
+
+      if (!organizerSetupReady) {
+        if (!hasExistingProfile) {
+          await createProfile({
+            data: {
+              userId: _user?.id,
+              name: formData.displayName,
+              type: 'organizer',
+              avatar: formData.avatar || undefined,
+            },
+          });
+        }
+
+        if (formData.organizationName) {
+          const socialLinks: Record<string, string> = {};
+          if (formData.organizationSocialLinks?.instagram?.trim()) {
+            socialLinks.instagram = formData.organizationSocialLinks.instagram;
+          }
+          if (formData.organizationSocialLinks?.facebook?.trim()) {
+            socialLinks.facebook = formData.organizationSocialLinks.facebook;
+          }
+
+          await createOrganization({
+            data: {
+              name: formData.organizationName,
+              avatar: formData.organizationAvatar?.trim() || undefined,
+              phone: formData.organizationPhone?.trim() || undefined,
+              contactEmail: formData.organizationEmail?.trim() || undefined,
+              website: formData.organizationWebsite?.trim() || undefined,
+              address: formData.organizationAddress?.trim() || undefined,
+              description:
+                formData.organizationDescription?.trim() || undefined,
+              socialLinks:
+                Object.keys(socialLinks).length > 0 ? socialLinks : undefined,
+              favoriteCategoryId: formData.favoriteCategoryId || undefined,
+            },
+          });
+        }
+
+        setOrganizerSetupReady(true);
+      }
+
+      setCurrentStep(3);
+    } catch (setupError) {
+      setError({
+        type: 'organization',
+        title: 'No se pudo preparar la cuenta para cobros',
+        message: parseErrorMessage(setupError),
+      });
+    } finally {
+      setIsPreparingOrganizerSetup(false);
+    }
   };
 
   // Step 2B: Handle collaborator form submission
@@ -357,17 +449,74 @@ export function OnboardingForm({
     setCurrentStep(3);
   };
 
+  const handlePaymentChoiceContinue = async () => {
+    clearAlerts();
+    if (!formData.paymentChoice) {
+      setError({
+        type: 'general',
+        title: 'Error de validación',
+        message: 'Selecciona una opción de cobro para continuar.',
+      });
+      return;
+    }
+
+    if (formData.paymentChoice === 'pulse_native') {
+      setCurrentStep(4);
+      return;
+    }
+
+    if (paymentSettings?.mpIntegrationStatus === 'linked') {
+      setCurrentStep(4);
+      return;
+    }
+
+    await handleLinkMercadoPago();
+  };
+
+  const handleLinkMercadoPago = async (): Promise<boolean> => {
+    clearAlerts();
+    try {
+      const data = await linkAccountMutation.mutateAsync();
+      const url = (data as { url?: string })?.url;
+
+      if (!url) {
+        throw new Error('No se pudo generar el enlace de MercadoPago');
+      }
+
+      window.open(url, '_blank');
+
+      setTimeout(() => {
+        void refetchPaymentSettings();
+      }, 2500);
+      setTimeout(() => {
+        void refetchPaymentSettings();
+      }, 5000);
+      return true;
+    } catch (linkError) {
+      setError({
+        type: 'general',
+        title: 'Error al vincular MercadoPago',
+        message: parseErrorMessage(linkError),
+      });
+      return false;
+    }
+  };
+
   // Helper function to parse API error messages
-  const parseErrorMessage = (error: any): string => {
-    if (error?.response?.data?.message) {
-      return Array.isArray(error.response.data.message)
-        ? error.response.data.message.join(', ')
-        : error.response.data.message;
+  const parseErrorMessage = (error: unknown): string => {
+    const maybeError = error as {
+      response?: { data?: { message?: string | string[] } };
+      message?: string;
+    };
+    if (maybeError.response?.data?.message) {
+      return Array.isArray(maybeError.response.data.message)
+        ? maybeError.response.data.message.join(', ')
+        : maybeError.response.data.message;
     }
-    if (error?.message) {
-      return error.message;
+    if (maybeError.message) {
+      return maybeError.message;
     }
-    return 'An unexpected error occurred. Please try again.';
+    return 'Ocurrió un error inesperado. Inténtalo de nuevo.';
   };
 
   // Step 3: Final submission
@@ -377,7 +526,7 @@ export function OnboardingForm({
     setSuccess(null);
 
     try {
-      if (!hasExistingProfile) {
+      if (!hasExistingProfile && formData.userType === 'collaborator') {
         try {
           await createProfile({
             data: {
@@ -393,14 +542,18 @@ export function OnboardingForm({
         } catch (profileError) {
           setError({
             type: 'profile',
-            title: 'Profile Creation Failed',
+            title: 'No se pudo crear el perfil',
             message: parseErrorMessage(profileError),
           });
           return; // Stop execution if profile creation fails
         }
       }
 
-      if (formData.userType === 'organizer' && formData.organizationName) {
+      if (
+        formData.userType === 'organizer' &&
+        formData.organizationName &&
+        !organizerSetupReady
+      ) {
         try {
           // Prepare social links object, filtering out empty values
           const socialLinks: Record<string, string> = {};
@@ -426,11 +579,11 @@ export function OnboardingForm({
               favoriteCategoryId: formData.favoriteCategoryId || undefined,
             },
           });
-          setSuccess('Organization created successfully!');
+          setSuccess('¡Organización creada correctamente!');
         } catch (orgError) {
           setError({
             type: 'organization',
-            title: 'Organization Creation Failed',
+            title: 'No se pudo crear la organización',
             message: parseErrorMessage(orgError),
           });
           return; // Stop execution if organization creation fails
@@ -438,7 +591,7 @@ export function OnboardingForm({
       }
 
       // Success - show final success message and complete onboarding
-      setSuccess('Account setup completed successfully!');
+      setSuccess('¡Configuración de cuenta completada correctamente!');
 
       // Small delay to show success message before completing
       setTimeout(() => {
@@ -446,12 +599,12 @@ export function OnboardingForm({
           onComplete();
         }
       }, 1500);
-    } catch (error) {
+    } catch {
       setError({
         type: 'general',
-        title: 'Setup Failed',
+        title: 'Error de configuración',
         message:
-          'An unexpected error occurred while setting up your account. Please try again.',
+          'Ocurrió un error inesperado al configurar tu cuenta. Inténtalo de nuevo.',
       });
     } finally {
       setIsSubmitting(false);
@@ -461,9 +614,11 @@ export function OnboardingForm({
   return (
     <Card className="w-full max-w-2xl">
       <CardHeader className="text-center">
-        <CardTitle className="text-2xl">Welcome to Pulse!</CardTitle>
+        <CardTitle className="text-2xl">¡Bienvenido a Pulse!</CardTitle>
         <CardDescription>
-          {hasExistingProfile ? 'Complete your setup' : "Let's get you set up"}
+          {hasExistingProfile
+            ? 'Completa tu configuración'
+            : 'Vamos a configurar tu cuenta'}
         </CardDescription>
         <Progress value={progress} className="mt-4" />
       </CardHeader>
@@ -481,7 +636,7 @@ export function OnboardingForm({
         {success && (
           <Alert className="border-green-400 text-green-400">
             <CheckCircle className="h-4 w-4" />
-            <AlertTitle>Success</AlertTitle>
+            <AlertTitle>Éxito</AlertTitle>
             <AlertDescription>{success}</AlertDescription>
           </Alert>
         )}
@@ -515,10 +670,13 @@ export function OnboardingForm({
             formData={formData}
             categories={categoryOptions}
             onSubmit={handleOrganizerSubmit}
-            onBack={() => setCurrentStep(hasExistingProfile ? 2 : 1)}
+            onBack={hasExistingProfile ? undefined : () => setCurrentStep(1)}
             onFormDataChange={setFormData}
             onAvatarChange={handleOrganizationAvatarUpload}
             isUploading={isOrgUploading}
+            submitLabel={
+              isPreparingOrganizerSetup ? 'Guardando...' : 'Continuar'
+            }
           />
         )}
         {/* Step 2B: Collaborator Flow */}
@@ -526,7 +684,7 @@ export function OnboardingForm({
           <CollaboratorSetupStep
             formData={formData}
             onSubmit={handleCollaboratorSubmit}
-            onBack={() => setCurrentStep(hasExistingProfile ? 2 : 1)}
+            onBack={hasExistingProfile ? () => setCurrentStep(2) : () => setCurrentStep(1)}
             onSkip={() => {
               setFormData((prev) => ({ ...prev, skipSearch: true }));
               setCurrentStep(3);
@@ -536,13 +694,35 @@ export function OnboardingForm({
             }
           />
         )}
-        {/* Step 3: Completion */}
-        {currentStep === 3 && (
+        {/* Step 3A: Organizer Payment Choice */}
+        {currentStep === 3 && formData.userType === 'organizer' && (
+          <PaymentAccountSetupStep
+            selectedChoice={formData.paymentChoice}
+            platformRate={paymentSettings?.platformRate ?? 0.15}
+            marketplaceRate={paymentSettings?.marketplaceRate ?? 0.05}
+            mpStatus={paymentSettings?.mpIntegrationStatus ?? 'pending'}
+            isStatusLoading={paymentSettingsLoading}
+            isLinking={linkAccountMutation.isPending}
+            onChoiceChange={(value) =>
+              setFormData((prev) => ({
+                ...prev,
+                paymentChoice: value,
+              }))
+            }
+            onBack={() => setCurrentStep(2)}
+            onContinue={handlePaymentChoiceContinue}
+            onLinkMercadoPago={handleLinkMercadoPago}
+          />
+        )}
+
+        {/* Completion */}
+        {((currentStep === 3 && formData.userType === 'collaborator') ||
+          (currentStep === 4 && formData.userType === 'organizer')) && (
           <div className="space-y-6">
             <div className="text-center space-y-2">
-              <h2 className="text-xl font-semibold">Ready to get started!</h2>
+              <h2 className="text-xl font-semibold">¡Todo listo para comenzar!</h2>
               <p className="text-muted-foreground">
-                Your profile has been set up successfully
+                Tu perfil se configuró correctamente
               </p>
             </div>
 
@@ -551,7 +731,7 @@ export function OnboardingForm({
             <div className="space-y-4">
               <div className="flex items-center space-x-4 p-4 rounded-lg bg-muted/50">
                 <Avatar className="w-16 h-16">
-                  <AvatarImage src={formData.avatar} alt="Profile Avatar" />
+                  <AvatarImage src={formData.avatar} alt="Avatar de perfil" />
                   <AvatarFallback>
                     {formData.displayName
                       .split(' ')
@@ -569,8 +749,8 @@ export function OnboardingForm({
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {formData.userType === 'organizer'
-                      ? 'Ready to create and manage activities'
-                      : 'Ready to collaborate and promote activities'}
+                      ? 'Listo para crear y gestionar actividades'
+                      : 'Listo para colaborar y promover actividades'}
                   </p>
                 </div>
               </div>
@@ -579,7 +759,7 @@ export function OnboardingForm({
                 formData.organizationName && (
                   <div className="p-4 border rounded-lg space-y-2">
                     <div className="flex items-center gap-2">
-                      <Badge variant="outline">Organization</Badge>
+                      <Badge variant="outline">Organización</Badge>
                       <h4 className="font-medium">
                         {formData.organizationName}
                       </h4>
@@ -606,12 +786,11 @@ export function OnboardingForm({
               {formData.userType === 'collaborator' && (
                 <div className="p-4 border rounded-lg bg-muted/30">
                   <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="outline">Next Steps</Badge>
+                    <Badge variant="outline">Próximos pasos</Badge>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    You're all set to start collaborating with organizations and
-                    promoting activities! Explore the dashboard to discover
-                    opportunities.
+                    Ya estás listo para colaborar con organizaciones y promover
+                    actividades. Explora el panel para descubrir oportunidades.
                   </p>
                 </div>
               )}
@@ -623,17 +802,19 @@ export function OnboardingForm({
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setCurrentStep(2)}
+                onClick={() =>
+                  setCurrentStep(formData.userType === 'organizer' ? 3 : 2)
+                }
                 disabled={isSubmitting}
               >
-                Back
+                Atrás
               </Button>
               <Button
                 onClick={handleFinalSubmit}
                 className="min-w-32"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? 'Setting up...' : 'Complete Setup'}
+                {isSubmitting ? 'Configurando...' : 'Completar configuración'}
               </Button>
             </div>
           </div>

@@ -21,34 +21,34 @@ export function CollaboratorSetupStep({
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <h2 className="text-xl font-semibold">
-        Find organizations to collaborate with
+        Encuentra organizaciones para colaborar
       </h2>
 
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="searchOrg">Search for organizations</Label>
+          <Label htmlFor="searchOrg">Buscar organizaciones</Label>
           <Input
             id="searchOrg"
             value={formData.searchQuery || ''}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Search by organization name or activity type..."
+            placeholder="Busca por nombre de organización o tipo de actividad..."
           />
           <p className="text-sm text-muted-foreground">
-            This feature is coming soon! You can skip for now and explore
-            organizations later.
+            ¡Esta funcionalidad llegará pronto! Puedes omitir este paso por
+            ahora y explorar organizaciones más tarde.
           </p>
         </div>
       </div>
 
       <div className="flex justify-between">
         <Button type="button" variant="outline" onClick={onBack}>
-          Back
+          Atrás
         </Button>
         <div className="space-x-2">
           <Button type="button" variant="outline" onClick={onSkip}>
-            Skip for now
+            Omitir por ahora
           </Button>
-          <Button type="submit">Continue</Button>
+          <Button type="submit">Continuar</Button>
         </div>
       </div>
     </form>

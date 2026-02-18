@@ -29,7 +29,7 @@ export function ProfileSetupStep({
   onCancel,
   title,
   description,
-  submitLabel = 'Continue',
+  submitLabel = 'Continuar',
 }: ProfileSetupStepProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -41,7 +41,7 @@ export function ProfileSetupStep({
     <form onSubmit={onSubmit} className="space-y-6">
       <div className="space-y-2">
         <h2 className="text-xl font-semibold">
-          {title ?? 'Set up your profile'}
+          {title ?? 'Configura tu perfil'}
         </h2>
         {description ? (
           <p className="text-sm text-muted-foreground">{description}</p>
@@ -64,7 +64,7 @@ export function ProfileSetupStep({
             ) : formData.avatar ? (
               <img
                 src={formData.avatar}
-                alt="Profile Avatar"
+                alt="Avatar de perfil"
                 className="w-full h-full object-cover rounded-full"
               />
             ) : (
@@ -87,12 +87,12 @@ export function ProfileSetupStep({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="displayName">Your Name</Label>
+        <Label htmlFor="displayName">Tu nombre</Label>
         <Input
           id="displayName"
           value={formData.displayName}
           onChange={(event) => onDisplayNameChange(event.target.value)}
-          placeholder="Enter your full name"
+          placeholder="Ingresa tu nombre completo"
           required
         />
       </div>
@@ -128,7 +128,7 @@ export function ProfileSetupStep({
       <div className="flex justify-between">
         {onCancel && (
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            Cancelar
           </Button>
         )}
         <Button type="submit" className={onCancel ? '' : 'w-full'}>
