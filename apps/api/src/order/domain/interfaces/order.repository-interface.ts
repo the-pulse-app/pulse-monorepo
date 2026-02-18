@@ -46,6 +46,26 @@ export abstract class OrderRepositoryInterface {
     orderItem: Partial<OrderItem>,
   ): Promise<OrderItem>;
   abstract findOrderItems(orderId: string): Promise<OrderItem[]>;
+  abstract findOrderItemById(id: string): Promise<OrderItem | null>;
+  abstract findOrderItemTransferLogs(orderItemId: string): Promise<
+    Array<{
+      id: string;
+      fromUserId: string;
+      toUserId: string;
+      createdAt: Date;
+    }>
+  >;
+  abstract transferOrderItemOwnership(params: {
+    orderItemId: string;
+    requesterUserId: string;
+    recipientUserId: string;
+  }): Promise<
+    | { status: 'ok'; transferredAt: Date }
+    | { status: 'not_found' }
+    | { status: 'not_owner' }
+    | { status: 'scanned' }
+    | { status: 'update_failed' }
+  >;
   abstract findTicketsByUserId(userId: string): Promise<
     Prisma.OrderItemGetPayload<{
       include: {

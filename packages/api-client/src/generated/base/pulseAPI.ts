@@ -903,7 +903,7 @@ export const getPulseAPI = () => {
     transferTicketRequestDto: TransferTicketRequestDto,
   ) => {
     return client<TransferTicketResponseDto>({
-      url: `/tickets/${ticketId}/transfer`,
+      url: `/order-items/${ticketId}/transfer`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       data: transferTicketRequestDto,
@@ -915,7 +915,7 @@ export const getPulseAPI = () => {
    */
   const ticketControllerGetTicketTransfers = (ticketId: string) => {
     return client<TicketTransferLogListResponseDto>({
-      url: `/tickets/${ticketId}/transfers`,
+      url: `/order-items/${ticketId}/transfers`,
       method: 'GET',
     });
   };

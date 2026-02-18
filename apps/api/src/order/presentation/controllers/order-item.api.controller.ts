@@ -14,37 +14,37 @@ import { RolesGuard } from '@/auth/guards/roles.guard';
 import { Roles } from '@/auth/decorators/roles.decorator';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 import type { RequestUser } from '@/auth/types/request-user.interface';
-import { TransferTicketUseCase } from '@/order/application/use-cases/transfer-ticket.use-case';
+import { TransferOrderItemUseCase } from '@/order/application/use-cases/transfer-order-item.use-case';
 import { FindUserTicketsUseCase } from '@/order/application/use-cases/find-user-tickets.use-case';
-import { FindTicketTransfersUseCase } from '@/order/application/use-cases/find-ticket-transfers.use-case';
+import { FindOrderItemTransfersUseCase } from '@/order/application/use-cases/find-order-item-transfers.use-case';
 import {
   TransferTicketRequestDto,
   TransferTicketResponseDto,
 } from '@/order/presentation/dtos/transfer-ticket.dto';
 import { TicketListResponseDto } from '@/order/presentation/dtos/ticket-response.dto';
-import { TicketTransferLogListResponseDto } from '@/order/presentation/dtos/ticket-transfer-log.dto';
+import { OrderItemTransferLogListResponseDto } from '@/order/presentation/dtos/order-item-transfer-log.dto';
 import { TicketSerializer } from '@/order/presentation/serializers/ticket.serializer';
 import { UserProfileType } from '@prisma/client';
 
-@ApiTags('Tickets')
-@Controller('tickets')
-export class TicketController {
+@ApiTags('OrderItems')
+@Controller('order-items')
+export class OrderItemController {
   constructor(
-    private readonly transferTicketUseCase: TransferTicketUseCase,
+    private readonly transferOrderItemUseCase: TransferOrderItemUseCase,
     private readonly findUserTicketsUseCase: FindUserTicketsUseCase,
-    private readonly findTicketTransfersUseCase: FindTicketTransfersUseCase,
+    private readonly findOrderItemTransfersUseCase: FindOrderItemTransfersUseCase,
   ) {}
 
-  @Get('my-tickets')
+  @Get('my-items')
   @UseGuards(SupabaseAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Get current user tickets' })
+  @ApiOperation({ summary: 'Get current user order items' })
   @ApiResponse({
     status: 200,
-    description: 'Tickets retrieved successfully',
+    description: 'Order items retrieved successfully',
     type: TicketListResponseDto,
   })
-  async getMyTickets(
+  async getMyItems(
     @CurrentUser() user: RequestUser,
   ): Promise<TicketListResponseDto> {
     const items = await this.findUserTicketsUseCase.execute(
@@ -54,53 +54,53 @@ export class TicketController {
     return TicketSerializer.toListResponseDto(items);
   }
 
-  @Post(':ticketId/transfer')
+  @Post(':orderItemId/transfer')
   @UseGuards(SupabaseAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Transfer ticket to another user' })
+  @ApiOperation({ summary: 'Transfer order item to another user' })
   @ApiParam({
-    name: 'ticketId',
-    description: 'Ticket UUID',
+    name: 'orderItemId',
+    description: 'Order item UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @ApiResponse({
     status: 200,
-    description: 'Ticket transferred successfully',
+    description: 'Order item transferred successfully',
     type: TransferTicketResponseDto,
   })
   @ApiResponse({ status: 400, description: 'Invalid transfer request' })
-  @ApiResponse({ status: 404, description: 'Ticket or recipient not found' })
-  async transferTicket(
-    @Param('ticketId') ticketId: string,
+  @ApiResponse({ status: 404, description: 'Order item or recipient not found' })
+  async transferOrderItem(
+    @Param('orderItemId') orderItemId: string,
     @Body() payload: TransferTicketRequestDto,
     @CurrentUser() user: RequestUser,
   ): Promise<TransferTicketResponseDto> {
-    return await this.transferTicketUseCase.execute(
-      ticketId,
+    return await this.transferOrderItemUseCase.execute(
+      orderItemId,
       user.profiles.customer.id,
       payload,
     );
   }
 
-  @Get(':ticketId/transfers')
+  @Get(':orderItemId/transfers')
   @UseGuards(SupabaseAuthGuard, RolesGuard)
   @Roles(UserProfileType.admin)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Get ticket transfer history' })
+  @ApiOperation({ summary: 'Get order item transfer history' })
   @ApiParam({
-    name: 'ticketId',
-    description: 'Ticket UUID',
+    name: 'orderItemId',
+    description: 'Order item UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @ApiResponse({
     status: 200,
     description: 'Transfer history retrieved successfully',
-    type: TicketTransferLogListResponseDto,
+    type: OrderItemTransferLogListResponseDto,
   })
-  @ApiResponse({ status: 404, description: 'Ticket not found' })
-  async getTicketTransfers(
-    @Param('ticketId') ticketId: string,
-  ): Promise<TicketTransferLogListResponseDto> {
-    return await this.findTicketTransfersUseCase.execute(ticketId);
+  @ApiResponse({ status: 404, description: 'Order item not found' })
+  async getOrderItemTransfers(
+    @Param('orderItemId') orderItemId: string,
+  ): Promise<OrderItemTransferLogListResponseDto> {
+    return await this.findOrderItemTransfersUseCase.execute(orderItemId);
   }
 }

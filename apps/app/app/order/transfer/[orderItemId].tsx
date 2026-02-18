@@ -15,7 +15,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getOrderControllerGetMyActivitiesQueryKey,
-  getTicketControllerGetMyTicketsQueryKey,
   ticketControllerTransferTicket,
 } from '@pulse/api-client/react';
 
@@ -119,7 +118,13 @@ export default function OrderItemIdScreen() {
 
   const refreshTicketViews = async () => {
     await queryClient.invalidateQueries({
-      queryKey: getTicketControllerGetMyTicketsQueryKey(),
+      predicate: (query) => {
+        const firstKey = query.queryKey[0];
+        return (
+          typeof firstKey === 'string' &&
+          (firstKey.startsWith('/order-items/') || firstKey.startsWith('/tickets/'))
+        );
+      },
     });
     await queryClient.invalidateQueries({
       queryKey: getOrderControllerGetMyActivitiesQueryKey({ type: 'upcoming' }),

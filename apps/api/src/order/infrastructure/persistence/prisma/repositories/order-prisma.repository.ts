@@ -636,6 +636,93 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
+  async findOrderItemById(id: string): Promise<OrderItem | null> {
+    return await this.prisma.orderItem.findUnique({
+      where: { id },
+    });
+  }
+
+  async findOrderItemTransferLogs(orderItemId: string) {
+    return await this.prisma.orderItemTransferLog.findMany({
+      where: { orderItemId },
+      orderBy: { createdAt: 'asc' },
+      select: {
+        id: true,
+        fromUserId: true,
+        toUserId: true,
+        createdAt: true,
+      },
+    });
+  }
+
+  async transferOrderItemOwnership(params: {
+    orderItemId: string;
+    requesterUserId: string;
+    recipientUserId: string;
+  }) {
+    const { orderItemId, requesterUserId, recipientUserId } = params;
+
+    return this.prisma.$transaction(async (tx) => {
+      const requesterProfile = await tx.userProfile.findUnique({
+        where: { id: requesterUserId },
+        select: { name: true },
+      });
+
+      const ticket = await tx.orderItem.findUnique({
+        where: { id: orderItemId },
+        select: {
+          id: true,
+          userId: true,
+          scannedAt: true,
+        },
+      });
+
+      if (!ticket) {
+        return { status: 'not_found' as const };
+      }
+
+      if (ticket.userId !== requesterUserId) {
+        return { status: 'not_owner' as const };
+      }
+
+      if (ticket.scannedAt) {
+        return { status: 'scanned' as const };
+      }
+
+      const updated = await tx.orderItem.updateMany({
+        where: {
+          id: orderItemId,
+          userId: requesterUserId,
+          scannedAt: null,
+        },
+        data: {
+          userId: recipientUserId,
+          receivedFromName: requesterProfile?.name ?? null,
+        },
+      });
+
+      if (updated.count !== 1) {
+        return { status: 'update_failed' as const };
+      }
+
+      const transferLog = await tx.orderItemTransferLog.create({
+        data: {
+          orderItemId,
+          fromUserId: requesterUserId,
+          toUserId: recipientUserId,
+        },
+        select: {
+          createdAt: true,
+        },
+      });
+
+      return {
+        status: 'ok' as const,
+        transferredAt: transferLog.createdAt,
+      };
+    });
+  }
+
   async findTicketsByUserId(userId: string) {
     return await this.prisma.orderItem.findMany({
       where: {
@@ -723,12 +810,13 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         up.name AS "name",
         up.avatar AS "avatar",
         au.email AS "email",
-        COUNT(DISTINCT o.id) AS "orderCount",
-        COALESCE(SUM(oi.total_price), 0) AS "totalSpent",
+        COUNT(DISTINCT oi.id) AS "orderCount",
+        COALESCE(SUM(s.price), 0) AS "totalSpent",
         MAX(o."createdAt") AS "lastOrderDate"
       FROM order_items oi
       INNER JOIN orders o ON o.id = oi.order_id
       INNER JOIN user_profiles up ON up.id = oi.user_id
+      INNER JOIN sellables s ON s.id = oi.sellable_id
       LEFT JOIN auth_users_view au ON au.id = up.user_id
       WHERE oi.activity_id = ${activityId}::uuid
         AND o.status = 'approved'

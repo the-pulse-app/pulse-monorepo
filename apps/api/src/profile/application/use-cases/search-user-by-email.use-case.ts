@@ -1,12 +1,8 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
-import { Prisma, UserProfileType } from '@prisma/client';
-import { PrismaService } from '@/prisma/prisma.service';
+import { UserProfileType } from '@prisma/client';
 import { UserSearchResponseDto } from '@/profile/presentation/dtos/user-search-response.dto';
 import { UserSearchQueryDto } from '@/profile/presentation/dtos/user-search-query.dto';
-
-function escapeRegex(input: string) {
-  return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+import { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
 
 type SearchUserByEmailOptions = UserSearchQueryDto & {
   types?: UserProfileType[]; 
@@ -14,7 +10,7 @@ type SearchUserByEmailOptions = UserSearchQueryDto & {
 
 @Injectable()
 export class SearchUserByEmailUseCase {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly profileRepository: ProfileRepositoryInterface) {}
 
   async execute(opts: SearchUserByEmailOptions): Promise<UserSearchResponseDto[]> {
     const q = opts.email.trim().toLowerCase();
@@ -24,28 +20,12 @@ export class SearchUserByEmailUseCase {
     const page = Math.max(opts.page ?? 1, 1);
     const offset = (page - 1) * limit;
 
-    const pattern = `.*${escapeRegex(q)}.*`;
-
-
-    const typeFilter =
-      opts.types?.length
-        ? Prisma.sql`AND up."type" IN (${Prisma.join(
-            opts.types.map((t) => Prisma.sql`CAST(${t} AS "UserProfileType")`)
-          )})`
-        : Prisma.empty;
-
-    const rows = await this.prisma.$queryRaw<
-    Array<{ profileId: string; userId: string; email: string; name: string | null; avatar: string | null }>
-  >(Prisma.sql`
-    SELECT up.id AS "profileId", au.id AS "userId", au.email, up.name, up.avatar
-    FROM public.auth_users_view au
-    JOIN public.user_profiles up ON up.user_id = au.id
-    WHERE au.email ~* ${pattern}
-    ${typeFilter}
-    ORDER BY au.email ASC
-    LIMIT ${limit}
-    OFFSET ${offset}
-  `);
+    const rows = await this.profileRepository.searchByEmail({
+      email: q,
+      limit,
+      offset,
+      types: opts.types,
+    });
 
     return rows.map(r => ({
       profileId: r.profileId,

@@ -4908,7 +4908,7 @@ export const ticketControllerTransferTicket = (
       
       
       return client<TransferTicketResponseDto>(
-      {url: `/tickets/${ticketId}/transfer`, method: 'POST',
+      {url: `/order-items/${ticketId}/transfer`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: transferTicketRequestDto, signal
     },
@@ -4973,7 +4973,7 @@ export const ticketControllerGetTicketTransfers = (
       
       
       return client<TicketTransferLogListResponseDto>(
-      {url: `/tickets/${ticketId}/transfers`, method: 'GET', signal
+      {url: `/order-items/${ticketId}/transfers`, method: 'GET', signal
     },
       );
     }
@@ -4983,7 +4983,7 @@ export const ticketControllerGetTicketTransfers = (
 
 export const getTicketControllerGetTicketTransfersQueryKey = (ticketId?: string,) => {
     return [
-    `/tickets/${ticketId}/transfers`
+    `/order-items/${ticketId}/transfers`
     ] as const;
     }
 

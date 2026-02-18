@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-export class TicketTransferLogDto {
+export class OrderItemTransferLogDto {
   @ApiProperty({
     description: 'Transfer log ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
@@ -11,7 +11,7 @@ export class TicketTransferLogDto {
     description: 'Ticket (order item) ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
-  ticketId: string;
+  orderItemId: string;
 
   @ApiProperty({ format: 'uuid' })
   fromUserId: string;
@@ -26,12 +26,12 @@ export class TicketTransferLogDto {
   transferredAt: string;
 }
 
-export class TicketTransferLogListResponseDto {
+export class OrderItemTransferLogListResponseDto {
   @ApiProperty({
     description: 'Chronological list of transfers',
-    type: [TicketTransferLogDto],
+    type: [OrderItemTransferLogDto],
   })
-  transfers: TicketTransferLogDto[];
+  transfers: OrderItemTransferLogDto[];
 
   @ApiProperty({
     description: 'Total transfer records',
