@@ -3,7 +3,7 @@ import {
   BadRequestException,
   NotFoundException,
 } from '@nestjs/common';
-import { TransferTicketRequestDto, TransferTicketResponseDto } from '@/order/presentation/dtos/transfer-ticket.dto';
+import { TransferOrderItemRequestDto, TransferOrderItemResponseDto } from '@/order/presentation/dtos/transfer-order-item.dto';
 import { UserProfileType } from '@prisma/client';
 import { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
@@ -16,10 +16,10 @@ export class TransferOrderItemUseCase {
   ) {}
 
   async execute(
-    ticketId: string,
+    orderItemId: string,
     requesterUserId: string,
-    payload: TransferTicketRequestDto,
-  ): Promise<TransferTicketResponseDto> {
+    payload: TransferOrderItemRequestDto,
+  ): Promise<TransferOrderItemResponseDto> {
     if (!payload.recipientUserId && !payload.email) {
       throw new BadRequestException('recipientUserId or email is required');
     }
@@ -44,38 +44,38 @@ export class TransferOrderItemUseCase {
     }
 
     if (recipientId === requesterUserId) {
-      throw new BadRequestException('Cannot transfer ticket to yourself');
+      throw new BadRequestException('Cannot transfer order item to yourself');
     }
 
     const transferResult = await this.orderRepository.transferOrderItemOwnership(
       {
-        orderItemId: ticketId,
+        orderItemId: orderItemId,
         requesterUserId,
         recipientUserId: recipientId,
       },
     );
 
     if (transferResult.status === 'not_found') {
-      throw new NotFoundException('Ticket not found');
+      throw new NotFoundException('Order item not found');
     }
 
     if (transferResult.status === 'not_owner') {
       throw new BadRequestException(
-        'Ticket does not belong to the requesting user',
+        'Order item does not belong to the requesting user',
       );
     }
 
     if (transferResult.status === 'scanned') {
-      throw new BadRequestException('Ticket already scanned');
+      throw new BadRequestException('Order item already scanned');
     }
 
     if (transferResult.status === 'update_failed') {
-      throw new BadRequestException('Ticket transfer failed');
+      throw new BadRequestException('Order item transfer failed');
     }
 
     return {
       success: true,
-      ticketId,
+      orderItemId,
       fromUserId: requesterUserId,
       toUserId: recipientId,
       transferredAt: transferResult.transferredAt.toISOString(),

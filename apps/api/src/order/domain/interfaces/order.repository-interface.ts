@@ -66,7 +66,7 @@ export abstract class OrderRepositoryInterface {
     | { status: 'scanned' }
     | { status: 'update_failed' }
   >;
-  abstract findTicketsByUserId(userId: string): Promise<
+  abstract findOrderItemsByUserId(userId: string): Promise<
     Prisma.OrderItemGetPayload<{
       include: {
         sellable: true;
@@ -80,7 +80,7 @@ export abstract class OrderRepositoryInterface {
       };
     }>[]
   >;
-  abstract markTicketAsScanned(
+  abstract markOrderItemAsScanned(
     orderItemId: string,
     scannerId: string,
   ): Promise<OrderItem>;

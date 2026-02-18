@@ -603,7 +603,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         orderId: orderItem.orderId!,
         activityId: orderItem.activityId!,
         sellableId: orderItem.sellableId!,
-        userId: (orderItem as any).userId ?? null, // Current ticket owner
+        userId: (orderItem as any).userId ?? null, // Current order item owner
         quantity: orderItem.quantity!,
         unitPrice: orderItem.unitPrice!,
         totalPrice: orderItem.totalPrice!,
@@ -668,7 +668,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         select: { name: true },
       });
 
-      const ticket = await tx.orderItem.findUnique({
+      const orderItem = await tx.orderItem.findUnique({
         where: { id: orderItemId },
         select: {
           id: true,
@@ -677,15 +677,15 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         },
       });
 
-      if (!ticket) {
+      if (!orderItem) {
         return { status: 'not_found' as const };
       }
 
-      if (ticket.userId !== requesterUserId) {
+      if (orderItem.userId !== requesterUserId) {
         return { status: 'not_owner' as const };
       }
 
-      if (ticket.scannedAt) {
+      if (orderItem.scannedAt) {
         return { status: 'scanned' as const };
       }
 
@@ -723,7 +723,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
-  async findTicketsByUserId(userId: string) {
+  async findOrderItemsByUserId(userId: string) {
     return await this.prisma.orderItem.findMany({
       where: {
         OR: [
@@ -752,7 +752,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
-  async markTicketAsScanned(
+  async markOrderItemAsScanned(
     orderItemId: string,
     scannerId: string,
   ): Promise<OrderItem> {
@@ -937,4 +937,3 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     return rows.length;
   }
 }
-

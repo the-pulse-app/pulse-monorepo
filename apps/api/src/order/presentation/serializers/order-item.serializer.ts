@@ -1,13 +1,13 @@
 import type { Prisma } from '@prisma/client';
 import {
-  TicketActivitySummaryDto,
-  TicketListResponseDto,
-  TicketResponseDto,
-  TicketScheduleSlotResponseDto,
-  TicketSellableSummaryDto,
-} from '@/order/presentation/dtos/ticket-response.dto';
+  OrderItemActivitySummaryDto,
+  OrderItemListResponseDto,
+  OrderItemResponseDto,
+  OrderItemScheduleSlotResponseDto,
+  OrderItemSellableSummaryDto,
+} from '@/order/presentation/dtos/order-item-response.dto';
 
-type TicketItemWithRelations = Prisma.OrderItemGetPayload<{
+type OrderItemWithRelations = Prisma.OrderItemGetPayload<{
   include: {
     sellable: true;
     scheduleSlot: true;
@@ -20,9 +20,9 @@ type TicketItemWithRelations = Prisma.OrderItemGetPayload<{
   };
 }>;
 
-export class TicketSerializer {
-  static toResponseDto(item: TicketItemWithRelations): TicketResponseDto {
-    const scheduleSlot: TicketScheduleSlotResponseDto | undefined =
+export class OrderItemSerializer {
+  static toResponseDto(item: OrderItemWithRelations): OrderItemResponseDto {
+    const scheduleSlot: OrderItemScheduleSlotResponseDto | undefined =
       item.scheduleSlot
         ? {
             id: item.scheduleSlot.id,
@@ -31,7 +31,7 @@ export class TicketSerializer {
           }
         : undefined;
 
-    const activity: TicketActivitySummaryDto | undefined = item.activity
+    const activity: OrderItemActivitySummaryDto | undefined = item.activity
       ? {
           id: item.activity.id,
           title: item.activity.title ?? null,
@@ -42,7 +42,7 @@ export class TicketSerializer {
         }
       : undefined;
 
-    const sellable: TicketSellableSummaryDto = {
+    const sellable: OrderItemSellableSummaryDto = {
       id: item.sellableId,
       name: item.sellable?.name ?? '',
       type: item.sellable?.type ?? null,
@@ -67,10 +67,10 @@ export class TicketSerializer {
   }
 
   static toListResponseDto(
-    items: TicketItemWithRelations[],
-  ): TicketListResponseDto {
+    items: OrderItemWithRelations[],
+  ): OrderItemListResponseDto {
     return {
-      tickets: items.map((item) => this.toResponseDto(item)),
+      items: items.map((item) => this.toResponseDto(item)),
       total: items.length,
     };
   }

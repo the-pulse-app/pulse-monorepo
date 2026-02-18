@@ -6,21 +6,21 @@ import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.reposi
 export class FindOrderItemTransfersUseCase {
   constructor(private readonly orderRepository: OrderRepositoryInterface) {}
 
-  async execute(ticketId: string): Promise<OrderItemTransferLogListResponseDto> {
-    const ticket = await this.orderRepository.findOrderItemById(ticketId);
+  async execute(orderItemId: string): Promise<OrderItemTransferLogListResponseDto> {
+    const orderItem = await this.orderRepository.findOrderItemById(orderItemId);
 
-    if (!ticket) {
-      throw new NotFoundException('Ticket not found');
+    if (!orderItem) {
+      throw new NotFoundException('Order item not found');
     }
 
     const transfers = await this.orderRepository.findOrderItemTransferLogs(
-      ticketId,
+      orderItemId,
     );
 
     return {
       transfers: transfers.map((transfer) => ({
         id: transfer.id,
-        orderItemId: ticketId,
+        orderItemId: orderItemId,
         fromUserId: transfer.fromUserId,
         toUserId: transfer.toUserId,
         transferredAt: transfer.createdAt.toISOString(),

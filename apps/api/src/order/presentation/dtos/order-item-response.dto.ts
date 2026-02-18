@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-export class TicketSellableSummaryDto {
+export class OrderItemSellableSummaryDto {
   @ApiProperty({
     description: 'Sellable ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
@@ -9,7 +9,7 @@ export class TicketSellableSummaryDto {
 
   @ApiProperty({
     description: 'Sellable name',
-    example: 'General Access Ticket',
+    example: 'General Access Item',
   })
   name: string;
 
@@ -22,7 +22,7 @@ export class TicketSellableSummaryDto {
   type?: string | null;
 }
 
-export class TicketScheduleSlotResponseDto {
+export class OrderItemScheduleSlotResponseDto {
   @ApiProperty({
     description: 'Schedule slot ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
@@ -42,7 +42,7 @@ export class TicketScheduleSlotResponseDto {
   endDate: Date;
 }
 
-export class TicketActivitySummaryDto {
+export class OrderItemActivitySummaryDto {
   @ApiProperty({
     description: 'Activity ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
@@ -86,21 +86,21 @@ export class TicketActivitySummaryDto {
   locationName?: string | null;
 }
 
-export class TicketResponseDto {
+export class OrderItemResponseDto {
   @ApiProperty({
-    description: 'Ticket (order item) ID',
+    description: 'Order item ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   id: string;
 
   @ApiProperty({
-    description: 'Order ID that owns this ticket',
+    description: 'Order ID that owns this order item',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   orderId: string;
 
   @ApiProperty({
-    description: 'Activity ID associated with the ticket',
+    description: 'Activity ID associated with the order item',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   activityId: string;
@@ -112,7 +112,7 @@ export class TicketResponseDto {
   ownerUserId: string;
 
   @ApiProperty({
-    description: 'Quantity purchased for this ticket item',
+    description: 'Quantity purchased for this order item',
     example: 2,
   })
   quantity: number;
@@ -130,7 +130,7 @@ export class TicketResponseDto {
   totalPrice: number;
 
   @ApiProperty({
-    description: 'Ticket scan timestamp',
+    description: 'Order item scan timestamp',
     required: false,
     nullable: true,
     example: '2026-01-30T12:34:56.000Z',
@@ -138,41 +138,41 @@ export class TicketResponseDto {
   scannedAt?: Date | null;
 
   @ApiProperty({
-    description: 'Ticket status derived from scan',
+    description: 'Order item status derived from scan',
     example: 'active',
   })
   status: 'active' | 'used';
 
   @ApiProperty({
     description: 'Sellable summary',
-    type: () => TicketSellableSummaryDto,
+    type: () => OrderItemSellableSummaryDto,
   })
-  sellable: TicketSellableSummaryDto;
+  sellable: OrderItemSellableSummaryDto;
 
   @ApiProperty({
     description: 'Schedule slot information, if applicable',
     required: false,
-    type: () => TicketScheduleSlotResponseDto,
+    type: () => OrderItemScheduleSlotResponseDto,
   })
-  scheduleSlot?: TicketScheduleSlotResponseDto;
+  scheduleSlot?: OrderItemScheduleSlotResponseDto;
 
   @ApiProperty({
     description: 'Activity summary',
     required: false,
-    type: () => TicketActivitySummaryDto,
+    type: () => OrderItemActivitySummaryDto,
   })
-  activity?: TicketActivitySummaryDto;
+  activity?: OrderItemActivitySummaryDto;
 }
 
-export class TicketListResponseDto {
+export class OrderItemListResponseDto {
   @ApiProperty({
-    description: 'List of tickets',
-    type: [TicketResponseDto],
+    description: 'List of order items',
+    type: [OrderItemResponseDto],
   })
-  tickets: TicketResponseDto[];
+  items: OrderItemResponseDto[];
 
   @ApiProperty({
-    description: 'Total count of tickets',
+    description: 'Total count of order items',
     example: 150,
   })
   total: number;

@@ -1,7 +1,7 @@
 import { ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsOptional, IsUUID } from 'class-validator';
 
-export class TransferTicketRequestDto {
+export class TransferOrderItemRequestDto {
   @ApiPropertyOptional({
     description: 'Recipient user profile ID',
     format: 'uuid',
@@ -19,12 +19,12 @@ export class TransferTicketRequestDto {
   email?: string;
 }
 
-export class TransferTicketResponseDto {
+export class TransferOrderItemResponseDto {
   @ApiProperty({ example: true })
   success: boolean;
 
   @ApiProperty({ format: 'uuid' })
-  ticketId: string;
+  orderItemId: string;
 
   @ApiProperty({ format: 'uuid' })
   fromUserId: string;

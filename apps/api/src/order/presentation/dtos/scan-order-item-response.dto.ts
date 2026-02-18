@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-export class ScannedTicketDetailsDto {
+export class ScannedOrderItemDetailsDto {
   @ApiProperty({
     description: 'Order UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
@@ -26,7 +26,7 @@ export class ScannedTicketDetailsDto {
   scannedAt: string;
 }
 
-export class ScanTicketSuccessResponseDto {
+export class ScanOrderItemSuccessResponseDto {
   @ApiProperty({
     description: 'Success status',
     example: true,
@@ -35,18 +35,18 @@ export class ScanTicketSuccessResponseDto {
 
   @ApiProperty({
     description: 'Success message',
-    example: 'Ticket scanned successfully',
+    example: 'Order item scanned successfully',
   })
   message: string;
 
   @ApiProperty({
-    description: 'Scanned ticket details',
-    type: ScannedTicketDetailsDto,
+    description: 'Scanned order item details',
+    type: ScannedOrderItemDetailsDto,
   })
-  ticket: ScannedTicketDetailsDto;
+  orderItem: ScannedOrderItemDetailsDto;
 }
 
-export class ScanTicketErrorResponseDto {
+export class ScanOrderItemErrorResponseDto {
   @ApiProperty({
     description: 'Success status',
     example: false,
@@ -55,7 +55,7 @@ export class ScanTicketErrorResponseDto {
 
   @ApiProperty({
     description: 'Error message',
-    example: 'Ticket already scanned at 2025-11-07T14:20:00Z',
+    example: 'Order item already scanned at 2025-11-07T14:20:00Z',
   })
   message: string;
 }

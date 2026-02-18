@@ -87,7 +87,7 @@ export class OrderItemResponseDto {
 
   @ApiProperty({
     description: 'Sellable name',
-    example: 'General Access Ticket',
+    example: 'General Access Item',
   })
   sellableName: string;
 
@@ -107,7 +107,7 @@ export class OrderItemResponseDto {
   transferable?: boolean | null;
 
   @ApiProperty({
-    description: 'Ticket scan timestamp',
+    description: 'Order item scan timestamp',
     required: false,
     nullable: true,
     example: '2026-01-30T12:34:56.000Z',
@@ -123,7 +123,7 @@ export class OrderItemResponseDto {
   ownerUserId?: string | null;
 
   @ApiProperty({
-    description: 'Name of the user who transferred this ticket',
+    description: 'Name of the user who transferred this order item',
     required: false,
     nullable: true,
     example: 'Lorenzo Thomas Guido',
