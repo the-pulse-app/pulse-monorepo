@@ -191,6 +191,7 @@ model OrderItem {
   sellableId     String  @map("sellable_id") @db.Uuid
   scheduleSlotId String? @map("schedule_slot_id") @db.Uuid 
   userId         String? @map("user_id") @db.Uuid 
+  receivedFromName String? @map("received_from_name")
   quantity       Int
   unitPrice      Int     @map("unit_price")  
   totalPrice     Int     @map("total_price") 
