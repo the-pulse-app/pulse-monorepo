@@ -7,8 +7,11 @@
 import type { UserSearchResponseDtoName } from './userSearchResponseDtoName';
 
 export interface UserSearchResponseDto {
+  profileId: string;
   userId: string;
   email: string;
   /** @nullable */
   name: UserSearchResponseDtoName;
+  /** @nullable */
+  avatar?: string | null;
 }

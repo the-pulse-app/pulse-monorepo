@@ -1,4 +1,4 @@
-﻿import { Order, OrderItem, Prisma } from '@prisma/client';
+import { Order, OrderItem, Prisma } from '@prisma/client';
 import {
   OrderWithItems,
   FindOrdersOptions,
@@ -37,6 +37,20 @@ export abstract class OrderRepositoryInterface {
     orderItem: Partial<OrderItem>,
   ): Promise<OrderItem>;
   abstract findOrderItems(orderId: string): Promise<OrderItem[]>;
+  abstract findTicketsByUserId(userId: string): Promise<
+    Prisma.OrderItemGetPayload<{
+      include: {
+        sellable: true;
+        scheduleSlot: true;
+        activity: true;
+        order: {
+          select: {
+            userId: true;
+          };
+        };
+      };
+    }>[]
+  >;
   abstract markTicketAsScanned(
     orderItemId: string,
     scannerId: string,
@@ -80,4 +94,3 @@ export abstract class OrderRepositoryInterface {
     sellableIds: string[],
   ): Promise<SoldQuantityBySellable[]>;
 }
-

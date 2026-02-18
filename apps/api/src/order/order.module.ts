@@ -8,6 +8,7 @@ import { UpdateOrderUseCase } from '@/order/application/use-cases/update-order.u
 import { DeleteOrderUseCase } from '@/order/application/use-cases/delete-order.use-case';
 import { ScanTicketUseCase } from '@/order/application/use-cases/scan-ticket.use-case';
 import { TransferTicketUseCase } from '@/order/application/use-cases/transfer-ticket.use-case';
+import { FindUserTicketsUseCase } from '@/order/application/use-cases/find-user-tickets.use-case';
 import { FindTicketTransfersUseCase } from '@/order/application/use-cases/find-ticket-transfers.use-case';
 import { ProcessWebhookPaymentUseCase } from '@/order/application/use-cases/process-webhook-payment.use-case';
 import { OrderDomainService } from '@/order/domain/services/order.domain-service';
@@ -41,6 +42,7 @@ import { ActivityModule } from '@/activity/activity.module';
     DeleteOrderUseCase,
     ScanTicketUseCase,
     TransferTicketUseCase,
+    FindUserTicketsUseCase,
     FindTicketTransfersUseCase,
     ProcessWebhookPaymentUseCase,
     // Domain Services
@@ -63,6 +65,7 @@ import { ActivityModule } from '@/activity/activity.module';
     DeleteOrderUseCase,
     ScanTicketUseCase,
     TransferTicketUseCase,
+    FindUserTicketsUseCase,
     FindTicketTransfersUseCase,
     ProcessWebhookPaymentUseCase,
   ],
