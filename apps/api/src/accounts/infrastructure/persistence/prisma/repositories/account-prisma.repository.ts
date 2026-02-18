@@ -29,6 +29,43 @@ export class AccountPrismaRepository extends AccountRepositoryInterface {
         accountType: 'mercadopago',
         isActive: true,
       },
+      orderBy: { updatedAt: 'desc' },
+      include: {
+        user: true,
+        organization: true,
+      },
+    });
+  }
+
+  async findAnyByExternalUserId(
+    externalUserId: string,
+  ): Promise<AccountWithRelations | null> {
+    return this.prisma.account.findFirst({
+      where: {
+        externalUserId: externalUserId,
+        accountType: 'mercadopago',
+      },
+      orderBy: { updatedAt: 'desc' },
+      include: {
+        user: true,
+        organization: true,
+      },
+    });
+  }
+
+  async findAnyByUserOrganizationAndExternalUserId(
+    userId: string,
+    organizationId: string | null,
+    externalUserId: string,
+  ): Promise<AccountWithRelations | null> {
+    return this.prisma.account.findFirst({
+      where: {
+        userId,
+        organizationId,
+        externalUserId,
+        accountType: 'mercadopago',
+      },
+      orderBy: { updatedAt: 'desc' },
       include: {
         user: true,
         organization: true,
@@ -45,6 +82,7 @@ export class AccountPrismaRepository extends AccountRepositoryInterface {
         accountType: 'mercadopago',
         isActive: true,
       },
+      orderBy: { updatedAt: 'desc' },
       include: {
         user: true,
         organization: true,
@@ -61,6 +99,7 @@ export class AccountPrismaRepository extends AccountRepositoryInterface {
         accountType: 'mercadopago',
         isActive: true,
       },
+      orderBy: { updatedAt: 'desc' },
       include: {
         user: true,
         organization: true,
@@ -82,9 +121,25 @@ export class AccountPrismaRepository extends AccountRepositoryInterface {
     });
   }
 
+  async deactivateActiveByOrganizationId(
+    organizationId: string,
+    accountType: string,
+    excludeAccountId?: string,
+  ): Promise<void> {
+    await this.prisma.account.updateMany({
+      where: {
+        organizationId,
+        accountType,
+        isActive: true,
+        ...(excludeAccountId ? { id: { not: excludeAccountId } } : {}),
+      },
+      data: { isActive: false, updatedAt: new Date() },
+    });
+  }
+
   async deactivateAccount(userId: string): Promise<void> {
     await this.prisma.account.updateMany({
-      where: { userId: userId },
+      where: { userId: userId, accountType: 'mercadopago' },
       data: { isActive: false, updatedAt: new Date() },
     });
   }

@@ -6,9 +6,10 @@ import { PaymentProcessorsService } from './application/services/payment-process
 import { MercadoPagoProcessor } from './infrastructure/processors/mercadopago.processor';
 import { StripeProcessor } from './infrastructure/processors/stripe.processor';
 import { PAYMENT_PROCESSOR_REGISTRY } from './processors.tokens';
+import { ServiceChargeModule } from '@/service-charge/service-charge.module';
 
 @Module({
-  imports: [ConfigModule, PrismaModule, AuthModule],
+  imports: [ConfigModule, PrismaModule, AuthModule, ServiceChargeModule],
   providers: [
     MercadoPagoProcessor,
     StripeProcessor,

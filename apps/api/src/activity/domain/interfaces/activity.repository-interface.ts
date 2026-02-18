@@ -69,4 +69,14 @@ export abstract class ActivityRepositoryInterface {
     filters: ActivityFilters,
   ): Promise<ActivityWithRelations[]>;
 
+  abstract countByOrganizerAndStatus(params: {
+    organizerId?: string | null;
+    status: string;
+  }): Promise<number>;
+
+  abstract countByOrganizerAndStartDateRange(params: {
+    organizerId?: string | null;
+    startDateGte: Date;
+    startDateLte: Date;
+  }): Promise<number>;
 }

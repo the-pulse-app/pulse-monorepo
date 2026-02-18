@@ -16,6 +16,7 @@ import { ScheduleModule } from '@/schedule/schedule.module';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from '@/logger/logger.module';
 import { ReviewModule } from './reviews/review.module';
+import { DashboardModule } from '@/dashboard/dashboard.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { ReviewModule } from './reviews/review.module';
     ScheduleModule,
     ConfigModule.forRoot({ isGlobal: true }),
     ReviewModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService],

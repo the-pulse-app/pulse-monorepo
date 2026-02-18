@@ -55,7 +55,7 @@ export function LocationPicker({
   id,
   disabled = false,
   className,
-  showMap = true,
+  showMap = false,
 }: LocationPickerProps) {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState(value);

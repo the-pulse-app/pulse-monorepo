@@ -1,13 +1,11 @@
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 import axios from 'axios';
-import { getConfig } from './http.js';
+import { getConfig, handleUnauthorizedOnce } from './http.js';
 
 // Helper function to check if a URL is an auth route
 const isAuthRoute = (url: string): boolean => {
   return url.startsWith('/auth');
 };
-
-let hasHandledUnauthorized = false;
 
 // Orval will call this with the prepared Axios config.
 export const client = async <T>(config: AxiosRequestConfig): Promise<T> => {
@@ -38,6 +36,24 @@ export const client = async <T>(config: AxiosRequestConfig): Promise<T> => {
   // Add auth interceptor if getToken is available
   if (apiConfig.getToken) {
     httpInstance.interceptors.request.use((requestConfig: any) => {
+      const requestData = requestConfig.data;
+      const isFormDataPayload =
+        (typeof FormData !== 'undefined' && requestData instanceof FormData) ||
+        (requestData &&
+          typeof requestData === 'object' &&
+          typeof requestData.append === 'function');
+
+      if (isFormDataPayload) {
+        requestConfig.headers = requestConfig.headers ?? {};
+        if (typeof requestConfig.headers.delete === 'function') {
+          requestConfig.headers.delete('Content-Type');
+          requestConfig.headers.delete('content-type');
+        } else {
+          delete requestConfig.headers['Content-Type'];
+          delete requestConfig.headers['content-type'];
+        }
+      }
+
       const token = apiConfig.getToken?.();
       if (token) {
         requestConfig.headers = requestConfig.headers ?? {};
@@ -52,19 +68,9 @@ export const client = async <T>(config: AxiosRequestConfig): Promise<T> => {
     return res.data;
   } catch (error: any) {
     const status = error?.response?.status;
-    const message =
-      error?.response?.data?.message ||
-      error?.response?.data?.error ||
-      error?.message;
 
-    if (
-      status === 401 &&
-      !hasHandledUnauthorized &&
-      typeof message === 'string' &&
-      message.toLowerCase().includes('authentication failed')
-    ) {
-      hasHandledUnauthorized = true;
-      apiConfig.onUnauthorized?.(error);
+    if (status === 401 || status === 403) {
+      handleUnauthorizedOnce(error);
     }
 
     return Promise.reject(error);

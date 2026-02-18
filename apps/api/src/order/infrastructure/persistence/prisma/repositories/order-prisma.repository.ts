@@ -8,6 +8,8 @@ import {
   ActivityOrderAggregation,
   ActivityParticipantSummary,
   SoldQuantityBySellable,
+  FindOrganizerOrdersFilters,
+  OrganizerOrdersPaginatedResult,
 } from '@/order/application/types/order.types';
 import { OrderItemDto } from '@/order/presentation/dtos/create-order.dto';
 import { CurrencyService } from '@/infrastructure/shared/currency.service';
@@ -124,10 +126,62 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
+  async findByIdForOrganizer(
+    orderId: string,
+    organizerId: string,
+  ): Promise<OrderWithItems | null> {
+    return this.prisma.order.findFirst({
+      where: {
+        id: orderId,
+        activity: {
+          organizerId,
+        },
+      },
+      include: {
+        items: {
+          include: {
+            sellable: true,
+            scheduleSlot: true,
+            scanner: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+        activity: {
+          include: {
+            category: true,
+            location: true,
+          },
+        },
+        user: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                email: true,
+              },
+            },
+          },
+        },
+        ambassador: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        payments: true,
+        paymentAccount: true,
+      },
+    });
+  }
+
   async findAll(options: FindOrdersOptions = {}): Promise<OrderWithItems[]> {
     const {
       userId,
-
+      status,
       startDate,
       endDate,
       page = 1,
@@ -138,6 +192,9 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
 
     if (userId) {
       where.userId = userId;
+    }
+    if (status) {
+      where.status = status as OrderStatus;
     }
 
     if (startDate || endDate) {
@@ -170,6 +227,138 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       skip: (page - 1) * limit,
       take: limit,
     });
+  }
+
+  async findByOrganizerPaginated(
+    filters: FindOrganizerOrdersFilters,
+  ): Promise<OrganizerOrdersPaginatedResult> {
+    const page = Math.max(1, filters.page ?? 1);
+    const limit = Math.min(100, Math.max(1, filters.limit ?? 20));
+    const sortBy = filters.sortBy ?? 'createdAt';
+    const sortDir = filters.sortDir ?? 'desc';
+
+    const where: Prisma.OrderWhereInput = {
+      activity: {
+        organizerId: filters.organizerId,
+      },
+    };
+
+    if (filters.status?.length) {
+      where.status = { in: filters.status };
+    }
+
+    if (filters.activityId) {
+      where.activityId = filters.activityId;
+    }
+
+    if (filters.startDate || filters.endDate) {
+      where.date = {};
+      if (filters.startDate) where.date.gte = filters.startDate;
+      if (filters.endDate) where.date.lte = filters.endDate;
+    }
+
+    const search = filters.search?.trim();
+    if (search) {
+      const uuidRegex =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const orConditions: Prisma.OrderWhereInput[] = [
+        { activity: { title: { contains: search, mode: 'insensitive' } } },
+        { user: { name: { contains: search, mode: 'insensitive' } } },
+        {
+          user: {
+            user: {
+              email: {
+                contains: search,
+                mode: 'insensitive',
+              },
+            },
+          },
+        },
+      ];
+
+      if (uuidRegex.test(search)) {
+        orConditions.push({ id: search }, { externalReference: search });
+      }
+
+      where.OR = orConditions;
+    }
+
+    const [rows, total, groupedStatus, approvedRevenue] = await Promise.all([
+      this.prisma.order.findMany({
+        where,
+        include: {
+          items: {
+            include: {
+              sellable: true,
+              scheduleSlot: true,
+            },
+          },
+          activity: {
+            include: {
+              category: true,
+              location: true,
+            },
+          },
+          user: {
+            include: {
+              user: {
+                select: {
+                  id: true,
+                  email: true,
+                },
+              },
+            },
+          },
+          ambassador: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+          payments: true,
+          paymentAccount: true,
+        },
+        orderBy: { [sortBy]: sortDir },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.order.count({ where }),
+      this.prisma.order.groupBy({
+        by: ['status'],
+        where,
+        _count: {
+          status: true,
+        },
+      }),
+      this.prisma.order.aggregate({
+        where: {
+          ...where,
+          status: 'approved',
+        },
+        _sum: {
+          total: true,
+        },
+      }),
+    ]);
+
+    const countsByStatus = new Map(
+      groupedStatus.map((row) => [row.status, row._count.status]),
+    );
+
+    return {
+      rows,
+      total,
+      page,
+      limit,
+      summary: {
+        totalOrders: total,
+        approvedCount: countsByStatus.get('approved') ?? 0,
+        pendingCount: countsByStatus.get('pending') ?? 0,
+        cancelledCount: countsByStatus.get('cancelled') ?? 0,
+        rejectedCount: countsByStatus.get('rejected') ?? 0,
+        totalRevenueApprovedCents: approvedRevenue._sum.total ?? 0,
+      },
+    };
   }
 
   async findByUserId(userId: string): Promise<OrderWithItems[]> {
@@ -515,39 +704,6 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
-  async findApprovedOrdersByActivityId(activityId: string) {
-    return this.prisma.order.findMany({
-      where: {
-        activityId,
-        status: 'approved',
-      },
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            avatar: true,
-            userId: true,
-          },
-        },
-        items: {
-          include: {
-            sellable: {
-              select: {
-                id: true,
-                name: true,
-                type: true,
-              },
-            },
-          },
-        },
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
-  }
-
   async findActivityParticipants(
     activityId: string,
   ): Promise<ActivityParticipantSummary[]> {
@@ -658,6 +814,39 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       sellableId: sq.sellableId,
       soldQuantity: sq._sum.quantity || 0,
     }));
+  }
+
+  async getApprovedRevenueTotalCents(params: {
+    organizerId?: string | null;
+  }): Promise<number> {
+    const organizerId = params.organizerId ?? null;
+
+    const result = await this.prisma.order.aggregate({
+      where: {
+        status: 'approved',
+        ...(organizerId ? { activity: { organizerId } } : {}),
+      },
+      _sum: { total: true },
+    });
+
+    return result._sum.total ?? 0;
+  }
+
+  async countDistinctApprovedParticipants(params: {
+    organizerId?: string | null;
+  }): Promise<number> {
+    const organizerId = params.organizerId ?? null;
+
+    const rows = await this.prisma.order.findMany({
+      where: {
+        status: 'approved',
+        ...(organizerId ? { activity: { organizerId } } : {}),
+      },
+      select: { userId: true },
+      distinct: ['userId'],
+    });
+
+    return rows.length;
   }
 }
 

@@ -54,6 +54,12 @@ export class SellableResponseDto {
   quantity: number;
 
   @ApiProperty({
+    description: 'Available quantity',
+    example: 100,
+  })
+  availableAmount: number;
+
+  @ApiProperty({
     description: 'Minimum quantity per purchase',
     example: 1,
   })

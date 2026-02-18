@@ -14,11 +14,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { colors, spacing, Text, TextInput } from '../design-system';
-import { profileControllerCreate } from '@pulse/api-client/react';
+import {
+  getProfileControllerGetMyProfileQueryKey,
+  useProfileControllerCreate,
+  useProfileControllerUpdateMyProfile,
+  useUploadsControllerUploadImage,
+} from '@pulse/api-client/react';
 import type { CreateProfileDto, CreateProfileDtoType } from '@pulse/api-client';
 import { useAuth } from '../contexts/AuthContext';
-import { useMutation } from '@tanstack/react-query';
-import { configuration } from '../lib/configuration';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface OnboardingFormData {
   name: string;
@@ -68,8 +72,9 @@ export default function Onboarding({
     typeof redirect === 'string' ? decodeURIComponent(redirect) : undefined;
   const safeRedirect =
     redirectTo && redirectTo.startsWith('/') ? redirectTo : undefined;
-  const { signOut, session } = useAuth();
+  const { signOut } = useAuth();
   const insets = useSafeAreaInsets();
+  const queryClient = useQueryClient();
 
   const [formData, setFormData] = useState<OnboardingFormData>({
     name: existingProfile?.name || '',
@@ -83,16 +88,46 @@ export default function Onboarding({
   const [isUploading, setIsUploading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
 
-  const createProfileMutation = useMutation({
-    mutationFn: (data: CreateProfileDto) => profileControllerCreate(data),
-    onSuccess: () => {
-      if (!isEditMode) {
-        router.replace((safeRedirect ?? '/(tabs)/home') as any);
-      }
-    },
-    onError: (error) => {
+  const createProfileMutation = useProfileControllerCreate({
+    mutation: {
+      onSuccess: (profile) => {
+        queryClient.setQueryData(
+          getProfileControllerGetMyProfileQueryKey(),
+          profile,
+        );
+        queryClient.invalidateQueries({
+          queryKey: getProfileControllerGetMyProfileQueryKey(),
+        });
+        if (!isEditMode) {
+          router.replace((safeRedirect ?? '/(tabs)/home') as any);
+        }
+      },
     },
   });
+
+  const updateProfileMutation = useProfileControllerUpdateMyProfile({
+    mutation: {
+      onSuccess: (profile) => {
+        queryClient.setQueryData(
+          getProfileControllerGetMyProfileQueryKey(),
+          profile,
+        );
+        queryClient.invalidateQueries({
+          queryKey: getProfileControllerGetMyProfileQueryKey(),
+        });
+      },
+    },
+  });
+  const uploadImageMutation = useUploadsControllerUploadImage();
+
+  const trimmedName = formData.name.trim();
+  const isNameValid = trimmedName.length >= 2;
+  const isSubmitBusy =
+    isSubmitting ||
+    createProfileMutation.isPending ||
+    updateProfileMutation.isPending;
+  const isContinueDisabled = !isNameValid || isUploading || isSubmitBusy;
+  const shouldUseDisabledColors = !isNameValid || isUploading;
 
   const validateImageFile = (
     asset: ImagePicker.ImagePickerAsset,
@@ -153,8 +188,6 @@ export default function Onboarding({
         try {
           setIsUploading(true);
 
-          const formData = new FormData();
-
           const fileObject: {
             uri: string;
             type: string;
@@ -165,40 +198,41 @@ export default function Onboarding({
             name: asset.fileName || `avatar-${Date.now()}.jpg`,
           };
 
-          formData.append('file', fileObject as any);
-
-          const headers: Record<string, string> = {};
-
-          if (session?.access_token) {
-            headers['Authorization'] = `Bearer ${session.access_token}`;
+          let uploadFile: Blob;
+          if (Platform.OS === 'web') {
+            const webFile = (
+              asset as ImagePicker.ImagePickerAsset & { file?: File }
+            ).file;
+            if (webFile) {
+              uploadFile = webFile;
+            } else {
+              const response = await fetch(asset.uri);
+              const blob = await response.blob();
+              uploadFile = new File([blob], fileObject.name, {
+                type: fileObject.type,
+              });
+            }
+          } else {
+            uploadFile = fileObject as unknown as Blob;
           }
 
-          const uploadResponse = await fetch(
-            `${configuration().apiUrl}/uploads/image`,
-            {
-              method: 'POST',
-              body: formData,
-              headers,
+          const uploadResult = await uploadImageMutation.mutateAsync({
+            data: {
+              file: uploadFile,
             },
-          );
-
-          if (!uploadResponse.ok) {
-            throw new Error(`Upload failed: ${uploadResponse.status}`);
-          }
-
-          const uploadResult = await uploadResponse.json();
+          });
 
           setFormData((prev) => ({
             ...prev,
             avatar: uploadResult.publicUrl || '',
           }));
         } catch (error) {
+          Alert.alert('Error', 'No se pudo subir la imagen. Intenta de nuevo.');
         } finally {
           setIsUploading(false);
         }
       }
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   const validateForm = (): boolean => {
@@ -222,18 +256,30 @@ export default function Onboarding({
     setIsSubmitting(true);
 
     const profileData: CreateProfileDto = {
-      name: formData.name.trim(),
+      name: trimmedName,
       type: formData.type,
       avatar: formData.avatar,
     };
 
     try {
       if (isEditMode) {
+        await updateProfileMutation.mutateAsync({
+          data: {
+            name: profileData.name,
+            avatar: profileData.avatar,
+          },
+        });
         onClose?.();
       } else {
-        await createProfileMutation.mutateAsync(profileData);
+        await createProfileMutation.mutateAsync({ data: profileData });
       }
     } catch (error) {
+      Alert.alert(
+        'Error',
+        isEditMode
+          ? 'No se pudo actualizar tu perfil. Intenta de nuevo.'
+          : 'No se pudo crear tu perfil. Intenta de nuevo.',
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -412,35 +458,28 @@ export default function Onboarding({
         <TouchableOpacity
           style={[
             styles.continueButton,
-            (!formData.name.trim() ||
-              formData.name.trim().length < 2 ||
-              isSubmitting ||
-              isUploading ||
-              createProfileMutation.isPending) &&
-              styles.continueButtonDisabled,
+            shouldUseDisabledColors && styles.continueButtonDisabled,
+            isSubmitBusy && styles.continueButtonBusy,
           ]}
           onPress={handleSubmit}
-          disabled={
-            !formData.name.trim() ||
-            formData.name.trim().length < 2 ||
-            isSubmitting ||
-            isUploading ||
-            createProfileMutation.isPending
-          }
+          disabled={isContinueDisabled}
         >
-          {isSubmitting || createProfileMutation.isPending ? (
+          {isSubmitBusy ? (
             <View style={styles.loadingContainer}>
               <ActivityIndicator size="small" color={colors.neutral[900]} />
               <Text
                 variant="button1"
-                color="inverse"
+                color="primary"
                 style={styles.loadingText}
               >
                 {isEditMode ? 'Guardando...' : 'Creando perfil...'}
               </Text>
             </View>
           ) : (
-            <Text variant="button1" color="inverse">
+            <Text
+              variant="button1"
+              color={shouldUseDisabledColors ? 'muted' : 'primary'}
+            >
               {isEditMode ? 'Guardar Cambios' : 'Continuar'}
             </Text>
           )}
@@ -568,7 +607,12 @@ const styles = StyleSheet.create({
     marginTop: spacing[6], // 24px
   },
   continueButtonDisabled: {
-    backgroundColor: colors.neutral[700],
+    backgroundColor: colors.neutral[800],
+    borderWidth: 1,
+    borderColor: colors.neutral[700],
+  },
+  continueButtonBusy: {
+    opacity: 0.85,
   },
   bottomPadding: {
     height: spacing[8], // 32px

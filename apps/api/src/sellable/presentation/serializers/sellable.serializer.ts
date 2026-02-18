@@ -17,6 +17,7 @@ export class SellableSerializer {
       image: sellable.image,
       price: Number(sellable.price),
       quantity: sellable.quantity,
+      availableAmount: sellable.availableAmount,
       minQuantity: sellable.minQuantity,
       maxQuantity: sellable.maxQuantity,
       step: sellable.step,
@@ -30,7 +31,7 @@ export class SellableSerializer {
 
   static toListResponseDto(sellables: Sellable[]): SellableListResponseDto {
     return {
-      sellables: sellables.map(this.toResponseDto),
+      sellables: sellables.map((sellable) => this.toResponseDto(sellable)),
       total: sellables.length,
     };
   }

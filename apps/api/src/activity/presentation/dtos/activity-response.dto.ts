@@ -230,6 +230,7 @@ export class ActivityResponseDto {
     description: string | null;
     price: number;
     quantity: number;
+    availableAmount: number;
     transferable: boolean;
     visible: boolean;
     minQuantity: number;

@@ -4,7 +4,10 @@ import { OrderDomainService } from '@/order/domain/services/order.domain-service
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import { SellableDomainService } from '@/sellable/domain/services/sellable.domain-service';
 import { SellableRepositoryInterface } from '@/sellable/domain/interfaces/sellable.repository-interface';
-import { CreateOrderRequestDto } from '@/order/presentation/dtos/create-order.dto';
+import {
+  CreateOrderRequestDto,
+  OrderItemDto,
+} from '@/order/presentation/dtos/create-order.dto';
 import { CreateOrderResponse } from '@/order/application/types/order.types';
 import { PaymentProcessorsService } from '@/processors/application/services/payment-processors.service';
 import { PaymentMethod } from '@/processors/domain/types/payment-method.type';
@@ -18,6 +21,7 @@ import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedu
 import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
 import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
 import type { AccountRepositoryInterface } from '@/accounts/domain/interfaces/account.repository-interface';
+import { ServiceChargeService } from '@/service-charge/application/services/service-charge.service';
 
 @Injectable()
 export class CreateOrderUseCase {
@@ -30,6 +34,7 @@ export class CreateOrderUseCase {
     private readonly scheduleRepository: ScheduleRepositoryInterface,
     private readonly scheduleDomainService: ScheduleDomainService,
     private readonly activityRepository: ActivityRepositoryInterface,
+    private readonly serviceChargeService: ServiceChargeService,
     @Inject('AccountRepositoryInterface')
     private readonly accountRepository: AccountRepositoryInterface,
   ) {}
@@ -39,9 +44,9 @@ export class CreateOrderUseCase {
   ): Promise<CreateOrderResponse> {
     const {
       userId,
-      subtotal,
-      service,
-      total,
+      subtotal: clientSubtotal,
+      service: clientService,
+      total: clientTotal,
       ambassadorId,
       items,
       paymentMethod,
@@ -80,21 +85,12 @@ export class CreateOrderUseCase {
       throw new BadRequestException(reasonScheduleSlots);
     }
 
-    const calculation = this.orderDomainService.calculateOrderFromItems(
-      items,
-      sellables,
-    );
-
-    if (
-      Math.abs(calculation.subtotal - subtotal) > 1 ||
-      Math.abs(calculation.total - total) > 1
-    ) {
-      throw new BadRequestException(
-        'Order totals do not match expected calculations',
-      );
+    const activityId = get(sellables, '0.activityId', '');
+    if (!activityId) {
+      throw new BadRequestException('Activity not found');
     }
 
-    const activityId = get(sellables, '0.activityId', '');
+    const subtotal = this.calculateSubtotalFromItems(items, sellables);
 
     // Get activity to determine organization and owner
     const activity = await this.activityRepository.findById(activityId);
@@ -111,6 +107,30 @@ export class CreateOrderUseCase {
     const paymentAccountType: PaymentAccountType = userAccount
       ? 'linked'
       : 'platform';
+    const chargeCalculation =
+      await this.serviceChargeService.calculateFromSubtotalWithAppliedContext(
+        activityId,
+        subtotal,
+      );
+    const service = chargeCalculation.service;
+    const total = chargeCalculation.total;
+
+    if (
+      Math.abs(subtotal - clientSubtotal) > 1 ||
+      Math.abs(service - clientService) > 1 ||
+      Math.abs(total - clientTotal) > 1
+    ) {
+      console.warn('Order totals mismatch: using server-calculated amounts', {
+        clientSubtotal,
+        clientService,
+        clientTotal,
+        subtotal,
+        service,
+        total,
+        userId,
+        activityId,
+      });
+    }
 
     const externalReference = uuid();
 
@@ -216,5 +236,23 @@ export class CreateOrderUseCase {
       // Re-throw other errors
       throw error;
     }
+  }
+
+  private calculateSubtotalFromItems(
+    items: OrderItemDto[],
+    sellables: { id: string; price: number }[],
+  ): number {
+    return items.reduce((sum, item) => {
+      const sellable = sellables.find(
+        (candidate) => candidate.id === item.sellableId,
+      );
+      if (!sellable) {
+        throw new BadRequestException(
+          `Sellable with ID ${item.sellableId} not found`,
+        );
+      }
+
+      return sum + Number(sellable.price) * item.quantity;
+    }, 0);
   }
 }
