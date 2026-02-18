@@ -72,7 +72,7 @@ export function OnboardingForm({
   const [isPreparingOrganizerSetup, setIsPreparingOrganizerSetup] =
     useState(false);
   const [organizerSetupReady, setOrganizerSetupReady] = useState(false);
-  const [manualOAuthUrl, setManualOAuthUrl] = useState<string | null>(null);
+  const [hasPressedLinkButton, setHasPressedLinkButton] = useState(false);
   const [error, setError] = useState<{
     type: 'profile' | 'organization' | 'general';
     title: string;
@@ -476,10 +476,11 @@ export function OnboardingForm({
 
   const handleLinkMercadoPago = async (): Promise<boolean> => {
     clearAlerts();
+    setHasPressedLinkButton(true);
     let popupWindow: Window | null = null;
 
     if (typeof window !== 'undefined') {
-      popupWindow = window.open('', '_blank', 'noopener,noreferrer');
+      popupWindow = window.open('about:blank', '_blank');
     }
 
     try {
@@ -490,12 +491,11 @@ export function OnboardingForm({
         throw new Error('No se pudo generar el enlace de MercadoPago');
       }
 
-      setManualOAuthUrl(url);
-
-      if (popupWindow) {
+      if (popupWindow && !popupWindow.closed) {
         popupWindow.location.href = url;
       } else if (typeof window !== 'undefined') {
-        window.open(url, '_blank');
+        // Safari can block popups even on user gestures; same-tab redirect avoids blocker.
+        window.location.assign(url);
       }
 
       setTimeout(() => {
@@ -717,7 +717,7 @@ export function OnboardingForm({
             platformRate={paymentSettings?.platformRate ?? 0.15}
             marketplaceRate={paymentSettings?.marketplaceRate ?? 0.05}
             mpStatus={paymentSettings?.mpIntegrationStatus ?? 'pending'}
-            manualOAuthUrl={manualOAuthUrl}
+            showManualLinkFallback={hasPressedLinkButton}
             isStatusLoading={paymentSettingsLoading}
             isLinking={linkAccountMutation.isPending}
             onChoiceChange={(value) =>
