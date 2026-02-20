@@ -811,12 +811,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         up.avatar AS "avatar",
         au.email AS "email",
         COUNT(DISTINCT oi.id) AS "orderCount",
-        COALESCE(SUM(s.price), 0) AS "totalSpent",
+        COALESCE(SUM(oi.total_price), 0) AS "totalSpent",
         MAX(o."createdAt") AS "lastOrderDate"
       FROM order_items oi
       INNER JOIN orders o ON o.id = oi.order_id
       INNER JOIN user_profiles up ON up.id = oi.user_id
-      INNER JOIN sellables s ON s.id = oi.sellable_id
       LEFT JOIN auth_users_view au ON au.id = up.user_id
       WHERE oi.activity_id = ${activityId}::uuid
         AND o.status = 'approved'

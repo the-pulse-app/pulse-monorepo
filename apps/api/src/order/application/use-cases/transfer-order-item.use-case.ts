@@ -30,16 +30,22 @@ export class TransferOrderItemUseCase {
 
     let recipientId: string | null = payload.recipientUserId ?? null;
 
-    if (!recipientId) {
+    let recipientProfile:
+      | { id: string }
+      | null = null;
+
+    if (recipientId) {
+      recipientProfile = await this.profileRepository.findById(recipientId);
+    } else {
       const email = payload.email!.trim().toLowerCase();
-      const recipient = await this.profileRepository.findByEmailExact(
+      recipientProfile = await this.profileRepository.findByEmailExact(
         email,
         UserProfileType.customer,
       );
-      recipientId = recipient?.id ?? null;
+      recipientId = recipientProfile?.id ?? null;
     }
 
-    if (!recipientId) {
+    if (!recipientId || !recipientProfile) {
       throw new NotFoundException('Recipient user not found');
     }
 
