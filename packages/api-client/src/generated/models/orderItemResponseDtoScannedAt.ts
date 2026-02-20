@@ -6,7 +6,7 @@
  */
 
 /**
- * Ticket scan timestamp
+ * Order item scan timestamp
  * @nullable
  */
 export type OrderItemResponseDtoScannedAt = { [key: string]: unknown } | null;

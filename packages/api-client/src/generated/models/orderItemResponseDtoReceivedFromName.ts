@@ -6,7 +6,7 @@
  */
 
 /**
- * Name of the user who transferred this ticket
+ * Name of the user who transferred this order item
  * @nullable
  */
 export type OrderItemResponseDtoReceivedFromName = { [key: string]: unknown } | null;
