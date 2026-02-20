@@ -23,7 +23,6 @@ const seedCategories: SeedCategory[] = [
 ];
 
 function printHelp() {
-  // eslint-disable-next-line no-console
   console.log(
     [
       'Seed landing page categories into the database.',
@@ -48,7 +47,8 @@ function printHelp() {
 
 function parseArgs(argv: string[]) {
   const dryRun = argv.includes('--dry-run');
-  const forceUpdate = argv.includes('--force-update') || argv.includes('--force');
+  const forceUpdate =
+    argv.includes('--force-update') || argv.includes('--force');
   const help = argv.includes('--help') || argv.includes('-h');
 
   const onlyIdx = argv.findIndex((a) => a === '--only');
@@ -127,7 +127,6 @@ async function main() {
   }
 
   if (args.dryRun) {
-    // eslint-disable-next-line no-console
     console.log(
       [
         '[dry-run] Would seed categories:',
@@ -158,7 +157,7 @@ async function main() {
       const existing = await repo.findByName(category.name);
       if (existing && !args.forceUpdate) {
         skipped++;
-        // eslint-disable-next-line no-console
+
         console.log(`[skip] ${category.name} (already exists)`);
         continue;
       }
@@ -180,7 +179,7 @@ async function main() {
           banner: uploaded.publicUrl,
         });
         updated++;
-        // eslint-disable-next-line no-console
+
         console.log(`[update] ${category.name} -> ${uploaded.publicUrl}`);
       } else {
         await createCategory.execute({
@@ -188,12 +187,11 @@ async function main() {
           banner: uploaded.publicUrl,
         });
         created++;
-        // eslint-disable-next-line no-console
+
         console.log(`[create] ${category.name} -> ${uploaded.publicUrl}`);
       }
     }
 
-    // eslint-disable-next-line no-console
     console.log(
       `Done. created=${created} updated=${updated} skipped=${skipped}`,
     );
@@ -203,7 +201,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  // eslint-disable-next-line no-console
   console.error(err);
   process.exitCode = 1;
 });

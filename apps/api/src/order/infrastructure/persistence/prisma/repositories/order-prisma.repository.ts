@@ -91,7 +91,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
               quantity: update.quantity,
               unitPrice: update.unitPrice,
               totalPrice,
-            } as any,
+            },
             include: {
               scheduleSlot: true,
             },
@@ -407,8 +407,10 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
   }
 
   async findActivitiesByUserId(userId: string): Promise<OrderWithItems[]> {
+    const ownershipWhere = this.buildOwnedOrdersWhere(userId);
+
     return this.prisma.order.findMany({
-      where: { userId },
+      where: ownershipWhere,
       include: {
         items: {
           include: {
@@ -436,10 +438,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     userId: string,
   ): Promise<OrderWithItems[]> {
     const now = new Date();
+    const ownershipWhere = this.buildOwnedOrdersWhere(userId);
 
     return this.prisma.order.findMany({
       where: {
-        userId,
+        ...ownershipWhere,
         OR: [
           {
             items: {
@@ -499,10 +502,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
 
   async findPastActivitiesByUserId(userId: string): Promise<OrderWithItems[]> {
     const now = new Date();
+    const ownershipWhere = this.buildOwnedOrdersWhere(userId);
 
     return this.prisma.order.findMany({
       where: {
-        userId,
+        ...ownershipWhere,
         OR: [
           {
             AND: [
@@ -584,6 +588,32 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
+  private buildOwnedOrdersWhere(userId: string): Prisma.OrderWhereInput {
+    return {
+      OR: [
+        {
+          items: {
+            some: {
+              userId,
+            },
+          },
+        },
+        {
+          AND: [
+            { userId },
+            {
+              items: {
+                some: {
+                  userId: null,
+                },
+              },
+            },
+          ],
+        },
+      ],
+    };
+  }
+
   async update(id: string, order: Partial<Order>): Promise<Order> {
     return this.prisma.order.update({
       where: { id },
@@ -603,11 +633,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         orderId: orderItem.orderId!,
         activityId: orderItem.activityId!,
         sellableId: orderItem.sellableId!,
-        userId: (orderItem as any).userId ?? null, // Current order item owner
+        userId: orderItem.userId ?? null, // Current order item owner
         quantity: orderItem.quantity!,
         unitPrice: orderItem.unitPrice!,
         totalPrice: orderItem.totalPrice!,
-      } as any,
+      },
     });
   }
 
@@ -728,6 +758,46 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       where: {
         OR: [
           { userId },
+          {
+            userId: null,
+            order: {
+              userId,
+            },
+          },
+        ],
+      },
+      include: {
+        sellable: true,
+        scheduleSlot: true,
+        activity: true,
+        order: {
+          select: {
+            userId: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
+  async findOrderItemsByUserIdAndActivityId(
+    userId: string,
+    activityId: string,
+  ) {
+    return await this.prisma.orderItem.findMany({
+      where: {
+        activityId,
+        OR: [
+          {
+            order: {
+              userId,
+            },
+          },
+          {
+            userId,
+          },
           {
             userId: null,
             order: {

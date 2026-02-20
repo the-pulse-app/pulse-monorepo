@@ -1,69 +1,62 @@
-import React, { useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  View,
-  StyleSheet,
-  ScrollView,
   ActivityIndicator,
+  ScrollView,
+  StyleSheet,
   TouchableOpacity,
-  Platform,
+  View,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, Text, useTheme } from '../../../design-system';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { borderRadius, colors, spacing, Text, useTheme } from '../../../design-system';
 import { useActivityOrders } from '../../../hooks/useActivityOrders';
-import { OrderActivityCard } from '../../../components/cards';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export default function ActivityOrders() {
+const formatCurrency = (value: number) =>
+  `$${Number(value || 0).toLocaleString('es-AR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+const formatDate = (value?: string) => {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '-';
+  return date.toLocaleDateString('es-AR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: '2-digit',
+  });
+};
+
+export default function ActivityOrdersScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const theme = useTheme();
 
-  const {
-    orders,
-    isLoading,
-    error,
-    hasSingleOrder,
+  const { orders, isLoading, error } = useActivityOrders({ activityId: id || '' });
+  const [openOrderId, setOpenOrderId] = useState<string | null>(null);
 
-    hasNoOrders,
-  } = useActivityOrders({ activityId: id || '' });
+  const sortedOrders = useMemo(() => {
+    return [...orders].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+    );
+  }, [orders]);
 
-  // Auto-navigate if only one order
-  useEffect(() => {
-    if (hasSingleOrder && orders.length > 0) {
-      router.replace(`/order/${orders[0].id}`);
-    }
-  }, [hasSingleOrder, orders, router]);
-
-  const handleOrderPress = (orderId: string) => {
-    const order = orders.find((item) => item.id === orderId);
-    if (order) {
-      AsyncStorage.setItem(`order:${orderId}`, JSON.stringify(order));
-    }
-    router.push(`/order/${orderId}`);
-  };
+  const headerTitle =
+    sortedOrders[0]?.activity?.title?.toUpperCase() ?? 'MIS ÓRDENES';
 
   if (isLoading) {
     return (
       <View style={styles.container}>
         <View style={styles.headerNav}>
-          <TouchableOpacity
-            onPress={() => {
-              if (router.canGoBack()) {
-                router.back();
-              } else {
-                router.replace('/(tabs)/activities');
-              }
-            }}
-            style={styles.headerButton}
-          >
+          <TouchableOpacity onPress={() => router.back()} style={styles.headerButton}>
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
           </TouchableOpacity>
         </View>
         <View style={styles.centerContent}>
           <ActivityIndicator size="large" color={theme.colors.primary[400]} />
-          <Text variant="body1" color="inverse" style={styles.loadingText}>
-            Cargando tus órdenes...
+          <Text variant="body1" color="inverse" style={styles.infoText}>
+            Cargando órdenes...
           </Text>
         </View>
       </View>
@@ -74,59 +67,17 @@ export default function ActivityOrders() {
     return (
       <View style={styles.container}>
         <View style={styles.headerNav}>
-          <TouchableOpacity
-            onPress={() => {
-              if (router.canGoBack()) {
-                router.back();
-              } else {
-                router.replace('/(tabs)/activities');
-              }
-            }}
-            style={styles.headerButton}
-          >
+          <TouchableOpacity onPress={() => router.back()} style={styles.headerButton}>
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
           </TouchableOpacity>
         </View>
         <View style={styles.centerContent}>
-          <View style={styles.errorContainer}>
-            <Text variant="h2" color="inverse" style={styles.errorTitle}>
-              Error al cargar órdenes
-            </Text>
-            <Text variant="body1" color="inverse" style={styles.errorText}>
-              No se pudieron cargar tus órdenes. Por favor intenta de nuevo.
-            </Text>
-          </View>
-        </View>
-      </View>
-    );
-  }
-
-  if (hasNoOrders) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.headerNav}>
-          <TouchableOpacity
-            onPress={() => {
-              if (router.canGoBack()) {
-                router.back();
-              } else {
-                router.replace('/(tabs)/activities');
-              }
-            }}
-            style={styles.headerButton}
-          >
-            <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
-          </TouchableOpacity>
-        </View>
-        <View style={styles.centerContent}>
-          <View style={styles.emptyContainer}>
-            <Text variant="h2" color="inverse" style={styles.emptyTitle}>
-              No tienes órdenes
-            </Text>
-            <Text variant="body1" color="inverse" style={styles.emptyText}>
-              No se encontraron órdenes para esta actividad.
-            </Text>
-          </View>
+          <Text variant="h2" color="inverse">
+            Error al cargar órdenes
+          </Text>
+          <Text variant="body2" color="secondary" style={styles.infoText}>
+            Intenta nuevamente en unos minutos.
+          </Text>
         </View>
       </View>
     );
@@ -135,60 +86,130 @@ export default function ActivityOrders() {
   return (
     <View style={styles.container}>
       <View style={styles.headerNav}>
-        <TouchableOpacity
-          onPress={() => {
-            if (router.canGoBack()) {
-              router.back();
-            } else {
-              router.replace('/(tabs)/activities');
-            }
-          }}
-          style={styles.headerButton}
-        >
+        <TouchableOpacity onPress={() => router.back()} style={styles.headerButton}>
           <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
         </TouchableOpacity>
       </View>
 
       <View style={styles.headerContent}>
-        <Text variant="h1" color="inverse" style={styles.title}>
-          {orders[0]?.activity?.title || 'Selecciona una orden'}
+        <Text variant="h1" color="inverse">
+          {headerTitle}
         </Text>
-        <Text variant="body1" color="secondary" style={styles.subtitle}>
-          Tienes {orders.length} {orders.length === 1 ? 'orden' : 'órdenes'}{' '}
-          para esta actividad
+        <Text variant="body2" color="secondary">
+          Detalles de la compra
         </Text>
       </View>
 
-      <ScrollView
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
-          <View style={styles.ordersList}>
-            {orders
-              .slice()
-              .sort((a, b) => {
-                const getStart = (orderItem: typeof a) => {
-                  const slotStart = orderItem.items?.find(
-                    (item) => item.scheduleSlot?.startDate,
-                  )?.scheduleSlot?.startDate;
-                  return slotStart ?? orderItem.activity?.startDate ?? null;
-                };
-                const aStart = getStart(a);
-                const bStart = getStart(b);
-                if (!aStart && !bStart) return 0;
-                if (!aStart) return 1;
-                if (!bStart) return -1;
-                return new Date(aStart).getTime() - new Date(bStart).getTime();
-              })
-              .map((order) => (
-              <OrderActivityCard
-                key={order.id}
-                order={order}
-                onPress={() => handleOrderPress(order.id)}
-              />
-              ))}
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        {sortedOrders.map((order) => {
+          const isOpen = openOrderId === order.id;
+          const productsCount = order.items?.reduce((acc, item) => acc + item.quantity, 0) ?? 0;
+
+          return (
+            <View key={order.id} style={styles.orderCard}>
+              <TouchableOpacity
+                style={styles.orderHeader}
+                onPress={() => setOpenOrderId(isOpen ? null : order.id)}
+              >
+                <View style={styles.orderHeaderText}>
+                  <Text variant="h2" color="inverse" numberOfLines={1}>
+                    {order.activity?.title?.toUpperCase() || 'Orden'}
+                  </Text>
+                  <Text variant="body2" color="secondary">
+                    {`${formatDate(order.date)} · ${productsCount} productos · ${formatCurrency(order.total)}`}
+                  </Text>
+                </View>
+                <Ionicons
+                  name={isOpen ? 'chevron-up' : 'chevron-down'}
+                  size={22}
+                  color={colors.neutral[200]}
+                />
+              </TouchableOpacity>
+
+              {isOpen && (
+                <View style={styles.orderBody}>
+                  {(order.items ?? []).map((item) => (
+                    <View key={item.id} style={styles.itemBlock}>
+                      <Text variant="h2" color="inverse">
+                        {item.sellableName.toUpperCase()}
+                      </Text>
+                      <View style={styles.row}>
+                        <Text variant="body2" color="secondary">
+                          Precio
+                        </Text>
+                        <Text variant="body2" color="inverse">
+                          {formatCurrency(item.unitPrice)}
+                        </Text>
+                      </View>
+                      <View style={styles.row}>
+                        <Text variant="body2" color="secondary">
+                          Cantidad
+                        </Text>
+                        <Text variant="body2" color="inverse">
+                          {item.quantity}
+                        </Text>
+                      </View>
+                    </View>
+                  ))}
+
+                  <View style={styles.divider} />
+
+                  <View style={styles.row}>
+                    <Text variant="body2" color="secondary">
+                      Fecha
+                    </Text>
+                    <Text variant="body2" color="inverse">
+                      {formatDate(order.date)}
+                    </Text>
+                  </View>
+                  <View style={styles.row}>
+                    <Text variant="body2" color="secondary">
+                      Forma de pago
+                    </Text>
+                    <Text variant="body2" color="inverse">
+                      {order.paymentAccountType || '-'}
+                    </Text>
+                  </View>
+                  <View style={styles.row}>
+                    <Text variant="body2" color="secondary">
+                      Subtotal
+                    </Text>
+                    <Text variant="body2" color="inverse">
+                      {formatCurrency(order.subtotal)}
+                    </Text>
+                  </View>
+                  <View style={styles.row}>
+                    <Text variant="body2" color="secondary">
+                      Servicio
+                    </Text>
+                    <Text variant="body2" color="inverse">
+                      {formatCurrency(order.service)}
+                    </Text>
+                  </View>
+
+                  <View style={styles.divider} />
+
+                  <View style={styles.row}>
+                    <Text variant="h2" color="inverse">
+                      Total
+                    </Text>
+                    <Text variant="h2" color="inverse">
+                      {formatCurrency(order.total)}
+                    </Text>
+                  </View>
+                </View>
+              )}
+            </View>
+          );
+        })}
+
+        {sortedOrders.length === 0 && (
+          <View style={styles.emptyState}>
+            <Text variant="h2" color="inverse">
+              No tenés órdenes para este evento
+            </Text>
           </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -212,63 +233,75 @@ const styles = StyleSheet.create({
   headerButton: {
     width: 40,
     height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.overlay.black.strong,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  centerContent: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  scrollView: {
-    flex: 1,
   },
   headerContent: {
     paddingTop: spacing[24],
     paddingHorizontal: spacing[5],
     paddingBottom: spacing[4],
+    gap: spacing[1],
   },
-  title: {
-    marginBottom: spacing[2],
-  },
-  subtitle: {
-    opacity: 0.8,
+  scrollView: {
+    flex: 1,
   },
   scrollContent: {
     paddingHorizontal: spacing[5],
-    paddingBottom: spacing[6],
-  },
-  ordersList: {
+    paddingBottom: spacing[8],
     gap: spacing[3],
   },
-  loadingText: {
-    marginTop: spacing[3],
-    textAlign: 'center',
+  orderCard: {
+    backgroundColor: colors.neutral[900],
+    borderRadius: borderRadius['3xl'],
+    borderWidth: 1,
+    borderColor: colors.neutral[800],
+    overflow: 'hidden',
   },
-  errorContainer: {
+  orderHeader: {
     paddingHorizontal: spacing[4],
+    paddingVertical: spacing[4],
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing[3],
+  },
+  orderHeaderText: {
+    flex: 1,
+    gap: spacing[1],
+  },
+  orderBody: {
+    borderTopWidth: 1,
+    borderTopColor: colors.neutral[800],
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[4],
+    gap: spacing[3],
+  },
+  itemBlock: {
+    gap: spacing[1],
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
   },
-  errorTitle: {
-    textAlign: 'center',
-    marginBottom: spacing[2],
+  divider: {
+    height: 1,
+    backgroundColor: colors.neutral[800],
   },
-  errorText: {
-    textAlign: 'center',
-    opacity: 0.8,
-  },
-  emptyContainer: {
-    paddingHorizontal: spacing[4],
+  centerContent: {
+    flex: 1,
+    justifyContent: 'center',
     alignItems: 'center',
+    gap: spacing[2],
+    paddingHorizontal: spacing[5],
   },
-  emptyTitle: {
+  infoText: {
     textAlign: 'center',
-    marginBottom: spacing[2],
   },
-  emptyText: {
-    textAlign: 'center',
-    opacity: 0.8,
+  emptyState: {
+    paddingVertical: spacing[8],
+    alignItems: 'center',
   },
 });

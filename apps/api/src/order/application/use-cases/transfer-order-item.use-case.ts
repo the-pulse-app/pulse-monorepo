@@ -3,7 +3,10 @@ import {
   BadRequestException,
   NotFoundException,
 } from '@nestjs/common';
-import { TransferOrderItemRequestDto, TransferOrderItemResponseDto } from '@/order/presentation/dtos/transfer-order-item.dto';
+import {
+  TransferOrderItemRequestDto,
+  TransferOrderItemResponseDto,
+} from '@/order/presentation/dtos/transfer-order-item.dto';
 import { UserProfileType } from '@prisma/client';
 import { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
@@ -47,13 +50,12 @@ export class TransferOrderItemUseCase {
       throw new BadRequestException('Cannot transfer order item to yourself');
     }
 
-    const transferResult = await this.orderRepository.transferOrderItemOwnership(
-      {
+    const transferResult =
+      await this.orderRepository.transferOrderItemOwnership({
         orderItemId: orderItemId,
         requesterUserId,
         recipientUserId: recipientId,
-      },
-    );
+      });
 
     if (transferResult.status === 'not_found') {
       throw new NotFoundException('Order item not found');

@@ -44,9 +44,14 @@ export function useSearchUserByEmail(email: string, enabled: boolean) {
     enabled: !!debouncedEmail,
   });
 
-  const users = Array.isArray(query.data)
-    ? (query.data as SearchUserByEmailResult[])
-    : [];
+  const users = useMemo(() => {
+    if (!Array.isArray(query.data)) return [];
+
+    return (query.data as SearchUserByEmailResult[]).filter((candidate) => {
+      const candidateEmail = candidate.email?.trim().toLowerCase();
+      return !!candidateEmail && candidateEmail !== currentUserEmail;
+    });
+  }, [query.data, currentUserEmail]);
 
   return {
     users,
