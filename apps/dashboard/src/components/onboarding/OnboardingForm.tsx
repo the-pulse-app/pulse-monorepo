@@ -72,6 +72,7 @@ export function OnboardingForm({
   const [isPreparingOrganizerSetup, setIsPreparingOrganizerSetup] =
     useState(false);
   const [organizerSetupReady, setOrganizerSetupReady] = useState(false);
+  const [hasPressedLinkButton, setHasPressedLinkButton] = useState(false);
   const [error, setError] = useState<{
     type: 'profile' | 'organization' | 'general';
     title: string;
@@ -475,6 +476,13 @@ export function OnboardingForm({
 
   const handleLinkMercadoPago = async (): Promise<boolean> => {
     clearAlerts();
+    setHasPressedLinkButton(true);
+    let popupWindow: Window | null = null;
+
+    if (typeof window !== 'undefined') {
+      popupWindow = window.open('about:blank', '_blank');
+    }
+
     try {
       const data = await linkAccountMutation.mutateAsync();
       const url = (data as { url?: string })?.url;
@@ -483,7 +491,12 @@ export function OnboardingForm({
         throw new Error('No se pudo generar el enlace de MercadoPago');
       }
 
-      window.open(url, '_blank');
+      if (popupWindow && !popupWindow.closed) {
+        popupWindow.location.href = url;
+      } else if (typeof window !== 'undefined') {
+        // Safari can block popups even on user gestures; same-tab redirect avoids blocker.
+        window.location.assign(url);
+      }
 
       setTimeout(() => {
         void refetchPaymentSettings();
@@ -493,6 +506,9 @@ export function OnboardingForm({
       }, 5000);
       return true;
     } catch (linkError) {
+      if (popupWindow && !popupWindow.closed) {
+        popupWindow.close();
+      }
       setError({
         type: 'general',
         title: 'Error al vincular MercadoPago',
@@ -701,6 +717,7 @@ export function OnboardingForm({
             platformRate={paymentSettings?.platformRate ?? 0.15}
             marketplaceRate={paymentSettings?.marketplaceRate ?? 0.05}
             mpStatus={paymentSettings?.mpIntegrationStatus ?? 'pending'}
+            showManualLinkFallback={hasPressedLinkButton}
             isStatusLoading={paymentSettingsLoading}
             isLinking={linkAccountMutation.isPending}
             onChoiceChange={(value) =>

@@ -12,6 +12,7 @@ export class ReviewSerializer {
       comment: review.comment,
       media: review.media ?? [],
       userName: review.user.name ?? '',
+      userAvatarUrl: review.user.avatar ?? undefined,
       activityId: review.activityId,
       createdAt: review.createdAt,
     };

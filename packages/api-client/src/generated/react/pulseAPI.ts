@@ -75,6 +75,9 @@ import type {
   SellableListResponseDto,
   SellableResponseDto,
   SubscribeToWaitlistDto,
+  TicketTransferLogListResponseDto,
+  TransferTicketRequestDto,
+  TransferTicketResponseDto,
   UpdateActivityRequestDto,
   UpdateActivityResponseDto,
   UpdateActivityTypeRequestDto,
@@ -93,7 +96,9 @@ import type {
   UpdateSellableResponseDto,
   UploadsControllerUploadImage200,
   UploadsControllerUploadImageBody,
-  UserActivitiesResponseDto
+  UserActivitiesResponseDto,
+  UserControllerSearchParams,
+  UserSearchResponseDto
 } from '../models';
 
 import { client } from '../../mutator';
@@ -816,6 +821,76 @@ export const useProfileAdminControllerUpdateProfile = <TError = void,
       return useMutation(mutationOptions);
     }
     
+/**
+ * @summary Search user by email (public: customer+ambassador)
+ */
+export const userControllerSearch = (
+    params: UserControllerSearchParams,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<UserSearchResponseDto[]>(
+      {url: `/users/search`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+  
+
+
+
+export const getUserControllerSearchQueryKey = (params?: UserControllerSearchParams,) => {
+    return [
+    `/users/search`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getUserControllerSearchQueryOptions = <TData = Awaited<ReturnType<typeof userControllerSearch>>, TError = unknown>(params: UserControllerSearchParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof userControllerSearch>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getUserControllerSearchQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof userControllerSearch>>> = ({ signal }) => userControllerSearch(params, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof userControllerSearch>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type UserControllerSearchQueryResult = NonNullable<Awaited<ReturnType<typeof userControllerSearch>>>
+export type UserControllerSearchQueryError = unknown
+
+
+/**
+ * @summary Search user by email (public: customer+ambassador)
+ */
+
+export function useUserControllerSearch<TData = Awaited<ReturnType<typeof userControllerSearch>>, TError = unknown>(
+ params: UserControllerSearchParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof userControllerSearch>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getUserControllerSearchQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
 /**
  * @summary Handle OAuth callback
  */
@@ -4810,6 +4885,141 @@ export function useOrderControllerFindOrder<TData = Awaited<ReturnType<typeof or
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getOrderControllerFindOrderQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
+ * @summary Transfer ticket to another user
+ */
+export const ticketControllerTransferTicket = (
+    ticketId: string,
+    transferTicketRequestDto: TransferTicketRequestDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<TransferTicketResponseDto>(
+      {url: `/order-items/${ticketId}/transfer`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: transferTicketRequestDto, signal
+    },
+      );
+    }
+  
+
+
+export const getTicketControllerTransferTicketMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ticketControllerTransferTicket>>, TError,{ticketId: string;data: TransferTicketRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ticketControllerTransferTicket>>, TError,{ticketId: string;data: TransferTicketRequestDto}, TContext> => {
+
+const mutationKey = ['ticketControllerTransferTicket'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ticketControllerTransferTicket>>, {ticketId: string;data: TransferTicketRequestDto}> = (props) => {
+          const {ticketId,data} = props ?? {};
+
+          return  ticketControllerTransferTicket(ticketId,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TicketControllerTransferTicketMutationResult = NonNullable<Awaited<ReturnType<typeof ticketControllerTransferTicket>>>
+    export type TicketControllerTransferTicketMutationBody = TransferTicketRequestDto
+    export type TicketControllerTransferTicketMutationError = void
+
+    /**
+ * @summary Transfer ticket to another user
+ */
+export const useTicketControllerTransferTicket = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ticketControllerTransferTicket>>, TError,{ticketId: string;data: TransferTicketRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof ticketControllerTransferTicket>>,
+        TError,
+        {ticketId: string;data: TransferTicketRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getTicketControllerTransferTicketMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+/**
+ * @summary Get ticket transfer history
+ */
+export const ticketControllerGetTicketTransfers = (
+    ticketId: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<TicketTransferLogListResponseDto>(
+      {url: `/order-items/${ticketId}/transfers`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getTicketControllerGetTicketTransfersQueryKey = (ticketId?: string,) => {
+    return [
+    `/order-items/${ticketId}/transfers`
+    ] as const;
+    }
+
+    
+export const getTicketControllerGetTicketTransfersQueryOptions = <TData = Awaited<ReturnType<typeof ticketControllerGetTicketTransfers>>, TError = void>(ticketId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof ticketControllerGetTicketTransfers>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getTicketControllerGetTicketTransfersQueryKey(ticketId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof ticketControllerGetTicketTransfers>>> = ({ signal }) => ticketControllerGetTicketTransfers(ticketId, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(ticketId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ticketControllerGetTicketTransfers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type TicketControllerGetTicketTransfersQueryResult = NonNullable<Awaited<ReturnType<typeof ticketControllerGetTicketTransfers>>>
+export type TicketControllerGetTicketTransfersQueryError = void
+
+
+/**
+ * @summary Get ticket transfer history
+ */
+
+export function useTicketControllerGetTicketTransfers<TData = Awaited<ReturnType<typeof ticketControllerGetTicketTransfers>>, TError = void>(
+ ticketId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof ticketControllerGetTicketTransfers>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getTicketControllerGetTicketTransfersQueryOptions(ticketId,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

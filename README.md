@@ -68,6 +68,10 @@ npm run dev --workspace=app
 npm run dev --workspace=mcp
 ```
 
+# api + dashboard + mobile 
+npx turbo dev --filter='!landing'
+
+
 ### Build Commands
 ```bash
 # Build all apps
@@ -107,6 +111,15 @@ This Turborepo includes the following packages/apps:
 - Design system components and tokens (in mobile app)
 
 Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+
+## AI Rules
+
+AI implementation and review behavior is centralized in:
+
+- `AGENTS.md`
+- `docs/ai-rules/`
+
+These files are the source of truth for architecture boundaries, app/domain context routing, and pipeline review policy.
 
 ### Utilities
 

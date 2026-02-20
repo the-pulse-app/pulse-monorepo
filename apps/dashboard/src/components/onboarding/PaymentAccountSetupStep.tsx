@@ -14,6 +14,7 @@ interface PaymentAccountSetupStepProps {
   platformRate: number;
   marketplaceRate: number;
   mpStatus: MPIntegrationStatus;
+  showManualLinkFallback?: boolean;
   isStatusLoading: boolean;
   isLinking: boolean;
   onChoiceChange: (value: PaymentChoice) => void;
@@ -48,6 +49,7 @@ export function PaymentAccountSetupStep({
   platformRate,
   marketplaceRate,
   mpStatus,
+  showManualLinkFallback = false,
   isStatusLoading,
   isLinking,
   onChoiceChange,
@@ -125,6 +127,20 @@ export function PaymentAccountSetupStep({
               <LinkIcon className="h-4 w-4 mr-2" />
               {isLinking ? 'Abriendo MercadoPago...' : 'Vincular MercadoPago ahora'}
             </Button>
+            {showManualLinkFallback && (
+              <p className="text-xs text-muted-foreground text-center">
+                Si la pestaña no abre automáticamente,{' '}
+                <button
+                  type="button"
+                  onClick={onLinkMercadoPago}
+                  disabled={isLinking}
+                  className="text-primary underline disabled:opacity-60"
+                >
+                  toca este link
+                </button>
+                .
+              </p>
+            )}
           </CardContent>
         </Card>
 

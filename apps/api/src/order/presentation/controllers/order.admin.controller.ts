@@ -23,7 +23,7 @@ import { CreateOrderUseCase } from '@/order/application/use-cases/create-order.u
 import { FindOrderUseCase } from '@/order/application/use-cases/find-order.use-case';
 import { UpdateOrderUseCase } from '@/order/application/use-cases/update-order.use-case';
 import { DeleteOrderUseCase } from '@/order/application/use-cases/delete-order.use-case';
-import { ScanTicketUseCase } from '@/order/application/use-cases/scan-ticket.use-case';
+import { ScanOrderItemUseCase } from '@/order/application/use-cases/scan-order-item.use-case';
 import {
   CreateOrderRequestDto,
   CreateOrderResponseDto,
@@ -39,11 +39,11 @@ import {
   OrdersAdminDetailResponseDto,
   OrdersAdminListResponseDto,
 } from '@/order/presentation/dtos/order-admin-response.dto';
-import { ScanTicketRequestDto } from '@/order/presentation/dtos/scan-ticket-request.dto';
+import { ScanOrderItemRequestDto } from '@/order/presentation/dtos/scan-order-item-request.dto';
 import {
-  ScanTicketSuccessResponseDto,
-  ScanTicketErrorResponseDto,
-} from '@/order/presentation/dtos/scan-ticket-response.dto';
+  ScanOrderItemSuccessResponseDto,
+  ScanOrderItemErrorResponseDto,
+} from '@/order/presentation/dtos/scan-order-item-response.dto';
 import { OrderSerializer } from '@/order/presentation/serializers/order.serializer';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { RolesGuard } from '@/auth/guards/roles.guard';
@@ -62,7 +62,7 @@ export class OrderAdminController {
     private readonly findOrderUseCase: FindOrderUseCase,
     private readonly updateOrderUseCase: UpdateOrderUseCase,
     private readonly deleteOrderUseCase: DeleteOrderUseCase,
-    private readonly scanTicketUseCase: ScanTicketUseCase,
+    private readonly scanOrderItemUseCase: ScanOrderItemUseCase,
   ) {}
 
   @Post()
@@ -296,7 +296,7 @@ export class OrderAdminController {
   }
 
   @Post('scanner')
-  @ApiOperation({ summary: 'Scan ticket QR code' })
+  @ApiOperation({ summary: 'Scan order item QR code' })
   @ApiParam({
     name: 'activityId',
     description: 'Activity UUID',
@@ -304,20 +304,20 @@ export class OrderAdminController {
   })
   @ApiResponse({
     status: 200,
-    description: 'Ticket scanned successfully',
-    type: ScanTicketSuccessResponseDto,
+    description: 'Order item scanned successfully',
+    type: ScanOrderItemSuccessResponseDto,
   })
   @ApiResponse({
     status: 400,
-    description: 'Ticket already scanned or invalid QR data',
-    type: ScanTicketErrorResponseDto,
+    description: 'Order item already scanned or invalid QR data',
+    type: ScanOrderItemErrorResponseDto,
   })
-  @ApiResponse({ status: 404, description: 'Order or ticket not found' })
-  async scanTicket(
-    @Body() scanData: ScanTicketRequestDto,
+  @ApiResponse({ status: 404, description: 'Order or order item not found' })
+  async scanOrderItem(
+    @Body() scanData: ScanOrderItemRequestDto,
     @CurrentUser() currentUser: any,
-  ): Promise<ScanTicketSuccessResponseDto> {
-    return await this.scanTicketUseCase.execute(
+  ): Promise<ScanOrderItemSuccessResponseDto> {
+    return await this.scanOrderItemUseCase.execute(
       scanData,
       //todo move to amore dynamic approach
       currentUser.profiles.organizer.id,

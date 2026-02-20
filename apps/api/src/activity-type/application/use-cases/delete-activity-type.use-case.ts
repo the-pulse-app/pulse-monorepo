@@ -11,10 +11,7 @@ export class DeleteActivityTypeUseCase {
     // Check if activity type exists
     const existingActivityType = await this.activityTypeRepository.findById(id);
     if (!existingActivityType) {
-      throw new HttpException(
-        'Activity type not found',
-        HttpStatus.NOT_FOUND,
-      );
+      throw new HttpException('Activity type not found', HttpStatus.NOT_FOUND);
     }
 
     // Delete the activity type

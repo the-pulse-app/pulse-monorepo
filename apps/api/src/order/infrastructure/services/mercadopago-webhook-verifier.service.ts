@@ -21,10 +21,13 @@ export class MercadoPagoWebhookVerifierService {
       const xRequestId = headers['x-request-id'];
 
       if (!xSignature || !xRequestId) {
-        this.logger.warn('Missing required headers for signature verification', {
-          hasXSignature: !!xSignature,
-          hasXRequestId: !!xRequestId,
-        });
+        this.logger.warn(
+          'Missing required headers for signature verification',
+          {
+            hasXSignature: !!xSignature,
+            hasXRequestId: !!xRequestId,
+          },
+        );
         return false;
       }
 
@@ -35,9 +38,13 @@ export class MercadoPagoWebhookVerifierService {
         return false;
       }
 
-      const webhookSecret = this.configService.get<string>('MERCADOPAGO_WEBHOOK_SECRET');
+      const webhookSecret = this.configService.get<string>(
+        'MERCADOPAGO_WEBHOOK_SECRET',
+      );
       if (!webhookSecret) {
-        this.logger.warn('MERCADOPAGO_WEBHOOK_SECRET not configured, skipping signature verification');
+        this.logger.warn(
+          'MERCADOPAGO_WEBHOOK_SECRET not configured, skipping signature verification',
+        );
         // In development, we might want to skip verification
         const nodeEnv = this.configService.get<string>('NODE_ENV');
         return nodeEnv === 'development' || nodeEnv === 'local';
@@ -53,7 +60,10 @@ export class MercadoPagoWebhookVerifierService {
       );
 
       // Compare signatures
-      const isValid = this.compareSignatures(signatureParts.v1, expectedSignature);
+      const isValid = this.compareSignatures(
+        signatureParts.v1,
+        expectedSignature,
+      );
 
       if (!isValid) {
         this.logger.warn('Webhook signature verification failed', {
@@ -79,7 +89,10 @@ export class MercadoPagoWebhookVerifierService {
    * @param toleranceInSeconds Tolerance for timestamp validation (default: 300 seconds / 5 minutes)
    * @returns True if timestamp is within tolerance
    */
-  validateTimestamp(timestamp: string, toleranceInSeconds: number = 300): boolean {
+  validateTimestamp(
+    timestamp: string,
+    toleranceInSeconds: number = 300,
+  ): boolean {
     try {
       const webhookTime = parseInt(timestamp, 10) * 1000; // Convert to milliseconds
       const currentTime = Date.now();
@@ -107,7 +120,9 @@ export class MercadoPagoWebhookVerifierService {
    * Parses the x-signature header to extract timestamp and signature
    * Example: "ts=1704046800,v1=abc123def456..."
    */
-  private parseSignatureHeader(xSignature: string): { ts: string; v1: string } | null {
+  private parseSignatureHeader(
+    xSignature: string,
+  ): { ts: string; v1: string } | null {
     const parts = xSignature.split(',');
     const result: Partial<{ ts: string; v1: string }> = {};
 

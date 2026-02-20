@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+﻿import React, { useState, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -8,10 +8,12 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { BlurView } from 'expo-blur';
 import { colors, spacing, Text } from '../design-system';
 import { QRCodeDisplay } from './QRCodeDisplay';
 import Button from './ui/Button';
+import { useAuth } from '../contexts/AuthContext';
 import type { OrderResponseDto } from '@pulse/api-client/react';
 import iconImage from '@/assets/icon.png';
 
@@ -28,6 +30,8 @@ export function QRGalleryModal({
   onClose,
   order,
 }: QRGalleryModalProps) {
+  const router = useRouter();
+  const { userProfile } = useAuth();
   const [currentTicketIndex, setCurrentTicketIndex] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -37,15 +41,24 @@ export function QRGalleryModal({
 
     const ticketList: {
       id: string;
+      orderItemId: string;
       qrData: string;
       sellableName: string;
       ticketNumber: number;
+      scannedAt?: Date | null;
+      ownerUserId?: string | null;
+      receivedFromName?: string | null;
+      scheduleStart?: Date | null;
+      scheduleEnd?: Date | null;
+      activityStart?: Date | null;
+      activityEnd?: Date | null;
     }[] = [];
 
     order.items.forEach((item) => {
       for (let i = 0; i < item.quantity; i++) {
         ticketList.push({
           id: `${item.id}-${i}`,
+          orderItemId: item.id,
           qrData: JSON.stringify({
             orderId: order.id,
             itemId: item.id,
@@ -56,12 +69,80 @@ export function QRGalleryModal({
           }),
           sellableName: item.sellableName,
           ticketNumber: ticketList.length + 1,
+          scannedAt: item.scannedAt ?? null,
+          ownerUserId: item.ownerUserId ?? null,
+          receivedFromName: item.receivedFromName ?? null,
+          scheduleStart: item.scheduleSlot?.startDate ?? null,
+          scheduleEnd: item.scheduleSlot?.endDate ?? null,
+          activityStart: order.activity?.startDate ?? null,
+          activityEnd: order.activity?.endDate ?? null,
         });
       }
     });
 
     return ticketList;
   }, [order]);
+
+  const currentTicket = tickets[currentTicketIndex];
+  const isTicketScanned = Boolean(currentTicket?.scannedAt);
+  const currentProfileId = userProfile?.id;
+  const isOwnerMismatch =
+    Boolean(currentTicket?.ownerUserId) &&
+    Boolean(currentProfileId) &&
+    currentTicket?.ownerUserId !== currentProfileId;
+  const now = new Date();
+  const parseDate = (value?: Date | string | null) => {
+    if (!value) return null;
+    if (value instanceof Date) return value;
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  };
+  const eventStart = parseDate(
+    currentTicket?.scheduleStart ?? currentTicket?.activityStart ?? null,
+  );
+  const eventEnd = parseDate(
+    currentTicket?.scheduleEnd ??
+      currentTicket?.activityEnd ??
+      currentTicket?.activityStart ??
+      null,
+  );
+  const isEventFinished = eventEnd ? eventEnd.getTime() < now.getTime() : false;
+  const isWithin72h = eventStart
+    ? eventStart.getTime() - now.getTime() <= 72 * 60 * 60 * 1000
+    : false;
+  const transferDisabled =
+    !currentTicket ||
+    isTicketScanned ||
+    isEventFinished ||
+    isWithin72h ||
+    isOwnerMismatch;
+  const transferHint = isTicketScanned
+    ? 'Ya fue escaneado - no se puede transferir'
+    : isEventFinished
+      ? 'El evento ya finalizó'
+      : isWithin72h
+        ? 'No se puede transferir 72hs antes'
+        : isOwnerMismatch
+          ? 'Ya no sos el dueño de este ticket'
+          : null;
+
+  const handleTransferPress = () => {
+    if (
+      !currentTicket?.orderItemId ||
+      isTicketScanned ||
+      isEventFinished ||
+      isWithin72h ||
+      isOwnerMismatch
+    ) {
+      return;
+    }
+
+    onClose();
+    router.push({
+      pathname: '/order/transfer/[orderItemId]',
+      params: { orderItemId: currentTicket.orderItemId },
+    });
+  };
 
   const handlePreviousTicket = () => {
     const newIndex =
@@ -129,6 +210,16 @@ export function QRGalleryModal({
                     {order?.activity?.title || 'Tu Ticket'}
                   </Text>
 
+                  {ticket.receivedFromName &&
+                    currentProfileId &&
+                    ticket.ownerUserId === currentProfileId && (
+                    <View style={styles.receivedBadge}>
+                      <Text variant="body2" style={styles.receivedBadgeText}>
+                        Recibido de: {ticket.receivedFromName}
+                      </Text>
+                    </View>
+                  )}
+
                   <View style={styles.qrContainer}>
                     <QRCodeDisplay
                       data={ticket.qrData}
@@ -191,7 +282,8 @@ export function QRGalleryModal({
           <View style={styles.bottomSection}>
             <Button
               title="Transferir"
-              onPress={() => {}}
+              onPress={handleTransferPress}
+              disabled={transferDisabled}
               variant="primary"
               size="large"
               fullWidth
@@ -205,6 +297,11 @@ export function QRGalleryModal({
                 />
               }
             />
+            {transferHint && (
+              <Text variant="body2" color="secondary" style={styles.transferHint}>
+                {transferHint}
+              </Text>
+            )}
           </View>
         </BlurView>
       </View>
@@ -242,6 +339,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: 'bold',
     marginBottom: spacing[4],
+  },
+  receivedBadge: {
+    alignSelf: 'center',
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[1],
+    borderRadius: 999,
+    backgroundColor: colors.neutral[0],
+    marginBottom: spacing[2],
+  },
+  receivedBadgeText: {
+    color: colors.neutral[1000],
+    fontWeight: '700',
   },
   carouselContainer: {
     flex: 1,
@@ -320,4 +429,11 @@ const styles = StyleSheet.create({
     color: colors.neutral[1000],
     fontWeight: '700',
   },
+  transferHint: {
+    marginTop: spacing[1],
+    textAlign: 'center',
+  },
 });
+
+
+

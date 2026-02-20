@@ -4,17 +4,17 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
-import { ScanTicketRequestDto } from '@/order/presentation/dtos/scan-ticket-request.dto';
-import { ScanTicketSuccessResponseDto } from '@/order/presentation/dtos/scan-ticket-response.dto';
+import { ScanOrderItemRequestDto } from '@/order/presentation/dtos/scan-order-item-request.dto';
+import { ScanOrderItemSuccessResponseDto } from '@/order/presentation/dtos/scan-order-item-response.dto';
 
 @Injectable()
-export class ScanTicketUseCase {
+export class ScanOrderItemUseCase {
   constructor(private readonly orderRepository: OrderRepositoryInterface) {}
 
   async execute(
-    scanData: ScanTicketRequestDto,
+    scanData: ScanOrderItemRequestDto,
     scannerId: string,
-  ): Promise<ScanTicketSuccessResponseDto> {
+  ): Promise<ScanOrderItemSuccessResponseDto> {
     // Find the order and validate it exists
     const order = await this.orderRepository.findById(scanData.orderId);
     if (!order) {
@@ -24,7 +24,7 @@ export class ScanTicketUseCase {
     // Validate order status
     if (order.status !== 'approved') {
       throw new BadRequestException(
-        `Cannot scan ticket for order with status: ${order.status}`,
+        `Cannot scan order item for order with status: ${order.status}`,
       );
     }
 
@@ -37,7 +37,17 @@ export class ScanTicketUseCase {
       throw new NotFoundException('Order item not found');
     }
 
-    // Check if ticket is already scanned
+    // Validate order item belongs to requester (OrderItem.userId)
+    // Fallback to order.userId if userId is null (during migration period)
+    // Note: Using 'as any' temporarily until Prisma Client is regenerated
+    const orderItemOwnerId = (orderItem as any).userId ?? order.userId;
+    if (orderItemOwnerId !== scanData.userId) {
+      throw new BadRequestException(
+        'Order item does not belong to the requesting user',
+      );
+    }
+
+    // Check if order item is already scanned
     if (orderItem.scannedAt) {
       const scannedDate = new Date(orderItem.scannedAt).toLocaleString(
         'en-US',
@@ -50,27 +60,31 @@ export class ScanTicketUseCase {
           minute: '2-digit',
         },
       );
-      throw new BadRequestException(`Ticket already scanned at ${scannedDate}`);
+      throw new BadRequestException(`Order item already scanned at ${scannedDate}`);
     }
 
-    if (order.userId !== scanData.userId) {
-      throw new BadRequestException('User ID does not match the order');
+    // Validate scanner exists and is different from order item owner
+    // Note: scannerId validation happens at controller level, but we ensure it's different
+    if (scannerId === orderItemOwnerId) {
+      throw new BadRequestException(
+        'Scanner cannot be the same as the order item owner',
+      );
     }
 
     if (orderItem.activityId && orderItem.activityId !== scanData.activityId) {
-      throw new BadRequestException('Activity ID does not match the ticket');
+      throw new BadRequestException('Activity ID does not match the order item');
     }
 
-    // Mark ticket as scanned
-    const scannedOrderItem = await this.orderRepository.markTicketAsScanned(
+    // Mark order item as scanned
+    const scannedOrderItem = await this.orderRepository.markOrderItemAsScanned(
       scanData.orderItemId,
       scannerId,
     );
 
     return {
       success: true,
-      message: 'Ticket scanned successfully',
-      ticket: {
+      message: 'Order item scanned successfully',
+      orderItem: {
         orderId: scanData.orderId,
         orderItemId: scanData.orderItemId,
         sellableName: orderItem.sellable?.name || 'Unknown',

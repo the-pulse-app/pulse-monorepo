@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Button } from './ui/button';
 import {
   Card,
@@ -27,6 +28,8 @@ interface PaymentSettingsData {
 }
 
 export function PaymentSettings() {
+  const [hasPressedLinkButton, setHasPressedLinkButton] = useState(false);
+
   // Fetch payment settings for current user
   const {
     data: paymentSettings,
@@ -34,19 +37,7 @@ export function PaymentSettings() {
     refetch,
   } = useMPOAuthControllerGetPaymentSettings<PaymentSettingsData>();
 
-  // Link MP account mutation
-  const linkAccountMutation = useMPOAuthControllerGenerateMPLink({
-    mutation: {
-      onSuccess: (data: any) => {
-        // Open MP OAuth URL in new tab
-        window.open(data.url, '_blank');
-        // Refetch settings after a delay
-        setTimeout(() => {
-          refetch();
-        }, 5000);
-      },
-    },
-  });
+  const linkAccountMutation = useMPOAuthControllerGenerateMPLink();
 
   // Revoke MP account mutation
   const revokeAccountMutation = useMPOAuthControllerRevokeMPAccount({
@@ -56,6 +47,42 @@ export function PaymentSettings() {
       },
     },
   });
+
+  const handleLinkMercadoPago = async () => {
+    setHasPressedLinkButton(true);
+    let popupWindow: Window | null = null;
+
+    if (typeof window !== 'undefined') {
+      popupWindow = window.open('about:blank', '_blank');
+    }
+
+    try {
+      const data = await linkAccountMutation.mutateAsync();
+      const url = (data as { url?: string })?.url;
+
+      if (!url) {
+        throw new Error('No se pudo generar el enlace de MercadoPago');
+      }
+
+      if (popupWindow && !popupWindow.closed) {
+        popupWindow.location.href = url;
+      } else if (typeof window !== 'undefined') {
+        // Safari can block popups even on click. Same-tab redirect avoids blocking.
+        window.location.assign(url);
+      }
+
+      setTimeout(() => {
+        void refetch();
+      }, 2500);
+      setTimeout(() => {
+        void refetch();
+      }, 5000);
+    } catch {
+      if (popupWindow && !popupWindow.closed) {
+        popupWindow.close();
+      }
+    }
+  };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -134,16 +161,32 @@ export function PaymentSettings() {
               {/* Actions */}
               <div className="flex gap-3">
                 {!paymentSettings.hasLinkedAccount ? (
-                  <Button
-                    onClick={() => linkAccountMutation.mutate({})}
-                    disabled={linkAccountMutation.isPending}
-                    className="flex items-center gap-2"
-                  >
-                    <LinkIcon className="w-4 h-4" />
-                    {linkAccountMutation.isPending
-                      ? 'Vinculando...'
-                      : 'Vincular cuenta de MercadoPago'}
-                  </Button>
+                  <div className="space-y-2">
+                    <Button
+                      onClick={handleLinkMercadoPago}
+                      disabled={linkAccountMutation.isPending}
+                      className="flex items-center gap-2"
+                    >
+                      <LinkIcon className="w-4 h-4" />
+                      {linkAccountMutation.isPending
+                        ? 'Vinculando...'
+                        : 'Vincular cuenta de MercadoPago'}
+                    </Button>
+                    {hasPressedLinkButton && (
+                      <p className="text-xs text-muted-foreground">
+                        Si la pestaña no abre automáticamente,{' '}
+                        <button
+                          type="button"
+                          onClick={handleLinkMercadoPago}
+                          disabled={linkAccountMutation.isPending}
+                          className="text-primary underline disabled:opacity-60"
+                        >
+                          toca este link
+                        </button>
+                        .
+                      </p>
+                    )}
+                  </div>
                 ) : (
                   <Button
                     variant="destructive"

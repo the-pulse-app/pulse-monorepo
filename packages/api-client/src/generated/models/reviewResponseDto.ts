@@ -12,5 +12,6 @@ export interface ReviewResponseDto {
   media: string[];
   userName: string;
   activityId: string;
+  userAvatarUrl: string;
   createdAt: string;
 }

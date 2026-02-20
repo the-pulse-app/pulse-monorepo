@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+﻿import { Injectable } from '@nestjs/common';
 import { Order, OrderItem, OrderStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
@@ -87,10 +87,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
               activityId: order.activityId!,
               sellableId: update.sellableId,
               scheduleSlotId: item.scheduleSlotId || null,
+              userId: order.userId!, // Set initial owner to order buyer
               quantity: update.quantity,
               unitPrice: update.unitPrice,
               totalPrice,
-            },
+            } as any,
             include: {
               scheduleSlot: true,
             },
@@ -602,10 +603,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         orderId: orderItem.orderId!,
         activityId: orderItem.activityId!,
         sellableId: orderItem.sellableId!,
+        userId: (orderItem as any).userId ?? null, // Current order item owner
         quantity: orderItem.quantity!,
         unitPrice: orderItem.unitPrice!,
         totalPrice: orderItem.totalPrice!,
-      },
+      } as any,
     });
   }
 
@@ -634,7 +636,123 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
-  async markTicketAsScanned(
+  async findOrderItemById(id: string): Promise<OrderItem | null> {
+    return await this.prisma.orderItem.findUnique({
+      where: { id },
+    });
+  }
+
+  async findOrderItemTransferLogs(orderItemId: string) {
+    return await this.prisma.orderItemTransferLog.findMany({
+      where: { orderItemId },
+      orderBy: { createdAt: 'asc' },
+      select: {
+        id: true,
+        fromUserId: true,
+        toUserId: true,
+        createdAt: true,
+      },
+    });
+  }
+
+  async transferOrderItemOwnership(params: {
+    orderItemId: string;
+    requesterUserId: string;
+    recipientUserId: string;
+  }) {
+    const { orderItemId, requesterUserId, recipientUserId } = params;
+
+    return this.prisma.$transaction(async (tx) => {
+      const requesterProfile = await tx.userProfile.findUnique({
+        where: { id: requesterUserId },
+        select: { name: true },
+      });
+
+      const orderItem = await tx.orderItem.findUnique({
+        where: { id: orderItemId },
+        select: {
+          id: true,
+          userId: true,
+          scannedAt: true,
+        },
+      });
+
+      if (!orderItem) {
+        return { status: 'not_found' as const };
+      }
+
+      if (orderItem.userId !== requesterUserId) {
+        return { status: 'not_owner' as const };
+      }
+
+      if (orderItem.scannedAt) {
+        return { status: 'scanned' as const };
+      }
+
+      const updated = await tx.orderItem.updateMany({
+        where: {
+          id: orderItemId,
+          userId: requesterUserId,
+          scannedAt: null,
+        },
+        data: {
+          userId: recipientUserId,
+          receivedFromName: requesterProfile?.name ?? null,
+        },
+      });
+
+      if (updated.count !== 1) {
+        return { status: 'update_failed' as const };
+      }
+
+      const transferLog = await tx.orderItemTransferLog.create({
+        data: {
+          orderItemId,
+          fromUserId: requesterUserId,
+          toUserId: recipientUserId,
+        },
+        select: {
+          createdAt: true,
+        },
+      });
+
+      return {
+        status: 'ok' as const,
+        transferredAt: transferLog.createdAt,
+      };
+    });
+  }
+
+  async findOrderItemsByUserId(userId: string) {
+    return await this.prisma.orderItem.findMany({
+      where: {
+        OR: [
+          { userId },
+          {
+            userId: null,
+            order: {
+              userId,
+            },
+          },
+        ],
+      },
+      include: {
+        sellable: true,
+        scheduleSlot: true,
+        activity: true,
+        order: {
+          select: {
+            userId: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
+  async markOrderItemAsScanned(
     orderItemId: string,
     scannerId: string,
   ): Promise<OrderItem> {
@@ -688,19 +806,21 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       }>
     >(Prisma.sql`
       SELECT
-        o.user_id AS "userId",
+        oi.user_id AS "userId",
         up.name AS "name",
         up.avatar AS "avatar",
         au.email AS "email",
-        COUNT(o.id) AS "orderCount",
-        COALESCE(SUM(o.total), 0) AS "totalSpent",
+        COUNT(DISTINCT oi.id) AS "orderCount",
+        COALESCE(SUM(s.price), 0) AS "totalSpent",
         MAX(o."createdAt") AS "lastOrderDate"
-      FROM orders o
-      INNER JOIN user_profiles up ON up.id = o.user_id
+      FROM order_items oi
+      INNER JOIN orders o ON o.id = oi.order_id
+      INNER JOIN user_profiles up ON up.id = oi.user_id
+      INNER JOIN sellables s ON s.id = oi.sellable_id
       LEFT JOIN auth_users_view au ON au.id = up.user_id
-      WHERE o.activity_id = ${activityId}::uuid
+      WHERE oi.activity_id = ${activityId}::uuid
         AND o.status = 'approved'
-      GROUP BY o.user_id, up.name, up.avatar, au.email
+      GROUP BY oi.user_id, up.name, up.avatar, au.email
       ORDER BY "totalSpent" DESC
     `);
 

@@ -87,7 +87,7 @@ export class OrderItemResponseDto {
 
   @ApiProperty({
     description: 'Sellable name',
-    example: 'General Access Ticket',
+    example: 'General Access Item',
   })
   sellableName: string;
 
@@ -97,6 +97,38 @@ export class OrderItemResponseDto {
     required: false,
   })
   sellableType?: string | null;
+
+  @ApiProperty({
+    description: 'Whether the sellable is transferable',
+    required: false,
+    nullable: true,
+    example: true,
+  })
+  transferable?: boolean | null;
+
+  @ApiProperty({
+    description: 'Order item scan timestamp',
+    required: false,
+    nullable: true,
+    example: '2026-01-30T12:34:56.000Z',
+  })
+  scannedAt?: Date | null;
+
+  @ApiProperty({
+    description: 'Current owner profile ID',
+    required: false,
+    nullable: true,
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  ownerUserId?: string | null;
+
+  @ApiProperty({
+    description: 'Name of the user who transferred this order item',
+    required: false,
+    nullable: true,
+    example: 'Lorenzo Thomas Guido',
+  })
+  receivedFromName?: string | null;
 
   @ApiProperty({
     description: 'Schedule slot information, if applicable',

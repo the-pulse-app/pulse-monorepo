@@ -120,6 +120,16 @@ export class OrderController {
     if (!['success', 'failure', 'pending'].includes(status)) {
       throw new BadRequestException('Invalid payment status');
     }
+
+    // TODO: remove after go-live (debug payload)
+
+    console.log('MercadoPago return payload:', {
+      status,
+      paymentId,
+      collectionId,
+      type,
+    });
+
     const resolvedPaymentId = paymentId || collectionId;
 
     if (!resolvedPaymentId) {

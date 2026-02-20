@@ -8,7 +8,6 @@ import {
 } from 'react-native';
 import { Text } from '@/design-system';
 
-import { ReviewResponseDto } from '@pulse/api-client';
 import { ReviewCard } from '../cards/ReviewCard';
 import { reviewControllerFind } from '@pulse/api-client/react';
 import { useQuery } from '@tanstack/react-query';
@@ -95,7 +94,9 @@ export function ReviewsBox({
                             rating={review.rating}
                             comment={review.comment}
                             createdAt={review.createdAt}
-                            media={review.media}
+                            userAvatarUrl={
+                                (review as { userAvatarUrl?: string | null }).userAvatarUrl ?? null
+                            }
                         />
                     ))}
                 </View>
