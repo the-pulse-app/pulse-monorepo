@@ -262,9 +262,13 @@ export class OrderController {
     @CurrentUser() user: RequestUser,
   ): Promise<OrderResponseDto> {
     const order = await this.findOrderUseCase.execute(id);
+    const requesterProfileId = user.profiles.customer.id;
+    const requesterOwnsAnyItem = (order.items ?? []).some(
+      (item) => item.userId === requesterProfileId,
+    );
 
-    // Ensure user can only access their own orders
-    if (order.userId !== user.profiles.customer.id) {
+    // Allow order owner and users who currently own at least one transferred item
+    if (order.userId !== requesterProfileId && !requesterOwnsAnyItem) {
       throw new BadRequestException('Access denied');
     }
 
