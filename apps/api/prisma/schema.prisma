@@ -64,6 +64,12 @@ enum PaymentAccountType {
   linked
 }
 
+enum DiscountType {
+  percent
+  flat
+  none
+}
+
 model AuthUser {
   id               String    @id @db.Uuid
   email            String    @unique
@@ -72,7 +78,7 @@ model AuthUser {
   emailConfirmedAt DateTime? @map("email_confirmed_at")
   lastSignInAt     DateTime? @map("last_sign_in_at")
 
-  // Relations
+// Relations
   profiles UserProfile[]
   
   @@map("auth_users_view")
@@ -102,8 +108,13 @@ model UserProfile {
   activities       Activity[]
   orders           Order[] // Orders made by the user
   ambassadorOrders Order[]       @relation("AmbassadorOrders") // Orders where user is ambassador
+  ambassadorActivityCodes AmbassadorActivityCode[] @relation("AmbassadorActivityCodes")
+  createdAmbassadorActivityCodes AmbassadorActivityCode[] @relation("CreatedAmbassadorActivityCodes")
   organization     Organization?
+  ownedTickets     OrderItem[]   @relation("OwnedTickets") // Tickets owned by this user
   scannedTickets   OrderItem[]   @relation("ScannedTickets") // Tickets scanned by this user
+  ticketTransfersFrom TicketTransferLog[] @relation("TicketTransferFrom")
+  ticketTransfersTo   TicketTransferLog[] @relation("TicketTransferTo")
   accounts         Account[]
   reviews          Review[]
 
@@ -147,6 +158,8 @@ model Order {
   externalReference String @map("external_reference") @db.Uuid @default(uuid()) @unique
   date         DateTime @default(now())
   ambassadorId String?  @map("ambassador_id") @db.Uuid
+  ambassadorCodeId String? @map("ambassador_code_id") @db.Uuid
+  discountAmount   Int?    @map("discount_amount")
   paymentUrl   String?  @map("payment_url")
   paymentAccountType PaymentAccountType @default(platform) @map("payment_account_type")
   paymentAccountId   String? @map("payment_account_id") @db.Uuid
@@ -157,11 +170,36 @@ model Order {
   user       UserProfile  @relation(fields: [userId], references: [id], onDelete: Cascade)
   activity   Activity     @relation(fields: [activityId], references: [id], onDelete: Cascade)
   ambassador UserProfile? @relation("AmbassadorOrders", fields: [ambassadorId], references: [id])
+  ambassadorCode AmbassadorActivityCode? @relation(fields: [ambassadorCodeId], references: [id], onDelete: SetNull)
   payments   Payment[]
   items      OrderItem[]
   paymentAccount Account? @relation("PaymentAccountOrders", fields: [paymentAccountId], references: [id])
 
   @@map("orders")
+}
+
+model AmbassadorActivityCode {
+  id              String       @id @default(uuid()) @db.Uuid
+  activityId      String       @map("activity_id") @db.Uuid
+  ambassadorId    String       @map("ambassador_id") @db.Uuid
+  code            String
+  discountType    DiscountType @map("discount_type")
+  discountValue   Int?         @map("discount_value")
+  isActive        Boolean      @default(true) @map("is_active")
+  createdByUserId String       @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime     @default(now()) @map("created_at")
+  invalidatedAt   DateTime?    @map("invalidated_at")
+  expiresAt       DateTime?    @map("expires_at")
+
+  activity   Activity    @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  ambassador UserProfile @relation("AmbassadorActivityCodes", fields: [ambassadorId], references: [id])
+  createdBy  UserProfile @relation("CreatedAmbassadorActivityCodes", fields: [createdByUserId], references: [id])
+  orders     Order[]
+
+  @@unique([code])
+  @@index([activityId])
+  @@index([ambassadorId])
+  @@map("ambassador_activity_codes")
 }
 
 
@@ -186,12 +224,14 @@ model OrderItem {
   orderId        String  @map("order_id") @db.Uuid
   activityId     String  @map("activity_id") @db.Uuid
   sellableId     String  @map("sellable_id") @db.Uuid
-  scheduleSlotId String? @map("schedule_slot_id") @db.Uuid // Optional link to specific schedule slot
+  scheduleSlotId String? @map("schedule_slot_id") @db.Uuid 
+  userId         String? @map("user_id") @db.Uuid 
+  receivedFromName String? @map("received_from_name")
   quantity       Int
-  unitPrice      Int     @map("unit_price")  // Unit price in cents (e.g., 1050 = $10.50)
-  totalPrice     Int     @map("total_price") // Total price in cents (e.g., 2100 = $21.00)
-  scannedAt      DateTime? @map("scanned_at") // When ticket was scanned
-  scannedBy      String?   @map("scanned_by") @db.Uuid // UserProfile ID of scanner
+  unitPrice      Int     @map("unit_price")  
+  totalPrice     Int     @map("total_price") 
+  scannedAt      DateTime? @map("scanned_at") 
+  scannedBy      String?   @map("scanned_by") @db.Uuid 
   createdAt      DateTime @default(now())
   updatedAt      DateTime @default(now()) @updatedAt
 
@@ -200,9 +240,27 @@ model OrderItem {
   activity     Activity     @relation(fields: [activityId], references: [id], onDelete: Cascade)
   sellable     Sellable     @relation(fields: [sellableId], references: [id], onDelete: Cascade)
   scheduleSlot ScheduleSlot? @relation(fields: [scheduleSlotId], references: [id], onDelete: Cascade)
+  owner        UserProfile? @relation("OwnedTickets", fields: [userId], references: [id], onDelete: Restrict)
   scanner      UserProfile? @relation("ScannedTickets", fields: [scannedBy], references: [id])
+  transferLogs TicketTransferLog[]
 
+  @@index([userId])
   @@map("order_items")
+}
+
+model TicketTransferLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  orderItemId String  @map("order_item_id") @db.Uuid
+  fromUserId String   @map("from_user_id") @db.Uuid
+  toUserId   String   @map("to_user_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  orderItem OrderItem  @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  fromUser UserProfile @relation("TicketTransferFrom", fields: [fromUserId], references: [id], onDelete: Restrict)
+  toUser   UserProfile @relation("TicketTransferTo", fields: [toUserId], references: [id], onDelete: Restrict)
+
+  @@index([orderItemId])
+  @@map("order_item_transfer_logs")
 }
 
 model Membership {
@@ -293,6 +351,7 @@ model Activity {
   schedules Schedule[]
 
   reviews      Review[]
+  ambassadorActivityCodes AmbassadorActivityCode[]
 
   @@map("activities")
 }

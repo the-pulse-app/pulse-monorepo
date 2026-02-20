@@ -13,11 +13,12 @@ import {
   PaymentItemPayload,
 } from '@/processors/domain/types/payment.types';
 import { v4 as uuid } from 'uuid';
-import { OrderStatus, PaymentAccountType } from '@prisma/client';
+import { DiscountType, OrderStatus, PaymentAccountType } from '@prisma/client';
 import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
 import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
 import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
 import type { AccountRepositoryInterface } from '@/accounts/domain/interfaces/account.repository-interface';
+import { AmbassadorCodeRepositoryInterface } from '@/ambassador-codes/domain/interfaces/ambassador-code.repository-interface';
 
 @Injectable()
 export class CreateOrderUseCase {
@@ -30,6 +31,7 @@ export class CreateOrderUseCase {
     private readonly scheduleRepository: ScheduleRepositoryInterface,
     private readonly scheduleDomainService: ScheduleDomainService,
     private readonly activityRepository: ActivityRepositoryInterface,
+    private readonly ambassadorCodeRepository: AmbassadorCodeRepositoryInterface,
     @Inject('AccountRepositoryInterface')
     private readonly accountRepository: AccountRepositoryInterface,
   ) {}
@@ -39,13 +41,17 @@ export class CreateOrderUseCase {
   ): Promise<CreateOrderResponse> {
     const {
       userId,
-      subtotal,
-      service,
-      total,
-      ambassadorId,
+      ambassadorCodeId,
       items,
       paymentMethod,
     } = createOrderDto;
+    const { ambassadorId } = createOrderDto;
+
+    if (ambassadorId && !ambassadorCodeId) {
+      throw new BadRequestException(
+        'Ambassador ID requires a valid ambassador code',
+      );
+    }
 
     const selectedMethod = paymentMethod ?? PaymentMethod.MERCADOPAGO;
     const shouldAutoApproveOrder = false; // Webhooks handle approval; keep orders pending until payment confirmation
@@ -85,15 +91,6 @@ export class CreateOrderUseCase {
       sellables,
     );
 
-    if (
-      Math.abs(calculation.subtotal - subtotal) > 1 ||
-      Math.abs(calculation.total - total) > 1
-    ) {
-      throw new BadRequestException(
-        'Order totals do not match expected calculations',
-      );
-    }
-
     const activityId = get(sellables, '0.activityId', '');
 
     // Get activity to determine organization and owner
@@ -114,13 +111,56 @@ export class CreateOrderUseCase {
 
     const externalReference = uuid();
 
+    let resolvedAmbassadorId: string | undefined;
+    let resolvedAmbassadorCodeId = ambassadorCodeId;
+    let discountAmount = 0;
+
+    if (ambassadorCodeId) {
+      const code = await this.ambassadorCodeRepository.findById(
+        ambassadorCodeId,
+      );
+
+      if (!code) {
+        throw new BadRequestException('Ambassador code not found');
+      }
+
+      if (code.activityId !== activityId) {
+        throw new BadRequestException('Ambassador code does not match activity');
+      }
+
+      if (!code.isActive || code.invalidatedAt) {
+        throw new BadRequestException('Ambassador code is inactive');
+      }
+
+      const expiresAt = code.expiresAt;
+      if (expiresAt && expiresAt.getTime() <= Date.now()) {
+        throw new BadRequestException('Ambassador code is expired');
+      }
+
+      resolvedAmbassadorId = code.ambassadorId;
+      resolvedAmbassadorCodeId = code.id;
+
+      if (code.discountType === DiscountType.percent) {
+        const percent = Math.max(0, Math.min(100, code.discountValue ?? 0));
+        discountAmount = Math.round((calculation.subtotal * percent) / 100);
+      } else if (code.discountType === DiscountType.flat) {
+        discountAmount = Math.max(0, code.discountValue ?? 0);
+      }
+    }
+
+    const discountedSubtotal = Math.max(0, calculation.subtotal - discountAmount);
+    const recalculatedService = Math.round(discountedSubtotal * 0.15);
+    const recalculatedTotal = discountedSubtotal + recalculatedService;
+
     const orderData = {
       userId,
       activityId,
-      subtotal,
-      service,
-      total,
-      ambassadorId,
+      subtotal: discountedSubtotal,
+      service: recalculatedService,
+      total: recalculatedTotal,
+      ambassadorId: resolvedAmbassadorId,
+      ambassadorCodeId: resolvedAmbassadorCodeId,
+      discountAmount,
       externalReference,
       status: orderStatus,
     };
@@ -150,10 +190,10 @@ export class CreateOrderUseCase {
       const paymentPayload: OrderPaymentPayload = {
         userId,
         activityId,
-        subtotal,
-        service,
-        total,
-        ambassadorId,
+        subtotal: discountedSubtotal,
+        service: recalculatedService,
+        total: recalculatedTotal,
+        ambassadorId: resolvedAmbassadorId,
         items: paymentItems,
         externalReference,
         currency: 'ARS',

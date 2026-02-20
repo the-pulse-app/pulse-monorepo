@@ -33,6 +33,8 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         service: order.service!,
         total: order.total!,
         ambassadorId: order.ambassadorId,
+        ambassadorCodeId: order.ambassadorCodeId ?? null,
+        discountAmount: order.discountAmount ?? null,
         paymentUrl: order.paymentUrl ?? null,
         paymentAccountType: order.paymentAccountType ?? 'platform',
         paymentAccountId: order.paymentAccountId ?? null,
@@ -63,6 +65,8 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
           service: order.service!,
           total: order.total!,
           ambassadorId: order.ambassadorId,
+          ambassadorCodeId: order.ambassadorCodeId ?? null,
+          discountAmount: order.discountAmount ?? null,
           paymentUrl: order.paymentUrl ?? null,
           paymentAccountType: order.paymentAccountType ?? 'platform',
           paymentAccountId: order.paymentAccountId ?? null,
@@ -85,10 +89,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
               activityId: order.activityId!,
               sellableId: update.sellableId,
               scheduleSlotId: item.scheduleSlotId || null,
+              userId: order.userId!, // Set initial owner to order buyer
               quantity: update.quantity,
               unitPrice: update.unitPrice,
               totalPrice,
-            },
+            } as any,
             include: {
               scheduleSlot: true,
             },
@@ -413,10 +418,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         orderId: orderItem.orderId!,
         activityId: orderItem.activityId!,
         sellableId: orderItem.sellableId!,
+        userId: (orderItem as any).userId ?? null, // Current ticket owner
         quantity: orderItem.quantity!,
         unitPrice: orderItem.unitPrice!,
         totalPrice: orderItem.totalPrice!,
-      },
+      } as any,
     });
   }
 
@@ -441,6 +447,35 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       where: { orderId },
       include: {
         sellable: true,
+      },
+    });
+  }
+
+  async findTicketsByUserId(userId: string) {
+    return await this.prisma.orderItem.findMany({
+      where: {
+        OR: [
+          { userId },
+          {
+            userId: null,
+            order: {
+              userId,
+            },
+          },
+        ],
+      },
+      include: {
+        sellable: true,
+        scheduleSlot: true,
+        activity: true,
+        order: {
+          select: {
+            userId: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
       },
     });
   }
@@ -532,19 +567,20 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       }>
     >(Prisma.sql`
       SELECT
-        o.user_id AS "userId",
+        oi.user_id AS "userId",
         up.name AS "name",
         up.avatar AS "avatar",
         au.email AS "email",
-        COUNT(o.id) AS "orderCount",
-        COALESCE(SUM(o.total), 0) AS "totalSpent",
+        COUNT(DISTINCT o.id) AS "orderCount",
+        COALESCE(SUM(oi.total_price), 0) AS "totalSpent",
         MAX(o."createdAt") AS "lastOrderDate"
-      FROM orders o
-      INNER JOIN user_profiles up ON up.id = o.user_id
+      FROM order_items oi
+      INNER JOIN orders o ON o.id = oi.order_id
+      INNER JOIN user_profiles up ON up.id = oi.user_id
       LEFT JOIN auth_users_view au ON au.id = up.user_id
-      WHERE o.activity_id = ${activityId}::uuid
+      WHERE oi.activity_id = ${activityId}::uuid
         AND o.status = 'approved'
-      GROUP BY o.user_id, up.name, up.avatar, au.email
+      GROUP BY oi.user_id, up.name, up.avatar, au.email
       ORDER BY "totalSpent" DESC
     `);
 
