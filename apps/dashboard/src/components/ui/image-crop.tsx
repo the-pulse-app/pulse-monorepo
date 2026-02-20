@@ -99,7 +99,7 @@ export function ImageCropper({
       }
       setDialogOpen(false);
     } catch (error) {
-      alert('Something went wrong!');
+      alert('¡Algo salió mal!');
     }
   }
 
@@ -117,7 +117,7 @@ export function ImageCropper({
             <img
               ref={imgRef}
               className="max-w-full max-h-[500px] object-contain block"
-              alt="Image Cropper"
+              alt="Recortador de imagen"
               src={selectedFile?.preview}
               onLoad={onImageLoad}
               style={{ maxWidth: '100%', height: 'auto' }}
@@ -136,7 +136,7 @@ export function ImageCropper({
               }}
             >
               <Trash2Icon className="mr-1.5 size-4" />
-              Cancel
+              Cancelar
             </Button>
           </DialogClose>
           <Button
@@ -146,7 +146,7 @@ export function ImageCropper({
             onClick={onCropAction}
           >
             <CropIcon className="mr-1.5 size-4" />
-            Crop
+            Recortar
           </Button>
         </DialogFooter>
       </DialogContent>

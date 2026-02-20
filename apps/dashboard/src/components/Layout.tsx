@@ -156,7 +156,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           {/* User Profile */}
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Profile" size="lg">
+              <SidebarMenuButton tooltip="Perfil" size="lg">
                 <Avatar className="size-8">
                   <AvatarImage src="" />
                   <AvatarFallback>
@@ -176,12 +176,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
-                tooltip="Sign out"
+                tooltip="Cerrar sesión"
                 onClick={() => signOut()}
                 className="text-red-600 hover:text-red-700 hover:bg-red-50"
               >
                 <LogOut className="size-4" />
-                <span>Sign out</span>
+                <span>Cerrar sesión</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -198,7 +198,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               ) : (
                 <Moon className="h-4 w-4" />
               )}
-              <span className="sr-only">Toggle theme</span>
+              <span className="sr-only">Cambiar tema</span>
             </Button>
           </div>
         </header>

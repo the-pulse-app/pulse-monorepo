@@ -20,11 +20,12 @@ export function Footer() {
               Términos y Condiciones
             </Link>
             <a
-              href="#"
+              href="https://landing.thepulseapp.com.ar/tyc"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-gray-400 hover:text-white transition-colors text-sm"
-              onClick={(e) => e.preventDefault()}
             >
-              Privacidad
+              Políticas y privacidad
             </a>
             <a
               href="#"

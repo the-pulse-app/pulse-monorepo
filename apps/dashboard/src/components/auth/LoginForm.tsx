@@ -29,7 +29,7 @@ export function AuthForm() {
     setSuccess(false);
 
     if (!email || !email.includes('@')) {
-      setError('Please enter a valid email address');
+      setError('Ingresa una dirección de correo válida');
       setLoading(false);
       return;
     }
@@ -38,7 +38,7 @@ export function AuthForm() {
       await signIn(email);
       setSuccess(true);
     } catch (error: any) {
-      setError(error.message || 'An error occurred during authentication');
+      setError(error.message || 'Ocurrió un error durante la autenticación');
     } finally {
       setLoading(false);
     }
@@ -51,7 +51,7 @@ export function AuthForm() {
     try {
       await signInWithGoogle();
     } catch (error: any) {
-      setError(error.message || 'An error occurred during Google sign in');
+      setError(error.message || 'Ocurrió un error al iniciar sesión con Google');
       setLoading(false);
     }
   };
@@ -64,11 +64,11 @@ export function AuthForm() {
             <CheckCircle className="h-12 w-12 text-primary" />
           </div>
           <CardTitle className="text-2xl font-bold text-primary">
-            Check your email
+            Revisa tu correo
           </CardTitle>
           <CardDescription className="text-base">
-            We've sent you a magic link to sign in to your account. If you don't
-            have an account yet, one will be created for you.
+            Te enviamos un enlace mágico para iniciar sesión en tu cuenta. Si
+            aún no tienes una cuenta, se creará automáticamente.
           </CardDescription>
         </CardHeader>
         <CardFooter className="flex justify-center">
@@ -77,7 +77,7 @@ export function AuthForm() {
             onClick={() => setSuccess(false)}
             className="h-11"
           >
-            Send another link
+            Enviar otro enlace
           </Button>
         </CardFooter>
       </Card>
@@ -87,9 +87,9 @@ export function AuthForm() {
   return (
     <Card className="w-full max-w-md mx-auto backdrop-blur-sm bg-card shadow-2xl border-0">
       <CardHeader className="space-y-1 text-center">
-        <CardTitle className="text-2xl font-bold">Welcome to Pulse</CardTitle>
+        <CardTitle className="text-2xl font-bold">Bienvenido a Pulse</CardTitle>
         <CardDescription>
-          Sign in to your account or create a new one
+          Inicia sesión en tu cuenta o crea una nueva
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -121,7 +121,7 @@ export function AuthForm() {
               />
             </svg>
           )}
-          Continue with Google
+          Continuar con Google
         </Button>
 
         <div className="relative">
@@ -130,18 +130,18 @@ export function AuthForm() {
           </div>
           <div className="relative flex justify-center text-xs uppercase">
             <span className="bg-card px-2 text-muted-foreground">
-              Or continue with email
+              O continúa con correo
             </span>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email">Email address</Label>
+            <Label htmlFor="email">Correo electrónico</Label>
             <Input
               id="email"
               type="email"
-              placeholder="Enter your email address"
+              placeholder="Ingresa tu correo electrónico"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -160,12 +160,12 @@ export function AuthForm() {
             {loading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Sending magic link...
+                Enviando enlace mágico...
               </>
             ) : (
               <>
                 <Mail className="mr-2 h-4 w-4" />
-                Send magic link
+                Enviar enlace mágico
               </>
             )}
           </Button>
@@ -173,8 +173,8 @@ export function AuthForm() {
       </CardContent>
       <CardFooter className="flex justify-center">
         <p className="text-sm text-muted-foreground text-center">
-          By continuing, you agree to our Terms of Service and Privacy Policy.{' '}
-          If you don't have an account, one will be created for you.
+          Al continuar, aceptas nuestros Términos de Servicio y Política de
+          Privacidad. Si no tienes una cuenta, se creará automáticamente.
         </p>
       </CardFooter>
     </Card>
