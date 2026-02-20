@@ -4,8 +4,11 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { WeeklyTimeRangeDto } from './weeklyTimeRangeDto';
 
 export interface RecurrenceConfigDto {
+  /** Weekly time ranges (supports multiple time windows per day for weekly recurrence) */
+  weeklyTimeRanges?: WeeklyTimeRangeDto[];
   /** Interval for daily recurrence (every N days) */
   interval?: number;
   /** Days of week for weekly recurrence (0=Sunday, 1=Monday, etc.) */

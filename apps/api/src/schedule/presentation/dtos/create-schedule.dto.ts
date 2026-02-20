@@ -42,7 +42,51 @@ export class ScheduleOccurrenceDto {
   maxOccupancy: number;
 }
 
+export class WeeklyTimeRangeDto {
+  @ApiProperty({
+    description: 'Day of week (0=Sunday, 1=Monday, etc.)',
+    example: 1,
+  })
+  @IsNumber()
+  @Min(0)
+  @Max(6)
+  dayOfWeek: number;
+
+  @ApiProperty({
+    description: 'Start time in HH:mm format',
+    example: '09:00',
+  })
+  @IsString()
+  @IsNotEmpty({ message: 'Start time is required' })
+  startTime: string;
+
+  @ApiProperty({
+    description: 'End time in HH:mm format',
+    example: '11:00',
+  })
+  @IsString()
+  @IsNotEmpty({ message: 'End time is required' })
+  endTime: string;
+}
+
 export class RecurrenceConfigDto {
+  @ApiProperty({
+    description:
+      'Weekly time ranges (supports multiple time windows per day for weekly recurrence)',
+    required: false,
+    example: [
+      { dayOfWeek: 1, startTime: '09:00', endTime: '11:00' },
+      { dayOfWeek: 1, startTime: '15:00', endTime: '17:00' },
+      { dayOfWeek: 3, startTime: '10:00', endTime: '12:00' },
+    ],
+    type: [WeeklyTimeRangeDto],
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => WeeklyTimeRangeDto)
+  weeklyTimeRanges?: WeeklyTimeRangeDto[];
+
   @ApiProperty({
     description: 'Interval for daily recurrence (every N days)',
     example: 1,

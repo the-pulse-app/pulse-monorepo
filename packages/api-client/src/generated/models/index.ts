@@ -249,3 +249,4 @@ export * from './userActivitySummaryDtoActivityTitle';
 export * from './userActivitySummaryDtoEndDate';
 export * from './userActivitySummaryDtoLocationName';
 export * from './userActivitySummaryDtoStartDate';
+export * from './weeklyTimeRangeDto';

@@ -7,7 +7,10 @@ import { CreateSellableResponseDto } from '@/sellable/presentation/dtos/create-s
 import { UpdateSellableResponseDto } from '@/sellable/presentation/dtos/update-sellable.dto';
 
 export class SellableSerializer {
-  static toResponseDto(sellable: Sellable): SellableResponseDto {
+  static toResponseDto(
+    sellable: Sellable,
+    options?: { hasOrderItems?: boolean },
+  ): SellableResponseDto {
     return {
       id: sellable.id,
       activityId: sellable.activityId,
@@ -26,6 +29,7 @@ export class SellableSerializer {
       createdAt: sellable.createdAt,
       updatedAt: sellable.updatedAt,
       linkedToSchedules: sellable.linkedToSchedules,
+      hasOrderItems: options?.hasOrderItems ?? false,
     };
   }
 

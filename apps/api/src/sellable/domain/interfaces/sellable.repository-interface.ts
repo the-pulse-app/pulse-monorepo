@@ -16,5 +16,9 @@ export abstract class SellableRepositoryInterface {
   abstract findByScheduleId(scheduleId: string): Promise<Sellable[]>;
   abstract findWithOrderItems(
     id: string,
-  ): Promise<{ sellable: Sellable; hasSoldItems: boolean }>;
+  ): Promise<{
+    sellable: Sellable;
+    hasSoldItems: boolean;
+    hasOrderItems: boolean;
+  }>;
 }

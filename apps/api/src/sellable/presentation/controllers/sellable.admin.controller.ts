@@ -165,7 +165,9 @@ export class SellableAdminController {
   ): Promise<SellableResponseDto | null> {
     const result = await this.findSellableUseCase.findById(id);
     return result.sellable
-      ? SellableSerializer.toResponseDto(result.sellable)
+      ? SellableSerializer.toResponseDto(result.sellable, {
+          hasOrderItems: result.hasOrderItems,
+        })
       : null;
   }
 

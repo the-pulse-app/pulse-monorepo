@@ -2,6 +2,7 @@ import { Sellable } from '@prisma/client';
 
 export interface FindSellableResponse {
   sellable: Sellable | null;
+  hasOrderItems?: boolean;
 }
 
 export interface FindSellablesResponse {
