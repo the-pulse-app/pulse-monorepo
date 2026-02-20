@@ -32,9 +32,7 @@ import {
   UpdateOrderRequestDto,
   UpdateOrderResponseDto,
 } from '@/order/presentation/dtos/update-order.dto';
-import {
-  OrderListResponseDto,
-} from '@/order/presentation/dtos/order-response.dto';
+import { OrderListResponseDto } from '@/order/presentation/dtos/order-response.dto';
 import {
   OrdersAdminDetailResponseDto,
   OrdersAdminListResponseDto,
@@ -94,7 +92,8 @@ export class OrderAdminController {
   })
   @ApiQuery({
     name: 'search',
-    description: 'Search by buyer name/email, order id/reference, activity title',
+    description:
+      'Search by buyer name/email, order id/reference, activity title',
     required: false,
   })
   @ApiQuery({
@@ -250,7 +249,6 @@ export class OrderAdminController {
     );
     return OrderSerializer.toAdminDetailResponseDto(order);
   }
-
 
   @Put(':id')
   @ApiOperation({ summary: 'Update order' })

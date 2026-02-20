@@ -60,7 +60,9 @@ export class ScanOrderItemUseCase {
           minute: '2-digit',
         },
       );
-      throw new BadRequestException(`Order item already scanned at ${scannedDate}`);
+      throw new BadRequestException(
+        `Order item already scanned at ${scannedDate}`,
+      );
     }
 
     // Validate scanner exists and is different from order item owner
@@ -72,7 +74,9 @@ export class ScanOrderItemUseCase {
     }
 
     if (orderItem.activityId && orderItem.activityId !== scanData.activityId) {
-      throw new BadRequestException('Activity ID does not match the order item');
+      throw new BadRequestException(
+        'Activity ID does not match the order item',
+      );
     }
 
     // Mark order item as scanned

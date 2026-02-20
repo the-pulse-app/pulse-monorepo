@@ -55,6 +55,8 @@ import type {
   ErrorResponseDto,
   OrderAdminControllerFindAllOrdersParams,
   OrderControllerGetMyActivitiesParams,
+  OrderItemActivityItemsResponseDto,
+  OrderItemControllerGetMyActivityItemsParams,
   OrderItemListResponseDto,
   OrderItemTransferLogListResponseDto,
   OrderListResponseDto,
@@ -4955,6 +4957,76 @@ export function useOrderItemControllerGetMyItems<TData = Awaited<ReturnType<type
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getOrderItemControllerGetMyItemsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
+ * @summary Get current user order items for a specific activity
+ */
+export const orderItemControllerGetMyActivityItems = (
+    params: OrderItemControllerGetMyActivityItemsParams,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<OrderItemActivityItemsResponseDto>(
+      {url: `/order-items/my-activity-items`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+  
+
+
+
+export const getOrderItemControllerGetMyActivityItemsQueryKey = (params?: OrderItemControllerGetMyActivityItemsParams,) => {
+    return [
+    `/order-items/my-activity-items`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getOrderItemControllerGetMyActivityItemsQueryOptions = <TData = Awaited<ReturnType<typeof orderItemControllerGetMyActivityItems>>, TError = unknown>(params: OrderItemControllerGetMyActivityItemsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderItemControllerGetMyActivityItems>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrderItemControllerGetMyActivityItemsQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderItemControllerGetMyActivityItems>>> = ({ signal }) => orderItemControllerGetMyActivityItems(params, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderItemControllerGetMyActivityItems>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type OrderItemControllerGetMyActivityItemsQueryResult = NonNullable<Awaited<ReturnType<typeof orderItemControllerGetMyActivityItems>>>
+export type OrderItemControllerGetMyActivityItemsQueryError = unknown
+
+
+/**
+ * @summary Get current user order items for a specific activity
+ */
+
+export function useOrderItemControllerGetMyActivityItems<TData = Awaited<ReturnType<typeof orderItemControllerGetMyActivityItems>>, TError = unknown>(
+ params: OrderItemControllerGetMyActivityItemsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderItemControllerGetMyActivityItems>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getOrderItemControllerGetMyActivityItemsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

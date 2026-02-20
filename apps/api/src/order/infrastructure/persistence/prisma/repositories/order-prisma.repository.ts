@@ -91,7 +91,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
               quantity: update.quantity,
               unitPrice: update.unitPrice,
               totalPrice,
-            } as any,
+            },
             include: {
               scheduleSlot: true,
             },
@@ -633,11 +633,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         orderId: orderItem.orderId!,
         activityId: orderItem.activityId!,
         sellableId: orderItem.sellableId!,
-        userId: (orderItem as any).userId ?? null, // Current order item owner
+        userId: orderItem.userId ?? null, // Current order item owner
         quantity: orderItem.quantity!,
         unitPrice: orderItem.unitPrice!,
         totalPrice: orderItem.totalPrice!,
-      } as any,
+      },
     });
   }
 
@@ -758,6 +758,46 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       where: {
         OR: [
           { userId },
+          {
+            userId: null,
+            order: {
+              userId,
+            },
+          },
+        ],
+      },
+      include: {
+        sellable: true,
+        scheduleSlot: true,
+        activity: true,
+        order: {
+          select: {
+            userId: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
+  async findOrderItemsByUserIdAndActivityId(
+    userId: string,
+    activityId: string,
+  ) {
+    return await this.prisma.orderItem.findMany({
+      where: {
+        activityId,
+        OR: [
+          {
+            order: {
+              userId,
+            },
+          },
+          {
+            userId,
+          },
           {
             userId: null,
             order: {

@@ -80,6 +80,23 @@ export abstract class OrderRepositoryInterface {
       };
     }>[]
   >;
+  abstract findOrderItemsByUserIdAndActivityId(
+    userId: string,
+    activityId: string,
+  ): Promise<
+    Prisma.OrderItemGetPayload<{
+      include: {
+        sellable: true;
+        scheduleSlot: true;
+        activity: true;
+        order: {
+          select: {
+            userId: true;
+          };
+        };
+      };
+    }>[]
+  >;
   abstract markOrderItemAsScanned(
     orderItemId: string,
     scannerId: string,

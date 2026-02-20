@@ -151,9 +151,7 @@ export class ActivitySerializer {
       .flatMap((schedule) => schedule.scheduleSlots ?? [])
       .filter(
         (slot) =>
-          slot.startDate > now &&
-          slot.isActive &&
-          slot.availableOccupancy > 0,
+          slot.startDate > now && slot.isActive && slot.availableOccupancy > 0,
       )
       .sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
 

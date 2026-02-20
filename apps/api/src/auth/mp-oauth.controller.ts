@@ -89,8 +89,7 @@ export class MPOAuthController {
     @Query() query: { code: string; state: string },
     @Res() res: Response,
   ): Promise<void> {
-    const dashboardUrl =
-      this.configService.get<string>('DASHBOARD_URL') || '/';
+    const dashboardUrl = this.configService.get<string>('DASHBOARD_URL') || '/';
 
     try {
       await this.mpOAuthService.handleOAuthCallback(query.code, query.state);

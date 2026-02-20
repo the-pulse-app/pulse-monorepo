@@ -7,6 +7,8 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
+  Modal,
+  Image,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -30,7 +32,6 @@ import {
   useSearchUserByEmail,
   type SearchUserByEmailResult,
 } from '@/hooks/useSearchUserByEmail';
-import { Toast } from '../../../components/ui/Toast';
 import Button from '@/components/ui/Button';
 
 const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
@@ -41,19 +42,19 @@ export default function OrderItemIdScreen() {
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{
     orderItemId?: string;
+    activityId?: string;
   }>();
   const orderItemId = params.orderItemId ?? '';
+  const activityId = params.activityId ?? '';
 
   const [email, setEmail] = useState('');
   const [selectedUser, setSelectedUser] =
     useState<SearchUserByEmailResult | null>(null);
-  const [pendingConfirmationUser, setPendingConfirmationUser] =
-    useState<SearchUserByEmailResult | null>(null);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [stableUsers, setStableUsers] = useState<SearchUserByEmailResult[]>([]);
   const [hasBlurredEmail, setHasBlurredEmail] = useState(false);
   const [searchEnabled, setSearchEnabled] = useState(true);
   const [sheetStep, setSheetStep] = useState<'actions' | 'confirm'>('actions');
-  const [toastState, setToastState] = useState<{
+  const [successState, setSuccessState] = useState<{
     open: boolean;
     message?: string;
   }>({
@@ -75,6 +76,11 @@ export default function OrderItemIdScreen() {
     minCharsReached,
     isSelfSearch,
   } = useSearchUserByEmail(email, searchEnabled);
+
+  useEffect(() => {
+    if (!searchEnabled || isLoading || isError) return;
+    setStableUsers(users);
+  }, [searchEnabled, isLoading, isError, users]);
 
   const transferMutation = useMutation({
     mutationFn: (recipientEmail: string) =>
@@ -183,10 +189,10 @@ export default function OrderItemIdScreen() {
 
     try {
       await transferMutation.mutateAsync(recipientEmail);
-      setToastState({
+      setSelectedUser(null);
+      setSuccessState({
         open: true,
-        message:
-          'Transferencia exitosa. El ticket fue transferido correctamente.',
+        message: 'Tu ticket fue transferido exitosamente.',
       });
       refreshPromiseRef.current = refreshTicketViews();
     } catch (transferError) {
@@ -199,26 +205,16 @@ export default function OrderItemIdScreen() {
     setEmail(u.email);
     setHasBlurredEmail(true);
     setSelectedUser(u);
-    setPendingConfirmationUser(u);
-    setShowConfirmModal(false);
   };
 
-  useEffect(() => {
-    if (!pendingConfirmationUser) return;
-
-    const timer = setTimeout(() => {
-      setShowConfirmModal(true);
-    }, 1000);
-
-    return () => clearTimeout(timer);
-  }, [pendingConfirmationUser]);
+  const displayedUsers = searchEnabled ? users : stableUsers;
 
   const confirmationName =
-    pendingConfirmationUser &&
-    typeof pendingConfirmationUser.name === 'string' &&
-    pendingConfirmationUser.name.trim().length > 0
-      ? pendingConfirmationUser.name
-      : (pendingConfirmationUser?.email ?? '');
+    selectedUser &&
+    typeof selectedUser.name === 'string' &&
+    selectedUser.name.trim().length > 0
+      ? selectedUser.name
+      : (selectedUser?.email ?? '');
 
   const getUserAvatarUrl = (u: SearchUserByEmailResult) => {
     const rawAvatar =
@@ -234,21 +230,17 @@ export default function OrderItemIdScreen() {
       : undefined;
   };
 
-  const handleToastClose = async () => {
-    setToastState({ open: false });
+  const handleSuccessContinue = async () => {
+    setSuccessState({ open: false });
     if (refreshPromiseRef.current) {
-      await refreshPromiseRef.current;
+      void refreshPromiseRef.current;
+    }
+    if (activityId) {
+      router.replace(`/activity/${activityId}/items`);
+      return;
     }
     router.replace('/(tabs)/activities');
   };
-
-  useEffect(() => {
-    if (!toastState.open) return;
-    const timer = setTimeout(() => {
-      void handleToastClose();
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, [toastState.open]);
 
   return (
     <View style={styles.screen}>
@@ -317,7 +309,7 @@ export default function OrderItemIdScreen() {
             !isLoading &&
             !isError &&
             !isSelfSearch &&
-            users.length === 0 && (
+            displayedUsers.length === 0 && (
               <Text style={styles.hintText}>No se encontro ningun usuario</Text>
             )}
 
@@ -327,7 +319,7 @@ export default function OrderItemIdScreen() {
             </Text>
           )}
 
-          {users.map((u) => {
+          {displayedUsers.map((u) => {
             const selected = selectedUser?.userId === u.userId;
 
             return (
@@ -454,12 +446,41 @@ export default function OrderItemIdScreen() {
         </View>
       )}
 
-      {toastState.open && (
-        <Toast
-          message={toastState.message}
-          onClose={() => void handleToastClose()}
-        />
-      )}
+      <Modal
+        visible={successState.open}
+        animationType="fade"
+        transparent
+        statusBarTranslucent
+        onRequestClose={() => void handleSuccessContinue()}
+      >
+        <View style={styles.successModalOverlay}>
+          <View style={styles.successModalContent}>
+            <View style={styles.successBody}>
+              <Image
+                source={require('../../../assets/Group.png')}
+                style={styles.successImage}
+                resizeMode="contain"
+              />
+              <Text variant="h1" style={styles.successTitle}>
+                Ticket transferido
+              </Text>
+              <Text variant="body1" style={styles.successSubtitle}>
+                {successState.message}
+              </Text>
+            </View>
+
+            <View style={styles.successFooter}>
+              <Button
+                title="Ver mis items"
+                variant="primary"
+                size="large"
+                fullWidth
+                onPress={() => void handleSuccessContinue()}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -533,53 +554,6 @@ const styles = StyleSheet.create({
   userEmail: { color: colors.neutral[300] },
   userNameSelected: { color: colors.neutral[1000] },
   userEmailSelected: { color: colors.neutral[700] },
-
-  sheetHeader: { gap: 4, marginBottom: spacing[4] },
-  sheetTitle: { color: colors.neutral[400] },
-  sheetSubtitle: { color: colors.neutral[0] },
-
-  // Confirm modal
-  confirmBackdrop: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: spacing[4],
-    backgroundColor: colors.overlay.black.stronger,
-  },
-
-  confirmCard: {
-    backgroundColor: colors.neutral[900],
-    borderRadius: borderRadius['2xl'],
-    padding: spacing[4],
-    gap: spacing[3],
-    borderWidth: 1,
-    borderColor: colors.neutral[800],
-  },
-
-  confirmTitle: { color: colors.neutral[0] },
-  confirmMessage: { color: colors.neutral[200] },
-  confirmUser: { color: colors.primary[500], fontWeight: fontWeights.bold },
-
-  confirmActions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: spacing[2],
-  },
-  confirmButton: {
-    borderRadius: borderRadius.full,
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[2],
-    minHeight: 44,
-  },
-
-  cancelButton: {
-    backgroundColor: colors.neutral[800],
-    borderWidth: 1,
-    borderColor: colors.neutral[700],
-  },
-  transferButton: { backgroundColor: colors.primary[500] },
-
-  cancelButtonText: { color: colors.neutral[0], fontWeight: fontWeights.bold },
-  transferButtonText: { color: colors.primary[900], fontWeight: fontWeights.bold },
 
   sheetLayer: {
     ...StyleSheet.absoluteFillObject,
@@ -660,5 +634,37 @@ const styles = StyleSheet.create({
 
   sheetPrimaryDisabled: {
     opacity: 0.6,
+  },
+
+  successModalOverlay: {
+    flex: 1,
+    backgroundColor: colors.primary[900],
+  },
+  successModalContent: {
+    flex: 1,
+    paddingHorizontal: spacing[6],
+    paddingVertical: spacing[8],
+  },
+  successBody: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  successImage: {
+    width: 120,
+    height: 120,
+    marginBottom: spacing[6],
+  },
+  successTitle: {
+    color: colors.neutral[50],
+    marginBottom: spacing[2],
+    textAlign: 'center',
+  },
+  successSubtitle: {
+    color: colors.neutral[300],
+    textAlign: 'center',
+  },
+  successFooter: {
+    paddingBottom: spacing[4],
   },
 });

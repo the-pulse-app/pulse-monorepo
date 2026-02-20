@@ -148,7 +148,10 @@ export function QRGalleryModal({
     onClose();
     router.push({
       pathname: '/order/transfer/[orderItemId]',
-      params: { orderItemId: currentTicket.orderItemId },
+      params: {
+        orderItemId: currentTicket.orderItemId,
+        activityId: order.activityId,
+      },
     });
   };
 
