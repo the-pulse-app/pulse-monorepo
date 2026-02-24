@@ -148,6 +148,12 @@ export function SellableForm({
 
   // Watch linkedToSchedules to disable stock field when true
   const linkedToSchedules = form.watch('linkedToSchedules');
+  const hasOrderItems = Boolean(
+    (sellableData as any)?.hasOrderItems ??
+      (isEditing &&
+        sellableData &&
+        sellableData.availableAmount < sellableData.quantity),
+  );
 
   // Update form when sellable data is loaded (for editing)
   useEffect(() => {
@@ -174,6 +180,23 @@ export function SellableForm({
       setIsSubmitting(true);
 
       if (isEditing && sellableId) {
+        if (
+          hasOrderItems &&
+          sellableData &&
+          Number(data.price) !== Number(sellableData.price)
+        ) {
+          form.setError('price', {
+            type: 'manual',
+            message:
+              'No se puede actualizar el precio cuando ya existe al menos un item vendido.',
+          });
+          toast.error('Precio bloqueado', {
+            description:
+              'No se puede actualizar el precio cuando ya existe al menos un item vendido.',
+          });
+          return;
+        }
+
         const updateData = {
           name: data.name,
           description: data.description || undefined,
@@ -336,7 +359,7 @@ export function SellableForm({
                             min="0"
                             placeholder="0.00"
                             className="pl-10"
-                            disabled={isFormLoading}
+                            disabled={isFormLoading || hasOrderItems}
                             {...field}
                             onChange={(e) =>
                               field.onChange(Number(e.target.value))
@@ -344,6 +367,12 @@ export function SellableForm({
                           />
                         </div>
                       </FormControl>
+                      {hasOrderItems && (
+                        <FormDescription>
+                          El precio no se puede modificar cuando ya existe al
+                          menos un item vendido.
+                        </FormDescription>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )}

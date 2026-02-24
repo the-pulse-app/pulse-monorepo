@@ -16,6 +16,39 @@ export function ScheduleDisplay({
   isRemoving = false,
   disabled = false,
 }: ScheduleDisplayProps) {
+  const weeklyTimeRanges = Array.isArray(
+    scheduleData.recurrenceConfig?.weeklyTimeRanges,
+  )
+    ? scheduleData.recurrenceConfig?.weeklyTimeRanges
+        ?.filter(
+          (range) =>
+            range &&
+            typeof range.dayOfWeek === 'number' &&
+            !!range.startTime &&
+            !!range.endTime,
+        )
+        .sort((a, b) =>
+          a.dayOfWeek === b.dayOfWeek
+            ? a.startTime.localeCompare(b.startTime)
+            : a.dayOfWeek - b.dayOfWeek,
+        )
+    : [];
+
+  const weeklyRangesLabel =
+    weeklyTimeRanges.length > 0
+      ? weeklyTimeRanges
+          .reduce((acc, range) => {
+            const day = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][
+              range.dayOfWeek
+            ];
+            const current = acc.get(day) || [];
+            current.push(`${range.startTime}-${range.endTime}`);
+            acc.set(day, current);
+            return acc;
+          }, new Map<string, string[]>())
+          .entries()
+      : null;
+
   return (
     <div className="space-y-3 p-4 bg-muted/50 rounded-lg border">
       <div className="flex items-center justify-between">
@@ -73,10 +106,19 @@ export function ScheduleDisplay({
                   ? 'Semanal'
                   : 'Mensual'}
             </div>
-            <div>
-              Horario: {scheduleData.recurrenceConfig?.startTime} -{' '}
-              {scheduleData.recurrenceConfig?.endTime}
-            </div>
+            {weeklyTimeRanges.length > 0 ? (
+              <div>
+                Horarios:{' '}
+                {Array.from(weeklyRangesLabel || [])
+                  .map(([day, ranges]) => `${day}: ${ranges.join(', ')}`)
+                  .join(' | ')}
+              </div>
+            ) : (
+              <div>
+                Horario: {scheduleData.recurrenceConfig?.startTime} -{' '}
+                {scheduleData.recurrenceConfig?.endTime}
+              </div>
+            )}
             <div>
               Desde: {scheduleData.recurrenceStart?.toLocaleDateString('es-ES')}{' '}
               hasta {scheduleData.recurrenceEnd?.toLocaleDateString('es-ES')}

@@ -13,7 +13,15 @@ export class FindSellableUseCase {
 
   async findById(id: string): Promise<FindSellableResponse> {
     const sellable = await this.sellableRepository.findById(id);
-    return { sellable };
+    if (!sellable) {
+      return { sellable: null };
+    }
+
+    const { hasOrderItems } = await this.sellableRepository.findWithOrderItems(
+      id,
+    );
+
+    return { sellable, hasOrderItems };
   }
 
   async findAll(): Promise<FindSellablesResponse> {

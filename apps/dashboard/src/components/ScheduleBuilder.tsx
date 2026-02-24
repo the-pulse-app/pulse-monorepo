@@ -12,7 +12,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { DatePicker } from '@/components/ui/date-picker';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Plus, X, Calendar, Clock, Repeat } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -27,6 +26,7 @@ export interface ScheduleOccurrence {
 }
 
 export interface RecurrenceConfig {
+  weeklyTimeRanges?: WeeklyTimeRange[];
   interval?: number;
   daysOfWeek?: number[];
   dayOfMonth?: number;
@@ -37,6 +37,12 @@ export interface RecurrenceConfig {
   maxOccurrences?: number;
   endDate?: Date;
   maxOccupancy?: number;
+}
+
+export interface WeeklyTimeRange {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
 }
 
 export interface ScheduleData {
@@ -85,6 +91,8 @@ export function ScheduleBuilder({
     control,
     handleSubmit,
     watch,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<ScheduleData>({
     defaultValues: initialData || {
@@ -102,10 +110,35 @@ export function ScheduleBuilder({
     control,
     name: 'occurrences',
   });
+  const {
+    fields: weeklyTimeRangeFields,
+    append: appendWeeklyTimeRange,
+    remove: removeWeeklyTimeRange,
+  } = useFieldArray({
+    control,
+    name: 'recurrenceConfig.weeklyTimeRanges',
+  });
 
   const watchedRecurrencePattern = watch('recurrencePattern');
+  const watchedWeeklyTimeRanges = watch('recurrenceConfig.weeklyTimeRanges');
+  const weeklyTimeRangesErrorMessage =
+    typeof errors.recurrenceConfig?.weeklyTimeRanges?.message === 'string'
+      ? errors.recurrenceConfig.weeklyTimeRanges.message
+      : undefined;
 
   const onSubmit = (data: ScheduleData) => {
+    if (data.recurrencePattern === 'weekly') {
+      const validationError = validateWeeklyRanges(data);
+      if (validationError) {
+        setError('recurrenceConfig.weeklyTimeRanges', {
+          type: 'manual',
+          message: validationError,
+        });
+        return;
+      }
+    }
+
+    clearErrors('recurrenceConfig.weeklyTimeRanges');
     onSave({ ...data, type: scheduleType });
   };
 
@@ -119,6 +152,61 @@ export function ScheduleBuilder({
       endDate: endTime,
       maxOccupancy: 20, // Default max occupancy
     });
+  };
+
+  const addWeeklyTimeRange = (dayOfWeek?: number) => {
+    appendWeeklyTimeRange({
+      dayOfWeek:
+        typeof dayOfWeek === 'number'
+          ? dayOfWeek
+          : typeof watchedWeeklyTimeRanges?.[0]?.dayOfWeek === 'number'
+            ? watchedWeeklyTimeRanges[0].dayOfWeek
+            : 1,
+      startTime: '09:00',
+      endTime: '10:00',
+    });
+  };
+
+  const validateWeeklyRanges = (data: ScheduleData): string | null => {
+    const ranges =
+      data.recurrenceConfig?.weeklyTimeRanges?.filter(
+        (range) => range && typeof range.dayOfWeek === 'number',
+      ) || [];
+
+    if (ranges.length === 0) {
+      return 'Debes agregar al menos una franja horaria semanal';
+    }
+
+    for (const range of ranges) {
+      if (!range.startTime || !range.endTime) {
+        return 'Cada franja semanal debe tener hora de inicio y fin';
+      }
+
+      if (range.startTime >= range.endTime) {
+        return 'La hora de inicio debe ser menor a la hora de fin en cada franja';
+      }
+    }
+
+    const rangesByDay = new Map<number, WeeklyTimeRange[]>();
+    for (const range of ranges) {
+      const dayRanges = rangesByDay.get(range.dayOfWeek) || [];
+      dayRanges.push(range);
+      rangesByDay.set(range.dayOfWeek, dayRanges);
+    }
+
+    for (const [day, dayRanges] of rangesByDay.entries()) {
+      const sorted = [...dayRanges].sort((a, b) =>
+        a.startTime.localeCompare(b.startTime),
+      );
+
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i - 1].endTime > sorted[i].startTime) {
+          return `Hay franjas horarias superpuestas para ${DAYS_OF_WEEK[day].label}`;
+        }
+      }
+    }
+
+    return null;
   };
 
   return (
@@ -490,31 +578,33 @@ export function ScheduleBuilder({
               </div>
 
               {/* Time Range */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Hora de Inicio</Label>
-                  <Controller
-                    name="recurrenceConfig.startTime"
-                    control={control}
-                    rules={{ required: 'La hora de inicio es requerida' }}
-                    render={({ field }) => (
-                      <Input {...field} type="time" disabled={isSubmitting} />
-                    )}
-                  />
-                </div>
+              {watchedRecurrencePattern !== 'weekly' && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Hora de Inicio</Label>
+                    <Controller
+                      name="recurrenceConfig.startTime"
+                      control={control}
+                      rules={{ required: 'La hora de inicio es requerida' }}
+                      render={({ field }) => (
+                        <Input {...field} type="time" disabled={isSubmitting} />
+                      )}
+                    />
+                  </div>
 
-                <div className="space-y-2">
-                  <Label>Hora de Fin</Label>
-                  <Controller
-                    name="recurrenceConfig.endTime"
-                    control={control}
-                    rules={{ required: 'La hora de fin es requerida' }}
-                    render={({ field }) => (
-                      <Input {...field} type="time" disabled={isSubmitting} />
-                    )}
-                  />
+                  <div className="space-y-2">
+                    <Label>Hora de Fin</Label>
+                    <Controller
+                      name="recurrenceConfig.endTime"
+                      control={control}
+                      rules={{ required: 'La hora de fin es requerida' }}
+                      render={({ field }) => (
+                        <Input {...field} type="time" disabled={isSubmitting} />
+                      )}
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Max Occupancy */}
               <div className="space-y-2">
@@ -579,59 +669,127 @@ export function ScheduleBuilder({
               )}
 
               {watchedRecurrencePattern === 'weekly' && (
-                <div className="space-y-2">
-                  <Label>Días de la Semana</Label>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    {DAYS_OF_WEEK.map((day) => (
-                      <Controller
-                        key={day.value}
-                        name="recurrenceConfig.daysOfWeek"
-                        control={control}
-                        render={({ field }) => (
-                          <div className="flex items-center space-x-2">
-                            <Checkbox
-                              id={`day-${day.value}`}
-                              checked={(() => {
-                                const normalized = Array.isArray(field.value)
-                                  ? field.value
-                                      .map((value) => Number(value))
-                                      .filter((value) => Number.isFinite(value))
-                                  : [];
-                                return normalized.includes(day.value);
-                              })()}
-                              onCheckedChange={(checked) => {
-                                const normalized = Array.isArray(field.value)
-                                  ? field.value
-                                      .map((value) => Number(value))
-                                      .filter((value) => Number.isFinite(value))
-                                  : [];
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label>Franjas Horarias Semanales</Label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => addWeeklyTimeRange()}
+                      disabled={isSubmitting}
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Agregar Franja
+                    </Button>
+                  </div>
 
-                                if (checked) {
-                                  const updated = Array.from(
-                                    new Set([...normalized, day.value]),
-                                  );
-                                  field.onChange(updated);
-                                } else {
-                                  field.onChange(
-                                    normalized.filter(
-                                      (value) => value !== day.value,
-                                    ),
-                                  );
+                  {weeklyTimeRangeFields.length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      Agrega al menos una franja por día (ej. Lunes 09:00-11:00)
+                    </p>
+                  )}
+
+                  <div className="space-y-2">
+                    {weeklyTimeRangeFields.map((field, index) => (
+                      <div
+                        key={field.id}
+                        className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-2 items-end"
+                      >
+                        <Controller
+                          name={`recurrenceConfig.weeklyTimeRanges.${index}.dayOfWeek`}
+                          control={control}
+                          render={({ field: dayField }) => (
+                            <div className="space-y-1">
+                              <Label className="text-xs">Día</Label>
+                              <Select
+                                value={String(dayField.value)}
+                                onValueChange={(value) =>
+                                  dayField.onChange(Number(value))
                                 }
-                              }}
-                              disabled={isSubmitting}
-                            />
-                            <Label
-                              htmlFor={`day-${day.value}`}
-                              className="text-sm"
-                            >
-                              {day.label}
-                            </Label>
-                          </div>
-                        )}
-                      />
+                                disabled={isSubmitting}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Día" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {DAYS_OF_WEEK.map((day) => (
+                                    <SelectItem
+                                      key={day.value}
+                                      value={String(day.value)}
+                                    >
+                                      {day.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          )}
+                        />
+
+                        <Controller
+                          name={`recurrenceConfig.weeklyTimeRanges.${index}.startTime`}
+                          control={control}
+                          rules={{ required: 'Hora de inicio requerida' }}
+                          render={({ field: timeField }) => (
+                            <div className="space-y-1">
+                              <Label className="text-xs">Hora de Inicio</Label>
+                              <Input
+                                {...timeField}
+                                type="time"
+                                disabled={isSubmitting}
+                              />
+                            </div>
+                          )}
+                        />
+
+                        <Controller
+                          name={`recurrenceConfig.weeklyTimeRanges.${index}.endTime`}
+                          control={control}
+                          rules={{
+                            required: 'Hora de fin requerida',
+                            validate: (value) => {
+                              const startTime =
+                                watchedWeeklyTimeRanges?.[index]?.startTime;
+                              if (!startTime || !value) {
+                                return true;
+                              }
+                              return (
+                                value > startTime ||
+                                'La hora de fin debe ser mayor que la de inicio'
+                              );
+                            },
+                          }}
+                          render={({ field: timeField }) => (
+                            <div className="space-y-1">
+                              <Label className="text-xs">Hora de Fin</Label>
+                              <Input
+                                {...timeField}
+                                type="time"
+                                disabled={isSubmitting}
+                              />
+                            </div>
+                          )}
+                        />
+
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => removeWeeklyTimeRange(index)}
+                          disabled={isSubmitting}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
                     ))}
                   </div>
+
+                  {weeklyTimeRangesErrorMessage && (
+                    <p className="text-sm text-red-500">
+                      {weeklyTimeRangesErrorMessage}
+                    </p>
+                  )}
                 </div>
               )}
 

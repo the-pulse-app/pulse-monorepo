@@ -298,3 +298,4 @@ export * from './userControllerSearchParams';
 export * from './userSearchResponseDto';
 export * from './userSearchResponseDtoAvatar';
 export * from './userSearchResponseDtoName';
+export * from './weeklyTimeRangeDto';

@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { SellableRepositoryInterface } from '@/sellable/domain/interfaces/sellable.repository-interface';
 import { SellableDomainService } from '@/sellable/domain/services/sellable.domain-service';
 import { UpdateSellableResponse } from '@/sellable/application/types/sellable.types';
@@ -36,7 +32,7 @@ export class UpdateSellableUseCase {
     data: UpdateSellableData,
   ): Promise<UpdateSellableResponse> {
     // Check if sellable exists and get sold items status
-    const { sellable: existingSellable, hasSoldItems } =
+    const { sellable: existingSellable, hasSoldItems, hasOrderItems } =
       await this.sellableRepository.findWithOrderItems(id);
 
     // Validate type change if provided
@@ -60,7 +56,15 @@ export class UpdateSellableUseCase {
     // Convert to repository format
     const repositoryData: any = { ...data };
     if (data.price !== undefined) {
-      repositoryData.price = new Decimal(data.price);
+      const requestedPrice = new Decimal(data.price);
+
+      if (hasOrderItems && !requestedPrice.equals(existingSellable.price)) {
+        throw new BadRequestException(
+          'Cannot update sellable price after at least one order item exists',
+        );
+      }
+
+      repositoryData.price = requestedPrice;
     }
 
     // If quantity is being updated, update availableAmount accordingly

@@ -43,13 +43,38 @@ export type ScheduleSlotSummary = ApiScheduleSlotResponse;
 
 interface UseScheduleIntegrationProps {
   activityId?: string;
-  setValue: (field: string, value: unknown) => void;
-  watch: (field: string) => unknown;
+  setValue: (field: 'startDate' | 'endDate', value: Date) => void;
+  watch: (field: 'startDate' | 'endDate') => unknown;
 }
 
 function convertApiScheduleToScheduleData(
   apiSchedule: ApiScheduleResponse,
 ): ScheduleData {
+  const recurrenceConfig = apiSchedule.recurrenceConfig as
+    | Record<string, unknown>
+    | undefined;
+  const normalizedDaysOfWeek = Array.isArray(recurrenceConfig?.daysOfWeek)
+    ? recurrenceConfig?.daysOfWeek
+        .map((day) => Number(day))
+        .filter((day) => Number.isFinite(day))
+    : undefined;
+  const normalizedWeeklyTimeRanges = Array.isArray(
+    recurrenceConfig?.weeklyTimeRanges,
+  )
+    ? recurrenceConfig?.weeklyTimeRanges
+        .map((range) => ({
+          dayOfWeek: Number((range as any).dayOfWeek),
+          startTime: (range as any).startTime,
+          endTime: (range as any).endTime,
+        }))
+        .filter(
+          (range) =>
+            Number.isFinite(range.dayOfWeek) &&
+            !!range.startTime &&
+            !!range.endTime,
+        )
+    : undefined;
+
   const scheduleData: ScheduleData = {
     type: apiSchedule.type as 'multiple' | 'recurring',
     name: apiSchedule.name as string | undefined,
@@ -81,11 +106,50 @@ function convertApiScheduleToScheduleData(
     scheduleData.recurrenceEnd = new Date(apiSchedule.recurrenceEnd);
   }
 
-  if (apiSchedule.recurrenceConfig) {
-    scheduleData.recurrenceConfig = apiSchedule.recurrenceConfig as any;
+  if (recurrenceConfig) {
+    scheduleData.recurrenceConfig = {
+      ...(recurrenceConfig as any),
+      daysOfWeek: normalizedDaysOfWeek,
+      weeklyTimeRanges: normalizedWeeklyTimeRanges,
+    };
   }
 
   return scheduleData;
+}
+
+function buildSchedulePayload(data: ScheduleData) {
+  const recurrenceConfig = data.recurrenceConfig
+    ? {
+        ...data.recurrenceConfig,
+        // Keep numeric values at runtime (backend accepts them), while client typing still reports string[].
+        daysOfWeek: data.recurrenceConfig.daysOfWeek?.map((day) =>
+          Number(day),
+        ) as unknown as string[],
+        weeklyTimeRanges: data.recurrenceConfig.weeklyTimeRanges?.map(
+          (range) => ({
+            dayOfWeek: Number(range.dayOfWeek),
+            startTime: range.startTime,
+            endTime: range.endTime,
+          }),
+        ),
+        endDate: data.recurrenceConfig.endDate?.toISOString(),
+      }
+    : undefined;
+
+  return {
+    type: data.type,
+    name: data.name,
+    description: data.description,
+    occurrences: data.occurrences?.map((occ) => ({
+      startDate: occ.startDate.toISOString(),
+      endDate: occ.endDate.toISOString(),
+      maxOccupancy: occ.maxOccupancy || 20,
+    })),
+    recurrencePattern: data.recurrencePattern,
+    recurrenceStart: data.recurrenceStart?.toISOString(),
+    recurrenceEnd: data.recurrenceEnd?.toISOString(),
+    recurrenceConfig,
+  };
 }
 
 export function useScheduleIntegration({
@@ -181,23 +245,6 @@ export function useScheduleIntegration({
     if (scheduleEndDate) {
       setValue('endDate', scheduleEndDate);
     }
-
-    if (activityId) {
-      try {
-        if (
-          existingSchedules?.schedules &&
-          existingSchedules.schedules.length > 0
-        ) {
-          const existingScheduleId = existingSchedules.schedules[0].id;
-          await updateScheduleForActivity(existingScheduleId, data);
-        } else {
-          await createScheduleForActivity(activityId, data);
-        }
-        await refetchSchedules();
-      } catch (error) {
-        console.error('Error saving schedule:', error);
-      }
-    }
   };
 
   const handleScheduleRemove = async () => {
@@ -225,30 +272,11 @@ export function useScheduleIntegration({
     try {
       const schedulePayload = {
         activityId,
-        type: data.type,
-        name: data.name,
-        description: data.description,
-        occurrences: data.occurrences?.map((occ) => ({
-          startDate: occ.startDate.toISOString(),
-          endDate: occ.endDate.toISOString(),
-          maxOccupancy: occ.maxOccupancy || 20,
-        })),
-        recurrencePattern: data.recurrencePattern,
-        recurrenceStart: data.recurrenceStart?.toISOString(),
-        recurrenceEnd: data.recurrenceEnd?.toISOString(),
-        recurrenceConfig: data.recurrenceConfig
-          ? {
-              ...data.recurrenceConfig,
-              daysOfWeek: data.recurrenceConfig.daysOfWeek?.map((day) =>
-                day.toString(),
-              ),
-              endDate: data.recurrenceConfig.endDate?.toISOString(),
-            }
-          : undefined,
+        ...buildSchedulePayload(data),
       };
 
       const response = await createScheduleMutation.mutateAsync({
-        data: schedulePayload,
+        data: schedulePayload as any,
       });
       setScheduleSlots(response.slots || []);
     } catch (error) {
@@ -262,37 +290,32 @@ export function useScheduleIntegration({
     data: ScheduleData,
   ) => {
     try {
-      const schedulePayload = {
-        name: data.name,
-        description: data.description,
-        occurrences: data.occurrences?.map((occ) => ({
-          startDate: occ.startDate.toISOString(),
-          endDate: occ.endDate.toISOString(),
-          maxOccupancy: occ.maxOccupancy || 20,
-        })),
-        recurrencePattern: data.recurrencePattern,
-        recurrenceStart: data.recurrenceStart?.toISOString(),
-        recurrenceEnd: data.recurrenceEnd?.toISOString(),
-        recurrenceConfig: data.recurrenceConfig
-          ? {
-              ...data.recurrenceConfig,
-              daysOfWeek: data.recurrenceConfig.daysOfWeek?.map((day) =>
-                day.toString(),
-              ),
-              endDate: data.recurrenceConfig.endDate?.toISOString(),
-            }
-          : undefined,
-      };
+      const schedulePayload = buildSchedulePayload(data);
 
       const response = await updateScheduleMutation.mutateAsync({
         id: scheduleId,
-        data: schedulePayload,
+        data: schedulePayload as any,
       });
       setScheduleSlots(response.slots || []);
     } catch (error) {
       console.error('Error updating schedule:', error);
       throw error;
     }
+  };
+
+  const persistScheduleForActivity = async (
+    currentActivityId: string,
+    data: ScheduleData,
+  ) => {
+    const existingScheduleId = existingSchedules?.schedules?.[0]?.id;
+
+    if (existingScheduleId) {
+      await updateScheduleForActivity(existingScheduleId, data);
+    } else {
+      await createScheduleForActivity(currentActivityId, data);
+    }
+
+    await refetchSchedules();
   };
 
   const handleSlotToggle = async (
@@ -307,14 +330,19 @@ export function useScheduleIntegration({
       });
 
       if (response.slot) {
+        const updatedSlot = response.slot as Partial<ApiScheduleSlotResponse>;
         setScheduleSlots((prev) =>
           prev.map((slot) =>
             slot.id === slotId
               ? {
                   ...slot,
-                  isActive: response.slot.isActive,
-                  availableOccupancy: response.slot.availableOccupancy,
-                  maxOccupancy: response.slot.maxOccupancy,
+                  isActive: Boolean(updatedSlot.isActive),
+                  availableOccupancy: Number(
+                    updatedSlot.availableOccupancy ?? slot.availableOccupancy,
+                  ),
+                  maxOccupancy: Number(
+                    updatedSlot.maxOccupancy ?? slot.maxOccupancy,
+                  ),
                 }
               : slot,
           ),
@@ -370,7 +398,7 @@ export function useScheduleIntegration({
   return {
     scheduleData,
     scheduleSlots,
-    createScheduleForActivity,
+    persistScheduleForActivity,
     showScheduleBuilder,
     setShowScheduleBuilder,
     handleScheduleSave,

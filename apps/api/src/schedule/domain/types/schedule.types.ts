@@ -8,12 +8,19 @@ export interface ScheduleOccurrence {
   maxOccupancy?: number;
 }
 
+export interface WeeklyTimeRange {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+}
+
 export interface RecurrenceConfig {
   // For daily: interval (every N days)
   interval?: number;
 
   // For weekly: days of week (0 = Sunday, 1 = Monday, etc.)
   daysOfWeek?: number[];
+  weeklyTimeRanges?: WeeklyTimeRange[];
 
   // For monthly: day of month or specific weekday
   dayOfMonth?: number;
