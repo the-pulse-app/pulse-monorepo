@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { useProfileControllerGetMyProfile } from '@pulse/api-client/react';
+import { useProfileAdminControllerGetMyProfile } from '@pulse/api-client/react';
 import { OnboardingForm } from '../components/onboarding';
 import { LoadingSpinner } from '../components/ui/loading-spinner';
 
@@ -9,7 +9,7 @@ export function OnboardingPage() {
     data: profileData,
     isPending: profilePending,
     refetch: refetchProfile,
-  } = useProfileControllerGetMyProfile();
+  } = useProfileAdminControllerGetMyProfile();
 
   const handleComplete = async () => {
     // Refetch profile data to get updated information

@@ -29,7 +29,7 @@ interface DatePickerProps {
 export function DatePicker({
   date,
   onSelect,
-  placeholder = 'Select date',
+  placeholder = 'Seleccionar fecha',
   disabled = false,
   className,
   id,

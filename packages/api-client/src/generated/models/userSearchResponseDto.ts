@@ -14,5 +14,5 @@ export interface UserSearchResponseDto {
   /** @nullable */
   name: UserSearchResponseDtoName;
   /** @nullable */
-  avatar?: string | null;
+  avatar: UserSearchResponseDtoAvatar;
 }

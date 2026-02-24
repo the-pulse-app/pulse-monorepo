@@ -39,18 +39,18 @@ export function OrganizerSetupStep({
   isUploading = false,
   title,
   description,
-  submitLabel = 'Continue',
+  submitLabel = 'Continuar',
 }: OrganizerSetupStepProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <div className="space-y-2">
         <h2 className="text-xl font-semibold">
-          {title ?? 'Tell us about your organization'}
+          {title ?? 'Cuéntanos sobre tu organización'}
         </h2>
         <p className="text-sm text-muted-foreground">
           {description ??
-            'Provide details about your organization to help people discover and connect with your activities.'}
+            'Comparte detalles de tu organización para ayudar a las personas a descubrir y conectar con tus actividades.'}
         </p>
       </div>
 
@@ -58,10 +58,10 @@ export function OrganizerSetupStep({
 
       <div className="space-y-6">
         <div className="space-y-4">
-          <h3 className="text-lg font-medium">Basic Information</h3>
+          <h3 className="text-lg font-medium">Información Básica</h3>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="orgName">Organization Name *</Label>
+              <Label htmlFor="orgName">Nombre de la organización *</Label>
               <Input
                 id="orgName"
                 value={formData.organizationName || ''}
@@ -71,19 +71,19 @@ export function OrganizerSetupStep({
                     organizationName: event.target.value,
                   }))
                 }
-                placeholder="e.g., Mountain Adventures Club"
+                placeholder="Ej.: Club Aventuras de Montaña"
                 required
               />
             </div>
 
             {onAvatarChange && (
               <div className="space-y-2">
-                <Label>Organization Logo</Label>
+                <Label>Logo de la organización</Label>
                 <div className="flex items-center gap-4">
                   <Avatar className="h-16 w-16">
                     <AvatarImage
                       src={formData.organizationAvatar}
-                      alt="Organization logo"
+                      alt="Logo de la organización"
                     />
                     <AvatarFallback className="text-lg">
                       {formData.organizationName?.charAt(0)?.toUpperCase() ||
@@ -100,10 +100,10 @@ export function OrganizerSetupStep({
                       className="flex items-center gap-2"
                     >
                       <Upload className="h-4 w-4" />
-                      {isUploading ? 'Uploading...' : 'Upload Logo'}
+                      {isUploading ? 'Subiendo...' : 'Subir logo'}
                     </Button>
                     <p className="text-xs text-muted-foreground">
-                      JPG, PNG up to 5MB
+                      JPG, PNG hasta 5MB
                     </p>
                   </div>
                   <input
@@ -118,7 +118,7 @@ export function OrganizerSetupStep({
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="orgDescription">Description</Label>
+              <Label htmlFor="orgDescription">Descripción</Label>
               <Textarea
                 id="orgDescription"
                 value={formData.organizationDescription || ''}
@@ -128,14 +128,14 @@ export function OrganizerSetupStep({
                     organizationDescription: event.target.value,
                   }))
                 }
-                placeholder="Tell us about your organization..."
+                placeholder="Cuéntanos sobre tu organización..."
                 rows={3}
               />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="favoriteCategory">
-                Favorite Activity Category
+                Categoría de actividad favorita
               </Label>
               <Select
                 value={formData.favoriteCategoryId || ''}
@@ -147,7 +147,7 @@ export function OrganizerSetupStep({
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select a category" />
+                  <SelectValue placeholder="Selecciona una categoría" />
                 </SelectTrigger>
                 <SelectContent>
                   {categories?.map((category) => (
@@ -164,10 +164,10 @@ export function OrganizerSetupStep({
         <Separator />
 
         <div className="space-y-4">
-          <h3 className="text-lg font-medium">Contact Information</h3>
+          <h3 className="text-lg font-medium">Información de Contacto</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="orgPhone">Phone</Label>
+              <Label htmlFor="orgPhone">Teléfono</Label>
               <Input
                 id="orgPhone"
                 value={formData.organizationPhone || ''}
@@ -182,7 +182,7 @@ export function OrganizerSetupStep({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="orgEmail">Contact Email</Label>
+              <Label htmlFor="orgEmail">Correo de contacto</Label>
               <Input
                 id="orgEmail"
                 type="email"
@@ -193,13 +193,13 @@ export function OrganizerSetupStep({
                     organizationEmail: event.target.value,
                   }))
                 }
-                placeholder="contact@example.com"
+                placeholder="contacto@ejemplo.com"
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="orgWebsite">Website</Label>
+            <Label htmlFor="orgWebsite">Sitio web</Label>
             <Input
               id="orgWebsite"
               value={formData.organizationWebsite || ''}
@@ -214,7 +214,7 @@ export function OrganizerSetupStep({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="orgAddress">Address</Label>
+            <Label htmlFor="orgAddress">Dirección</Label>
             <Input
               id="orgAddress"
               value={formData.organizationAddress || ''}
@@ -224,7 +224,7 @@ export function OrganizerSetupStep({
                   organizationAddress: event.target.value,
                 }))
               }
-              placeholder="123 Main St, City, Country"
+              placeholder="Calle Principal 123, Ciudad, País"
             />
           </div>
         </div>
@@ -232,7 +232,7 @@ export function OrganizerSetupStep({
         <Separator />
 
         <div className="space-y-4">
-          <h3 className="text-lg font-medium">Social Media</h3>
+          <h3 className="text-lg font-medium">Redes Sociales</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="instagram">Instagram</Label>
@@ -276,7 +276,7 @@ export function OrganizerSetupStep({
       <div className="flex justify-between">
         {onBack ? (
           <Button type="button" variant="outline" onClick={onBack}>
-            Back
+            Atrás
           </Button>
         ) : (
           <span />

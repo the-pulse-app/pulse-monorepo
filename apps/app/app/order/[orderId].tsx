@@ -16,11 +16,13 @@ import { QRActionButton } from '../../components/QRActionButton';
 import { QRGalleryModal } from '../../components/QRGalleryModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { OrderResponseDto } from '@pulse/api-client';
+import { useAuth } from '../../contexts/AuthContext';
 
 export default function OrderDetails() {
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const router = useRouter();
   const theme = useTheme();
+  const { userProfile } = useAuth();
   const [isQRModalVisible, setIsQRModalVisible] = useState(false);
   const [cachedOrder, setCachedOrder] = useState<OrderResponseDto | null>(null);
   const [hasCheckedCache, setHasCheckedCache] = useState(false);
@@ -58,6 +60,7 @@ export default function OrderDetails() {
   const order = orderResponse ?? cachedOrder;
 
   const handleViewQR = () => {
+    if (!qrEnabled) return;
     setIsQRModalVisible(true);
   };
 
@@ -65,10 +68,33 @@ export default function OrderDetails() {
     setIsQRModalVisible(false);
   };
 
-  // Calculate total tickets
+  const ownedItems = React.useMemo(() => {
+    const profileId = userProfile?.id;
+    if (!order?.items || !profileId) return [];
+
+    return order.items.filter((item) => {
+      if (item.ownerUserId) {
+        return item.ownerUserId === profileId;
+      }
+
+      // Legacy fallback for records without explicit owner on item.
+      return order.userId === profileId;
+    });
+  }, [order?.items, order?.userId, userProfile?.id]);
+
+  const qrEnabled = order?.status === 'approved' && ownedItems.length > 0;
+
+  const qrOrder = React.useMemo(() => {
+    if (!order) return null;
+    return {
+      ...order,
+      items: ownedItems,
+    };
+  }, [order, ownedItems]);
+
   const totalTickets = React.useMemo(() => {
-    return order?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
-  }, [order?.items]);
+    return ownedItems.reduce((sum, item) => sum + item.quantity, 0);
+  }, [ownedItems]);
 
   if ((isOrderLoading || !hasCheckedCache) && !order) {
     return (
@@ -257,7 +283,7 @@ export default function OrderDetails() {
             <QRActionButton
               ticketCount={totalTickets}
               onPress={handleViewQR}
-              disabled={order.status !== 'approved'}
+              disabled={!qrEnabled}
             />
           </View>
 
@@ -267,11 +293,11 @@ export default function OrderDetails() {
       </ScrollView>
 
       {/* QR Gallery Modal */}
-      {order && (
+      {qrOrder && (
         <QRGalleryModal
           visible={isQRModalVisible}
           onClose={handleCloseQRModal}
-          order={order}
+          order={qrOrder}
         />
       )}
     </View>

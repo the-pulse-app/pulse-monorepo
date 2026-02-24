@@ -7,9 +7,9 @@ export function Reservations() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Reservations</h2>
+          <h2 className="text-3xl font-bold tracking-tight">Reservas</h2>
           <p className="text-muted-foreground">
-            Track and manage customer reservations
+            Sigue y gestiona las reservas de tus clientes
           </p>
         </div>
       </div>
@@ -17,49 +17,49 @@ export function Reservations() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Reservations</CardTitle>
+            <CardTitle className="text-sm font-medium">Reservas Totales</CardTitle>
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">245</div>
             <p className="text-xs text-muted-foreground">
-              +12% from last month
+              +12% vs. el mes pasado
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Upcoming</CardTitle>
+            <CardTitle className="text-sm font-medium">Próximas</CardTitle>
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">32</div>
             <p className="text-xs text-muted-foreground">
-              Next 7 days
+              Próximos 7 días
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Revenue</CardTitle>
+            <CardTitle className="text-sm font-medium">Ingresos</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">$12,485</div>
             <p className="text-xs text-muted-foreground">
-              +8% from last month
+              +8% vs. el mes pasado
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Occupancy Rate</CardTitle>
+            <CardTitle className="text-sm font-medium">Tasa de Ocupación</CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">78%</div>
             <p className="text-xs text-muted-foreground">
-              +5% from last month
+              +5% vs. el mes pasado
             </p>
           </CardContent>
         </Card>
@@ -67,7 +67,7 @@ export function Reservations() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Recent Reservations</CardTitle>
+          <CardTitle>Reservas Recientes</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -77,12 +77,12 @@ export function Reservations() {
                   <Users className="h-5 w-5 text-primary" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm font-medium leading-none">Wine Tasting - Sarah Johnson</p>
-                  <p className="text-sm text-muted-foreground">Today at 2:00 PM • 4 guests</p>
+                  <p className="text-sm font-medium leading-none">Cata de Vinos - Sarah Johnson</p>
+                  <p className="text-sm text-muted-foreground">Hoy a las 2:00 p. m. • 4 invitados</p>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
-                <Badge variant="secondary">Confirmed</Badge>
+                <Badge variant="secondary">Confirmada</Badge>
                 <span className="text-sm font-medium">$280</span>
               </div>
             </div>
@@ -92,12 +92,12 @@ export function Reservations() {
                   <Users className="h-5 w-5 text-primary" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm font-medium leading-none">Mountain Hiking - Mike Chen</p>
-                  <p className="text-sm text-muted-foreground">Tomorrow at 8:00 AM • 2 guests</p>
+                  <p className="text-sm font-medium leading-none">Senderismo en Montaña - Mike Chen</p>
+                  <p className="text-sm text-muted-foreground">Mañana a las 8:00 a. m. • 2 invitados</p>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
-                <Badge variant="default">Confirmed</Badge>
+                <Badge variant="default">Confirmada</Badge>
                 <span className="text-sm font-medium">$150</span>
               </div>
             </div>
@@ -107,12 +107,12 @@ export function Reservations() {
                   <Clock className="h-5 w-5 text-yellow-600" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm font-medium leading-none">Food Tour - Emily Rodriguez</p>
-                  <p className="text-sm text-muted-foreground">Dec 15 at 6:00 PM • 3 guests</p>
+                  <p className="text-sm font-medium leading-none">Tour Gastronómico - Emily Rodriguez</p>
+                  <p className="text-sm text-muted-foreground">15 dic. a las 6:00 p. m. • 3 invitados</p>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
-                <Badge variant="outline">Pending</Badge>
+                <Badge variant="outline">Pendiente</Badge>
                 <span className="text-sm font-medium">$210</span>
               </div>
             </div>

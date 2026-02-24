@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
@@ -15,15 +16,20 @@ import { Roles } from '@/auth/decorators/roles.decorator';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 import type { RequestUser } from '@/auth/types/request-user.interface';
 import { TransferOrderItemUseCase } from '@/order/application/use-cases/transfer-order-item.use-case';
-import { FindUserTicketsUseCase } from '@/order/application/use-cases/find-user-tickets.use-case';
+import { FindUserOrderItemsUseCase } from '@/order/application/use-cases/find-user-order-items.use-case';
+import { FindUserActivityOrderItemsUseCase } from '@/order/application/use-cases/find-user-activity-order-items.use-case';
 import { FindOrderItemTransfersUseCase } from '@/order/application/use-cases/find-order-item-transfers.use-case';
 import {
-  TransferTicketRequestDto,
-  TransferTicketResponseDto,
-} from '@/order/presentation/dtos/transfer-ticket.dto';
-import { TicketListResponseDto } from '@/order/presentation/dtos/ticket-response.dto';
+  TransferOrderItemRequestDto,
+  TransferOrderItemResponseDto,
+} from '@/order/presentation/dtos/transfer-order-item.dto';
+import { OrderItemListResponseDto } from '@/order/presentation/dtos/order-item-response.dto';
+import {
+  OrderItemActivityItemsQueryDto,
+  OrderItemActivityItemsResponseDto,
+} from '@/order/presentation/dtos/order-item-activity-items.dto';
 import { OrderItemTransferLogListResponseDto } from '@/order/presentation/dtos/order-item-transfer-log.dto';
-import { TicketSerializer } from '@/order/presentation/serializers/ticket.serializer';
+import { OrderItemSerializer } from '@/order/presentation/serializers/order-item.serializer';
 import { UserProfileType } from '@prisma/client';
 
 @ApiTags('OrderItems')
@@ -31,7 +37,8 @@ import { UserProfileType } from '@prisma/client';
 export class OrderItemController {
   constructor(
     private readonly transferOrderItemUseCase: TransferOrderItemUseCase,
-    private readonly findUserTicketsUseCase: FindUserTicketsUseCase,
+    private readonly findUserOrderItemsUseCase: FindUserOrderItemsUseCase,
+    private readonly findUserActivityOrderItemsUseCase: FindUserActivityOrderItemsUseCase,
     private readonly findOrderItemTransfersUseCase: FindOrderItemTransfersUseCase,
   ) {}
 
@@ -42,16 +49,42 @@ export class OrderItemController {
   @ApiResponse({
     status: 200,
     description: 'Order items retrieved successfully',
-    type: TicketListResponseDto,
+    type: OrderItemListResponseDto,
   })
   async getMyItems(
     @CurrentUser() user: RequestUser,
-  ): Promise<TicketListResponseDto> {
-    const items = await this.findUserTicketsUseCase.execute(
+  ): Promise<OrderItemListResponseDto> {
+    const items = await this.findUserOrderItemsUseCase.execute(
       user.profiles.customer.id,
     );
 
-    return TicketSerializer.toListResponseDto(items);
+    return OrderItemSerializer.toListResponseDto(items);
+  }
+
+  @Get('my-activity-items')
+  @UseGuards(SupabaseAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Get current user order items for a specific activity',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Order items for activity retrieved successfully',
+    type: OrderItemActivityItemsResponseDto,
+  })
+  async getMyActivityItems(
+    @CurrentUser() user: RequestUser,
+    @Query() query: OrderItemActivityItemsQueryDto,
+  ): Promise<OrderItemActivityItemsResponseDto> {
+    const items = await this.findUserActivityOrderItemsUseCase.execute(
+      user.profiles.customer.id,
+      query.activityId,
+    );
+
+    return OrderItemSerializer.toActivityItemsResponseDto(
+      items,
+      user.profiles.customer.id,
+    );
   }
 
   @Post(':orderItemId/transfer')
@@ -66,15 +99,18 @@ export class OrderItemController {
   @ApiResponse({
     status: 200,
     description: 'Order item transferred successfully',
-    type: TransferTicketResponseDto,
+    type: TransferOrderItemResponseDto,
   })
   @ApiResponse({ status: 400, description: 'Invalid transfer request' })
-  @ApiResponse({ status: 404, description: 'Order item or recipient not found' })
+  @ApiResponse({
+    status: 404,
+    description: 'Order item or recipient not found',
+  })
   async transferOrderItem(
     @Param('orderItemId') orderItemId: string,
-    @Body() payload: TransferTicketRequestDto,
+    @Body() payload: TransferOrderItemRequestDto,
     @CurrentUser() user: RequestUser,
-  ): Promise<TransferTicketResponseDto> {
+  ): Promise<TransferOrderItemResponseDto> {
     return await this.transferOrderItemUseCase.execute(
       orderItemId,
       user.profiles.customer.id,

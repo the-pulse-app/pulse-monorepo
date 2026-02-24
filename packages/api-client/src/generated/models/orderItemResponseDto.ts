@@ -32,7 +32,7 @@ export interface OrderItemResponseDto {
    */
   transferable?: OrderItemResponseDtoTransferable;
   /**
-   * Ticket scan timestamp
+   * Order item scan timestamp
    * @nullable
    */
   scannedAt?: OrderItemResponseDtoScannedAt;
@@ -42,7 +42,7 @@ export interface OrderItemResponseDto {
    */
   ownerUserId?: OrderItemResponseDtoOwnerUserId;
   /**
-   * Name of the user who transferred this ticket
+   * Name of the user who transferred this order item
    * @nullable
    */
   receivedFromName?: OrderItemResponseDtoReceivedFromName;

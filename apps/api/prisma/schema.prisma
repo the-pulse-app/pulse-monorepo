@@ -103,8 +103,8 @@ model UserProfile {
   orders           Order[] // Orders made by the user
   ambassadorOrders Order[]       @relation("AmbassadorOrders") // Orders where user is ambassador
   organization     Organization?
-  ownedTickets     OrderItem[]   @relation("OwnedTickets") // Tickets owned by this user
-  scannedTickets   OrderItem[]   @relation("ScannedTickets") // Tickets scanned by this user
+  ownedOrderItems     OrderItem[]   @relation("OwnedOrderItems") // Order items owned by this user
+  scannedOrderItems   OrderItem[]   @relation("ScannedOrderItems") // Order items scanned by this user
   orderItemTransfersFrom OrderItemTransferLog[] @relation("OrderItemTransferFrom")
   orderItemTransfersTo   OrderItemTransferLog[] @relation("OrderItemTransferTo")
   accounts         Account[]
@@ -205,8 +205,8 @@ model OrderItem {
   activity     Activity     @relation(fields: [activityId], references: [id], onDelete: Cascade)
   sellable     Sellable     @relation(fields: [sellableId], references: [id], onDelete: Cascade)
   scheduleSlot ScheduleSlot? @relation(fields: [scheduleSlotId], references: [id], onDelete: Cascade)
-  owner        UserProfile? @relation("OwnedTickets", fields: [userId], references: [id], onDelete: Restrict)
-  scanner      UserProfile? @relation("ScannedTickets", fields: [scannedBy], references: [id])
+  owner        UserProfile? @relation("OwnedOrderItems", fields: [userId], references: [id], onDelete: Restrict)
+  scanner      UserProfile? @relation("ScannedOrderItems", fields: [scannedBy], references: [id])
   transferLogs OrderItemTransferLog[]
 
   @@index([userId])
@@ -461,4 +461,3 @@ model Review {
   @@index([activityId])
   @@map("reviews")
 }
-

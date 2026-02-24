@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -6,6 +6,7 @@ import {
   Dimensions,
   TouchableOpacity,
   ScrollView,
+  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -45,6 +46,7 @@ export function QRGalleryModal({
       qrData: string;
       sellableName: string;
       ticketNumber: number;
+      transferable?: boolean | null;
       scannedAt?: Date | null;
       ownerUserId?: string | null;
       receivedFromName?: string | null;
@@ -69,6 +71,8 @@ export function QRGalleryModal({
           }),
           sellableName: item.sellableName,
           ticketNumber: ticketList.length + 1,
+          transferable:
+            typeof item.transferable === 'boolean' ? item.transferable : null,
           scannedAt: item.scannedAt ?? null,
           ownerUserId: item.ownerUserId ?? null,
           receivedFromName: item.receivedFromName ?? null,
@@ -84,6 +88,7 @@ export function QRGalleryModal({
   }, [order]);
 
   const currentTicket = tickets[currentTicketIndex];
+  const isSellableTransferable = currentTicket?.transferable !== false;
   const isTicketScanned = Boolean(currentTicket?.scannedAt);
   const currentProfileId = userProfile?.id;
   const isOwnerMismatch =
@@ -107,15 +112,11 @@ export function QRGalleryModal({
       null,
   );
   const isEventFinished = eventEnd ? eventEnd.getTime() < now.getTime() : false;
-  const isWithin72h = eventStart
-    ? eventStart.getTime() - now.getTime() <= 72 * 60 * 60 * 1000
-    : false;
-  const transferDisabled =
-    !currentTicket ||
-    isTicketScanned ||
-    isEventFinished ||
-    isWithin72h ||
-    isOwnerMismatch;
+  const msUntilEventStart = eventStart ? eventStart.getTime() - now.getTime() : null;
+  const isWithin72h =
+    msUntilEventStart !== null &&
+    msUntilEventStart >= 0 &&
+    msUntilEventStart <= 72 * 60 * 60 * 1000;
   const transferHint = isTicketScanned
     ? 'Ya fue escaneado - no se puede transferir'
     : isEventFinished
@@ -127,20 +128,30 @@ export function QRGalleryModal({
           : null;
 
   const handleTransferPress = () => {
+    if (!currentTicket?.orderItemId) {
+      Alert.alert('No se puede transferir', 'No encontramos el ticket a transferir.');
+      return;
+    }
+
     if (
-      !currentTicket?.orderItemId ||
       isTicketScanned ||
       isEventFinished ||
       isWithin72h ||
       isOwnerMismatch
     ) {
+      if (transferHint) {
+        Alert.alert('No se puede transferir', transferHint);
+      }
       return;
     }
 
     onClose();
     router.push({
       pathname: '/order/transfer/[orderItemId]',
-      params: { orderItemId: currentTicket.orderItemId },
+      params: {
+        orderItemId: currentTicket.orderItemId,
+        activityId: order.activityId,
+      },
     });
   };
 
@@ -279,30 +290,32 @@ export function QRGalleryModal({
           )}
 
           {/* Transfer Button */}
-          <View style={styles.bottomSection}>
-            <Button
-              title="Transferir"
-              onPress={handleTransferPress}
-              disabled={transferDisabled}
-              variant="primary"
-              size="large"
-              fullWidth
-              style={styles.transferButton}
-              textStyle={styles.transferButtonText}
-              icon={
-                <Ionicons
-                  name="swap-horizontal"
-                  size={24}
-                  color={colors.neutral[1000]}
-                />
-              }
-            />
-            {transferHint && (
-              <Text variant="body2" color="secondary" style={styles.transferHint}>
-                {transferHint}
-              </Text>
-            )}
-          </View>
+          {isSellableTransferable && (
+            <View style={styles.bottomSection}>
+              <Button
+                title="Transferir"
+                onPress={handleTransferPress}
+                disabled={!currentTicket}
+                variant="primary"
+                size="large"
+                fullWidth
+                style={styles.transferButton}
+                textStyle={styles.transferButtonText}
+                icon={
+                  <Ionicons
+                    name="swap-horizontal"
+                    size={24}
+                    color={colors.neutral[1000]}
+                  />
+                }
+              />
+              {transferHint && (
+                <Text variant="body2" color="secondary" style={styles.transferHint}>
+                  {transferHint}
+                </Text>
+              )}
+            </View>
+          )}
         </BlurView>
       </View>
     </Modal>
@@ -412,7 +425,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   transferButton: {
-    backgroundColor: '#D4FF00',
+    backgroundColor: colors.primary[500],
     borderRadius: 50,
     paddingVertical: spacing[4],
     paddingHorizontal: spacing[8],
@@ -434,6 +447,3 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
-
-
-

@@ -112,6 +112,15 @@ This Turborepo includes the following packages/apps:
 
 Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
 
+## AI Rules
+
+AI implementation and review behavior is centralized in:
+
+- `AGENTS.md`
+- `docs/ai-rules/`
+
+These files are the source of truth for architecture boundaries, app/domain context routing, and pipeline review policy.
+
 ### Utilities
 
 This Turborepo has some additional tools already setup for you:

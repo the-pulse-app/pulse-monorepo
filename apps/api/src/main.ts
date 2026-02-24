@@ -4,7 +4,7 @@ import { AppModule } from './app.module';
 import cookieParser from 'cookie-parser';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { Logger } from 'nestjs-pino';
-import { ValidationPipe } from '@nestjs/common'; // 👈 AGREGAR
+// import { ValidationPipe } from '@nestjs/common';
 
 config();
 
@@ -16,15 +16,14 @@ async function bootstrap() {
   app.enableCors();
   app.use(cookieParser());
 
-  
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-      forbidNonWhitelisted: true,
-      transformOptions: { enableImplicitConversion: true }, // opcional pero recomendado
-    }),
-  );
+  // app.useGlobalPipes(
+  //   new ValidationPipe({
+  //     whitelist: true,
+  //     transform: true,
+  //     forbidNonWhitelisted: true,
+  //     transformOptions: { enableImplicitConversion: true }, // opcional pero recomendado
+  //   }),
+  // );
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Pulse API')

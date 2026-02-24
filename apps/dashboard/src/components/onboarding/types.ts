@@ -4,6 +4,7 @@ export interface OnboardingFormData {
   userType: UserType;
   displayName: string;
   avatar: string;
+  paymentChoice?: 'link_mercadopago' | 'pulse_native';
   organizationName?: string;
   organizationAvatar?: string;
   organizationPhone?: string;

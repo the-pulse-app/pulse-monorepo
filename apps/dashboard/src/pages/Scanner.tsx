@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { ArrowLeft, Camera, X } from 'lucide-react';
 import jsQR from 'jsqr';
-import { useOrderAdminControllerScanTicket } from '@pulse/api-client/react';
+import { useOrderAdminControllerScanOrderItem } from '@pulse/api-client/react';
 import { toast } from 'sonner';
 
 export function Scanner() {
@@ -21,7 +21,7 @@ export function Scanner() {
   const [isProcessingQR, setIsProcessingQR] = useState(false);
   const scanningIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const scanTicketMutation = useOrderAdminControllerScanTicket();
+  const scanTicketMutation = useOrderAdminControllerScanOrderItem();
 
   useEffect(() => {
     checkPermissionsAndStartCamera();
@@ -151,11 +151,13 @@ export function Scanner() {
         !ticketData.userId ||
         !ticketData.activityId
       ) {
-        throw new Error('QR code missing required ticket information');
+        throw new Error(
+          'El código QR no tiene la información requerida del ticket',
+        );
       }
 
       if (ticketData.activityId !== params.activityId) {
-        throw new Error('Este QR code no pertenece a esta actividad');
+        throw new Error('Este código QR no pertenece a esta actividad');
       }
 
       const result = await scanTicketMutation.mutateAsync({
@@ -177,7 +179,7 @@ export function Scanner() {
       });
     } catch (error: any) {
       if (error.message?.includes('JSON')) {
-        toast.error('QR code inválido', {
+        toast.error('Código QR inválido', {
           description: 'Formato no reconocido',
         });
       } else if (error.response?.data?.message) {
@@ -186,7 +188,7 @@ export function Scanner() {
         });
       } else {
         toast.error('Error al procesar QR', {
-          description: error.message || 'No se pudo procesar el QR code',
+          description: error.message || 'No se pudo procesar el código QR',
         });
       }
 
@@ -367,7 +369,7 @@ export function Scanner() {
                 <div className="bg-muted rounded-lg p-4 space-y-3">
                   <div className="text-sm space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="font-medium">Item:</span>
+                      <span className="font-medium">Ítem:</span>
                       <span className="text-right flex-1 ml-2">
                         {scannedTicket.ticket.sellableName}
                       </span>
@@ -381,7 +383,7 @@ export function Scanner() {
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="font-medium">Order ID:</span>
+                      <span className="font-medium">ID de orden:</span>
                       <span className="font-mono text-xs">
                         {scannedTicket.ticket.orderId.slice(0, 8)}...
                       </span>
