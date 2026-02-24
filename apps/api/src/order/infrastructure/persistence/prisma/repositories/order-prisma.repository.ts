@@ -405,6 +405,29 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
+  async hasApprovedClaimableFreeOrderByUserAndActivity(
+    userId: string,
+    activityId: string,
+  ): Promise<boolean> {
+    const existing = await this.prisma.order.findFirst({
+      where: {
+        userId,
+        activityId,
+        status: 'approved',
+        items: {
+          some: {
+            sellable: {
+              isClaimableFree: true,
+            },
+          },
+        },
+      },
+      select: { id: true },
+    });
+
+    return Boolean(existing);
+  }
+
   async findActivitiesByUserId(userId: string): Promise<OrderWithItems[]> {
     return this.prisma.order.findMany({
       where: { userId },

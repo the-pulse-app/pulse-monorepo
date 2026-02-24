@@ -32,6 +32,8 @@ import type {
   AuthUserResponseDto,
   CategoryListResponseDto,
   CategoryResponseDto,
+  ClaimFreeTicketRequestDto,
+  ClaimFreeTicketStatusResponseDto,
   CreateActivityRequestDto,
   CreateActivityResponseDto,
   CreateActivityTypeRequestDto,
@@ -4614,6 +4616,140 @@ export const useOrderControllerCreateOrder = <TError = void,
       return useMutation(mutationOptions);
     }
     
+/**
+ * @summary Claim free ticket for an event (one per user)
+ */
+export const orderControllerClaimFreeTicket = (
+    claimFreeTicketRequestDto: ClaimFreeTicketRequestDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<CreateOrderResponseDto>(
+      {url: `/orders/claim-free`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: claimFreeTicketRequestDto, signal
+    },
+      );
+    }
+  
+
+
+export const getOrderControllerClaimFreeTicketMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderControllerClaimFreeTicket>>, TError,{data: ClaimFreeTicketRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof orderControllerClaimFreeTicket>>, TError,{data: ClaimFreeTicketRequestDto}, TContext> => {
+
+const mutationKey = ['orderControllerClaimFreeTicket'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof orderControllerClaimFreeTicket>>, {data: ClaimFreeTicketRequestDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  orderControllerClaimFreeTicket(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OrderControllerClaimFreeTicketMutationResult = NonNullable<Awaited<ReturnType<typeof orderControllerClaimFreeTicket>>>
+    export type OrderControllerClaimFreeTicketMutationBody = ClaimFreeTicketRequestDto
+    export type OrderControllerClaimFreeTicketMutationError = unknown
+
+    /**
+ * @summary Claim free ticket for an event (one per user)
+ */
+export const useOrderControllerClaimFreeTicket = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderControllerClaimFreeTicket>>, TError,{data: ClaimFreeTicketRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof orderControllerClaimFreeTicket>>,
+        TError,
+        {data: ClaimFreeTicketRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getOrderControllerClaimFreeTicketMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+/**
+ * @summary Get free-ticket claim status for current user
+ */
+export const orderControllerGetClaimFreeTicketStatus = (
+    activityId: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ClaimFreeTicketStatusResponseDto>(
+      {url: `/orders/claim-free/activity/${activityId}/status`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getOrderControllerGetClaimFreeTicketStatusQueryKey = (activityId?: string,) => {
+    return [
+    `/orders/claim-free/activity/${activityId}/status`
+    ] as const;
+    }
+
+    
+export const getOrderControllerGetClaimFreeTicketStatusQueryOptions = <TData = Awaited<ReturnType<typeof orderControllerGetClaimFreeTicketStatus>>, TError = unknown>(activityId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderControllerGetClaimFreeTicketStatus>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrderControllerGetClaimFreeTicketStatusQueryKey(activityId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderControllerGetClaimFreeTicketStatus>>> = ({ signal }) => orderControllerGetClaimFreeTicketStatus(activityId, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(activityId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderControllerGetClaimFreeTicketStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type OrderControllerGetClaimFreeTicketStatusQueryResult = NonNullable<Awaited<ReturnType<typeof orderControllerGetClaimFreeTicketStatus>>>
+export type OrderControllerGetClaimFreeTicketStatusQueryError = unknown
+
+
+/**
+ * @summary Get free-ticket claim status for current user
+ */
+
+export function useOrderControllerGetClaimFreeTicketStatus<TData = Awaited<ReturnType<typeof orderControllerGetClaimFreeTicketStatus>>, TError = unknown>(
+ activityId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderControllerGetClaimFreeTicketStatus>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getOrderControllerGetClaimFreeTicketStatusQueryOptions(activityId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
 /**
  * @summary Get current user purchased activities
  */

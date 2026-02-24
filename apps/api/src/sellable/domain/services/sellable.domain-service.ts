@@ -21,6 +21,28 @@ export class SellableDomainService {
     if (data.name && data.name.trim().length === 0) {
       throw new Error('Name cannot be empty');
     }
+
+    if (data.isClaimableFree) {
+      if (data.type && data.type !== SellableType.access) {
+        throw new Error('Claimable free ticket must be of type access');
+      }
+
+      if (data.price !== undefined && Number(data.price) !== 0) {
+        throw new Error('Claimable free ticket must have price 0');
+      }
+
+      if (data.minQuantity !== undefined && data.minQuantity !== 1) {
+        throw new Error('Claimable free ticket must have minQuantity 1');
+      }
+
+      if (data.maxQuantity !== undefined && data.maxQuantity !== 1) {
+        throw new Error('Claimable free ticket must have maxQuantity 1');
+      }
+
+      if (data.step !== undefined && data.step !== 1) {
+        throw new Error('Claimable free ticket must have step 1');
+      }
+    }
   }
 
   validateAccessType(type: SellableType): void {

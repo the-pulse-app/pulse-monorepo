@@ -62,6 +62,12 @@ export class CreateOrderUseCase {
     const sellableIds = items.map((item) => item.sellableId);
     const sellables = await this.sellableRepository.findByIds(sellableIds);
 
+    if (sellables.some((sellable) => sellable.isClaimableFree)) {
+      throw new BadRequestException(
+        'Claimable free tickets must be claimed through the dedicated endpoint',
+      );
+    }
+
     // Validate sellable items availability and constraints
     const { isValid, reason } = this.sellableDomainService.validateOrderItems(
       items,

@@ -35,6 +35,8 @@ export interface CreateSellableRequestDto {
   visible?: boolean;
   /** Whether the sellable is linked to multiple schedules (stock managed per slot) */
   linkedToSchedules?: boolean;
+  /** Whether this sellable is a free claimable ticket (one per user per event) */
+  isClaimableFree?: boolean;
   /**
    * Minimum quantity per purchase
    * @minimum 1

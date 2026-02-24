@@ -24,6 +24,7 @@ import { ConfigService } from '@nestjs/config';
 import { CreateOrderUseCase } from '@/order/application/use-cases/create-order.use-case';
 import { FindOrderUseCase } from '@/order/application/use-cases/find-order.use-case';
 import { ProcessWebhookPaymentUseCase } from '@/order/application/use-cases/process-webhook-payment.use-case';
+import { ClaimFreeTicketUseCase } from '@/order/application/use-cases/claim-free-ticket.use-case';
 import {
   CreateOrderRequestDto,
   CreateOrderResponseDto,
@@ -41,6 +42,10 @@ import type { RequestUser } from '@/auth/types/request-user.interface';
 import { WebhookResponseDto } from '@/order/presentation/dtos/webhook-mercadopago.dto';
 import { OrderStatus } from '@prisma/client';
 import type { Response } from 'express';
+import {
+  ClaimFreeTicketRequestDto,
+  ClaimFreeTicketStatusResponseDto,
+} from '@/order/presentation/dtos/claim-free-ticket.dto';
 
 @ApiTags('Orders')
 @Controller('orders')
@@ -51,6 +56,7 @@ export class OrderController {
     private readonly createOrderUseCase: CreateOrderUseCase,
     private readonly findOrderUseCase: FindOrderUseCase,
     private readonly processWebhookPaymentUseCase: ProcessWebhookPaymentUseCase,
+    private readonly claimFreeTicketUseCase: ClaimFreeTicketUseCase,
     private readonly configService: ConfigService,
   ) {}
 
@@ -175,6 +181,45 @@ export class OrderController {
     const result = await this.createOrderUseCase.execute(orderData);
 
     return OrderSerializer.toCreateResponseDto(result);
+  }
+
+  @Post('claim-free')
+  @UseGuards(SupabaseAuthGuard)
+  @ApiOperation({ summary: 'Claim free ticket for an event (one per user)' })
+  @ApiResponse({
+    status: 201,
+    description: 'Free ticket claimed successfully',
+    type: CreateOrderResponseDto,
+  })
+  async claimFreeTicket(
+    @Body() dto: ClaimFreeTicketRequestDto,
+    @CurrentUser() user: RequestUser,
+  ): Promise<CreateOrderResponseDto> {
+    const result = await this.claimFreeTicketUseCase.execute({
+      userId: user.profiles.customer.id,
+      sellableId: dto.sellableId,
+      scheduleSlotId: dto.scheduleSlotId,
+    });
+
+    return OrderSerializer.toCreateResponseDto(result);
+  }
+
+  @Get('claim-free/activity/:activityId/status')
+  @UseGuards(SupabaseAuthGuard)
+  @ApiOperation({ summary: 'Get free-ticket claim status for current user' })
+  @ApiResponse({
+    status: 200,
+    description: 'Claim status retrieved successfully',
+    type: ClaimFreeTicketStatusResponseDto,
+  })
+  async getClaimFreeTicketStatus(
+    @Param('activityId') activityId: string,
+    @CurrentUser() user: RequestUser,
+  ): Promise<ClaimFreeTicketStatusResponseDto> {
+    return this.claimFreeTicketUseCase.getStatus({
+      userId: user.profiles.customer.id,
+      activityId,
+    });
   }
 
   @Get('my-activities')

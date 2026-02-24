@@ -7,6 +7,7 @@ import { UpdateOrderUseCase } from '@/order/application/use-cases/update-order.u
 import { DeleteOrderUseCase } from '@/order/application/use-cases/delete-order.use-case';
 import { ScanTicketUseCase } from '@/order/application/use-cases/scan-ticket.use-case';
 import { ProcessWebhookPaymentUseCase } from '@/order/application/use-cases/process-webhook-payment.use-case';
+import { ClaimFreeTicketUseCase } from '@/order/application/use-cases/claim-free-ticket.use-case';
 import { OrderDomainService } from '@/order/domain/services/order.domain-service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import { OrderPrismaRepository } from '@/order/infrastructure/persistence/prisma/repositories/order-prisma.repository';
@@ -40,6 +41,7 @@ import { ServiceChargeModule } from '@/service-charge/service-charge.module';
     DeleteOrderUseCase,
     ScanTicketUseCase,
     ProcessWebhookPaymentUseCase,
+    ClaimFreeTicketUseCase,
     // Domain Services
     OrderDomainService,
     SellableDomainService,
@@ -60,6 +62,7 @@ import { ServiceChargeModule } from '@/service-charge/service-charge.module';
     DeleteOrderUseCase,
     ScanTicketUseCase,
     ProcessWebhookPaymentUseCase,
+    ClaimFreeTicketUseCase,
   ],
 })
 export class OrderModule {}
