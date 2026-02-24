@@ -40,10 +40,10 @@ export default function TerminosCondiciones() {
       <div className="max-w-4xl mx-auto px-6 py-12">
         <div className="prose prose-lg max-w-none">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Términos y Condiciones para Organizadores de Pulse
+            Términos, Condiciones y Política de Privacidad de Pulse
           </h1>
           <p className="text-sm text-gray-600 mb-8">
-            Última actualización: 4 de noviembre de 2025
+            Última actualización: 24 de febrero de 2026
           </p>
 
           <p className="text-gray-700 mb-6">
@@ -53,6 +53,13 @@ export default function TerminosCondiciones() {
             publicar, gestionar o vender eventos ("Experiencias") en nuestra
             Plataforma, usted celebra un contrato legalmente vinculante con
             Pulse y acepta en su totalidad estos TyC.
+          </p>
+
+          <p className="text-gray-700 mb-6">
+            La Sección 11 de este documento constituye la Política de Privacidad
+            aplicable al uso de datos personales y, en particular, de datos de
+            usuarios de Google cuando un usuario inicia sesión con Google en
+            Pulse.
           </p>
 
           <h2 className="text-2xl font-bold text-gray-900 mt-8 mb-4">
@@ -544,6 +551,114 @@ export default function TerminosCondiciones() {
             Estos TyC (junto con cualquier otra política referenciada)
             constituyen el acuerdo completo entre Pulse y el Organizador,
             reemplazando cualquier acuerdo anterior.
+          </p>
+
+          <h2 className="text-2xl font-bold text-gray-900 mt-8 mb-4">
+            11. Política de Privacidad y Datos de Google
+          </h2>
+
+          <p className="text-gray-700 mb-4">
+            Esta sección describe cómo Pulse accede, usa, almacena y comparte
+            datos personales, incluyendo datos obtenidos mediante Google OAuth.
+          </p>
+
+          <h3 className="text-xl font-semibold text-gray-900 mt-6 mb-3">
+            11.1. Datos de Google a los que accede Pulse
+          </h3>
+          <p className="text-gray-700 mb-2">
+            Cuando un usuario elige "Continuar con Google", Pulse accede a datos
+            básicos de la cuenta para autenticar la sesión:
+          </p>
+          <ul className="list-disc pl-6 mb-4 text-gray-700">
+            <li className="mb-2">
+              Identificador de cuenta (subject ID) provisto por Google/Supabase.
+            </li>
+            <li className="mb-2">
+              Nombre y apellido (si están disponibles en el perfil de Google).
+            </li>
+            <li className="mb-2">Dirección de correo electrónico.</li>
+            <li className="mb-2">
+              Foto de perfil (si está disponible y el usuario la tiene
+              configurada).
+            </li>
+          </ul>
+          <p className="text-gray-700 mb-4">
+            Pulse no solicita en este flujo permisos de Gmail, Drive, Calendar
+            u otros datos sensibles de Google.
+          </p>
+
+          <h3 className="text-xl font-semibold text-gray-900 mt-6 mb-3">
+            11.2. Cómo usa Pulse los datos de Google
+          </h3>
+          <ul className="list-disc pl-6 mb-4 text-gray-700">
+            <li className="mb-2">
+              Crear o vincular la cuenta del usuario dentro de Pulse.
+            </li>
+            <li className="mb-2">
+              Permitir autenticación segura, inicio/cierre de sesión y
+              recuperación de acceso.
+            </li>
+            <li className="mb-2">
+              Mostrar datos de perfil dentro de la aplicación (por ejemplo,
+              nombre o avatar).
+            </li>
+            <li className="mb-2">
+              Proteger la plataforma contra abuso, fraude o accesos no
+              autorizados.
+            </li>
+          </ul>
+          <p className="text-gray-700 mb-4">
+            Pulse no vende datos de usuario de Google y no utiliza esos datos
+            para publicidad basada en comportamiento.
+          </p>
+
+          <h3 className="text-xl font-semibold text-gray-900 mt-6 mb-3">
+            11.3. Almacenamiento, seguridad y retención
+          </h3>
+          <ul className="list-disc pl-6 mb-4 text-gray-700">
+            <li className="mb-2">
+              Los datos se almacenan en servicios de infraestructura y
+              autenticación utilizados por Pulse para operar la plataforma.
+            </li>
+            <li className="mb-2">
+              Pulse aplica controles razonables de seguridad técnicos y
+              organizativos para proteger los datos contra acceso no autorizado,
+              pérdida o alteración.
+            </li>
+            <li className="mb-2">
+              Los datos se conservan mientras la cuenta permanezca activa o
+              mientras sean necesarios para cumplir obligaciones legales,
+              contractuales y de prevención de fraude.
+            </li>
+          </ul>
+
+          <h3 className="text-xl font-semibold text-gray-900 mt-6 mb-3">
+            11.4. Compartición de datos
+          </h3>
+          <ul className="list-disc pl-6 mb-4 text-gray-700">
+            <li className="mb-2">
+              Pulse comparte datos solo con proveedores que actúan como
+              encargados del tratamiento para prestar servicios de
+              infraestructura, autenticación y operación técnica.
+            </li>
+            <li className="mb-2">
+              Pulse puede divulgar datos cuando exista obligación legal, orden
+              judicial o requerimiento válido de autoridad competente.
+            </li>
+            <li className="mb-2">
+              Pulse no comercializa ni transfiere datos personales a terceros
+              para fines independientes de marketing.
+            </li>
+          </ul>
+
+          <h3 className="text-xl font-semibold text-gray-900 mt-6 mb-3">
+            11.5. Derechos del usuario y revocación
+          </h3>
+          <p className="text-gray-700 mb-4">
+            El usuario puede dejar de usar "Continuar con Google" en cualquier
+            momento, revocar acceso desde su cuenta de Google y solicitar la
+            eliminación de su cuenta en Pulse. Pulse procesará estas solicitudes
+            conforme a la normativa aplicable.
           </p>
         </div>
       </div>
