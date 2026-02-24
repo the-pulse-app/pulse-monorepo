@@ -4,7 +4,7 @@ const prisma = new PrismaClient();
 
 /**
  * Backfill script to populate OrderItem.userId (current owner) with UserProfile.id
- * based on the original order buyer (Order.userId -> auth user id).
+ * based on the original order buyer (Order.userId -> UserProfile.id).
  *
  * DB constraint: order_items.user_id REFERENCES user_profiles(id)
  * Therefore we must map auth user id -> customer profile id.
@@ -20,7 +20,7 @@ async function backfillOrderItemUserId() {
         id: true,
         order: {
           select: {
-            userId: true, // auth user id (buyer)
+            userId: true, // profile id (buyer)
           },
         },
       },
@@ -37,33 +37,31 @@ async function backfillOrderItemUserId() {
     for (let i = 0; i < orderItems.length; i += batchSize) {
       const batch = orderItems.slice(i, i + batchSize);
 
-      // Collect unique auth user ids for this batch
-      const authUserIds = Array.from(
+      // Collect unique profile ids for this batch
+      const profileIds = Array.from(
         new Set(batch.map((it) => it.order.userId).filter(Boolean)),
       ) as string[];
 
-      // Fetch matching customer profiles in one query
+      // Fetch matching customer profiles by profile id
       const profiles = await prisma.userProfile.findMany({
         where: {
-          userId: { in: authUserIds },
+          id: { in: profileIds },
           type: UserProfileType.customer,
         },
-        select: { id: true, userId: true },
+        select: { id: true },
       });
 
-      // Map auth user id -> customer profile id
-      const authToProfileId = new Map<string, string>();
-      for (const p of profiles) authToProfileId.set(p.userId, p.id);
+      // Set for quick membership check
+      const validProfileIds = new Set(profiles.map((p) => p.id));
 
       await prisma.$transaction(
         async (tx) => {
           for (const item of batch) {
-            const authUserId = item.order.userId;
-            const profileId = authToProfileId.get(authUserId);
+            const profileId = item.order.userId;
 
-            if (!profileId) {
+            if (!profileId || !validProfileIds.has(profileId)) {
               console.warn(
-                `Skipping orderItem ${item.id}: no customer profile for auth user ${authUserId}`,
+                `Skipping orderItem ${item.id}: no customer profile for profile id ${profileId}`,
               );
               skipped++;
               continue;
