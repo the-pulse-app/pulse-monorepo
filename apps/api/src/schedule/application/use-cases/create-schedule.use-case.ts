@@ -1,4 +1,8 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
 import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
 import { Schedule } from '@/schedule/domain/entities/schedule.entity';
@@ -40,6 +44,15 @@ export class CreateScheduleUseCase {
   ) {}
 
   async execute(data: CreateScheduleData): Promise<CreateScheduleResponse> {
+    const existingSchedules = await this.scheduleRepository.findByActivityId(
+      data.activityId,
+    );
+    if (existingSchedules.length > 0) {
+      throw new ConflictException(
+        'A schedule already exists for this activity',
+      );
+    }
+
     // Parse ISO string dates to Date objects using date-fns
     const parsedOccurrences = data.occurrences?.map((occ) => ({
       startDate: parseISO(occ.startDate),

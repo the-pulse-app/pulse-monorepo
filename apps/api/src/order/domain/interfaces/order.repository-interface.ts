@@ -30,6 +30,10 @@ export abstract class OrderRepositoryInterface {
     userId: string,
     activityId: string,
   ): Promise<OrderWithItems[]>;
+  abstract hasApprovedClaimableFreeOrderByUserAndActivity(
+    userId: string,
+    activityId: string,
+  ): Promise<boolean>;
   abstract findActivitiesByUserId(userId: string): Promise<OrderWithItems[]>;
   abstract findUpcomingActivitiesByUserId(
     userId: string,

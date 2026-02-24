@@ -196,7 +196,10 @@ export default function Checkout() {
         }
 
         const parsed: CheckoutData = JSON.parse(storedCheckoutData);
-        const sellables = parsed.sellables || [];
+        const sellables =
+          (parsed.sellables || []).filter(
+            (sellable) => !sellable.isClaimableFree,
+          ) || [];
         const schedules = parsed.schedules || [];
         const hasLinkedSellables = sellables.some(
           (sellable) => sellable.linkedToSchedules,

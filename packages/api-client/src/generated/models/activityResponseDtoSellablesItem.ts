@@ -16,4 +16,5 @@ export type ActivityResponseDtoSellablesItem = {
   quantity?: number;
   transferable?: boolean;
   visible?: boolean;
+  isClaimableFree?: boolean;
 };

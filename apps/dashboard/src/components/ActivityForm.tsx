@@ -163,6 +163,8 @@ export function ActivityForm({
     watch,
     setValue,
     getValues,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<ActivityFormData>({
     defaultValues: {
@@ -213,7 +215,7 @@ export function ActivityForm({
     setShowScheduleBuilder,
     handleScheduleSave,
     handleScheduleRemove,
-    createScheduleForActivity,
+    persistScheduleForActivity,
     getScheduleBuilderInitialData,
     isScheduleActive,
     isCreatingSchedule,
@@ -313,6 +315,7 @@ export function ActivityForm({
 
   const handleImageCrop = (croppedImageUrl: string) => {
     setValue('banner', croppedImageUrl);
+    clearErrors('banner');
     setDialogOpen(false);
     if (selectedFile) {
       URL.revokeObjectURL(selectedFile.preview);
@@ -326,6 +329,13 @@ export function ActivityForm({
 
   const handleFormSubmit = async (data: ActivityFormData) => {
     if (isSubmitting || isUploading) return;
+    if (!data.banner?.trim()) {
+      setError('banner', {
+        type: 'required',
+        message: 'El banner de la actividad es requerido',
+      });
+      return;
+    }
 
     let hasShownErrorToast = false;
     const showErrorToast = (
@@ -421,7 +431,7 @@ export function ActivityForm({
 
       // // Create schedule after activity is saved (if schedule data exists)
       if (scheduleData) {
-        await createScheduleForActivity(activityId, scheduleData);
+        await persistScheduleForActivity(activityId, scheduleData);
       }
 
       await onSubmit();
@@ -459,6 +469,12 @@ export function ActivityForm({
             {/* Image Upload */}
             <div className="space-y-2">
               <Label htmlFor="image">Banner de la Actividad</Label>
+              <input
+                type="hidden"
+                {...register('banner', {
+                  required: 'El banner de la actividad es requerido',
+                })}
+              />
               {bannerValue ? (
                 <div className="relative">
                   <img
@@ -506,6 +522,11 @@ export function ActivityForm({
                 className="hidden"
                 disabled={isSubmitting}
               />
+              {errors.banner && (
+                <p className="text-sm text-destructive">
+                  {errors.banner.message}
+                </p>
+              )}
             </div>
 
             {/* Title */}
@@ -627,95 +648,97 @@ export function ActivityForm({
             </div>
 
             {/* Date Range */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Controller
-                  name="startDate"
-                  control={control}
-                  rules={{ required: 'La fecha de inicio es requerida' }}
-                  render={({ field }) => (
-                    <DatePicker
-                      date={field.value}
-                      onSelect={field.onChange}
-                      placeholder="Seleccionar"
-                      label="Fecha de Inicio"
-                      id="start-date"
-                      showTime={true}
-                      disabled={isSubmitting || isScheduleActive}
-                      timeValue={
-                        field.value && field.value instanceof Date
-                          ? field.value.toLocaleTimeString('en-GB')
-                          : '09:00:00'
-                      }
-                      onTimeChange={(time) => {
-                        const [hours, minutes, seconds] = time
-                          .split(':')
-                          .map(Number);
-                        if (field.value && field.value instanceof Date) {
-                          const newDate = new Date(field.value);
-                          newDate.setHours(hours, minutes, seconds || 0);
-                          field.onChange(newDate);
-                        } else {
-                          // If no date is set, create a new date with the selected time
-                          const newDate = new Date();
-                          newDate.setHours(hours, minutes, seconds || 0);
-                          field.onChange(newDate);
+            {!isScheduleActive && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Controller
+                    name="startDate"
+                    control={control}
+                    rules={{ required: 'La fecha de inicio es requerida' }}
+                    render={({ field }) => (
+                      <DatePicker
+                        date={field.value}
+                        onSelect={field.onChange}
+                        placeholder="Seleccionar"
+                        label="Fecha de Inicio"
+                        id="start-date"
+                        showTime={true}
+                        disabled={isSubmitting}
+                        timeValue={
+                          field.value && field.value instanceof Date
+                            ? field.value.toLocaleTimeString('en-GB')
+                            : '09:00:00'
                         }
-                      }}
-                    />
+                        onTimeChange={(time) => {
+                          const [hours, minutes, seconds] = time
+                            .split(':')
+                            .map(Number);
+                          if (field.value && field.value instanceof Date) {
+                            const newDate = new Date(field.value);
+                            newDate.setHours(hours, minutes, seconds || 0);
+                            field.onChange(newDate);
+                          } else {
+                            // If no date is set, create a new date with the selected time
+                            const newDate = new Date();
+                            newDate.setHours(hours, minutes, seconds || 0);
+                            field.onChange(newDate);
+                          }
+                        }}
+                      />
+                    )}
+                  />
+                  {errors.startDate && (
+                    <p className="text-sm text-destructive">
+                      {errors.startDate.message}
+                    </p>
                   )}
-                />
-                {errors.startDate && (
-                  <p className="text-sm text-destructive">
-                    {errors.startDate.message}
-                  </p>
-                )}
-              </div>
+                </div>
 
-              <div className="space-y-2">
-                <Controller
-                  name="endDate"
-                  control={control}
-                  rules={{ required: 'La fecha de fin es requerida' }}
-                  render={({ field }) => (
-                    <DatePicker
-                      date={field.value}
-                      onSelect={field.onChange}
-                      placeholder="Seleccionar"
-                      label="Fecha de Fin"
-                      id="end-date"
-                      showTime={true}
-                      disabled={isSubmitting || isScheduleActive}
-                      timeValue={
-                        field.value && field.value instanceof Date
-                          ? field.value.toLocaleTimeString('en-GB')
-                          : '18:00:00'
-                      }
-                      onTimeChange={(time) => {
-                        const [hours, minutes, seconds] = time
-                          .split(':')
-                          .map(Number);
-                        if (field.value && field.value instanceof Date) {
-                          const newDate = new Date(field.value);
-                          newDate.setHours(hours, minutes, seconds || 0);
-                          field.onChange(newDate);
-                        } else {
-                          // If no date is set, create a new date with the selected time
-                          const newDate = new Date();
-                          newDate.setHours(hours, minutes, seconds || 0);
-                          field.onChange(newDate);
+                <div className="space-y-2">
+                  <Controller
+                    name="endDate"
+                    control={control}
+                    rules={{ required: 'La fecha de fin es requerida' }}
+                    render={({ field }) => (
+                      <DatePicker
+                        date={field.value}
+                        onSelect={field.onChange}
+                        placeholder="Seleccionar"
+                        label="Fecha de Fin"
+                        id="end-date"
+                        showTime={true}
+                        disabled={isSubmitting}
+                        timeValue={
+                          field.value && field.value instanceof Date
+                            ? field.value.toLocaleTimeString('en-GB')
+                            : '18:00:00'
                         }
-                      }}
-                    />
+                        onTimeChange={(time) => {
+                          const [hours, minutes, seconds] = time
+                            .split(':')
+                            .map(Number);
+                          if (field.value && field.value instanceof Date) {
+                            const newDate = new Date(field.value);
+                            newDate.setHours(hours, minutes, seconds || 0);
+                            field.onChange(newDate);
+                          } else {
+                            // If no date is set, create a new date with the selected time
+                            const newDate = new Date();
+                            newDate.setHours(hours, minutes, seconds || 0);
+                            field.onChange(newDate);
+                          }
+                        }}
+                      />
+                    )}
+                  />
+                  {errors.endDate && (
+                    <p className="text-sm text-destructive">
+                      {errors.endDate.message}
+                    </p>
                   )}
-                />
-                {errors.endDate && (
-                  <p className="text-sm text-destructive">
-                    {errors.endDate.message}
-                  </p>
-                )}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Schedule Display */}
             {scheduleData && (

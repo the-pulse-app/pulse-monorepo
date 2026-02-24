@@ -97,6 +97,19 @@ export class SellableResponseDto {
   linkedToSchedules: boolean;
 
   @ApiProperty({
+    description:
+      'Whether this sellable is a free claimable ticket (one per user per event)',
+    example: false,
+  })
+  isClaimableFree: boolean;
+
+  @ApiProperty({
+    description: 'Whether the sellable already has at least one order item',
+    example: false,
+  })
+  hasOrderItems: boolean;
+
+  @ApiProperty({
     description: 'Creation timestamp',
     example: '2023-12-01T10:00:00.000Z',
   })

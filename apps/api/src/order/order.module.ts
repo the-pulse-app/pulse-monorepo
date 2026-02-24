@@ -12,6 +12,7 @@ import { FindUserOrderItemsUseCase } from '@/order/application/use-cases/find-us
 import { FindUserActivityOrderItemsUseCase } from '@/order/application/use-cases/find-user-activity-order-items.use-case';
 import { FindOrderItemTransfersUseCase } from '@/order/application/use-cases/find-order-item-transfers.use-case';
 import { ProcessWebhookPaymentUseCase } from '@/order/application/use-cases/process-webhook-payment.use-case';
+import { ClaimFreeTicketUseCase } from '@/order/application/use-cases/claim-free-ticket.use-case';
 import { OrderDomainService } from '@/order/domain/services/order.domain-service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import { OrderPrismaRepository } from '@/order/infrastructure/persistence/prisma/repositories/order-prisma.repository';
@@ -49,6 +50,7 @@ import { ServiceChargeModule } from '@/service-charge/service-charge.module';
     FindUserActivityOrderItemsUseCase,
     FindOrderItemTransfersUseCase,
     ProcessWebhookPaymentUseCase,
+    ClaimFreeTicketUseCase,
     // Domain Services
     OrderDomainService,
     SellableDomainService,
@@ -73,6 +75,7 @@ import { ServiceChargeModule } from '@/service-charge/service-charge.module';
     FindUserActivityOrderItemsUseCase,
     FindOrderItemTransfersUseCase,
     ProcessWebhookPaymentUseCase,
+    ClaimFreeTicketUseCase,
   ],
 })
 export class OrderModule {}

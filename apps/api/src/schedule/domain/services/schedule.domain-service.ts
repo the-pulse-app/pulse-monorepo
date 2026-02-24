@@ -16,6 +16,7 @@ import {
   ScheduleType,
   RecurrencePattern,
   RecurrenceConfig,
+  WeeklyTimeRange,
   ScheduleOccurrence,
   ScheduleValidationResult,
   SlotGenerationResult,
@@ -133,32 +134,51 @@ export class ScheduleDomainService {
   ): string[] {
     const errors: string[] = [];
 
-    if (!config.startTime || !config.endTime) {
-      errors.push('Recurring schedule requires start and end times');
-    } else if (config.startTime >= config.endTime) {
-      errors.push('Start time must be before end time');
-    }
-
     switch (pattern) {
       case RecurrencePattern.daily:
+        if (!config.startTime || !config.endTime) {
+          errors.push('Recurring schedule requires start and end times');
+        } else if (config.startTime >= config.endTime) {
+          errors.push('Start time must be before end time');
+        }
         if (config.interval && (config.interval < 1 || config.interval > 365)) {
           errors.push('Daily interval must be between 1 and 365 days');
         }
         break;
 
       case RecurrencePattern.weekly:
-        if (!config.daysOfWeek || config.daysOfWeek.length === 0) {
-          errors.push(
-            'Weekly recurrence requires at least one day of the week',
-          );
-        } else if (config.daysOfWeek.some((day) => day < 0 || day > 6)) {
-          errors.push(
-            'Days of week must be between 0 (Sunday) and 6 (Saturday)',
-          );
+        {
+          const weeklyTimeRanges = config.weeklyTimeRanges || [];
+
+          if (weeklyTimeRanges.length > 0) {
+            errors.push(...this.validateWeeklyTimeRanges(weeklyTimeRanges));
+            break;
+          }
+
+          if (!config.startTime || !config.endTime) {
+            errors.push('Recurring schedule requires start and end times');
+          } else if (config.startTime >= config.endTime) {
+            errors.push('Start time must be before end time');
+          }
+
+          if (!config.daysOfWeek || config.daysOfWeek.length === 0) {
+            errors.push(
+              'Weekly recurrence requires at least one day of the week',
+            );
+          } else if (config.daysOfWeek.some((day) => day < 0 || day > 6)) {
+            errors.push(
+              'Days of week must be between 0 (Sunday) and 6 (Saturday)',
+            );
+          }
         }
         break;
 
       case RecurrencePattern.monthly:
+        if (!config.startTime || !config.endTime) {
+          errors.push('Recurring schedule requires start and end times');
+        } else if (config.startTime >= config.endTime) {
+          errors.push('Start time must be before end time');
+        }
         if (!config.dayOfMonth && !config.weekOfMonth) {
           errors.push(
             'Monthly recurrence requires either day of month or week of month',
@@ -300,6 +320,18 @@ export class ScheduleDomainService {
     config: RecurrenceConfig,
     maxSlots: number,
   ): ScheduleOccurrence[] {
+    const normalizedRanges = this.normalizeWeeklyTimeRanges(config);
+
+    if (normalizedRanges.length > 0) {
+      return this.generateWeeklySlotsFromRanges(
+        start,
+        end,
+        config,
+        normalizedRanges,
+        maxSlots,
+      );
+    }
+
     const slots: ScheduleOccurrence[] = [];
     const daysOfWeek = (config.daysOfWeek || [])
       .map((day) => Number(day))
@@ -345,6 +377,134 @@ export class ScheduleDomainService {
     }
 
     return slots.sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
+  }
+
+  private generateWeeklySlotsFromRanges(
+    start: Date,
+    end: Date,
+    config: RecurrenceConfig,
+    weeklyTimeRanges: WeeklyTimeRange[],
+    maxSlots: number,
+  ): ScheduleOccurrence[] {
+    const slots: ScheduleOccurrence[] = [];
+    let currentDate = startOfWeek(start, { weekStartsOn: 0 });
+    let slotCount = 0;
+
+    while (!isAfter(currentDate, end) && slotCount < maxSlots) {
+      for (const range of weeklyTimeRanges) {
+        const slotDate = addDays(currentDate, range.dayOfWeek);
+
+        if (isBefore(slotDate, start) || isAfter(slotDate, end)) {
+          continue;
+        }
+
+        const [startHour, startMinute] = range.startTime.split(':').map(Number);
+        const [endHour, endMinute] = range.endTime.split(':').map(Number);
+
+        const slotStart = setSeconds(
+          setMinutes(setHours(slotDate, startHour), startMinute),
+          0,
+        );
+        const slotEnd = setSeconds(
+          setMinutes(setHours(slotDate, endHour), endMinute),
+          0,
+        );
+
+        slots.push({
+          startDate: slotStart,
+          endDate: slotEnd,
+          maxOccupancy: config.maxOccupancy || 20,
+        });
+        slotCount++;
+
+        if (slotCount >= maxSlots) {
+          break;
+        }
+      }
+
+      currentDate = addWeeks(currentDate, 1);
+    }
+
+    return slots.sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
+  }
+
+  private normalizeWeeklyTimeRanges(
+    config: RecurrenceConfig,
+  ): WeeklyTimeRange[] {
+    return (config.weeklyTimeRanges || [])
+      .map((range) => ({
+        dayOfWeek: Number(range.dayOfWeek),
+        startTime: range.startTime,
+        endTime: range.endTime,
+      }))
+      .filter(
+        (range) =>
+          Number.isInteger(range.dayOfWeek) &&
+          range.dayOfWeek >= 0 &&
+          range.dayOfWeek <= 6 &&
+          !!range.startTime &&
+          !!range.endTime &&
+          range.startTime < range.endTime,
+      )
+      .sort((a, b) =>
+        a.dayOfWeek === b.dayOfWeek
+          ? a.startTime.localeCompare(b.startTime)
+          : a.dayOfWeek - b.dayOfWeek,
+      );
+  }
+
+  private validateWeeklyTimeRanges(ranges: WeeklyTimeRange[]): string[] {
+    const errors: string[] = [];
+
+    if (!ranges.length) {
+      return ['Weekly recurrence requires at least one weekly time range'];
+    }
+
+    const byDay = new Map<number, WeeklyTimeRange[]>();
+
+    ranges.forEach((range, index) => {
+      if (range.dayOfWeek < 0 || range.dayOfWeek > 6) {
+        errors.push(
+          `Weekly time range ${index + 1}: dayOfWeek must be between 0 and 6`,
+        );
+      }
+
+      if (!range.startTime || !range.endTime) {
+        errors.push(
+          `Weekly time range ${index + 1}: startTime and endTime are required`,
+        );
+        return;
+      }
+
+      if (range.startTime >= range.endTime) {
+        errors.push(
+          `Weekly time range ${index + 1}: startTime must be before endTime`,
+        );
+      }
+
+      const dayRanges = byDay.get(range.dayOfWeek) || [];
+      dayRanges.push(range);
+      byDay.set(range.dayOfWeek, dayRanges);
+    });
+
+    for (const [dayOfWeek, dayRanges] of byDay.entries()) {
+      const sortedDayRanges = [...dayRanges].sort((a, b) =>
+        a.startTime.localeCompare(b.startTime),
+      );
+
+      for (let i = 1; i < sortedDayRanges.length; i++) {
+        const previous = sortedDayRanges[i - 1];
+        const current = sortedDayRanges[i];
+
+        if (previous.endTime > current.startTime) {
+          errors.push(
+            `Weekly time ranges overlap on day ${dayOfWeek} (${previous.startTime}-${previous.endTime} and ${current.startTime}-${current.endTime})`,
+          );
+        }
+      }
+    }
+
+    return errors;
   }
 
   private generateMonthlySlots(

@@ -16,4 +16,5 @@ export type ActivityAdminResponseDtoSellablesItem = {
   quantity?: number;
   transferable?: boolean;
   visible?: boolean;
+  isClaimableFree?: boolean;
 };

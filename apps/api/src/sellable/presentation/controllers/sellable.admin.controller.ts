@@ -95,6 +95,7 @@ export class SellableAdminController {
       transferable: createSellableDto.transferable,
       visible: createSellableDto.visible,
       linkedToSchedules: createSellableDto.linkedToSchedules,
+      isClaimableFree: createSellableDto.isClaimableFree,
     });
     return SellableSerializer.toCreateResponseDto(result.sellable);
   }
@@ -165,7 +166,9 @@ export class SellableAdminController {
   ): Promise<SellableResponseDto | null> {
     const result = await this.findSellableUseCase.findById(id);
     return result.sellable
-      ? SellableSerializer.toResponseDto(result.sellable)
+      ? SellableSerializer.toResponseDto(result.sellable, {
+          hasOrderItems: result.hasOrderItems,
+        })
       : null;
   }
 
@@ -219,6 +222,7 @@ export class SellableAdminController {
       transferable: updateSellableDto.transferable,
       visible: updateSellableDto.visible,
       linkedToSchedules: updateSellableDto.linkedToSchedules,
+      isClaimableFree: updateSellableDto.isClaimableFree,
     });
     return SellableSerializer.toUpdateResponseDto(result.sellable);
   }

@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { SellableRepositoryInterface } from '@/sellable/domain/interfaces/sellable.repository-interface';
 import { SellableDomainService } from '@/sellable/domain/services/sellable.domain-service';
 import { UpdateSellableResponse } from '@/sellable/application/types/sellable.types';
@@ -22,6 +18,7 @@ export interface UpdateSellableData {
   transferable?: boolean;
   visible?: boolean;
   linkedToSchedules?: boolean;
+  isClaimableFree?: boolean;
 }
 
 @Injectable()
@@ -36,7 +33,7 @@ export class UpdateSellableUseCase {
     data: UpdateSellableData,
   ): Promise<UpdateSellableResponse> {
     // Check if sellable exists and get sold items status
-    const { sellable: existingSellable, hasSoldItems } =
+    const { sellable: existingSellable, hasSoldItems, hasOrderItems } =
       await this.sellableRepository.findWithOrderItems(id);
 
     // Validate type change if provided
@@ -60,7 +57,15 @@ export class UpdateSellableUseCase {
     // Convert to repository format
     const repositoryData: any = { ...data };
     if (data.price !== undefined) {
-      repositoryData.price = new Decimal(data.price);
+      const requestedPrice = new Decimal(data.price);
+
+      if (hasOrderItems && !requestedPrice.equals(existingSellable.price)) {
+        throw new BadRequestException(
+          'Cannot update sellable price after at least one order item exists',
+        );
+      }
+
+      repositoryData.price = requestedPrice;
     }
 
     // If quantity is being updated, update availableAmount accordingly
@@ -83,8 +88,37 @@ export class UpdateSellableUseCase {
       // If linked to schedules, don't update availableAmount - it's managed per slot
     }
 
+    const isClaimableFree =
+      data.isClaimableFree ?? existingSellable.isClaimableFree;
+    if (isClaimableFree) {
+      repositoryData.price = 0;
+      repositoryData.minQuantity = 1;
+      repositoryData.maxQuantity = 1;
+      repositoryData.step = 1;
+      repositoryData.type = SellableType.access;
+    }
+
     // Validate sellable data
-    this.sellableDomainService.validateSellableData(repositoryData);
+    try {
+      this.sellableDomainService.validateSellableData(repositoryData);
+    } catch (error) {
+      throw new BadRequestException(
+        error instanceof Error ? error.message : 'Invalid sellable data',
+      );
+    }
+
+    const wantsClaimable = isClaimableFree;
+    if (wantsClaimable) {
+      const existingClaimable =
+        await this.sellableRepository.findClaimableFreeByActivityId(
+          existingSellable.activityId,
+        );
+      if (existingClaimable && existingClaimable.id !== existingSellable.id) {
+        throw new BadRequestException(
+          'This activity already has a claimable free ticket configured',
+        );
+      }
+    }
 
     const sellable = await this.sellableRepository.update(id, repositoryData);
     return { sellable };

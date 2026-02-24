@@ -101,6 +101,16 @@ export class UpdateSellableRequestDto {
   linkedToSchedules?: boolean;
 
   @ApiProperty({
+    description:
+      'Whether this sellable is a free claimable ticket (one per user per event)',
+    example: false,
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  isClaimableFree?: boolean;
+
+  @ApiProperty({
     description: 'Minimum quantity per purchase',
     example: 1,
     minimum: 1,
@@ -173,6 +183,7 @@ export class UpdateSellableResponseDto {
     transferable: boolean;
     visible: boolean;
     linkedToSchedules: boolean;
+    isClaimableFree: boolean;
     createdAt: Date;
     updatedAt: Date;
   };

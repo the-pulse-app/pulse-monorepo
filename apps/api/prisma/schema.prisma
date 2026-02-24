@@ -347,6 +347,7 @@ model Sellable {
   transferable    Boolean      @default(false)
   visible         Boolean      @default(false)
   linkedToSchedules Boolean    @default(false) @map("linked_to_schedules") // When true, stock is managed per schedule slot
+  isClaimableFree Boolean      @default(false) @map("is_claimable_free")
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 

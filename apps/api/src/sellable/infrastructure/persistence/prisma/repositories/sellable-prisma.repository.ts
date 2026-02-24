@@ -67,9 +67,24 @@ export class SellablePrismaRepository implements SellableRepositoryInterface {
     });
   }
 
+  async findClaimableFreeByActivityId(
+    activityId: string,
+  ): Promise<Sellable | null> {
+    return this.prisma.sellable.findFirst({
+      where: {
+        activityId,
+        isClaimableFree: true,
+      },
+    });
+  }
+
   async findWithOrderItems(
     id: string,
-  ): Promise<{ sellable: Sellable; hasSoldItems: boolean }> {
+  ): Promise<{
+    sellable: Sellable;
+    hasSoldItems: boolean;
+    hasOrderItems: boolean;
+  }> {
     const sellableWithOrderItems = await this.prisma.sellable.findUnique({
       where: { id },
       include: {
@@ -85,6 +100,8 @@ export class SellablePrismaRepository implements SellableRepositoryInterface {
       throw new Error(`Sellable with id ${id} not found`);
     }
 
+    const hasOrderItems = sellableWithOrderItems.orderItems.length > 0;
+
     // Check if any order items have approved orders
     const hasSoldItems = sellableWithOrderItems.orderItems.some(
       (orderItem) => orderItem.order.status === 'approved',
@@ -93,6 +110,6 @@ export class SellablePrismaRepository implements SellableRepositoryInterface {
     // Remove the orderItems from the returned sellable to match the Sellable type
     const { orderItems, ...sellable } = sellableWithOrderItems;
 
-    return { sellable: sellable as Sellable, hasSoldItems };
+    return { sellable: sellable as Sellable, hasSoldItems, hasOrderItems };
   }
 }
