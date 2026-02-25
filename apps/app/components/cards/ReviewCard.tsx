@@ -11,6 +11,7 @@ type Props = {
     comment: string;
     createdAt: string;
     media?: string[];
+    userAvatarUrl?: string | null;
 };
 
 export function ReviewCard({
@@ -19,6 +20,7 @@ export function ReviewCard({
     comment,
     createdAt,
     media,
+    userAvatarUrl,
 }: Props) {
     const timeAgo = getTimeAgo(createdAt);
 
@@ -28,7 +30,11 @@ export function ReviewCard({
                 {/* Avatar */}
                 {/* Columna con nombre + rayos */}
                     <View style={reviewStyles.userInfo}>
-                        <Avatar uri={media?.[0]} size={40} style={reviewStyles.avatar} />
+                        <Avatar
+                            uri={userAvatarUrl ?? undefined}
+                            size={40}
+                            style={reviewStyles.avatar}
+                        />
                         <View>
                             <View style={{ display: 'flex', flexDirection: 'row', gap: spacing[4], alignItems: 'center' }}>
                                 <Text variant='h3' color='inverse' style={reviewStyles.userName}>{userName || 'Usuario'}</Text>

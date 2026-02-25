@@ -72,7 +72,7 @@ model AuthUser {
   emailConfirmedAt DateTime? @map("email_confirmed_at")
   lastSignInAt     DateTime? @map("last_sign_in_at")
 
-  // Relations
+// Relations
   profiles UserProfile[]
   
   @@map("auth_users_view")
@@ -103,7 +103,10 @@ model UserProfile {
   orders           Order[] // Orders made by the user
   ambassadorOrders Order[]       @relation("AmbassadorOrders") // Orders where user is ambassador
   organization     Organization?
-  scannedTickets   OrderItem[]   @relation("ScannedTickets") // Tickets scanned by this user
+  ownedOrderItems     OrderItem[]   @relation("OwnedOrderItems") // Order items owned by this user
+  scannedOrderItems   OrderItem[]   @relation("ScannedOrderItems") // Order items scanned by this user
+  orderItemTransfersFrom OrderItemTransferLog[] @relation("OrderItemTransferFrom")
+  orderItemTransfersTo   OrderItemTransferLog[] @relation("OrderItemTransferTo")
   accounts         Account[]
   reviews          Review[]
 
@@ -186,12 +189,14 @@ model OrderItem {
   orderId        String  @map("order_id") @db.Uuid
   activityId     String  @map("activity_id") @db.Uuid
   sellableId     String  @map("sellable_id") @db.Uuid
-  scheduleSlotId String? @map("schedule_slot_id") @db.Uuid // Optional link to specific schedule slot
+  scheduleSlotId String? @map("schedule_slot_id") @db.Uuid 
+  userId         String? @map("user_id") @db.Uuid 
+  receivedFromName String? @map("received_from_name")
   quantity       Int
-  unitPrice      Int     @map("unit_price")  // Unit price in cents (e.g., 1050 = $10.50)
-  totalPrice     Int     @map("total_price") // Total price in cents (e.g., 2100 = $21.00)
-  scannedAt      DateTime? @map("scanned_at") // When ticket was scanned
-  scannedBy      String?   @map("scanned_by") @db.Uuid // UserProfile ID of scanner
+  unitPrice      Int     @map("unit_price")  
+  totalPrice     Int     @map("total_price") 
+  scannedAt      DateTime? @map("scanned_at") 
+  scannedBy      String?   @map("scanned_by") @db.Uuid 
   createdAt      DateTime @default(now())
   updatedAt      DateTime @default(now()) @updatedAt
 
@@ -200,9 +205,27 @@ model OrderItem {
   activity     Activity     @relation(fields: [activityId], references: [id], onDelete: Cascade)
   sellable     Sellable     @relation(fields: [sellableId], references: [id], onDelete: Cascade)
   scheduleSlot ScheduleSlot? @relation(fields: [scheduleSlotId], references: [id], onDelete: Cascade)
-  scanner      UserProfile? @relation("ScannedTickets", fields: [scannedBy], references: [id])
+  owner        UserProfile? @relation("OwnedOrderItems", fields: [userId], references: [id], onDelete: Restrict)
+  scanner      UserProfile? @relation("ScannedOrderItems", fields: [scannedBy], references: [id])
+  transferLogs OrderItemTransferLog[]
 
+  @@index([userId])
   @@map("order_items")
+}
+
+model OrderItemTransferLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  orderItemId String  @map("order_item_id") @db.Uuid
+  fromUserId String   @map("from_user_id") @db.Uuid
+  toUserId   String   @map("to_user_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  orderItem OrderItem  @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  fromUser UserProfile @relation("OrderItemTransferFrom", fields: [fromUserId], references: [id], onDelete: Restrict)
+  toUser   UserProfile @relation("OrderItemTransferTo", fields: [toUserId], references: [id], onDelete: Restrict)
+
+  @@index([orderItemId])
+  @@map("order_item_transfer_logs")
 }
 
 model Membership {
@@ -410,7 +433,9 @@ model Account {
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   paymentOrders Order[] @relation("PaymentAccountOrders")
 
-  @@unique([userId, organizationId, externalUserId, accountType])
+  @@unique([userId, accountType])
+  @@unique([externalUserId, accountType])
+  @@unique([organizationId, accountType])
   @@index([userId])
   @@index([organizationId])
   @@index([externalUserId])

@@ -459,7 +459,7 @@ export default function EmailAuthScreen({
                     color="muted"
                     style={styles.dividerText}
                   >
-                    o continúa con tu mail.
+                    o 
                   </Text>
                   <View style={styles.divider} />
                 </View>

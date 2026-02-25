@@ -17,11 +17,14 @@ export class CreateActivityTypeUseCase {
     const { name } = createActivityTypeDto;
 
     // Check if activity type with same name exists
-    const existingActivityType = await this.activityTypeRepository.findByName(name);
+    const existingActivityType =
+      await this.activityTypeRepository.findByName(name);
 
     // Validate activity type creation using domain service
     const { canCreate, reason } =
-      this.activityTypeDomainService.validateActivityTypeCreation(existingActivityType);
+      this.activityTypeDomainService.validateActivityTypeCreation(
+        existingActivityType,
+      );
 
     if (!canCreate) {
       throw new HttpException(

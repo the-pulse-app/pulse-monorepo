@@ -9,7 +9,13 @@ import { DashboardAdminController } from '@/dashboard/presentation/controllers/d
 import { GetDashboardKpisUseCase } from '@/dashboard/application/use-cases/get-dashboard-kpis.use-case';
 
 @Module({
-  imports: [ActivityModule, OrderModule, ReviewModule, AuthModule, SupabaseModule],
+  imports: [
+    ActivityModule,
+    OrderModule,
+    ReviewModule,
+    AuthModule,
+    SupabaseModule,
+  ],
   controllers: [DashboardAdminController],
   providers: [GetDashboardKpisUseCase],
 })

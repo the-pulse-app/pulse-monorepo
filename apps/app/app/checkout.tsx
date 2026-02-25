@@ -226,7 +226,9 @@ export default function Checkout() {
         const parsed: CheckoutData = JSON.parse(storedCheckoutData);
         const claimMode = parsed.mode === 'claim-free';
         const sellables = claimMode
-          ? (parsed.sellables || []).filter((sellable) => sellable.isClaimableFree)
+          ? (parsed.sellables || []).filter(
+              (sellable) => sellable.isClaimableFree,
+            )
           : (parsed.sellables || []).filter(
               (sellable) => !sellable.isClaimableFree,
             );
@@ -242,7 +244,9 @@ export default function Checkout() {
           sellables,
           schedules,
         });
-        setNeedsScheduleSelection(claimMode ? hasSchedules : hasLinkedSellables);
+        setNeedsScheduleSelection(
+          claimMode ? hasSchedules : hasLinkedSellables,
+        );
         setCurrentStep(
           (claimMode ? hasSchedules : hasLinkedSellables)
             ? 'schedule'
@@ -371,13 +375,16 @@ export default function Checkout() {
     () =>
       isClaimMode
         ? 0
-        : cartItems.reduce((total, item) => total + item.price * item.quantity, 0),
+        : cartItems.reduce(
+            (total, item) => total + item.price * item.quantity,
+            0,
+          ),
     [cartItems, isClaimMode],
   );
 
   const effectiveServiceRate = isClaimMode
     ? 0
-    : serviceChargeData?.appliedRate ?? 0;
+    : (serviceChargeData?.appliedRate ?? 0);
   const getPriceWithService = (basePrice: number): number =>
     Math.round(basePrice * (1 + effectiveServiceRate));
   const service = useMemo(
@@ -710,7 +717,8 @@ export default function Checkout() {
               onQuantityChange={handleQuantityChange}
               variant="cart"
               allowZero={
-                !isClaimMode && !(currentStep === 'payment' && item.type === 'access')
+                !isClaimMode &&
+                !(currentStep === 'payment' && item.type === 'access')
               }
             />
           </AnimatedCartItem>
@@ -898,7 +906,9 @@ export default function Checkout() {
             </View>
           )}
 
-          {!isClaimMode && currentStep === 'sellables' && renderSellableSelection()}
+          {!isClaimMode &&
+            currentStep === 'sellables' &&
+            renderSellableSelection()}
 
           {currentStep === 'payment' && (
             <>

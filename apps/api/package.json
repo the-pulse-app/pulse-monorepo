@@ -26,6 +26,7 @@
     "db:migrate:supabase": "node prisma/scripts/create-supabase-migration.js",
     "db:check:migrations": "bash scripts/check-supabase-migrations.sh",
     "postinstall": "npm run db:generate",
+    "db:backfill:order-item-user-id": "ts-node prisma/backfill-order-item-user-id.ts",
     "seed:categories": "ts-node -r tsconfig-paths/register src/scripts/seed-categories.ts"
   },
   "dependencies": {

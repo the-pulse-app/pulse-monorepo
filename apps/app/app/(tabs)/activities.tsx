@@ -24,9 +24,7 @@ export default function Activities() {
   const [selectedSegment, setSelectedSegment] = useState(1);
 
   const handleActivityPress = (activity: GroupedActivity) => {
-    // Navigate to activity orders screen to show all orders for this activity
-    // If only one order exists, it will auto-navigate to order details
-    router.push(`/activity/${activity.activityId}/orders`);
+    router.push(`/activity/${activity.activityId}/items`);
   };
 
   // Get activities based on selected segment
@@ -36,7 +34,6 @@ export default function Activities() {
     error,
     refetch,
     isRefetching,
-    total,
   } = useMyActivities({
     type: selectedSegment === 0 ? 'past' : 'upcoming',
   });
