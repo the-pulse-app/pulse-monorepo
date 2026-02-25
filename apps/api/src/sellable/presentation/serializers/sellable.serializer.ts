@@ -29,6 +29,7 @@ export class SellableSerializer {
       createdAt: sellable.createdAt,
       updatedAt: sellable.updatedAt,
       linkedToSchedules: sellable.linkedToSchedules,
+      isClaimableFree: sellable.isClaimableFree,
       hasOrderItems: options?.hasOrderItems ?? false,
     };
   }
