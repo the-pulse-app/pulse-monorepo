@@ -16,6 +16,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   activityControllerFindActivityServiceChargeById,
   getActivityControllerFindActivityServiceChargeByIdQueryKey,
+  orderControllerClaimFreeTicket,
   orderControllerCreateOrder,
   profileControllerGetMyProfile,
   getProfileControllerGetMyProfileQueryKey,
@@ -58,6 +59,7 @@ interface CheckoutData {
   activityTime: string;
   sellables: SellableResponseDto[];
   schedules: ScheduleResponseDto[];
+  mode?: 'purchase' | 'claim-free';
 }
 
 interface CartItem {
@@ -91,6 +93,7 @@ export default function Checkout() {
   const [needsScheduleSelection, setNeedsScheduleSelection] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [checkoutData, setCheckoutData] = useState<CheckoutData | null>(null);
+  const [isClaimMode, setIsClaimMode] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
@@ -126,7 +129,7 @@ export default function Checkout() {
       : ['activityServiceCharge', 'missing-activity'],
     queryFn: () =>
       activityControllerFindActivityServiceChargeById(checkoutData!.activityId),
-    enabled: Boolean(checkoutData?.activityId),
+    enabled: Boolean(checkoutData?.activityId) && !isClaimMode,
   });
 
   const createOrderMutation = useMutation({
@@ -186,6 +189,31 @@ export default function Checkout() {
     },
   });
 
+  const claimFreeTicketMutation = useMutation({
+    mutationFn: (claimRequest: {
+      sellableId: string;
+      scheduleSlotId?: string;
+    }) => orderControllerClaimFreeTicket(claimRequest),
+    onSuccess: (response: any) => {
+      setIsProcessingPayment(false);
+      showSuccess('¡Acceso reclamado exitosamente!');
+      router.replace(`/feedback?orderId=${response.order.id}`);
+    },
+    onError: (error) => {
+      setIsProcessingPayment(false);
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        'Error del servidor. Por favor intenta de nuevo.';
+      showError(errorMessage, {
+        action: {
+          label: 'Reintentar',
+          onPress: () => {},
+        },
+      });
+    },
+  });
+
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -196,21 +224,52 @@ export default function Checkout() {
         }
 
         const parsed: CheckoutData = JSON.parse(storedCheckoutData);
-        const sellables = parsed.sellables || [];
+        const claimMode = parsed.mode === 'claim-free';
+        const sellables = claimMode
+          ? (parsed.sellables || []).filter((sellable) => sellable.isClaimableFree)
+          : (parsed.sellables || []).filter(
+              (sellable) => !sellable.isClaimableFree,
+            );
         const schedules = parsed.schedules || [];
         const hasLinkedSellables = sellables.some(
           (sellable) => sellable.linkedToSchedules,
         );
+        const hasSchedules = schedules.length > 0;
+        setIsClaimMode(claimMode);
 
         setCheckoutData({
           ...parsed,
           sellables,
           schedules,
         });
-        setNeedsScheduleSelection(hasLinkedSellables);
-        setCurrentStep(hasLinkedSellables ? 'schedule' : 'sellables');
+        setNeedsScheduleSelection(claimMode ? hasSchedules : hasLinkedSellables);
+        setCurrentStep(
+          (claimMode ? hasSchedules : hasLinkedSellables)
+            ? 'schedule'
+            : claimMode
+              ? 'payment'
+              : 'sellables',
+        );
         setSelectedScheduleSlot(null);
-        setCartItems([]);
+        if (claimMode && sellables[0]) {
+          const claimable = sellables[0];
+          setCartItems([
+            {
+              id: claimable.id,
+              name: claimable.name,
+              description: getSellableDescription(claimable.description),
+              price: claimable.price,
+              quantity: 1,
+              minQuantity: 1,
+              maxQuantity: 1,
+              step: 1,
+              linkedToSchedules: claimable.linkedToSchedules,
+              type: claimable.type,
+            },
+          ]);
+        } else {
+          setCartItems([]);
+        }
 
         const storedProfile = await AsyncStorage.getItem('userProfile');
         if (storedProfile) {
@@ -255,17 +314,21 @@ export default function Checkout() {
 
   const steps = useMemo<Step[]>(
     () =>
-      needsScheduleSelection
-        ? ['schedule', 'sellables', 'payment']
-        : ['sellables', 'payment'],
-    [needsScheduleSelection],
+      isClaimMode
+        ? needsScheduleSelection
+          ? ['schedule', 'payment']
+          : ['payment']
+        : needsScheduleSelection
+          ? ['schedule', 'sellables', 'payment']
+          : ['sellables', 'payment'],
+    [isClaimMode, needsScheduleSelection],
   );
 
   useEffect(() => {
     if (!needsScheduleSelection && currentStep === 'schedule') {
-      setCurrentStep('sellables');
+      setCurrentStep(isClaimMode ? 'payment' : 'sellables');
     }
-  }, [needsScheduleSelection, currentStep]);
+  }, [isClaimMode, needsScheduleSelection, currentStep]);
 
   useEffect(() => {
     if (steps.length > 0 && steps.indexOf(currentStep) === -1) {
@@ -306,11 +369,15 @@ export default function Checkout() {
 
   const subtotal = useMemo(
     () =>
-      cartItems.reduce((total, item) => total + item.price * item.quantity, 0),
-    [cartItems],
+      isClaimMode
+        ? 0
+        : cartItems.reduce((total, item) => total + item.price * item.quantity, 0),
+    [cartItems, isClaimMode],
   );
 
-  const effectiveServiceRate = serviceChargeData?.appliedRate ?? 0;
+  const effectiveServiceRate = isClaimMode
+    ? 0
+    : serviceChargeData?.appliedRate ?? 0;
   const getPriceWithService = (basePrice: number): number =>
     Math.round(basePrice * (1 + effectiveServiceRate));
   const service = useMemo(
@@ -491,10 +558,15 @@ export default function Checkout() {
       showError('Selecciona un horario para continuar.');
       return;
     }
-    setCurrentStep('sellables');
+    setCurrentStep(isClaimMode ? 'payment' : 'sellables');
   };
 
   const handleProceedFromSellables = () => {
+    if (isClaimMode) {
+      setCurrentStep('payment');
+      return;
+    }
+
     if (cartItems.length === 0) {
       showError('Agrega al menos un item al carrito.');
       return;
@@ -514,11 +586,11 @@ export default function Checkout() {
 
     if (cartItems.length === 0) {
       showError('Agrega al menos un item al carrito.');
-      setCurrentStep('sellables');
+      setCurrentStep(isClaimMode ? 'payment' : 'sellables');
       return;
     }
 
-    if (!serviceChargeData) {
+    if (!isClaimMode && !serviceChargeData) {
       showError('No se pudo obtener el cargo por servicio.');
       return;
     }
@@ -541,6 +613,23 @@ export default function Checkout() {
     }
 
     setIsProcessingPayment(true);
+
+    if (isClaimMode) {
+      const claimableItem = cartItems[0];
+      if (!claimableItem) {
+        setIsProcessingPayment(false);
+        showError('No encontramos el acceso a reclamar.');
+        return;
+      }
+
+      claimFreeTicketMutation.mutate({
+        sellableId: claimableItem.id,
+        ...(selectedScheduleSlot
+          ? { scheduleSlotId: selectedScheduleSlot.id }
+          : {}),
+      });
+      return;
+    }
 
     const orderItems = cartItems.flatMap((item) => {
       return Array.from({ length: item.quantity }, () => {
@@ -574,7 +663,7 @@ export default function Checkout() {
   if (
     isLoadingProfile ||
     isApiProfileLoading ||
-    isServiceChargeLoading ||
+    (!isClaimMode && isServiceChargeLoading) ||
     !checkoutData ||
     (needsScheduleSelection && checkoutData.schedules.length === 0) ||
     !userProfile
@@ -598,7 +687,7 @@ export default function Checkout() {
   const renderCartSummary = () => (
     <View style={styles.selectedItemsSection}>
       <Text variant="h2" color="inverse" style={styles.sectionTitle}>
-        Tu compra
+        {isClaimMode ? 'Tu reclamo' : 'Tu compra'}
       </Text>
       {cartItems.length === 0 ? (
         <Text variant="body2" color="muted" style={styles.emptyCartText}>
@@ -612,7 +701,7 @@ export default function Checkout() {
                 id: item.id,
                 name: item.name,
                 description: item.description || undefined,
-                price: getPriceWithService(item.price),
+                price: isClaimMode ? 0 : getPriceWithService(item.price),
                 minQuantity: item.minQuantity,
                 maxQuantity: item.maxQuantity,
                 step: item.step,
@@ -620,7 +709,9 @@ export default function Checkout() {
               quantity={item.quantity}
               onQuantityChange={handleQuantityChange}
               variant="cart"
-              allowZero={!(currentStep === 'payment' && item.type === 'access')}
+              allowZero={
+                !isClaimMode && !(currentStep === 'payment' && item.type === 'access')
+              }
             />
           </AnimatedCartItem>
         ))
@@ -801,13 +892,13 @@ export default function Checkout() {
                 selectedSlot={selectedScheduleSlot}
                 onSelectSlot={(slot) => {
                   setSelectedScheduleSlot(slot);
-                  setCurrentStep('sellables');
+                  setCurrentStep(isClaimMode ? 'payment' : 'sellables');
                 }}
               />
             </View>
           )}
 
-          {currentStep === 'sellables' && renderSellableSelection()}
+          {!isClaimMode && currentStep === 'sellables' && renderSellableSelection()}
 
           {currentStep === 'payment' && (
             <>
@@ -843,7 +934,7 @@ export default function Checkout() {
         ]}
       >
         <View style={styles.primaryButton}>
-          {currentStep === 'payment' ? (
+          {currentStep === 'payment' && !isClaimMode ? (
             <Animated.View
               style={{
                 transform: [{ translateY: paymentMethodTranslateY }],
@@ -858,10 +949,14 @@ export default function Checkout() {
               currentStep === 'payment'
                 ? isProcessingPayment
                   ? 'PROCESANDO...'
-                  : 'PAGAR'
+                  : isClaimMode
+                    ? 'RECLAMAR'
+                    : 'PAGAR'
                 : currentStep === 'schedule'
                   ? 'CONTINUAR'
-                  : 'IR A PAGAR'
+                  : isClaimMode
+                    ? 'CONTINUAR'
+                    : 'IR A PAGAR'
             }
             onPress={
               currentStep === 'payment'
@@ -874,8 +969,8 @@ export default function Checkout() {
               currentStep === 'payment'
                 ? isProcessingPayment ||
                   cartItems.length === 0 ||
-                  isServiceChargeLoading ||
-                  !serviceChargeData
+                  (!isClaimMode &&
+                    (isServiceChargeLoading || !serviceChargeData))
                 : currentStep === 'schedule'
                   ? isScheduleContinueDisabled
                   : isSellablesContinueDisabled
@@ -883,7 +978,7 @@ export default function Checkout() {
             loading={currentStep === 'payment' ? isProcessingPayment : false}
             total={total}
             currency="$"
-            subtotal={total}
+            subtotal={isClaimMode ? 0 : total}
             service={0}
           />
         </View>

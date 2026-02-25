@@ -46,6 +46,7 @@ import { reviewStyles } from '../../styles/reviewStyles';
 import { ReviewsBox } from '@/components/ui/ReviewsBox';
 import { useSnackbar } from '@/design-system/components/SnackbarProvider';
 import { configuration } from '@/lib/configuration';
+import { ClaimFreeSection } from '@/components/activity/ClaimFreeSection';
 
 // habilitar LayoutAnimation en Android
 
@@ -501,6 +502,7 @@ export default function ActivityId() {
   const hasAvailableSellables = (activityData.sellables || []).some(
     (sellable) =>
       sellable.type === 'access' &&
+      !sellable.isClaimableFree &&
       sellable.visible !== false &&
       (sellable.availableAmount ?? 0) > 0,
   );
@@ -571,6 +573,13 @@ export default function ActivityId() {
             secondaryLabel=""
           />
         </View>
+
+        <ClaimFreeSection
+          activityId={activityId}
+          activityData={activityData}
+          session={session}
+          showAuthPrompt={showAuthPrompt}
+        />
 
         {/* Host Information */}
         <View style={styles.hostSection}>
@@ -677,7 +686,10 @@ export default function ActivityId() {
                 activityData.location?.address || 'Sin ubicación',
               activityDate: formattedDate,
               activityTime: formattedTime,
-              sellables: activityData.sellables || [],
+              sellables:
+                activityData.sellables?.filter(
+                  (sellable) => !sellable.isClaimableFree,
+                ) || [],
               schedules: activityData.schedules || [],
             };
 

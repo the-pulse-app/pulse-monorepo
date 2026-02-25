@@ -14,6 +14,9 @@ export abstract class SellableRepositoryInterface {
   abstract delete(id: string): Promise<void>;
   abstract findByIds(ids: string[]): Promise<Sellable[]>;
   abstract findByScheduleId(scheduleId: string): Promise<Sellable[]>;
+  abstract findClaimableFreeByActivityId(
+    activityId: string,
+  ): Promise<Sellable | null>;
   abstract findWithOrderItems(
     id: string,
   ): Promise<{

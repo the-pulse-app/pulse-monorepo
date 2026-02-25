@@ -95,6 +95,7 @@ export class SellableAdminController {
       transferable: createSellableDto.transferable,
       visible: createSellableDto.visible,
       linkedToSchedules: createSellableDto.linkedToSchedules,
+      isClaimableFree: createSellableDto.isClaimableFree,
     });
     return SellableSerializer.toCreateResponseDto(result.sellable);
   }
@@ -221,6 +222,7 @@ export class SellableAdminController {
       transferable: updateSellableDto.transferable,
       visible: updateSellableDto.visible,
       linkedToSchedules: updateSellableDto.linkedToSchedules,
+      isClaimableFree: updateSellableDto.isClaimableFree,
     });
     return SellableSerializer.toUpdateResponseDto(result.sellable);
   }
