@@ -90,11 +90,12 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
       `${backUrlBase}/pending`;
 
     const subtotal = this.calculateSubtotalFromItems(payload.items);
-    const chargeCalculation = await this.serviceChargeService.calculateFromSubtotal(
-      payload.activityId,
-      subtotal,
-      'marketplace',
-    );
+    const chargeCalculation =
+      await this.serviceChargeService.calculateFromSubtotal(
+        payload.activityId,
+        subtotal,
+        'marketplace',
+      );
     const serviceAmount = chargeCalculation.service;
     const total = chargeCalculation.total;
 
@@ -203,11 +204,12 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
       `${backUrlBase}/pending`;
 
     const subtotal = this.calculateSubtotalFromItems(payload.items);
-    const chargeCalculation = await this.serviceChargeService.calculateFromSubtotal(
-      payload.activityId,
-      subtotal,
-      'platform',
-    );
+    const chargeCalculation =
+      await this.serviceChargeService.calculateFromSubtotal(
+        payload.activityId,
+        subtotal,
+        'platform',
+      );
     const serviceAmount = chargeCalculation.service;
     const total = chargeCalculation.total;
 
@@ -295,12 +297,13 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
     return candidate;
   }
 
-  private calculateSubtotalFromItems(items: OrderPaymentPayload['items']): number {
+  private calculateSubtotalFromItems(
+    items: OrderPaymentPayload['items'],
+  ): number {
     return Number(
       items
         .reduce(
-          (sum, item) =>
-            sum + Number(item.unitPrice) * Number(item.quantity),
+          (sum, item) => sum + Number(item.unitPrice) * Number(item.quantity),
           0,
         )
         .toFixed(2),

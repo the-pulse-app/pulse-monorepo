@@ -1,16 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { reviewControllerFind } from '@pulse/api-client/react';
 import type { ReviewResponseDto } from '@pulse/api-client';
 import { Star } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '../../../../dashboard/src/components/ui/avatar';
 
 type ReviewsBoxProps = {
   activityId: string;
-  variant?: 'vertical' | 'horizontal';
 };
 
 function formatTimeAgo(dateString: string) {
@@ -25,6 +24,9 @@ function formatTimeAgo(dateString: string) {
 
 function ReviewCard({ review }: { review: ReviewResponseDto }) {
   const timeAgo = formatTimeAgo(review.createdAt);
+  const avatarUrl =
+    (review as ReviewResponseDto & { userAvatarUrl?: string | null })
+      .userAvatarUrl ?? undefined;
   const initials = (review.userName || 'U')
     .split(' ')
     .filter(Boolean)
@@ -36,7 +38,10 @@ function ReviewCard({ review }: { review: ReviewResponseDto }) {
     <div className="w-full bg-card p-4 text-card-foreground shadow-sm">
       <div className="flex items-start gap-3">
         <Avatar className="h-10 w-10">
-          <AvatarImage src={review.media?.[0]} alt={review.userName || 'Usuario'} />
+          <AvatarImage
+            src={avatarUrl}
+            alt={review.userName || 'Usuario'}
+          />
           <AvatarFallback>{initials || 'U'}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
@@ -70,27 +75,13 @@ function ReviewCard({ review }: { review: ReviewResponseDto }) {
 
 export function ReviewsBox({
   activityId,
-  variant = 'vertical',
 }: ReviewsBoxProps) {
-  const [reviews, setReviews] = useState<ReviewResponseDto[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showAllReviews, setShowAllReviews] = useState(false);
+  const { data, isLoading } = useQuery({
+    queryKey: ['reviews', activityId],
+    queryFn: () => reviewControllerFind({ activityId }),
+  });
 
-  useEffect(() => {
-    const fetchReviews = async () => {
-      try {
-        setLoading(true);
-        const response = await reviewControllerFind({ activityId });
-        setReviews(response.reviews ?? []);
-      } catch (error) {
-        console.error('Error loading reviews', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchReviews();
-  }, [activityId]);
+  const reviews = data?.reviews ?? [];
 
   const sortedReviews = useMemo(() => {
     return [...reviews].sort(
@@ -99,8 +90,7 @@ export function ReviewsBox({
     );
   }, [reviews]);
 
-
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex flex-col gap-3">
         <div className="h-24 w-full animate-pulse rounded-lg bg-muted" />
@@ -119,15 +109,13 @@ export function ReviewsBox({
 
   return (
     <div className="space-y-4">
-        <div className="overflow-x-auto">
-          <div className="flex flex-col gap-4 pb-2">
-            {sortedReviews.map((review) => (
-              <div key={review.id}>
-                <ReviewCard review={review} />
-              </div>
-            ))}
-          </div>
+      <div className="overflow-x-auto">
+        <div className="flex flex-col gap-4 pb-2">
+          {sortedReviews.map((review) => (
+            <ReviewCard key={review.id} review={review} />
+          ))}
         </div>
+      </div>
     </div>
   );
 }

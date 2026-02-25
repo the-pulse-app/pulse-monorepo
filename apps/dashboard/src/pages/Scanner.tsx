@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { ArrowLeft, Camera, X } from 'lucide-react';
 import jsQR from 'jsqr';
-import { useOrderAdminControllerScanTicket } from '@pulse/api-client/react';
+import { useOrderAdminControllerScanOrderItem } from '@pulse/api-client/react';
 import { toast } from 'sonner';
 
 export function Scanner() {
@@ -21,7 +21,7 @@ export function Scanner() {
   const [isProcessingQR, setIsProcessingQR] = useState(false);
   const scanningIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const scanTicketMutation = useOrderAdminControllerScanTicket();
+  const scanTicketMutation = useOrderAdminControllerScanOrderItem();
 
   useEffect(() => {
     checkPermissionsAndStartCamera();
@@ -151,7 +151,9 @@ export function Scanner() {
         !ticketData.userId ||
         !ticketData.activityId
       ) {
-        throw new Error('El código QR no tiene la información requerida del ticket');
+        throw new Error(
+          'El código QR no tiene la información requerida del ticket',
+        );
       }
 
       if (ticketData.activityId !== params.activityId) {

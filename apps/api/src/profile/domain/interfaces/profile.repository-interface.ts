@@ -12,5 +12,23 @@ export abstract class ProfileRepositoryInterface {
   abstract find(
     where: Prisma.UserProfileWhereInput,
   ): Promise<UserProfile | null>;
+  abstract findByEmailExact(
+    email: string,
+    type?: UserProfile['type'],
+  ): Promise<UserProfile | null>;
+  abstract searchByEmail(opts: {
+    email: string;
+    limit: number;
+    offset: number;
+    types?: UserProfile['type'][];
+  }): Promise<
+    Array<{
+      profileId: string;
+      userId: string;
+      email: string;
+      name: string | null;
+      avatar: string | null;
+    }>
+  >;
   abstract delete(id: string): Promise<void>;
 }

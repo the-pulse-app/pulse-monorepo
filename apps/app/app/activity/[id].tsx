@@ -36,10 +36,13 @@ import { useAuth } from '../../contexts/AuthContext';
 import {
   activityControllerFindActivityById,
   getActivityControllerFindActivityByIdQueryKey,
+  getOrderControllerGetClaimFreeTicketStatusQueryKey,
+  orderControllerClaimFreeTicket,
+  orderControllerGetClaimFreeTicketStatus,
   reviewControllerFind,
   ReviewResponseDto,
 } from '@pulse/api-client/react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { formatTimeDayMonthLong } from '../../utils';
 import { getTimeAgo } from '@/utils/date';
 import { reviewStyles } from '../../styles/reviewStyles';
@@ -207,6 +210,35 @@ export default function ActivityId() {
   const { data: activityData, isPending } = useQuery({
     queryKey: getActivityControllerFindActivityByIdQueryKey(activityId),
     queryFn: () => activityControllerFindActivityById(activityId),
+  });
+  const claimableSellable = React.useMemo(
+    () => activityData?.sellables?.find((sellable) => sellable.isClaimableFree),
+    [activityData?.sellables],
+  );
+
+  const { data: claimStatusData, refetch: refetchClaimStatus } = useQuery({
+    queryKey: activityId
+      ? getOrderControllerGetClaimFreeTicketStatusQueryKey(activityId)
+      : ['claimFreeStatus', 'missing-activity'],
+    queryFn: () => orderControllerGetClaimFreeTicketStatus(activityId!),
+    enabled: Boolean(session && activityId && claimableSellable),
+  });
+
+  const claimFreeTicketMutation = useMutation({
+    mutationFn: (payload: { sellableId: string }) =>
+      orderControllerClaimFreeTicket(payload),
+    onSuccess: async (response: any) => {
+      await refetchClaimStatus();
+      showSuccess('Ticket gratis reclamado');
+      router.replace(`/feedback?orderId=${response.order.id}`);
+    },
+    onError: (error: any) => {
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        'No se pudo reclamar el ticket gratis';
+      showError(errorMessage);
+    },
   });
 
   const shareUrl = React.useMemo(() => {
@@ -513,6 +545,13 @@ export default function ActivityId() {
       ),
   );
   const isSoldOut = !(hasAvailableSellables || hasAvailableScheduleSlots);
+  const canClaimFreeTicket =
+    Boolean(session) &&
+    Boolean(claimableSellable) &&
+    Boolean(claimStatusData?.hasClaimableFreeTicket) &&
+    !claimStatusData?.alreadyClaimed &&
+    claimStatusData?.reason !== 'SOLD_OUT' &&
+    claimStatusData?.reason !== 'NOT_VISIBLE';
 
   return (
     <View style={styles.container}>
@@ -649,6 +688,34 @@ export default function ActivityId() {
 
       {/* Call to Action Button */}
       <View style={styles.ctaContainer}>
+        {claimableSellable && session ? (
+          <View style={styles.claimCtaWrapper}>
+            <Button
+              title={
+                claimStatusData?.alreadyClaimed
+                  ? 'YA RECLAMADO'
+                  : claimStatusData?.reason === 'SOLD_OUT'
+                    ? 'AGOTADO'
+                    : claimFreeTicketMutation.isPending
+                      ? 'RECLAMANDO...'
+                      : 'RECLAMAR TICKET GRATIS'
+              }
+              onPress={() => {
+                if (!claimableSellable?.id || !canClaimFreeTicket) {
+                  return;
+                }
+
+                claimFreeTicketMutation.mutate({
+                  sellableId: claimableSellable.id,
+                });
+              }}
+              variant="secondary"
+              size="large"
+              fullWidth={true}
+              disabled={!canClaimFreeTicket || claimFreeTicketMutation.isPending}
+            />
+          </View>
+        ) : null}
         <Button
           title={isSoldOut ? 'SOLD OUT' : 'COMPRAR'}
           onPress={async () => {
@@ -1136,6 +1203,9 @@ const styles = StyleSheet.create({
     borderTopEndRadius: borderRadius.xl,
     borderTopStartRadius: borderRadius.xl,
     ...shadows.lg,
+  },
+  claimCtaWrapper: {
+    marginBottom: spacing[3],
   },
   // ctaButton: {
   //   width: '100%',

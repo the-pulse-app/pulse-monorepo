@@ -6,12 +6,15 @@ import {
   Dimensions,
   TouchableOpacity,
   ScrollView,
+  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { BlurView } from 'expo-blur';
 import { colors, spacing, Text } from '../design-system';
 import { QRCodeDisplay } from './QRCodeDisplay';
 import Button from './ui/Button';
+import { useAuth } from '../contexts/AuthContext';
 import type { OrderResponseDto } from '@pulse/api-client/react';
 import iconImage from '@/assets/icon.png';
 
@@ -28,6 +31,8 @@ export function QRGalleryModal({
   onClose,
   order,
 }: QRGalleryModalProps) {
+  const router = useRouter();
+  const { userProfile } = useAuth();
   const [currentTicketIndex, setCurrentTicketIndex] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -37,15 +42,25 @@ export function QRGalleryModal({
 
     const ticketList: {
       id: string;
+      orderItemId: string;
       qrData: string;
       sellableName: string;
       ticketNumber: number;
+      transferable?: boolean | null;
+      scannedAt?: Date | null;
+      ownerUserId?: string | null;
+      receivedFromName?: string | null;
+      scheduleStart?: Date | null;
+      scheduleEnd?: Date | null;
+      activityStart?: Date | null;
+      activityEnd?: Date | null;
     }[] = [];
 
     order.items.forEach((item) => {
       for (let i = 0; i < item.quantity; i++) {
         ticketList.push({
           id: `${item.id}-${i}`,
+          orderItemId: item.id,
           qrData: JSON.stringify({
             orderId: order.id,
             itemId: item.id,
@@ -56,12 +71,89 @@ export function QRGalleryModal({
           }),
           sellableName: item.sellableName,
           ticketNumber: ticketList.length + 1,
+          transferable:
+            typeof item.transferable === 'boolean' ? item.transferable : null,
+          scannedAt: item.scannedAt ?? null,
+          ownerUserId: item.ownerUserId ?? null,
+          receivedFromName: item.receivedFromName ?? null,
+          scheduleStart: item.scheduleSlot?.startDate ?? null,
+          scheduleEnd: item.scheduleSlot?.endDate ?? null,
+          activityStart: order.activity?.startDate ?? null,
+          activityEnd: order.activity?.endDate ?? null,
         });
       }
     });
 
     return ticketList;
   }, [order]);
+
+  const currentTicket = tickets[currentTicketIndex];
+  const isSellableTransferable = currentTicket?.transferable !== false;
+  const isTicketScanned = Boolean(currentTicket?.scannedAt);
+  const currentProfileId = userProfile?.id;
+  const isOwnerMismatch =
+    Boolean(currentTicket?.ownerUserId) &&
+    Boolean(currentProfileId) &&
+    currentTicket?.ownerUserId !== currentProfileId;
+  const now = new Date();
+  const parseDate = (value?: Date | string | null) => {
+    if (!value) return null;
+    if (value instanceof Date) return value;
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  };
+  const eventStart = parseDate(
+    currentTicket?.scheduleStart ?? currentTicket?.activityStart ?? null,
+  );
+  const eventEnd = parseDate(
+    currentTicket?.scheduleEnd ??
+      currentTicket?.activityEnd ??
+      currentTicket?.activityStart ??
+      null,
+  );
+  const isEventFinished = eventEnd ? eventEnd.getTime() < now.getTime() : false;
+  const msUntilEventStart = eventStart ? eventStart.getTime() - now.getTime() : null;
+  const isWithin72h =
+    msUntilEventStart !== null &&
+    msUntilEventStart >= 0 &&
+    msUntilEventStart <= 72 * 60 * 60 * 1000;
+  const transferHint = isTicketScanned
+    ? 'Ya fue escaneado - no se puede transferir'
+    : isEventFinished
+      ? 'El evento ya finalizó'
+      : isWithin72h
+        ? 'No se puede transferir 72hs antes'
+        : isOwnerMismatch
+          ? 'Ya no sos el dueño de este ticket'
+          : null;
+
+  const handleTransferPress = () => {
+    if (!currentTicket?.orderItemId) {
+      Alert.alert('No se puede transferir', 'No encontramos el ticket a transferir.');
+      return;
+    }
+
+    if (
+      isTicketScanned ||
+      isEventFinished ||
+      isWithin72h ||
+      isOwnerMismatch
+    ) {
+      if (transferHint) {
+        Alert.alert('No se puede transferir', transferHint);
+      }
+      return;
+    }
+
+    onClose();
+    router.push({
+      pathname: '/order/transfer/[orderItemId]',
+      params: {
+        orderItemId: currentTicket.orderItemId,
+        activityId: order.activityId,
+      },
+    });
+  };
 
   const handlePreviousTicket = () => {
     const newIndex =
@@ -129,6 +221,16 @@ export function QRGalleryModal({
                     {order?.activity?.title || 'Tu Ticket'}
                   </Text>
 
+                  {ticket.receivedFromName &&
+                    currentProfileId &&
+                    ticket.ownerUserId === currentProfileId && (
+                    <View style={styles.receivedBadge}>
+                      <Text variant="body2" style={styles.receivedBadgeText}>
+                        Recibido de: {ticket.receivedFromName}
+                      </Text>
+                    </View>
+                  )}
+
                   <View style={styles.qrContainer}>
                     <QRCodeDisplay
                       data={ticket.qrData}
@@ -188,24 +290,32 @@ export function QRGalleryModal({
           )}
 
           {/* Transfer Button */}
-          <View style={styles.bottomSection}>
-            <Button
-              title="Transferir"
-              onPress={() => {}}
-              variant="primary"
-              size="large"
-              fullWidth
-              style={styles.transferButton}
-              textStyle={styles.transferButtonText}
-              icon={
-                <Ionicons
-                  name="swap-horizontal"
-                  size={24}
-                  color={colors.neutral[1000]}
-                />
-              }
-            />
-          </View>
+          {isSellableTransferable && (
+            <View style={styles.bottomSection}>
+              <Button
+                title="Transferir"
+                onPress={handleTransferPress}
+                disabled={!currentTicket}
+                variant="primary"
+                size="large"
+                fullWidth
+                style={styles.transferButton}
+                textStyle={styles.transferButtonText}
+                icon={
+                  <Ionicons
+                    name="swap-horizontal"
+                    size={24}
+                    color={colors.neutral[1000]}
+                  />
+                }
+              />
+              {transferHint && (
+                <Text variant="body2" color="secondary" style={styles.transferHint}>
+                  {transferHint}
+                </Text>
+              )}
+            </View>
+          )}
         </BlurView>
       </View>
     </Modal>
@@ -242,6 +352,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: 'bold',
     marginBottom: spacing[4],
+  },
+  receivedBadge: {
+    alignSelf: 'center',
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[1],
+    borderRadius: 999,
+    backgroundColor: colors.neutral[0],
+    marginBottom: spacing[2],
+  },
+  receivedBadgeText: {
+    color: colors.neutral[1000],
+    fontWeight: '700',
   },
   carouselContainer: {
     flex: 1,
@@ -303,7 +425,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   transferButton: {
-    backgroundColor: '#D4FF00',
+    backgroundColor: colors.primary[500],
     borderRadius: 50,
     paddingVertical: spacing[4],
     paddingHorizontal: spacing[8],
@@ -319,5 +441,9 @@ const styles = StyleSheet.create({
   transferButtonText: {
     color: colors.neutral[1000],
     fontWeight: '700',
+  },
+  transferHint: {
+    marginTop: spacing[1],
+    textAlign: 'center',
   },
 });
