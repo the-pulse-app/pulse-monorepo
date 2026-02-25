@@ -1,12 +1,18 @@
-import { Module, forwardRef } from '@nestjs/common';
+﻿import { Module, forwardRef } from '@nestjs/common';
 import { OrderAdminController } from '@/order/presentation/controllers/order.admin.controller';
 import { OrderController } from '@/order/presentation/controllers/order.api.controller';
+import { OrderItemController } from '@/order/presentation/controllers/order-item.api.controller';
 import { CreateOrderUseCase } from '@/order/application/use-cases/create-order.use-case';
 import { FindOrderUseCase } from '@/order/application/use-cases/find-order.use-case';
 import { UpdateOrderUseCase } from '@/order/application/use-cases/update-order.use-case';
 import { DeleteOrderUseCase } from '@/order/application/use-cases/delete-order.use-case';
-import { ScanTicketUseCase } from '@/order/application/use-cases/scan-ticket.use-case';
+import { ScanOrderItemUseCase } from '@/order/application/use-cases/scan-order-item.use-case';
+import { TransferOrderItemUseCase } from '@/order/application/use-cases/transfer-order-item.use-case';
+import { FindUserOrderItemsUseCase } from '@/order/application/use-cases/find-user-order-items.use-case';
+import { FindUserActivityOrderItemsUseCase } from '@/order/application/use-cases/find-user-activity-order-items.use-case';
+import { FindOrderItemTransfersUseCase } from '@/order/application/use-cases/find-order-item-transfers.use-case';
 import { ProcessWebhookPaymentUseCase } from '@/order/application/use-cases/process-webhook-payment.use-case';
+import { ClaimFreeTicketUseCase } from '@/order/application/use-cases/claim-free-ticket.use-case';
 import { OrderDomainService } from '@/order/domain/services/order.domain-service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import { OrderPrismaRepository } from '@/order/infrastructure/persistence/prisma/repositories/order-prisma.repository';
@@ -31,15 +37,20 @@ import { ServiceChargeModule } from '@/service-charge/service-charge.module';
     ServiceChargeModule,
     forwardRef(() => ActivityModule),
   ],
-  controllers: [OrderAdminController, OrderController],
+  controllers: [OrderAdminController, OrderController, OrderItemController],
   providers: [
     // Use Cases
     CreateOrderUseCase,
     FindOrderUseCase,
     UpdateOrderUseCase,
     DeleteOrderUseCase,
-    ScanTicketUseCase,
+    ScanOrderItemUseCase,
+    TransferOrderItemUseCase,
+    FindUserOrderItemsUseCase,
+    FindUserActivityOrderItemsUseCase,
+    FindOrderItemTransfersUseCase,
     ProcessWebhookPaymentUseCase,
+    ClaimFreeTicketUseCase,
     // Domain Services
     OrderDomainService,
     SellableDomainService,
@@ -58,8 +69,13 @@ import { ServiceChargeModule } from '@/service-charge/service-charge.module';
     FindOrderUseCase,
     UpdateOrderUseCase,
     DeleteOrderUseCase,
-    ScanTicketUseCase,
+    ScanOrderItemUseCase,
+    TransferOrderItemUseCase,
+    FindUserOrderItemsUseCase,
+    FindUserActivityOrderItemsUseCase,
+    FindOrderItemTransfersUseCase,
     ProcessWebhookPaymentUseCase,
+    ClaimFreeTicketUseCase,
   ],
 })
 export class OrderModule {}

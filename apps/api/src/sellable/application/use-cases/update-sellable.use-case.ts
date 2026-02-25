@@ -18,6 +18,7 @@ export interface UpdateSellableData {
   transferable?: boolean;
   visible?: boolean;
   linkedToSchedules?: boolean;
+  isClaimableFree?: boolean;
 }
 
 @Injectable()
@@ -87,8 +88,37 @@ export class UpdateSellableUseCase {
       // If linked to schedules, don't update availableAmount - it's managed per slot
     }
 
+    const isClaimableFree =
+      data.isClaimableFree ?? existingSellable.isClaimableFree;
+    if (isClaimableFree) {
+      repositoryData.price = 0;
+      repositoryData.minQuantity = 1;
+      repositoryData.maxQuantity = 1;
+      repositoryData.step = 1;
+      repositoryData.type = SellableType.access;
+    }
+
     // Validate sellable data
-    this.sellableDomainService.validateSellableData(repositoryData);
+    try {
+      this.sellableDomainService.validateSellableData(repositoryData);
+    } catch (error) {
+      throw new BadRequestException(
+        error instanceof Error ? error.message : 'Invalid sellable data',
+      );
+    }
+
+    const wantsClaimable = isClaimableFree;
+    if (wantsClaimable) {
+      const existingClaimable =
+        await this.sellableRepository.findClaimableFreeByActivityId(
+          existingSellable.activityId,
+        );
+      if (existingClaimable && existingClaimable.id !== existingSellable.id) {
+        throw new BadRequestException(
+          'This activity already has a claimable free ticket configured',
+        );
+      }
+    }
 
     const sellable = await this.sellableRepository.update(id, repositoryData);
     return { sellable };

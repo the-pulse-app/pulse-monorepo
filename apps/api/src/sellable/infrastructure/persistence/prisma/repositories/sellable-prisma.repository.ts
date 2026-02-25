@@ -67,6 +67,17 @@ export class SellablePrismaRepository implements SellableRepositoryInterface {
     });
   }
 
+  async findClaimableFreeByActivityId(
+    activityId: string,
+  ): Promise<Sellable | null> {
+    return this.prisma.sellable.findFirst({
+      where: {
+        activityId,
+        isClaimableFree: true,
+      },
+    });
+  }
+
   async findWithOrderItems(
     id: string,
   ): Promise<{

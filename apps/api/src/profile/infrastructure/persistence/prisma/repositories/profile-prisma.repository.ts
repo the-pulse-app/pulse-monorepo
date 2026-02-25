@@ -65,6 +65,72 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
     });
   }
 
+  async findByEmailExact(
+    email: string,
+    type?: UserProfile['type'],
+  ): Promise<UserProfile | null> {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    return this.prisma.userProfile.findFirst({
+      where: {
+        user: {
+          email: normalizedEmail,
+        },
+        ...(type ? { type } : {}),
+      },
+      include: {
+        user: true,
+      },
+    });
+  }
+
+  async searchByEmail(opts: {
+    email: string;
+    limit: number;
+    offset: number;
+    types?: UserProfile['type'][];
+  }): Promise<
+    Array<{
+      profileId: string;
+      userId: string;
+      email: string;
+      name: string | null;
+      avatar: string | null;
+    }>
+  > {
+    const pattern = `.*${this.escapeRegex(opts.email)}.*`;
+    const typeFilter = opts.types?.length
+      ? Prisma.sql`AND up."type" IN (${Prisma.join(
+          opts.types.map((t) => Prisma.sql`CAST(${t} AS "UserProfileType")`),
+        )})`
+      : Prisma.empty;
+
+    const rows = await this.prisma.$queryRaw<
+      Array<{
+        profileId: string;
+        userId: string;
+        email: string;
+        name: string | null;
+        avatar: string | null;
+      }>
+    >(Prisma.sql`
+      SELECT up.id AS "profileId", au.id AS "userId", au.email, up.name, up.avatar
+      FROM public.auth_users_view au
+      JOIN public.user_profiles up ON up.user_id = au.id
+      WHERE au.email ~* ${pattern}
+      ${typeFilter}
+      ORDER BY au.email ASC
+      LIMIT ${opts.limit}
+      OFFSET ${opts.offset}
+    `);
+
+    return rows;
+  }
+
+  private escapeRegex(input: string) {
+    return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
   async delete(id: string): Promise<void> {
     await this.prisma.userProfile.delete({
       where: { id },

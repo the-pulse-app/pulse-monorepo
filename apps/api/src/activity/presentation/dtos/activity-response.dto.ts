@@ -220,6 +220,7 @@ export class ActivityResponseDto {
         quantity: { type: 'number' },
         transferable: { type: 'boolean' },
         visible: { type: 'boolean' },
+        isClaimableFree: { type: 'boolean' },
       },
     },
   })
@@ -240,6 +241,7 @@ export class ActivityResponseDto {
     createdAt?: Date;
     updatedAt?: Date;
     linkedToSchedules: boolean;
+    isClaimableFree: boolean;
   }>;
 
   @ApiProperty({

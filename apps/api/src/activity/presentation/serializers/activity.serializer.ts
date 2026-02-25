@@ -63,22 +63,28 @@ export class ActivitySerializer {
       createdAt: activity.createdAt,
       updatedAt: activity.updatedAt,
       highlighted: activity.highlighted,
-      organizer: activity.organizer.organization ? {
-        id: activity.organizer.organization.id,
-        name: activity.organizer.organization.name,
-        avatar: activity.organizer.organization.avatar as string,
-        phone: activity.organizer.organization.phone as string,
-        contactEmail: activity.organizer.organization.contactEmail as string,
-        website: activity.organizer.organization.website as string,
-        address: activity.organizer.organization.address as string,
-        description: activity.organizer.organization.description as string,
-        socialLinks: activity.organizer.organization.socialLinks as Record<string, string>,
-      } : {
-        id: activity.organizer.id,
-        userType: activity.organizer.type,
-        name: activity.organizer.name as string,
-        avatar: activity.organizer.avatar as string,
-      },
+      organizer: activity.organizer.organization
+        ? {
+            id: activity.organizer.organization.id,
+            name: activity.organizer.organization.name,
+            avatar: activity.organizer.organization.avatar as string,
+            phone: activity.organizer.organization.phone as string,
+            contactEmail: activity.organizer.organization
+              .contactEmail as string,
+            website: activity.organizer.organization.website as string,
+            address: activity.organizer.organization.address as string,
+            description: activity.organizer.organization.description as string,
+            socialLinks: activity.organizer.organization.socialLinks as Record<
+              string,
+              string
+            >,
+          }
+        : {
+            id: activity.organizer.id,
+            userType: activity.organizer.type,
+            name: activity.organizer.name as string,
+            avatar: activity.organizer.avatar as string,
+          },
       category: {
         id: activity.category.id,
         name: activity.category.name,
@@ -145,9 +151,7 @@ export class ActivitySerializer {
       .flatMap((schedule) => schedule.scheduleSlots ?? [])
       .filter(
         (slot) =>
-          slot.startDate > now &&
-          slot.isActive &&
-          slot.availableOccupancy > 0,
+          slot.startDate > now && slot.isActive && slot.availableOccupancy > 0,
       )
       .sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
 

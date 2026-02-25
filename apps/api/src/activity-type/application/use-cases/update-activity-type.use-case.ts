@@ -20,14 +20,12 @@ export class UpdateActivityTypeUseCase {
     // Find existing activity type
     const existingActivityType = await this.activityTypeRepository.findById(id);
     if (!existingActivityType) {
-      throw new HttpException(
-        'Activity type not found',
-        HttpStatus.NOT_FOUND,
-      );
+      throw new HttpException('Activity type not found', HttpStatus.NOT_FOUND);
     }
 
     // Check if another activity type with same name exists
-    const activityTypeWithSameName = await this.activityTypeRepository.findByName(name);
+    const activityTypeWithSameName =
+      await this.activityTypeRepository.findByName(name);
 
     // Validate activity type update using domain service
     const { canUpdate, reason } =

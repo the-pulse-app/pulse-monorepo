@@ -63,6 +63,7 @@ const sellableFormSchema = z
     transferable: z.boolean(),
     visible: z.boolean(),
     linkedToSchedules: z.boolean(),
+    isClaimableFree: z.boolean(),
   })
   .refine((data) => data.maxQuantity >= data.minQuantity, {
     message: 'La cantidad máxima debe ser mayor o igual a la cantidad mínima',
@@ -143,11 +144,13 @@ export function SellableForm({
       transferable: false,
       visible: true,
       linkedToSchedules: false,
+      isClaimableFree: false,
     },
   });
 
   // Watch linkedToSchedules to disable stock field when true
   const linkedToSchedules = form.watch('linkedToSchedules');
+  const isClaimableFree = form.watch('isClaimableFree');
   const hasOrderItems = Boolean(
     (sellableData as any)?.hasOrderItems ??
       (isEditing &&
@@ -169,9 +172,19 @@ export function SellableForm({
         transferable: sellableData.transferable,
         visible: sellableData.visible,
         linkedToSchedules: (sellableData as any).linkedToSchedules || false,
+        isClaimableFree: (sellableData as any).isClaimableFree || false,
       });
     }
   }, [sellableData, isEditing, form]);
+
+  useEffect(() => {
+    if (isClaimableFree) {
+      form.setValue('price', 0);
+      form.setValue('minQuantity', 1);
+      form.setValue('maxQuantity', 1);
+      form.setValue('step', 1);
+    }
+  }, [isClaimableFree, form]);
 
   const handleSubmit = async (data: SellableFormData) => {
     if (isSubmitting) return;
@@ -200,15 +213,16 @@ export function SellableForm({
         const updateData = {
           name: data.name,
           description: data.description || undefined,
-          price: data.price,
+          price: data.isClaimableFree ? 0 : data.price,
           quantity: data.quantity,
-          minQuantity: data.minQuantity,
-          maxQuantity: data.maxQuantity,
-          step: data.step,
+          minQuantity: data.isClaimableFree ? 1 : data.minQuantity,
+          maxQuantity: data.isClaimableFree ? 1 : data.maxQuantity,
+          step: data.isClaimableFree ? 1 : data.step,
           transferable: data.transferable,
           visible: data.visible,
           type: 'access' as const, // Type is fixed to access for now
           linkedToSchedules: data.linkedToSchedules,
+          isClaimableFree: data.isClaimableFree,
         };
 
         await updateSellableMutation.mutateAsync({
@@ -221,14 +235,15 @@ export function SellableForm({
           type: 'access' as const, // Type is fixed to access for now
           name: data.name,
           description: data.description || undefined,
-          price: data.price,
+          price: data.isClaimableFree ? 0 : data.price,
           quantity: data.quantity,
-          minQuantity: data.minQuantity,
-          maxQuantity: data.maxQuantity,
-          step: data.step,
+          minQuantity: data.isClaimableFree ? 1 : data.minQuantity,
+          maxQuantity: data.isClaimableFree ? 1 : data.maxQuantity,
+          step: data.isClaimableFree ? 1 : data.step,
           transferable: data.transferable,
           visible: data.visible,
           linkedToSchedules: data.linkedToSchedules,
+          isClaimableFree: data.isClaimableFree,
         };
 
         await createSellableMutation.mutateAsync({ data: createData });
@@ -359,7 +374,9 @@ export function SellableForm({
                             min="0"
                             placeholder="0.00"
                             className="pl-10"
-                            disabled={isFormLoading || hasOrderItems}
+                            disabled={
+                              isFormLoading || hasOrderItems || isClaimableFree
+                            }
                             {...field}
                             onChange={(e) =>
                               field.onChange(Number(e.target.value))
@@ -420,7 +437,7 @@ export function SellableForm({
                           type="number"
                           min="1"
                           placeholder="1"
-                          disabled={isFormLoading}
+                          disabled={isFormLoading || isClaimableFree}
                           {...field}
                           onChange={(e) =>
                             field.onChange(Number(e.target.value))
@@ -446,7 +463,7 @@ export function SellableForm({
                           type="number"
                           min="1"
                           placeholder="2"
-                          disabled={isFormLoading}
+                          disabled={isFormLoading || isClaimableFree}
                           {...field}
                           onChange={(e) =>
                             field.onChange(Number(e.target.value))
@@ -472,7 +489,7 @@ export function SellableForm({
                           type="number"
                           min="1"
                           placeholder="1"
-                          disabled={isFormLoading}
+                          disabled={isFormLoading || isClaimableFree}
                           {...field}
                           onChange={(e) =>
                             field.onChange(Number(e.target.value))
@@ -532,6 +549,31 @@ export function SellableForm({
                         <FormDescription>
                           Los compradores podrán transferir este item a otros
                           usuarios
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          disabled={isFormLoading}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="isClaimableFree"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base">
+                          Ticket gratis reclamable
+                        </FormLabel>
+                        <FormDescription>
+                          Si está activo, se limita a un reclamo por usuario por
+                          evento.
                         </FormDescription>
                       </div>
                       <FormControl>

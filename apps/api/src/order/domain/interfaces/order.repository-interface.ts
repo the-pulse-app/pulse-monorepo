@@ -30,6 +30,10 @@ export abstract class OrderRepositoryInterface {
     userId: string,
     activityId: string,
   ): Promise<OrderWithItems[]>;
+  abstract hasApprovedClaimableFreeOrderByUserAndActivity(
+    userId: string,
+    activityId: string,
+  ): Promise<boolean>;
   abstract findActivitiesByUserId(userId: string): Promise<OrderWithItems[]>;
   abstract findUpcomingActivitiesByUserId(
     userId: string,
@@ -46,7 +50,58 @@ export abstract class OrderRepositoryInterface {
     orderItem: Partial<OrderItem>,
   ): Promise<OrderItem>;
   abstract findOrderItems(orderId: string): Promise<OrderItem[]>;
-  abstract markTicketAsScanned(
+  abstract findOrderItemById(id: string): Promise<OrderItem | null>;
+  abstract findOrderItemTransferLogs(orderItemId: string): Promise<
+    Array<{
+      id: string;
+      fromUserId: string;
+      toUserId: string;
+      createdAt: Date;
+    }>
+  >;
+  abstract transferOrderItemOwnership(params: {
+    orderItemId: string;
+    requesterUserId: string;
+    recipientUserId: string;
+  }): Promise<
+    | { status: 'ok'; transferredAt: Date }
+    | { status: 'not_found' }
+    | { status: 'not_owner' }
+    | { status: 'scanned' }
+    | { status: 'update_failed' }
+  >;
+  abstract findOrderItemsByUserId(userId: string): Promise<
+    Prisma.OrderItemGetPayload<{
+      include: {
+        sellable: true;
+        scheduleSlot: true;
+        activity: true;
+        order: {
+          select: {
+            userId: true;
+          };
+        };
+      };
+    }>[]
+  >;
+  abstract findOrderItemsByUserIdAndActivityId(
+    userId: string,
+    activityId: string,
+  ): Promise<
+    Prisma.OrderItemGetPayload<{
+      include: {
+        sellable: true;
+        scheduleSlot: true;
+        activity: true;
+        order: {
+          select: {
+            userId: true;
+          };
+        };
+      };
+    }>[]
+  >;
+  abstract markOrderItemAsScanned(
     orderItemId: string,
     scannerId: string,
   ): Promise<OrderItem>;

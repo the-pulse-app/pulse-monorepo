@@ -12,6 +12,8 @@ import { ProfileRepositoryInterface } from './domain/interfaces/profile.reposito
 import { ProfilePrismaRepository } from './infrastructure/persistence/prisma/repositories/profile-prisma.repository';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { SupabaseService } from '@/supabase/supabase.service';
+import { UserController } from './presentation/controllers/user.api.controller';
+import { SearchUserByEmailUseCase } from './application/use-cases/search-user-by-email.use-case';
 
 @Module({})
 export class ProfileModule {
@@ -20,7 +22,7 @@ export class ProfileModule {
       module: ProfileModule,
       global: true,
       imports: [PrismaModule, AuthModule],
-      controllers: [ProfileController, ProfileAdminController],
+      controllers: [ProfileController, ProfileAdminController, UserController],
       providers: [
         CreateProfileUseCase,
         FindProfileUseCase,
@@ -33,6 +35,7 @@ export class ProfileModule {
         },
         SupabaseAuthGuard,
         SupabaseService,
+        SearchUserByEmailUseCase,
       ],
       exports: [
         FindProfileUseCase,

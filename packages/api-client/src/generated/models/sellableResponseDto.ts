@@ -45,6 +45,8 @@ export interface SellableResponseDto {
   visible: boolean;
   /** Whether the sellable is linked to multiple schedules (stock managed per slot) */
   linkedToSchedules: boolean;
+  /** Whether this sellable is a free claimable ticket (one per user per event) */
+  isClaimableFree: boolean;
   /** Whether the sellable already has at least one order item */
   hasOrderItems: boolean;
   /** Creation timestamp */

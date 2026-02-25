@@ -5,6 +5,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { OrderItemResponseDtoSellableType } from './orderItemResponseDtoSellableType';
+import type { OrderItemResponseDtoTransferable } from './orderItemResponseDtoTransferable';
+import type { OrderItemResponseDtoScannedAt } from './orderItemResponseDtoScannedAt';
+import type { OrderItemResponseDtoOwnerUserId } from './orderItemResponseDtoOwnerUserId';
+import type { OrderItemResponseDtoReceivedFromName } from './orderItemResponseDtoReceivedFromName';
 import type { OrderItemScheduleSlotResponseDto } from './orderItemScheduleSlotResponseDto';
 
 export interface OrderItemResponseDto {
@@ -22,6 +26,26 @@ export interface OrderItemResponseDto {
   sellableName: string;
   /** Sellable type */
   sellableType?: OrderItemResponseDtoSellableType;
+  /**
+   * Whether the sellable is transferable
+   * @nullable
+   */
+  transferable?: OrderItemResponseDtoTransferable;
+  /**
+   * Order item scan timestamp
+   * @nullable
+   */
+  scannedAt?: OrderItemResponseDtoScannedAt;
+  /**
+   * Current owner profile ID
+   * @nullable
+   */
+  ownerUserId?: OrderItemResponseDtoOwnerUserId;
+  /**
+   * Name of the user who transferred this order item
+   * @nullable
+   */
+  receivedFromName?: OrderItemResponseDtoReceivedFromName;
   /** Schedule slot information, if applicable */
   scheduleSlot?: OrderItemScheduleSlotResponseDto;
 }
