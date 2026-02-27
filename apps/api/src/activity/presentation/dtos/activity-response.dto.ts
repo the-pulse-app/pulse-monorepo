@@ -56,6 +56,16 @@ export class ActivityResponseDto {
   banner: string | null;
 
   @ApiProperty({
+    description: 'Activity gallery image URLs',
+    example: [
+      'https://example.com/activity-image-1.jpg',
+      'https://example.com/activity-image-2.jpg',
+    ],
+    isArray: true,
+  })
+  images: string[];
+
+  @ApiProperty({
     description: 'Activity location',
     type: LocationResponseDto,
     required: false,

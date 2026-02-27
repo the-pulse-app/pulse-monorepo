@@ -8,6 +8,9 @@ import {
   IsUUID,
   IsEnum,
   ValidateNested,
+  IsArray,
+  ArrayMaxSize,
+  IsUrl,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ActivityStatus } from '@prisma/client';
@@ -79,6 +82,22 @@ export class CreateActivityRequestDto {
   @IsString()
   @IsOptional()
   banner?: string;
+
+  @ApiProperty({
+    description: 'Activity gallery image URLs (max 8)',
+    example: [
+      'https://example.com/activity-image-1.jpg',
+      'https://example.com/activity-image-2.jpg',
+    ],
+    required: false,
+    isArray: true,
+    maxItems: 8,
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(8, { message: 'Images can contain a maximum of 8 items' })
+  @IsUrl({}, { each: true, message: 'Each image must be a valid URL' })
+  images?: string[];
 
   @ApiProperty({
     description: 'Activity location',
@@ -201,6 +220,7 @@ export class CreateActivityResponseDto {
     date: Date;
     description: string | null;
     banner: string | null;
+    images: string[];
     location: LocationResponseDto | null;
     startDate: Date;
     endDate: Date;
