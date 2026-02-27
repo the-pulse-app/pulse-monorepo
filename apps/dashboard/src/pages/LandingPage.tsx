@@ -102,7 +102,7 @@ export default function LandingPage() {
               onClick={() => setShowAuth(true)}
               className="text-lg px-8 py-4"
             >
-              Comienza tu aventura
+              Comenzá tu aventura
             </Button>
             <Button
               size="lg"
@@ -217,7 +217,7 @@ export default function LandingPage() {
               onClick={() => setShowAuth(true)}
               className="text-lg px-8 py-4 hover:scale-105 transition-transform"
             >
-              Crea tu cuenta
+              Creá tu cuenta
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </CardContent>

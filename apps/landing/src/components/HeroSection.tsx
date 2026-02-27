@@ -23,7 +23,7 @@ export function HeroSection({ onCtaClick }: HeroSectionProps) {
             <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
               type="text"
-              placeholder="Busca por ciudad, parque o actividad"
+              placeholder="Buscá por ciudad, parque o actividad"
               className="w-full bg-transparent border-2 border-gray-600 rounded-full py-3 pl-12 pr-4 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#CDDC2A] focus:border-transparent"
               style={{
                 fontFamily: "'Plus Jakarta Sans', sans-serif",

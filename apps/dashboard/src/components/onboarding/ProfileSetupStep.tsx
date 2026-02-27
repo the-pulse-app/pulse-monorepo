@@ -41,7 +41,7 @@ export function ProfileSetupStep({
     <form onSubmit={onSubmit} className="space-y-6">
       <div className="space-y-2">
         <h2 className="text-xl font-semibold">
-          {title ?? 'Configura tu perfil'}
+          {title ?? 'Configurá tu perfil'}
         </h2>
         {description ? (
           <p className="text-sm text-muted-foreground">{description}</p>
@@ -92,7 +92,7 @@ export function ProfileSetupStep({
           id="displayName"
           value={formData.displayName}
           onChange={(event) => onDisplayNameChange(event.target.value)}
-          placeholder="Ingresa tu nombre completo"
+          placeholder="Ingresá tu nombre completo"
           required
         />
       </div>

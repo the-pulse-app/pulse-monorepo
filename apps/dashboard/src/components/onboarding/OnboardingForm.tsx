@@ -316,7 +316,7 @@ export function OnboardingForm({
       setError({
         type: 'general',
         title: 'Error de validación',
-        message: 'Ingresa tu nombre para continuar.',
+        message: 'Ingresá tu nombre para continuar.',
       });
       return;
     }
@@ -346,7 +346,7 @@ export function OnboardingForm({
       setError({
         type: 'organization',
         title: 'Error de validación',
-        message: 'Ingresa el nombre de tu organización para continuar.',
+        message: 'Ingresá el nombre de tu organización para continuar.',
       });
       return;
     }
@@ -367,7 +367,7 @@ export function OnboardingForm({
         setError({
           type: 'organization',
           title: 'Error de validación',
-          message: 'Ingresa una dirección de correo válida.',
+          message: 'Ingresá una dirección de correo válida.',
         });
         return;
       }
@@ -381,7 +381,7 @@ export function OnboardingForm({
         setError({
           type: 'organization',
           title: 'Error de validación',
-          message: 'Ingresa una URL válida (ej.: https://ejemplo.com).',
+          message: 'Ingresá una URL válida (ej.: https://ejemplo.com).',
         });
         return;
       }

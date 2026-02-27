@@ -123,7 +123,7 @@ export function Modal({
                             fontFamily: "'Inter', sans-serif",
                           }}
                         >
-                          Ingresa un email válido
+                          Ingresá un email válido
                         </p>
                       )}
                     </div>

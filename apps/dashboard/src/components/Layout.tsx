@@ -178,7 +178,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <SidebarMenuButton
                 tooltip="Cerrar sesión"
                 onClick={() => signOut()}
-                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                className="text-muted-foreground hover:text-foreground hover:bg-muted"
               >
                 <LogOut className="size-4" />
                 <span>Cerrar sesión</span>
