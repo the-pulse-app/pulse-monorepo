@@ -67,7 +67,7 @@ const titles: Record<AuthMode, string> = {
 };
 
 const subtitles: Record<AuthMode, string> = {
-  'sign-in': 'Ingresa a Pulse con tu cuenta de Google. Rápido y simple.',
+  'sign-in': 'Ingresá a Pulse con tu cuenta de Google. Rápido y simple.',
   'sign-up': 'Completa tus datos para continuar.',
   reset: 'Te enviaremos un enlace para restablecerla.',
 };
@@ -165,7 +165,7 @@ export default function EmailAuthScreen({
       return 'Enviar enlace';
     }
 
-    return mode === AUTH_MODES.signUp ? 'Crear cuenta' : 'Ingresar';
+    return mode === AUTH_MODES.signUp ? 'Crear cuenta' : 'Ingresá';
   }, [loading, mode]);
 
   const canSubmit = useMemo(() => {
@@ -436,7 +436,7 @@ export default function EmailAuthScreen({
             {mode !== AUTH_MODES.reset && (
               <>
                 <Button
-                  title="Ingresar con Google"
+                  title="Ingresá con Google"
                   variant="invertedOutline"
                   onPress={handleGoogleSignIn}
                   fullWidth

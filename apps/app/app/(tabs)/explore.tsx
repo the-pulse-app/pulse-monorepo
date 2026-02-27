@@ -155,7 +155,7 @@ export default function Explore() {
           <SearchBar
             value={filters.searchTerm}
             onChangeText={(searchTerm) => updateFilters({ searchTerm })}
-            placeholder="Busca tu proxima aventura"
+            placeholder="¿Qué aventura buscás hoy?"
           />
         </View>
 

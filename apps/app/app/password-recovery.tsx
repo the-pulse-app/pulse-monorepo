@@ -210,7 +210,7 @@ export default function PasswordRecovery() {
             Restablece tu contraseña
           </Text>
           <Text variant="body2" color="muted" style={styles.subtitle}>
-            Ingresa tu nueva contraseña
+            Ingresá tu nueva contraseña
           </Text>
 
           <View style={styles.fields}>

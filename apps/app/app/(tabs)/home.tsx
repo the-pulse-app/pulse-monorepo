@@ -194,7 +194,7 @@ export default function Home() {
       {/* Categories Section */}
       <View style={styles.section}>
         <Text variant="h2" color="inverse" style={styles.sectionTitle}>
-          Categorias
+          Categorías
         </Text>
         <ScrollView
           horizontal
@@ -227,7 +227,7 @@ export default function Home() {
       {/* Upcoming Events Section */}
       <View style={styles.section}>
         <Text variant="h2" color="inverse" style={styles.sectionTitle}>
-          Eventos proximos
+          Eventos próximos
         </Text>
         <View style={styles.verticalEventsContainer}>
           {upcomingLoading ? (
