@@ -76,6 +76,23 @@ export class ClaimFreeTicketUseCase {
       const slots = await this.scheduleRepository.findScheduleSlotsByIds([
         params.scheduleSlotId,
       ]);
+      const scheduleSlot = slots[0];
+      const schedule = await this.scheduleRepository.findById(
+        scheduleSlot?.scheduleId ?? '',
+      );
+      const slotOwnershipValidation =
+        this.scheduleDomainService.validateScheduleSlotOwnership({
+          scheduleSlot,
+          sellableScheduleId: sellable.scheduleId,
+          sellableActivityId: sellable.activityId,
+          scheduleActivityId: schedule?.activityId,
+          linkedToSchedules: sellable.linkedToSchedules,
+        });
+
+      if (!slotOwnershipValidation.isValid) {
+        throw new BadRequestException(slotOwnershipValidation.reason);
+      }
+
       const slotValidation = this.scheduleDomainService.validateOrderItems(
         items,
         slots,
