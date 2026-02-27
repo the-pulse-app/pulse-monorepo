@@ -49,6 +49,7 @@ import { reviewStyles } from '../../styles/reviewStyles';
 import { ReviewsBox } from '@/components/ui/ReviewsBox';
 import { useSnackbar } from '@/design-system/components/SnackbarProvider';
 import { configuration } from '@/lib/configuration';
+import { ClaimFreeSection } from '@/components/activity/ClaimFreeSection';
 
 // habilitar LayoutAnimation en Android
 
@@ -611,6 +612,13 @@ export default function ActivityId() {
             secondaryLabel=""
           />
         </View>
+
+        <ClaimFreeSection
+          activityId={activityId}
+          activityData={activityData}
+          session={session}
+          showAuthPrompt={showAuthPrompt}
+        />
 
         {/* Host Information */}
         <View style={styles.hostSection}>

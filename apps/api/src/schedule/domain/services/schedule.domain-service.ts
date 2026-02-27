@@ -128,6 +128,54 @@ export class ScheduleDomainService {
     };
   }
 
+  validateScheduleSlotOwnership(params: {
+    scheduleSlot: ScheduleSlot | null;
+    sellableScheduleId?: string | null;
+    sellableActivityId: string;
+    scheduleActivityId?: string | null;
+    linkedToSchedules: boolean;
+  }): ScheduleSlotValidationResult {
+    const {
+      scheduleSlot,
+      sellableScheduleId,
+      sellableActivityId,
+      scheduleActivityId,
+      linkedToSchedules,
+    } = params;
+
+    if (!scheduleSlot) {
+      return {
+        isValid: false,
+        reason: 'Schedule slot not found',
+      };
+    }
+
+    if (!linkedToSchedules || !sellableScheduleId) {
+      return {
+        isValid: false,
+        reason: 'Schedule slot is not valid for this claimable ticket',
+      };
+    }
+
+    if (scheduleSlot.scheduleId !== sellableScheduleId) {
+      return {
+        isValid: false,
+        reason: 'Schedule slot does not belong to this claimable ticket',
+      };
+    }
+
+    if (!scheduleActivityId || scheduleActivityId !== sellableActivityId) {
+      return {
+        isValid: false,
+        reason: 'Schedule slot does not belong to this activity',
+      };
+    }
+
+    return {
+      isValid: true,
+    };
+  }
+
   private validateRecurrenceConfig(
     pattern: RecurrencePattern,
     config: RecurrenceConfig,
