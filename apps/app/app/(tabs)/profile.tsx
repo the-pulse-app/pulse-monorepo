@@ -27,7 +27,7 @@ export default function Profile() {
 
   const handleLogout = () => {
     if (Platform.OS === 'web') {
-      if (confirm('¿Quieres cerrar sesión en Pulse?')) {
+      if (confirm('¿Querés cerrar sesión en Pulse?')) {
         performLogout();
       }
     } else {
@@ -54,7 +54,7 @@ export default function Profile() {
 
   const handleDeleteAccount = () => {
     if (Platform.OS === 'web') {
-      if (confirm('¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.')) {
+      if (confirm('¿Estás seguro de que querés eliminar tu cuenta? Esta acción no se puede deshacer.')) {
         performDeleteAccount();
       }
     } else {
@@ -263,7 +263,7 @@ export default function Profile() {
               Cerrar sesión
             </Text>
             <Text variant="body1" color="inverse" style={styles.logoutModalText}>
-              ¿Quieres cerrar sesión en Pulse?
+              ¿Querés cerrar sesión en Pulse?
             </Text>
             <View style={styles.logoutModalButtons}>
               <Button
@@ -305,7 +305,7 @@ export default function Profile() {
               Eliminar cuenta
             </Text>
             <Text variant="body1" color="inverse" style={styles.deleteModalText}>
-              ¿Estás seguro de que quieres eliminar tu cuenta permanentemente? Esta acción no se puede deshacer y perderás todos tus datos.
+              ¿Estás seguro de que querés eliminar tu cuenta permanentemente? Esta acción no se puede deshacer y perderás todos tus datos.
             </Text>
             <View style={styles.deleteModalButtons}>
               <Button
@@ -453,10 +453,10 @@ const styles = StyleSheet.create({
     marginTop: spacing[6],
   },
   logoutButton: {
-    borderColor: colors.error[500],
+    borderColor: colors.neutral[500],
   },
   logoutButtonText: {
-    color: colors.error[500],
+    color: colors.neutral[100],
   },
   // Logout Modal Styles
   modalOverlay: {
@@ -490,11 +490,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   logoutModalConfirmButton: {
-    backgroundColor: colors.error[500],
-    borderColor: colors.error[500],
+    backgroundColor: colors.neutral[100],
+    borderColor: colors.neutral[500],
   },
   logoutModalConfirmText: {
-    color: colors.neutral[0],
+    color: colors.neutral[1000],
   },
   // Delete Account Styles
   deleteContainer: {

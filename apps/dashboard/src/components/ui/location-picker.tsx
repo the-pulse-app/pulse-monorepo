@@ -174,7 +174,7 @@ export function LocationPicker({
               </div>
             ) : (
               <div className="p-3 text-center text-muted-foreground text-sm">
-                Ingresa al menos 3 caracteres para buscar
+                Ingresá al menos 3 caracteres para buscar
               </div>
             )}
           </div>

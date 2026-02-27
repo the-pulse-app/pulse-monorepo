@@ -29,7 +29,7 @@ export function AuthForm() {
     setSuccess(false);
 
     if (!email || !email.includes('@')) {
-      setError('Ingresa una dirección de correo válida');
+      setError('Ingresá una dirección de correo válida');
       setLoading(false);
       return;
     }
@@ -141,7 +141,7 @@ export function AuthForm() {
             <Input
               id="email"
               type="email"
-              placeholder="Ingresa tu correo electrónico"
+              placeholder="Ingresá tu correo electrónico"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required

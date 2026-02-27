@@ -187,14 +187,14 @@ export default function AuthPromptSheet({
 
             <View style={styles.buttonContainer}>
               <Button
-                title="Iniciar Sesión"
+                title="Iniciar sesión"
                 onPress={handleSignIn}
                 variant="primary"
                 size="large"
                 style={styles.button}
               />
               <Button
-                title="Crear Cuenta"
+                title="Crear cuenta"
                 onPress={handleSignUp}
                 variant="invertedOutline"
                 size="large"

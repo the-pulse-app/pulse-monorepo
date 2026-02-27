@@ -175,7 +175,7 @@ export default function OrderItemIdScreen() {
     const recipientEmail = recipient.email?.trim().toLowerCase() ?? '';
 
     if (!recipientEmail) {
-      Alert.alert('No se pudo transferir', 'Selecciona un usuario valido.');
+      Alert.alert('No se pudo transferir', 'Seleccioná un usuario válido.');
       return;
     }
 
@@ -277,7 +277,7 @@ export default function OrderItemIdScreen() {
           keyboardType="email-address"
           autoCorrect={false}
           error={
-            showFormatError ? 'Ingresa un email con formato valido.' : undefined
+            showFormatError ? 'Ingresá un email con formato válido.' : undefined
           }
         />
 

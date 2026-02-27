@@ -255,7 +255,7 @@ export function Activities() {
               </div>
               <div>
                 <h3 className="text-lg font-semibold">
-                  No tienes actividades aún
+                  No tenés actividades aún
                 </h3>
                 <p className="text-muted-foreground">
                   Crea tu primera actividad para comenzar
