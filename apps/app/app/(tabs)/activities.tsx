@@ -99,8 +99,8 @@ export default function Activities() {
               <View style={styles.emptyState}>
                 <Text variant="h2" color="inverse" style={styles.emptyTitle}>
                   {selectedSegment === 0
-                    ? 'No tienes aventuras pasadas'
-                    : 'No tienes aventuras próximas'}
+                    ? 'No tenés aventuras pasadas'
+                    : 'No tenés aventuras próximas'}
                 </Text>
                 <Text variant="body1" color="inverse" style={styles.emptyText}>
                   {selectedSegment === 0

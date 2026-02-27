@@ -58,7 +58,7 @@ export default function MobileLanding() {
                 },
               ]}
             >
-              Conecta, descubre y explora un mundo de posibilidades
+              Explorá, reservá y viví tu próxima aventura.
             </Text>
 
             {/* Main Action Buttons */}

@@ -46,11 +46,11 @@ export function OrganizerSetupStep({
     <form onSubmit={onSubmit} className="space-y-6">
       <div className="space-y-2">
         <h2 className="text-xl font-semibold">
-          {title ?? 'Cuéntanos sobre tu organización'}
+          {title ?? 'Contanos sobre tu organización'}
         </h2>
         <p className="text-sm text-muted-foreground">
           {description ??
-            'Comparte detalles de tu organización para ayudar a las personas a descubrir y conectar con tus actividades.'}
+            'Compartí detalles de tu organización para ayudar a las personas a descubrir y conectar con tus actividades.'}
         </p>
       </div>
 
@@ -128,7 +128,7 @@ export function OrganizerSetupStep({
                     organizationDescription: event.target.value,
                   }))
                 }
-                placeholder="Cuéntanos sobre tu organización..."
+                placeholder="Contanos sobre tu organización..."
                 rows={3}
               />
             </div>
