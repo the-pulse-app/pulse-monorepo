@@ -18,6 +18,7 @@ import {
   orderControllerCreateOrder,
   profileControllerGetMyProfile,
   getProfileControllerGetMyProfileQueryKey,
+  orderControllerClaimFreeTicket,
 } from '@pulse/api-client/react';
 import type {
   ActivityServiceChargeResponseDto,

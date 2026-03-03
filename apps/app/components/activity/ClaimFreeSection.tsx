@@ -135,7 +135,7 @@ export function ClaimFreeSection({
                   ? 'Ver'
                   : claimStatusData?.reason === 'SOLD_OUT'
                     ? 'Agotado'
-                    : 'Reclama'
+                    : 'Reclamar'
               }
               onPress={handleClaimPress}
               variant="outline"

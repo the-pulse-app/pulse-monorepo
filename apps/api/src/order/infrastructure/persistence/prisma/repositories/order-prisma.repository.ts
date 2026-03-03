@@ -834,12 +834,21 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
   async findOrderItemsByUserId(userId: string) {
     return await this.prisma.orderItem.findMany({
       where: {
-        OR: [
-          { userId },
+        AND: [
           {
-            userId: null,
+            OR: [
+              { userId },
+              {
+                userId: null,
+                order: {
+                  userId,
+                },
+              },
+            ],
+          },
+          {
             order: {
-              userId,
+              status: 'approved',
             },
           },
         ],
@@ -867,19 +876,28 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     return await this.prisma.orderItem.findMany({
       where: {
         activityId,
-        OR: [
+        AND: [
           {
-            order: {
-              userId,
-            },
+            OR: [
+              {
+                order: {
+                  userId,
+                },
+              },
+              {
+                userId,
+              },
+              {
+                userId: null,
+                order: {
+                  userId,
+                },
+              },
+            ],
           },
           {
-            userId,
-          },
-          {
-            userId: null,
             order: {
-              userId,
+              status: 'approved',
             },
           },
         ],

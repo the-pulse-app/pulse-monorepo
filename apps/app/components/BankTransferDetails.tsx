@@ -81,7 +81,7 @@ export function BankTransferDetails({
         },
       });
       await onUploaded?.();
-    } catch (error) {
+    } catch {
       Alert.alert('Error', 'No se pudo subir el comprobante.');
     }
   };
@@ -131,15 +131,14 @@ export function BankTransferDetails({
         ) : null}
 
         {hasReceipt ? (
-          <TouchableOpacity
-            style={[styles.actionButton, styles.secondaryButton]}
+          <Text
+            variant="body2"
+            color="primary"
+            style={styles.receiptLabel}
             onPress={() => void handleOpenReceipt()}
-            disabled={isOpeningReceipt}
           >
-            <Text variant="body1" color="inverse">
-              {isOpeningReceipt ? 'Abriendo...' : 'Ver comprobante'}
-            </Text>
-          </TouchableOpacity>
+            {isOpeningReceipt ? 'Abriendo comprobante...' : 'Comprobante cargado'}
+          </Text>
         ) : null}
       </View>
     </View>
@@ -165,8 +164,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.neutral[0],
   },
-  secondaryButton: {
-    borderColor: colors.neutral[0],
+  receiptLabel: {
+    textDecorationLine: 'underline',
   },
 });
 

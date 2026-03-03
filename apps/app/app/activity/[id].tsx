@@ -50,7 +50,6 @@ import {
   ActivityServiceChargeResponseDto,
   CreateOrderRequestDtoPaymentMethod,
 } from '@pulse/api-client';
-import { formatTimeDayMonthLong } from '../../utils';
 import { getTimeAgo } from '@/utils/date';
 import { reviewStyles } from '../../styles/reviewStyles';
 import { ReviewsBox } from '@/components/ui/ReviewsBox';
@@ -68,6 +67,7 @@ if (
 }
 
 const { height, width } = Dimensions.get('window');
+const HERO_HEIGHT = height * 0.35;
 
 function getFirstString(value: unknown): string | null {
   if (typeof value === 'string') {
@@ -243,6 +243,7 @@ export default function ActivityId() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const activityId = Array.isArray(params.id) ? params.id[0] : params.id;
+  const webHeroScrollRef = useRef<ScrollView>(null);
   const { session, showAuthPrompt } = useAuth();
   const { showSuccess, showError } = useSnackbar();
 
@@ -316,35 +317,6 @@ export default function ActivityId() {
         activityId && activityData?.organizer?.bankTransferEnabled,
       ),
     });
-  const claimableSellable = React.useMemo(
-    () => activityData?.sellables?.find((sellable) => sellable.isClaimableFree),
-    [activityData?.sellables],
-  );
-
-  const { data: claimStatusData, refetch: refetchClaimStatus } = useQuery({
-    queryKey: activityId
-      ? getOrderControllerGetClaimFreeTicketStatusQueryKey(activityId)
-      : ['claimFreeStatus', 'missing-activity'],
-    queryFn: () => orderControllerGetClaimFreeTicketStatus(activityId!),
-    enabled: Boolean(session && activityId && claimableSellable),
-  });
-
-  const claimFreeTicketMutation = useMutation({
-    mutationFn: (payload: { sellableId: string }) =>
-      orderControllerClaimFreeTicket(payload),
-    onSuccess: async (response: any) => {
-      await refetchClaimStatus();
-      showSuccess('Ticket gratis reclamado');
-      router.replace(`/feedback?orderId=${response.order.id}`);
-    },
-    onError: (error: any) => {
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        'No se pudo reclamar el ticket gratis';
-      showError(errorMessage);
-    },
-  });
 
   const shareUrl = React.useMemo(() => {
     if (!activityId) return null;
@@ -540,17 +512,22 @@ export default function ActivityId() {
   const galleryImages = React.useMemo(() => {
     if (!activityData) return [] as string[];
 
-    const activityImages = getStringList(
-      (activityData as { images?: unknown }).images,
-    );
+    const activityImages = (
+      activityData as typeof activityData & { images?: string[] | null }
+    ).images;
 
-    if (activityImages.length > 0) {
-      return activityImages;
+    if (Array.isArray(activityImages) && activityImages.length > 0) {
+      return activityImages.filter(
+        (image): image is string =>
+          typeof image === 'string' && image.length > 0,
+      );
     }
 
-    const bannerImage = getFirstString(activityData.banner);
-    if (bannerImage) {
-      return [bannerImage];
+    if (
+      typeof activityData.banner === 'string' &&
+      activityData.banner.length > 0
+    ) {
+      return [activityData.banner];
     }
 
     return [] as string[];
@@ -725,13 +702,18 @@ export default function ActivityId() {
       ),
   );
   const isSoldOut = !(hasAvailableSellables || hasAvailableScheduleSlots);
-  const canClaimFreeTicket =
-    Boolean(session) &&
-    Boolean(claimableSellable) &&
-    Boolean(claimStatusData?.hasClaimableFreeTicket) &&
-    !claimStatusData?.alreadyClaimed &&
-    claimStatusData?.reason !== 'SOLD_OUT' &&
-    claimStatusData?.reason !== 'NOT_VISIBLE';
+
+  const scrollToHeroSlide = (index: number) => {
+    const nextIndex = Math.max(0, Math.min(index, galleryImages.length - 1));
+    setActiveSlideIndex(nextIndex);
+
+    if (Platform.OS === 'web') {
+      webHeroScrollRef.current?.scrollTo({
+        x: nextIndex * width,
+        animated: true,
+      });
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -752,31 +734,124 @@ export default function ActivityId() {
         <View style={styles.heroContainer}>
           {galleryImages.length > 0 ? (
             <>
-              <FlatList
-                data={galleryImages}
-                horizontal
-                pagingEnabled
-                keyExtractor={(item, index) => `${item}-${index}`}
-                showsHorizontalScrollIndicator={false}
-                renderItem={({ item }) => (
-                  <Image
-                    source={{ uri: item }}
-                    style={[styles.heroImage, styles.heroSlideImage]}
-                    resizeMode="cover"
-                  />
-                )}
-                onMomentumScrollEnd={(event) => {
-                  const nextIndex = Math.round(
-                    event.nativeEvent.contentOffset.x /
-                      event.nativeEvent.layoutMeasurement.width,
-                  );
-                  setActiveSlideIndex(nextIndex);
-                }}
-              />
+              {Platform.OS === 'web' ? (
+                <ScrollView
+                  ref={webHeroScrollRef}
+                  horizontal
+                  pagingEnabled
+                  scrollEnabled={galleryImages.length > 1}
+                  showsHorizontalScrollIndicator={false}
+                  style={styles.heroCarousel}
+                  contentContainerStyle={[
+                    styles.heroCarouselContent,
+                    styles.heroCarouselContentWeb,
+                  ]}
+                  decelerationRate="fast"
+                  snapToInterval={width}
+                  snapToAlignment="start"
+                  scrollEventThrottle={16}
+                  onScroll={(event) => {
+                    const nextIndex = Math.round(
+                      event.nativeEvent.contentOffset.x / width,
+                    );
+                    if (nextIndex !== activeSlideIndex) {
+                      setActiveSlideIndex(nextIndex);
+                    }
+                  }}
+                  onMomentumScrollEnd={(event) => {
+                    const nextIndex = Math.round(
+                      event.nativeEvent.contentOffset.x /
+                        event.nativeEvent.layoutMeasurement.width,
+                    );
+                    setActiveSlideIndex(nextIndex);
+                  }}
+                >
+                  {galleryImages.map((item, index) => (
+                    <View key={`${item}-${index}`} style={styles.heroSlide}>
+                      <Image
+                        source={{ uri: item }}
+                        style={[styles.heroImage, styles.heroImageWeb]}
+                        resizeMode="cover"
+                        onError={(error) => {
+                          console.warn(
+                            'Failed to load activity image',
+                            item,
+                            error,
+                          );
+                        }}
+                      />
+                    </View>
+                  ))}
+                </ScrollView>
+              ) : (
+                <FlatList
+                  data={galleryImages}
+                  horizontal
+                  pagingEnabled
+                  nestedScrollEnabled
+                  directionalLockEnabled
+                  scrollEnabled={galleryImages.length > 1}
+                  snapToInterval={width}
+                  snapToAlignment="start"
+                  decelerationRate="fast"
+                  style={styles.heroCarousel}
+                  contentContainerStyle={styles.heroCarouselContent}
+                  keyExtractor={(item, index) => `${item}-${index}`}
+                  showsHorizontalScrollIndicator={false}
+                  renderItem={({ item }) => (
+                    <View style={styles.heroSlide}>
+                      <Image
+                        source={{ uri: item }}
+                        style={styles.heroImage}
+                        resizeMode="cover"
+                        onError={(error) => {
+                          console.warn(
+                            'Failed to load activity image',
+                            item,
+                            error,
+                          );
+                        }}
+                      />
+                    </View>
+                  )}
+                  onMomentumScrollEnd={(event) => {
+                    const nextIndex = Math.round(
+                      event.nativeEvent.contentOffset.x /
+                        event.nativeEvent.layoutMeasurement.width,
+                    );
+                    setActiveSlideIndex(nextIndex);
+                  }}
+                />
+              )}
+              {/* {Platform.OS === 'web' && galleryImages.length > 1 ? (
+                <>
+                  <TouchableOpacity
+                    style={[styles.heroNavButton, styles.heroNavButtonLeft]}
+                    onPress={() => scrollToHeroSlide(activeSlideIndex - 1)}
+                  >
+                    <Ionicons
+                      name="chevron-back"
+                      size={20}
+                      color={colors.neutral[0]}
+                    />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.heroNavButton, styles.heroNavButtonRight]}
+                    onPress={() => scrollToHeroSlide(activeSlideIndex + 1)}
+                  >
+                    <Ionicons
+                      name="chevron-forward"
+                      size={20}
+                      color={colors.neutral[0]}
+                    />
+                  </TouchableOpacity>
+                </>
+              ) : null} */}
               <View style={styles.paginationDots}>
                 {galleryImages.map((_, index) => (
-                  <View
+                  <TouchableOpacity
                     key={`dot-${index}`}
+                    onPress={() => scrollToHeroSlide(index)}
                     style={[
                       styles.paginationDot,
                       index === activeSlideIndex && styles.paginationDotActive,
@@ -1312,19 +1387,51 @@ const styles = StyleSheet.create({
   },
   heroContainer: {
     position: 'relative',
-    height: height * 0.35,
+    height: HERO_HEIGHT,
     marginBottom: spacing[4],
   },
-  heroImage: {
-    width: '100%',
-    height: '100%',
+  heroCarousel: {
+    height: HERO_HEIGHT,
   },
-  heroSlideImage: {
+  heroCarouselContent: {
+    height: HERO_HEIGHT,
+  },
+  heroCarouselContentWeb: {
+    flexDirection: 'row',
+  },
+  heroSlide: {
     width,
+    height: HERO_HEIGHT,
+    overflow: 'hidden',
+  },
+  heroImage: {
+    width,
+    height: HERO_HEIGHT,
+  },
+  heroImageWeb: {
+    backgroundColor: colors.neutral[900],
+    objectFit: 'cover',
   },
   heroImagePlaceholder: {
     backgroundColor: colors.neutral[900],
   },
+  // heroNavButton: {
+  //   position: 'absolute',
+  //   top: HERO_HEIGHT / 2 - 18,
+  //   zIndex: 2,
+  //   width: 36,
+  //   height: 36,
+  //   alignItems: 'center',
+  //   justifyContent: 'center',
+  //   borderRadius: borderRadius.full,
+  //   backgroundColor: colors.overlay.black.soft,
+  // },
+  // heroNavButtonLeft: {
+  //   left: spacing[4],
+  // },
+  // heroNavButtonRight: {
+  //   right: spacing[4],
+  // },
   paginationDots: {
     position: 'absolute',
     bottom: spacing[4],

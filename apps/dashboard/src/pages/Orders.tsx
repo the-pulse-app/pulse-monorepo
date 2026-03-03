@@ -130,6 +130,8 @@ export function Orders() {
     useOrderAdminControllerFindOrder(selectedOrderId || '', {
       query: { enabled: Boolean(selectedOrderId) },
     });
+  const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
+  const [receiptLoading, setReceiptLoading] = useState(false);
   const approveBankTransferMutation = useOrderAdminControllerApproveBankTransfer(
     {
       mutation: {
@@ -173,17 +175,30 @@ export function Orders() {
       .join('');
   };
 
-  const handleViewReceipt = async () => {
+  const fetchReceiptUrl = useCallback(async () => {
     if (!selectedOrderId) return;
-    const response =
-      await orderAdminControllerGetBankTransferReceiptUrlForOrganizer(
-        selectedOrderId,
-      );
-
-    if (response.signedUrl) {
-      window.open(response.signedUrl, '_blank', 'noopener,noreferrer');
+    setReceiptLoading(true);
+    try {
+      const response =
+        await orderAdminControllerGetBankTransferReceiptUrlForOrganizer(
+          selectedOrderId,
+        );
+      setReceiptUrl(response.signedUrl ?? null);
+    } finally {
+      setReceiptLoading(false);
     }
-  };
+  }, [selectedOrderId]);
+
+  useEffect(() => {
+    if (
+      selectedOrder?.paymentMethod === 'bank_transfer' &&
+      selectedOrder?.hasBankTransferReceipt
+    ) {
+      void fetchReceiptUrl();
+      return;
+    }
+    setReceiptUrl(null);
+  }, [fetchReceiptUrl, selectedOrder?.hasBankTransferReceipt, selectedOrder?.paymentMethod]);
 
   return (
     <div className="space-y-6 p-4">
@@ -521,14 +536,29 @@ export function Orders() {
                           : '—'}
                       </span>
                     </div>
+                    {selectedOrder.hasBankTransferReceipt ? (
+                      <div className="space-y-2">
+                        <div className="text-xs text-muted-foreground">
+                          {receiptLoading
+                            ? 'Cargando comprobante...'
+                            : receiptUrl
+                              ? 'Comprobante cargado'
+                              : 'No se pudo cargar el comprobante'}
+                        </div>
+                        {receiptUrl ? (
+                          <img
+                            src={receiptUrl}
+                            alt="Comprobante de transferencia"
+                            className="w-full max-w-md rounded-md border"
+                          />
+                        ) : null}
+                      </div>
+                    ) : (
+                      <div className="text-sm text-muted-foreground">
+                        Sin comprobante
+                      </div>
+                    )}
                     <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        onClick={() => void handleViewReceipt()}
-                        disabled={!selectedOrder.hasBankTransferReceipt}
-                      >
-                        Ver comprobante
-                      </Button>
                       <Button
                         onClick={() =>
                           approveBankTransferMutation.mutate({
@@ -541,9 +571,11 @@ export function Orders() {
                           !selectedOrder.hasBankTransferReceipt
                         }
                       >
-                        {approveBankTransferMutation.isPending
-                          ? 'Aprobando...'
-                          : 'Aprobar transferencia'}
+                        {selectedOrder.status === 'approved'
+                          ? 'Transferencia aprobada'
+                          : approveBankTransferMutation.isPending
+                            ? 'Aprobando...'
+                            : 'Aprobar transferencia'}
                       </Button>
                     </div>
                   </CardContent>
