@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import { useParams, useNavigate } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -45,12 +46,17 @@ import {
   TrendingUp,
   QrCode,
   MessageCircle,
+  ImagePlus,
+  X,
 } from 'lucide-react';
 import {
   useActivityAdminControllerGetActivityDetails,
   useActivityAdminControllerGetActivityParticipants,
   useActivityAdminControllerDeleteActivity,
   useOrderAdminControllerFindAllOrders,
+  useActivityAdminControllerUpdateActivity,
+  useUploadsControllerUploadImage,
+  getActivityAdminControllerGetActivityDetailsQueryKey,
 } from '@pulse/api-client/react';
 import { SellableForm } from '@/components/forms/SellableForm';
 import { SellableCard } from '@/components/SellableCard';
@@ -109,7 +115,9 @@ export function ActivityDetails() {
     null,
   );
   const [ordersPage, setOrdersPage] = useState(1);
+  const [isImageUpdating, setIsImageUpdating] = useState(false);
   const isMobile = useIsMobile();
+  const queryClient = useQueryClient();
 
   // Get the activity data from API with aggregations
   const {
@@ -149,6 +157,9 @@ export function ActivityDetails() {
       },
     },
   });
+
+  const updateActivityMutation = useActivityAdminControllerUpdateActivity();
+  const uploadImageMutation = useUploadsControllerUploadImage();
 
   // Mock form interface for schedule integration (ActivityDetails doesn't have a form)
   const mockSetValue = () => {}; // No-op since we don't have a form to update
@@ -219,6 +230,92 @@ export function ActivityDetails() {
       </div>
     );
   }
+
+  const normalizedImages = Array.isArray(activityData.images)
+    ? activityData.images.filter(
+        (image): image is string =>
+          typeof image === 'string' && image.length > 0,
+      )
+    : [];
+  const galleryImages =
+    normalizedImages.length > 0
+      ? normalizedImages
+      : typeof activityData.banner === 'string' &&
+          activityData.banner.length > 0
+        ? [activityData.banner]
+        : [];
+  const primaryImage =
+    galleryImages[0] ||
+    (typeof activityData.banner === 'string' && activityData.banner.length > 0
+      ? activityData.banner
+      : null);
+
+  const syncActivityImages = async (images: string[]) => {
+    const nextBanner = images[0] ?? '';
+
+    await updateActivityMutation.mutateAsync({
+      id: params.activityId,
+      data: {
+        images,
+        banner: nextBanner,
+      },
+    });
+
+    await queryClient.invalidateQueries({
+      queryKey: getActivityAdminControllerGetActivityDetailsQueryKey(
+        params.activityId,
+      ),
+    });
+  };
+
+  const handleUploadImage = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.currentTarget.value = '';
+
+    if (!file) {
+      return;
+    }
+
+    if (galleryImages.length >= 8) {
+      toast.error('Límite alcanzado', {
+        description: 'Solo puedes tener hasta 8 imágenes.',
+      });
+      return;
+    }
+
+    try {
+      setIsImageUpdating(true);
+      const uploadResult = await uploadImageMutation.mutateAsync({
+        data: { file },
+      });
+      const uploadedUrl = uploadResult.publicUrl || '';
+      if (!uploadedUrl) {
+        throw new Error('No se recibió URL de imagen');
+      }
+
+      await syncActivityImages([...galleryImages, uploadedUrl]);
+      toast.success('Imagen agregada');
+    } catch {
+      toast.error('No se pudo subir la imagen');
+    } finally {
+      setIsImageUpdating(false);
+    }
+  };
+
+  const handleDeleteImage = async (indexToDelete: number) => {
+    try {
+      setIsImageUpdating(true);
+      const nextImages = galleryImages.filter(
+        (_, index) => index !== indexToDelete,
+      );
+      await syncActivityImages(nextImages);
+      toast.success('Imagen eliminada');
+    } catch {
+      toast.error('No se pudo eliminar la imagen');
+    } finally {
+      setIsImageUpdating(false);
+    }
+  };
 
   // Format dates for display
   const formattedDate = new Date(activityData.startDate).toLocaleDateString(
@@ -408,10 +505,10 @@ export function ActivityDetails() {
       {/* Hero Section */}
       <div className="relative">
         {/* Activity Banner - Full Width Hero */}
-        {activityData.banner ? (
+        {primaryImage ? (
           <div className="relative h-64 md:h-80 lg:h-90">
             <img
-              src={String(activityData.banner)}
+              src={primaryImage}
               alt={activityData.title || 'Activity image'}
               className="w-full h-full object-cover"
             />
@@ -594,15 +691,17 @@ export function ActivityDetails() {
                   <SelectItem value="participants">Participantes</SelectItem>
                   <SelectItem value="schedules">Horarios</SelectItem>
                   <SelectItem value="sellables">Items</SelectItem>
+                  <SelectItem value="images">Imágenes</SelectItem>
                   <SelectItem value="reviews">Reseñas</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <TabsList className="hidden w-full md:grid  md:grid-cols-5 sm:gap-2">
+            <TabsList className="hidden w-full md:grid  md:grid-cols-6 sm:gap-2">
               <TabsTrigger value="orders">Órdenes</TabsTrigger>
               <TabsTrigger value="participants">Participantes</TabsTrigger>
               <TabsTrigger value="schedules">Horarios</TabsTrigger>
               <TabsTrigger value="sellables">Items</TabsTrigger>
+              <TabsTrigger value="images">Imágenes</TabsTrigger>
               <TabsTrigger value="reviews">Reseñas</TabsTrigger>
             </TabsList>
 
@@ -956,6 +1055,78 @@ export function ActivityDetails() {
               </Card>
             </TabsContent>
 
+            <TabsContent value="images" className="mt-0">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Imágenes</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <p className="text-sm text-muted-foreground">
+                      Gestiona la galería de la actividad (máximo 8).
+                    </p>
+                    <label className="inline-flex">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleUploadImage}
+                        disabled={isImageUpdating || galleryImages.length >= 8}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={isImageUpdating || galleryImages.length >= 8}
+                        asChild
+                      >
+                        <span>
+                          <ImagePlus className="h-4 w-4 mr-2" />
+                          Subir imagen
+                        </span>
+                      </Button>
+                    </label>
+                  </div>
+
+                  {galleryImages.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {galleryImages.map((image, index) => (
+                        <div
+                          key={`${image}-${index}`}
+                          className="border rounded-lg overflow-hidden"
+                        >
+                          <img
+                            src={image}
+                            alt={`Imagen ${index + 1}`}
+                            className="w-full h-40 object-cover"
+                          />
+                          <div className="p-3 flex items-center justify-between">
+                            <span className="text-xs text-muted-foreground">
+                              {index === 0
+                                ? 'Principal (banner)'
+                                : `Imagen ${index + 1}`}
+                            </span>
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              size="icon"
+                              onClick={() => handleDeleteImage(index)}
+                              disabled={isImageUpdating}
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="border-2 border-dashed rounded-lg p-8 text-center text-sm text-muted-foreground">
+                      Esta actividad no tiene imágenes cargadas.
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
             <TabsContent value="reviews" className="mt-0">
               <Card>
                 <CardHeader>
@@ -1265,8 +1436,7 @@ export function ActivityDetails() {
                   <div className="flex justify-between">
                     <span>Subtotal</span>
                     <span>
-                      $
-                      {Number(selectedOrder.subtotal).toLocaleString('es-AR')}
+                      ${Number(selectedOrder.subtotal).toLocaleString('es-AR')}
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -1316,6 +1486,14 @@ function ScheduleSlotsTable({
   onDeleteSlot,
   actionState,
 }: ScheduleSlotsTableProps) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 5;
+  const totalPages = Math.max(1, Math.ceil(slots.length / pageSize));
+
+  useEffect(() => {
+    setCurrentPage((prevPage) => Math.min(prevPage, totalPages));
+  }, [totalPages]);
+
   if (!slots || slots.length === 0) {
     return (
       <div className="border rounded-lg bg-muted/40 p-4 text-sm text-muted-foreground">
@@ -1324,9 +1502,6 @@ function ScheduleSlotsTable({
     );
   }
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 5;
-  const totalPages = Math.max(1, Math.ceil(slots.length / pageSize));
   const clampedPage = Math.min(Math.max(1, currentPage), totalPages);
   const paginatedSlots = slots.slice(
     (clampedPage - 1) * pageSize,

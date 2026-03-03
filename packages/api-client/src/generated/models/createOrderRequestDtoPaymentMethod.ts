@@ -14,5 +14,6 @@ export type CreateOrderRequestDtoPaymentMethod = typeof CreateOrderRequestDtoPay
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const CreateOrderRequestDtoPaymentMethod = {
   mercadopago: 'mercadopago',
+  bank_transfer: 'bank_transfer',
   stripe: 'stripe',
 } as const;

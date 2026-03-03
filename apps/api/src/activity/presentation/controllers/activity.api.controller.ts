@@ -19,6 +19,7 @@ import {
 } from '@/auth/guards/supabase-auth.guard';
 import { ActivityStatus } from '@prisma/client';
 import { ServiceChargeService } from '@/service-charge/application/services/service-charge.service';
+import { PaymentMethod } from '@/processors/domain/types/payment-method.type';
 
 @ApiTags('activities')
 @Controller('activities')
@@ -148,12 +149,22 @@ export class ActivityController {
     description: 'Service charge rates retrieved successfully',
     type: ActivityServiceChargeResponseDto,
   })
+  @ApiQuery({
+    name: 'paymentMethod',
+    required: false,
+    enum: PaymentMethod,
+    description: 'Payment method to resolve the displayed service charge for',
+  })
   @UseGuards(SupabaseAuthGuard)
   @BypassAuth(true)
   async findActivityServiceChargeById(
     @Param('id') id: string,
+    @Query('paymentMethod') paymentMethod?: PaymentMethod,
   ): Promise<ActivityServiceChargeResponseDto> {
-    return this.serviceChargeService.getRatesByActivityId(id);
+    return this.serviceChargeService.getRatesByActivityId(
+      id,
+      paymentMethod ?? PaymentMethod.MERCADOPAGO,
+    );
   }
 
   @Get(':id')

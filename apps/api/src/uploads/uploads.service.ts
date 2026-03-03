@@ -2,6 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
+const DEFAULT_PUBLIC_BUCKET = 'pulse_public_dev';
+const DEFAULT_PRIVATE_BUCKET = 'pulse_private_dev';
+
 @Injectable()
 export class UploadsService {
   private supabase: SupabaseClient;
@@ -21,7 +24,9 @@ export class UploadsService {
     filename: string;
     path?: string;
   }) {
-    const bucket = this.configService.getOrThrow<string>('SUPABASE_BUCKET');
+    const bucket =
+      this.configService.get<string>('SUPABASE_BUCKET') ||
+      DEFAULT_PUBLIC_BUCKET;
     const ext = params.filename.split('.').pop() || 'bin';
     const path = `${params.path || 'images'}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 
@@ -37,5 +42,39 @@ export class UploadsService {
       .getPublicUrl(path);
 
     return { path, publicUrl: publicData.publicUrl };
+  }
+
+  async uploadPrivateReceipt(params: {
+    buffer: Buffer;
+    mime: string;
+    filename: string;
+    orderId: string;
+  }) {
+    const bucket =
+      this.configService.get<string>('SUPABASE_PRIVATE_BUCKET') ||
+      DEFAULT_PRIVATE_BUCKET;
+    const ext = params.filename.split('.').pop() || 'bin';
+    const path = `receipts/${params.orderId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+    const { error } = await this.supabase.storage
+      .from(bucket)
+      .upload(path, params.buffer, { contentType: params.mime, upsert: false });
+
+    if (error) throw error;
+
+    return { path };
+  }
+
+  async createPrivateSignedUrl(path: string, expiresInSeconds = 600) {
+    const bucket =
+      this.configService.get<string>('SUPABASE_PRIVATE_BUCKET') ||
+      DEFAULT_PRIVATE_BUCKET;
+    const { data, error } = await this.supabase.storage
+      .from(bucket)
+      .createSignedUrl(path, expiresInSeconds);
+
+    if (error) throw error;
+
+    return { signedUrl: data.signedUrl };
   }
 }

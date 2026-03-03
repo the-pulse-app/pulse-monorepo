@@ -13,6 +13,9 @@ import { FindUserActivityOrderItemsUseCase } from '@/order/application/use-cases
 import { FindOrderItemTransfersUseCase } from '@/order/application/use-cases/find-order-item-transfers.use-case';
 import { ProcessWebhookPaymentUseCase } from '@/order/application/use-cases/process-webhook-payment.use-case';
 import { ClaimFreeTicketUseCase } from '@/order/application/use-cases/claim-free-ticket.use-case';
+import { UploadBankTransferReceiptUseCase } from '@/order/application/use-cases/upload-bank-transfer-receipt.use-case';
+import { GetBankTransferReceiptUrlUseCase } from '@/order/application/use-cases/get-bank-transfer-receipt-url.use-case';
+import { ApproveBankTransferUseCase } from '@/order/application/use-cases/approve-bank-transfer.use-case';
 import { OrderDomainService } from '@/order/domain/services/order.domain-service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import { OrderPrismaRepository } from '@/order/infrastructure/persistence/prisma/repositories/order-prisma.repository';
@@ -26,6 +29,7 @@ import { ProcessorsModule } from '@/processors/processors.module';
 import { ScheduleModule } from '@/schedule/schedule.module';
 import { ActivityModule } from '@/activity/activity.module';
 import { ServiceChargeModule } from '@/service-charge/service-charge.module';
+import { UploadsModule } from '@/uploads/uploads.module';
 @Module({
   imports: [
     PrismaModule,
@@ -35,6 +39,7 @@ import { ServiceChargeModule } from '@/service-charge/service-charge.module';
     ProcessorsModule,
     ScheduleModule,
     ServiceChargeModule,
+    UploadsModule,
     forwardRef(() => ActivityModule),
   ],
   controllers: [OrderAdminController, OrderController, OrderItemController],
@@ -51,6 +56,9 @@ import { ServiceChargeModule } from '@/service-charge/service-charge.module';
     FindOrderItemTransfersUseCase,
     ProcessWebhookPaymentUseCase,
     ClaimFreeTicketUseCase,
+    UploadBankTransferReceiptUseCase,
+    GetBankTransferReceiptUrlUseCase,
+    ApproveBankTransferUseCase,
     // Domain Services
     OrderDomainService,
     SellableDomainService,
@@ -76,6 +84,9 @@ import { ServiceChargeModule } from '@/service-charge/service-charge.module';
     FindOrderItemTransfersUseCase,
     ProcessWebhookPaymentUseCase,
     ClaimFreeTicketUseCase,
+    UploadBankTransferReceiptUseCase,
+    GetBankTransferReceiptUrlUseCase,
+    ApproveBankTransferUseCase,
   ],
 })
 export class OrderModule {}

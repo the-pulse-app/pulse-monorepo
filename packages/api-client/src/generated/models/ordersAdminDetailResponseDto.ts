@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { OrdersAdminDetailResponseDtoStatus } from './ordersAdminDetailResponseDtoStatus';
+import type { OrdersAdminDetailResponseDtoPaymentMethod } from './ordersAdminDetailResponseDtoPaymentMethod';
 import type { OrdersAdminDetailResponseDtoPaymentAccountType } from './ordersAdminDetailResponseDtoPaymentAccountType';
 import type { OrdersAdminUserDto } from './ordersAdminUserDto';
 import type { OrdersAdminActivityDto } from './ordersAdminActivityDto';
@@ -16,6 +17,7 @@ export interface OrdersAdminDetailResponseDto {
   id: string;
   externalReference: string;
   status: OrdersAdminDetailResponseDtoStatus;
+  paymentMethod: OrdersAdminDetailResponseDtoPaymentMethod;
   date: string;
   createdAt: string;
   updatedAt: string;
@@ -27,6 +29,11 @@ export interface OrdersAdminDetailResponseDto {
   paymentAccountId: string | null;
   /** @nullable */
   paymentUrl: string | null;
+  hasBankTransferReceipt: boolean;
+  /** @nullable */
+  bankTransferReceiptUploadedAt: string | null;
+  /** @nullable */
+  bankTransferApprovedAt: string | null;
   user: OrdersAdminUserDto;
   activity: OrdersAdminActivityDto;
   /** @nullable */

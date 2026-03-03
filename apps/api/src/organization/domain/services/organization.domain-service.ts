@@ -34,7 +34,7 @@ export class OrganizationDomainService {
 
   validateOrganizationUpdate(
     organization: Organization | null,
-    updateData: any,
+    _updateData: unknown,
   ): { canUpdate: boolean; reason?: string } {
     if (!organization) {
       return {
@@ -46,7 +46,9 @@ export class OrganizationDomainService {
     return { canUpdate: true };
   }
 
-  validateSocialLinks(socialLinks: any): { isValid: boolean; reason?: string } {
+  validateSocialLinks(
+    socialLinks: unknown,
+  ): { isValid: boolean; reason?: string } {
     if (!socialLinks) {
       return { isValid: true };
     }
@@ -84,6 +86,14 @@ export class OrganizationDomainService {
     }
 
     return { isValid: true };
+  }
+
+  normalizeMarkdown(value?: string | null): string | null {
+    if (!value?.trim()) {
+      return null;
+    }
+
+    return value.trim();
   }
 
   private isValidUrl(url: string): boolean {

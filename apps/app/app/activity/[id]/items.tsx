@@ -11,10 +11,18 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { colors, spacing, Text, useTheme, borderRadius } from '../../../design-system';
+import {
+  colors,
+  spacing,
+  Text,
+  useTheme,
+  borderRadius,
+} from '../../../design-system';
 import Button from '../../../components/ui/Button';
 import { useMyActivityItems } from '../../../hooks/useMyActivityItems';
+import { useActivityOrders } from '../../../hooks/useActivityOrders';
 import { QRCodeDisplay } from '../../../components/QRCodeDisplay';
+import { formatTimeDayMonthLong } from '../../../utils';
 import type { OrderItemActivityItemDto } from '@pulse/api-client/react';
 import iconImage from '@/assets/icon.png';
 
@@ -29,7 +37,9 @@ const toDate = (value?: unknown) => {
 const isTransferBlockedByTime = (item: OrderItemActivityItemDto) => {
   const now = new Date();
   const start =
-    toDate(item.scheduleSlot?.startDate) ?? toDate(item.activity?.startDate) ?? null;
+    toDate(item.scheduleSlot?.startDate) ??
+    toDate(item.activity?.startDate) ??
+    null;
   const end =
     toDate(item.scheduleSlot?.endDate) ??
     toDate(item.activity?.endDate) ??
@@ -55,8 +65,17 @@ const canTransferItem = (item: OrderItemActivityItemDto) => {
 const getStatusMeta = (item: OrderItemActivityItemDto) => {
   if (item.isSentByMe) return { label: 'Enviado', color: colors.warning[400] };
   if (item.scannedAt) return { label: 'Usado', color: colors.error[400] };
-  if (item.isOwnedByMe) return { label: 'Disponible', color: colors.success[400] };
+  if (item.isOwnedByMe)
+    return { label: 'Disponible', color: colors.success[400] };
   return { label: 'No disponible', color: colors.neutral[400] };
+};
+
+const getStartDateValue = (item: OrderItemActivityItemDto) =>
+  item.scheduleSlot?.startDate ?? item.activity?.startDate ?? null;
+
+const getStartDateMs = (item: OrderItemActivityItemDto) => {
+  const start = toDate(getStartDateValue(item));
+  return start ? start.getTime() : Number.POSITIVE_INFINITY;
 };
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -71,6 +90,20 @@ export default function ActivityItemsScreen() {
 
   const { items, totals, isLoading, error, refetch, isRefetching } =
     useMyActivityItems({ activityId: id || '' });
+  const {
+    orders: activityOrders,
+    isLoading: ordersLoading,
+    isRefetching: ordersRefetching,
+  } = useActivityOrders({ activityId: id || '' });
+  const pendingOrders = React.useMemo(
+    () => activityOrders.filter((order) => order.status === 'pending'),
+    [activityOrders],
+  );
+
+  const sortedItems = React.useMemo(
+    () => [...items].sort((a, b) => getStartDateMs(a) - getStartDateMs(b)),
+    [items],
+  );
 
   const activityTitle = items[0]?.activity?.title || 'Entradas del evento';
 
@@ -94,7 +127,10 @@ export default function ActivityItemsScreen() {
     return (
       <View style={styles.container}>
         <View style={styles.headerNav}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.headerButton}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.headerButton}
+          >
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
           </TouchableOpacity>
         </View>
@@ -112,7 +148,10 @@ export default function ActivityItemsScreen() {
     return (
       <View style={styles.container}>
         <View style={styles.headerNav}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.headerButton}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.headerButton}
+          >
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
           </TouchableOpacity>
         </View>
@@ -131,7 +170,10 @@ export default function ActivityItemsScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.headerNav}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.headerButton}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.headerButton}
+        >
           <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
         </TouchableOpacity>
       </View>
@@ -141,8 +183,9 @@ export default function ActivityItemsScreen() {
           {activityTitle}
         </Text>
         <Text variant="body2" color="secondary" style={styles.metaText}>
-          {totals?.totalCount ?? items.length} entradas · {totals?.ownedCount ?? 0}{' '}
-          disponibles · {totals?.sentCount ?? 0} enviadas
+          {totals?.totalCount ?? items.length} entradas ·{' '}
+          {totals?.ownedCount ?? 0} disponibles · {totals?.sentCount ?? 0}{' '}
+          enviadas
         </Text>
       </View>
 
@@ -150,19 +193,35 @@ export default function ActivityItemsScreen() {
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} />
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => refetch()}
+          />
         }
       >
-        {items.map((item) => {
+        {sortedItems.map((item) => {
           const status = getStatusMeta(item);
           const canTransfer = canTransferItem(item);
+          const startDate = getStartDateValue(item);
 
           return (
             <View key={item.id} style={styles.card}>
               <View style={styles.cardBody}>
-                <Text variant="h2" color="inverse" numberOfLines={1}>
-                  {item.sellable.name}
-                </Text>
+                <View style={styles.cardTitleRow}>
+                  <Text variant="h2" color="inverse" numberOfLines={1}>
+                    {item.sellable.name}
+                  </Text>
+                  {startDate && (
+                    <Text
+                      variant="body2"
+                      color="inverse"
+                      style={styles.cardDate}
+                      numberOfLines={1}
+                    >
+                      {formatTimeDayMonthLong(startDate)}
+                    </Text>
+                  )}
+                </View>
                 <Text variant="body1" style={{ color: status.color }}>
                   {status.label}
                 </Text>
@@ -186,7 +245,10 @@ export default function ActivityItemsScreen() {
                     onPress={() =>
                       router.push({
                         pathname: '/order/transfer/[orderItemId]',
-                        params: { orderItemId: item.id, activityId: item.activityId },
+                        params: {
+                          orderItemId: item.id,
+                          activityId: item.activityId,
+                        },
                       })
                     }
                   />
@@ -225,6 +287,29 @@ export default function ActivityItemsScreen() {
           fullWidth
           onPress={() => router.push(`/activity/${id}/orders`)}
         />
+        {pendingOrders.length > 0 ? (
+          <View style={styles.pendingBadge}>
+            <Text
+              variant="body2"
+              color="warning"
+              style={styles.pendingBadgeText}
+            >
+              {pendingOrders.length === 1
+                ? '1 orden pendiente'
+                : `${pendingOrders.length} órdenes pendientes`}
+            </Text>
+          </View>
+        ) : ordersLoading || ordersRefetching ? (
+          <View style={styles.pendingBadge}>
+            <Text
+              variant="body2"
+              color="warning"
+              style={styles.pendingBadgeText}
+            >
+              Revisando órdenes...
+            </Text>
+          </View>
+        ) : null}
       </View>
 
       {!!selectedQrItem && (
@@ -257,7 +342,11 @@ export default function ActivityItemsScreen() {
                   {selectedQrItem.activity?.title || 'Tu Ticket'}
                 </Text>
                 {selectedQrItem.receivedFromName && (
-                  <Text variant="body2" color="secondary" style={styles.qrReceivedText}>
+                  <Text
+                    variant="body2"
+                    color="secondary"
+                    style={styles.qrReceivedText}
+                  >
                     Recibido de: {selectedQrItem.receivedFromName}
                   </Text>
                 )}
@@ -359,6 +448,16 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[4],
     gap: spacing[1],
   },
+  cardTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing[2],
+  },
+  cardDate: {
+    flexShrink: 1,
+    textAlign: 'right',
+  },
   actionsRow: {
     flexDirection: 'row',
     borderTopWidth: 1,
@@ -391,5 +490,16 @@ const styles = StyleSheet.create({
     paddingBottom: spacing[6],
     borderTopWidth: 1,
     borderTopColor: colors.neutral[900],
+    gap: spacing[2],
+  },
+  pendingBadge: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    margin: 0,
+    marginTop: -spacing[6],
   },
 });

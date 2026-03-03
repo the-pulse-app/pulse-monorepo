@@ -21,6 +21,49 @@ import {
 } from '@/order/application/types/order.types';
 
 type OrderItemWithRelations = NonNullable<OrderWithItems['items']>[number];
+type OrderAdminItemWithRelations = OrderItemWithRelations & {
+  scanner?: {
+    id: string;
+    name: string | null;
+  } | null;
+};
+type OrderAdminRelations = OrderWithItems & {
+  user?: {
+    id: string;
+    userId: string;
+    name: string | null;
+    avatar: string | null;
+    user?: {
+      email: string | null;
+    } | null;
+  } | null;
+  activity?: {
+    id: string;
+    title: string;
+    banner: string | null;
+    locationName: string | null;
+    startDate: Date | null;
+    endDate: Date | null;
+    category?: {
+      name: string | null;
+    } | null;
+    location?: {
+      address: string | null;
+    } | null;
+  } | null;
+  ambassador?: {
+    id: string;
+    name: string | null;
+  } | null;
+  payments?: Array<{
+    id: string;
+    amount: number;
+    platform: string;
+    status: string;
+    date: Date;
+    createdAt: Date;
+  }>;
+};
 
 export class OrderSerializer {
   static toCreateResponseDto(
@@ -50,6 +93,12 @@ export class OrderSerializer {
           startDate: order.activity.startDate,
           endDate: order.activity.endDate,
           locationName: order.activity.locationName ?? null,
+          bankTransferEnabled:
+            order.activity.organizer?.organization?.bankTransferEnabled ??
+            false,
+          bankTransferInstructionsMarkdown:
+            order.activity.organizer?.organization
+              ?.bankTransferInstructionsMarkdown ?? null,
         }
       : undefined;
 
@@ -63,8 +112,12 @@ export class OrderSerializer {
       date: order.date,
       ambassadorId: order.ambassadorId || undefined,
       paymentUrl: order.paymentUrl || undefined,
+      paymentMethod: order.paymentMethod,
       paymentAccountType: order.paymentAccountType,
       paymentAccountId: order.paymentAccountId,
+      hasBankTransferReceipt: Boolean(order.bankTransferReceiptPath),
+      bankTransferReceiptUploadedAt: order.bankTransferReceiptUploadedAt,
+      bankTransferApprovedAt: order.bankTransferApprovedAt,
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
       items: order.items
@@ -128,15 +181,17 @@ export class OrderSerializer {
   static toAdminDetailResponseDto(
     order: OrderWithItems,
   ): OrdersAdminDetailResponseDto {
-    const userProfile = (order as any).user;
-    const activity = (order as any).activity;
-    const ambassador = (order as any).ambassador;
-    const payments = (order as any).payments ?? [];
+    const adminOrder = order as OrderAdminRelations;
+    const userProfile = adminOrder.user;
+    const activity = adminOrder.activity;
+    const ambassador = adminOrder.ambassador;
+    const payments = adminOrder.payments ?? [];
 
     return {
       id: order.id,
       externalReference: order.externalReference,
       status: order.status,
+      paymentMethod: order.paymentMethod,
       date: order.date,
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
@@ -146,6 +201,10 @@ export class OrderSerializer {
       paymentAccountType: order.paymentAccountType,
       paymentAccountId: order.paymentAccountId ?? null,
       paymentUrl: order.paymentUrl ?? null,
+      hasBankTransferReceipt: Boolean(order.bankTransferReceiptPath),
+      bankTransferReceiptUploadedAt:
+        order.bankTransferReceiptUploadedAt ?? null,
+      bankTransferApprovedAt: order.bankTransferApprovedAt ?? null,
       user: {
         id: userProfile?.id ?? order.userId,
         userId: userProfile?.userId ?? '',
@@ -169,33 +228,36 @@ export class OrderSerializer {
             name: ambassador.name ?? null,
           }
         : null,
-      items: (order.items ?? []).map((item: any) => ({
-        id: item.id,
-        sellableId: item.sellableId,
-        quantity: item.quantity,
-        unitPrice: Number(item.unitPrice),
-        totalPrice: Number(item.totalPrice),
-        scannedAt: item.scannedAt ?? null,
-        scheduleSlot: item.scheduleSlot
-          ? {
-              id: item.scheduleSlot.id,
-              startDate: item.scheduleSlot.startDate,
-              endDate: item.scheduleSlot.endDate,
-            }
-          : null,
-        scannedBy: item.scanner
-          ? {
-              id: item.scanner.id,
-              name: item.scanner.name ?? null,
-            }
-          : null,
-        sellable: {
-          id: item.sellable?.id ?? item.sellableId,
-          name: item.sellable?.name ?? '',
-          type: item.sellable?.type ?? null,
-        },
-      })),
-      payments: payments.map((payment: any) => ({
+      items: (order.items ?? []).map((item) => {
+        const adminItem = item as OrderAdminItemWithRelations;
+        return {
+          id: item.id,
+          sellableId: item.sellableId,
+          quantity: item.quantity,
+          unitPrice: Number(item.unitPrice),
+          totalPrice: Number(item.totalPrice),
+          scannedAt: item.scannedAt ?? null,
+          scheduleSlot: item.scheduleSlot
+            ? {
+                id: item.scheduleSlot.id,
+                startDate: item.scheduleSlot.startDate,
+                endDate: item.scheduleSlot.endDate,
+              }
+            : null,
+          scannedBy: adminItem.scanner
+            ? {
+                id: adminItem.scanner.id,
+                name: adminItem.scanner.name ?? null,
+              }
+            : null,
+          sellable: {
+            id: item.sellable?.id ?? item.sellableId,
+            name: item.sellable?.name ?? '',
+            type: item.sellable?.type ?? null,
+          },
+        };
+      }),
+      payments: payments.map((payment) => ({
         id: payment.id,
         amount: Number(payment.amount),
         platform: payment.platform,
@@ -207,13 +269,15 @@ export class OrderSerializer {
   }
 
   private static toAdminRowDto(order: OrderWithItems): OrdersAdminRowDto {
-    const userProfile = (order as any).user;
-    const activity = (order as any).activity;
+    const adminOrder = order as OrderAdminRelations;
+    const userProfile = adminOrder.user;
+    const activity = adminOrder.activity;
 
     return {
       id: order.id,
       externalReference: order.externalReference,
       status: order.status,
+      paymentMethod: order.paymentMethod,
       date: order.date,
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,

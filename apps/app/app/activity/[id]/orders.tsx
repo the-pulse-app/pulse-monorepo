@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { borderRadius, colors, spacing, Text, useTheme } from '../../../design-system';
 import { useActivityOrders } from '../../../hooks/useActivityOrders';
+import { BankTransferDetails } from '../../../components/BankTransferDetails';
 
 const formatCurrency = (value: number) =>
   `$${Number(value || 0).toLocaleString('es-AR', {
@@ -28,12 +29,41 @@ const formatDate = (value?: string) => {
   });
 };
 
+const getOrderStatusMeta = (status?: string) => {
+  switch (status) {
+    case 'approved':
+      return { label: 'Aprobada', color: colors.success[400] };
+    case 'pending':
+      return { label: 'Pendiente', color: colors.warning[400] };
+    case 'rejected':
+      return { label: 'Rechazada', color: colors.error[400] };
+    case 'cancelled':
+    case 'canceled':
+      return { label: 'Cancelada', color: colors.error[400] };
+    default:
+      return { label: 'En revisión', color: colors.neutral[300] };
+  }
+};
+
+const getPaymentMethodLabel = (paymentMethod?: string | null) => {
+  switch (paymentMethod) {
+    case 'bank_transfer':
+      return 'Transferencia bancaria';
+    case 'mercadopago':
+      return 'MercadoPago';
+    default:
+      return '-';
+  }
+};
+
 export default function ActivityOrdersScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const theme = useTheme();
 
-  const { orders, isLoading, error } = useActivityOrders({ activityId: id || '' });
+  const { orders, isLoading, error, refetch } = useActivityOrders({
+    activityId: id || '',
+  });
   const [openOrderId, setOpenOrderId] = useState<string | null>(null);
 
   const sortedOrders = useMemo(() => {
@@ -104,6 +134,11 @@ export default function ActivityOrdersScreen() {
         {sortedOrders.map((order) => {
           const isOpen = openOrderId === order.id;
           const productsCount = order.items?.reduce((acc, item) => acc + item.quantity, 0) ?? 0;
+          const statusMeta = getOrderStatusMeta(order.status);
+          const bankTransferInstructionsMarkdown =
+            typeof order.activity?.bankTransferInstructionsMarkdown === 'string'
+              ? order.activity.bankTransferInstructionsMarkdown
+              : null;
 
           return (
             <View key={order.id} style={styles.orderCard}>
@@ -115,9 +150,17 @@ export default function ActivityOrdersScreen() {
                   <Text variant="h2" color="inverse" numberOfLines={1}>
                     {order.activity?.title?.toUpperCase() || 'Orden'}
                   </Text>
-                  <Text variant="body2" color="secondary">
-                    {`${formatDate(order.date)} · ${productsCount} productos · ${formatCurrency(order.total)}`}
-                  </Text>
+                  <View style={styles.orderMetaStack}>
+                    <Text variant="body2" color="secondary">
+                      {`${formatDate(order.date)} · ${productsCount} productos · ${formatCurrency(order.total)}`}
+                    </Text>
+                    <Text
+                      variant="body2"
+                      style={[styles.statusLabel, { color: statusMeta.color }]}
+                    >
+                      {statusMeta.label}
+                    </Text>
+                  </View>
                 </View>
                 <Ionicons
                   name={isOpen ? 'chevron-up' : 'chevron-down'}
@@ -164,10 +207,18 @@ export default function ActivityOrdersScreen() {
                   </View>
                   <View style={styles.row}>
                     <Text variant="body2" color="secondary">
-                      Forma de pago
+                      Estado del pago
                     </Text>
                     <Text variant="body2" color="inverse">
-                      {order.paymentAccountType || '-'}
+                      {statusMeta.label}
+                    </Text>
+                  </View>
+                  <View style={styles.row}>
+                    <Text variant="body2" color="secondary">
+                      Método de pago
+                    </Text>
+                    <Text variant="body2" color="inverse">
+                      {getPaymentMethodLabel(order.paymentMethod)}
                     </Text>
                   </View>
                   <View style={styles.row}>
@@ -197,6 +248,22 @@ export default function ActivityOrdersScreen() {
                       {formatCurrency(order.total)}
                     </Text>
                   </View>
+
+                  {order.paymentMethod === 'bank_transfer' &&
+                  order.status === 'pending' ? (
+                    <>
+                      <View style={styles.divider} />
+                      <BankTransferDetails
+                        orderId={order.id}
+                        instructionsMarkdown={bankTransferInstructionsMarkdown}
+                        hasReceipt={order.hasBankTransferReceipt}
+                        isPending={true}
+                        onUploaded={async () => {
+                          await refetch();
+                        }}
+                      />
+                    </>
+                  ) : null}
                 </View>
               )}
             </View>
@@ -270,6 +337,12 @@ const styles = StyleSheet.create({
   orderHeaderText: {
     flex: 1,
     gap: spacing[1],
+  },
+  orderMetaStack: {
+    gap: spacing[1],
+  },
+  statusLabel: {
+    fontWeight: '700',
   },
   orderBody: {
     borderTopWidth: 1,

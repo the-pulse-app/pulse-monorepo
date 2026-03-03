@@ -56,6 +56,16 @@ export class ActivityResponseDto {
   banner: string | null;
 
   @ApiProperty({
+    description: 'Activity gallery image URLs',
+    example: [
+      'https://example.com/activity-image-1.jpg',
+      'https://example.com/activity-image-2.jpg',
+    ],
+    isArray: true,
+  })
+  images: string[];
+
+  @ApiProperty({
     description: 'Activity location',
     type: LocationResponseDto,
     required: false,
@@ -146,6 +156,9 @@ export class ActivityResponseDto {
       website: 'https://mountainadventures.com',
       address: '123 Mountain View St, Colorado, USA',
       description: 'We organize outdoor adventures',
+      bankTransferEnabled: true,
+      bankTransferInstructionsMarkdown:
+        '**Alias:** pulse.organizer\n\nEnviar comprobante luego del pago.',
       socialLinks: {
         instagram: 'https://instagram.com/mountainadventures',
         facebook: 'https://facebook.com/mountainadventures',
@@ -161,6 +174,8 @@ export class ActivityResponseDto {
     website?: string;
     address?: string;
     description?: string;
+    bankTransferEnabled?: boolean;
+    bankTransferInstructionsMarkdown?: string | null;
     socialLinks?: Record<string, string>;
     userType?: string; // Only present for fallback user data
   };

@@ -16,56 +16,57 @@ export default function GroupedActivityCard({
   const startDate = activity.startDate ? new Date(activity.startDate) : null;
 
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress}>
-      <Image
-        source={{
-          uri:
-            activity.activityBanner ||
-            'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=400&fit=crop',
-        }}
-        style={styles.image}
-        resizeMode="cover"
-      />
+    <View style={styles.card}>
+      <TouchableOpacity onPress={onPress} activeOpacity={0.9}>
+        <Image
+          source={{
+            uri:
+              activity.activityBanner ||
+              'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=400&fit=crop',
+          }}
+          style={styles.image}
+          resizeMode="cover"
+        />
 
-      {/* Activity Info Overlay */}
-      <View style={styles.overlay}>
-        {startDate && (
-          <View style={styles.dateBadge}>
-            <Text variant="h1" color="inverse" style={styles.dateDay}>
-              {formatDayNumber(startDate)}
-            </Text>
-            <Text variant="h2" color="muted" style={styles.dateMonth}>
-              {formatMonthShort(startDate)}
-            </Text>
-          </View>
-        )}
-
-        <View style={styles.info}>
-          <Text variant="h2" color="inverse" numberOfLines={2}>
-            {activity.activityTitle?.toUpperCase()}
-          </Text>
-          {activity.locationName && (
-            <Text variant="body2" color="muted" style={styles.location}>
-              {activity.locationName}
-            </Text>
+        <View style={styles.overlay}>
+          {startDate && (
+            <View style={styles.dateBadge}>
+              <Text variant="h1" color="inverse" style={styles.dateDay}>
+                {formatDayNumber(startDate)}
+              </Text>
+              <Text variant="h2" color="muted" style={styles.dateMonth}>
+                {formatMonthShort(startDate)}
+              </Text>
+            </View>
           )}
+
+          <View style={styles.info}>
+            <Text variant="h2" color="inverse" numberOfLines={2}>
+              {activity.activityTitle?.toUpperCase()}
+            </Text>
+            {activity.locationName && (
+              <Text variant="body2" color="muted" style={styles.location}>
+                {activity.locationName}
+              </Text>
+            )}
+          </View>
         </View>
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    height: 200,
     marginBottom: 16,
     borderRadius: 14,
     overflow: 'hidden',
     position: 'relative',
+    backgroundColor: colors.neutral[950],
   },
   image: {
     width: '100%',
-    height: '100%',
+    height: 200,
   },
   overlay: {
     flexDirection: 'row',

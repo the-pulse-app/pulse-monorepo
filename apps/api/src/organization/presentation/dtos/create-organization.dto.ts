@@ -5,6 +5,7 @@ import {
   IsEmail,
   IsObject,
   IsUUID,
+  IsBoolean,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -71,6 +72,25 @@ export class CreateOrganizationDto {
   @IsString()
   @IsOptional()
   description?: string;
+
+  @ApiProperty({
+    description: 'Whether bank transfer payments are enabled for this organizer',
+    example: false,
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  bankTransferEnabled?: boolean;
+
+  @ApiProperty({
+    description: 'Markdown instructions for bank transfers',
+    example:
+      '**Alias:** pulse.organizer\n\nEnviar comprobante luego del pago.',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  bankTransferInstructionsMarkdown?: string;
 
   @ApiProperty({
     description: 'Social media links',

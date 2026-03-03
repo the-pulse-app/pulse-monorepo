@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { OrderStatus, PaymentAccountType } from '@prisma/client';
+import { OrderStatus, PaymentAccountType, PaymentMethod } from '@prisma/client';
 
 export class OrdersAdminUserDto {
   @ApiProperty()
@@ -53,6 +53,9 @@ export class OrdersAdminRowDto {
 
   @ApiProperty({ enum: OrderStatus })
   status: OrderStatus;
+
+  @ApiProperty({ enum: PaymentMethod })
+  paymentMethod: PaymentMethod;
 
   @ApiProperty()
   date: Date;
@@ -224,6 +227,9 @@ export class OrdersAdminDetailResponseDto {
   @ApiProperty({ enum: OrderStatus })
   status: OrderStatus;
 
+  @ApiProperty({ enum: PaymentMethod })
+  paymentMethod: PaymentMethod;
+
   @ApiProperty()
   date: Date;
 
@@ -250,6 +256,15 @@ export class OrdersAdminDetailResponseDto {
 
   @ApiProperty({ type: String, nullable: true })
   paymentUrl: string | null;
+
+  @ApiProperty()
+  hasBankTransferReceipt: boolean;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  bankTransferReceiptUploadedAt: Date | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  bankTransferApprovedAt: Date | null;
 
   @ApiProperty({ type: () => OrdersAdminUserDto })
   user: OrdersAdminUserDto;

@@ -3,7 +3,13 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import {
   useActivityAdminControllerFindActivitiesByOrganizer,
   useOrderAdminControllerFindAllOrders,
+  useOrderAdminControllerFindOrder,
+  useOrderAdminControllerApproveBankTransfer,
+  orderAdminControllerGetBankTransferReceiptUrlForOrganizer,
+  getOrderAdminControllerFindAllOrdersQueryKey,
+  getOrderAdminControllerFindOrderQueryKey,
 } from '@pulse/api-client/react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,6 +36,7 @@ type OrderRowView = {
   id: string;
   externalReference?: string;
   status: string;
+  paymentMethod: string;
   date: string;
   subtotal?: number;
   service?: number;
@@ -47,6 +54,7 @@ type OrderRowView = {
 
 export function Orders() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const search = useSearch({ from: '/orders/' });
   const isMobile = useIsMobile();
 
@@ -118,7 +126,30 @@ export function Orders() {
   const selectedOrderId = search.orderId;
 
   const rows = (ordersData?.data ?? []) as OrderRowView[];
-  const selectedOrder = rows.find((order) => order.id === selectedOrderId);
+  const { data: selectedOrder, isPending: selectedOrderLoading } =
+    useOrderAdminControllerFindOrder(selectedOrderId || '', {
+      query: { enabled: Boolean(selectedOrderId) },
+    });
+  const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
+  const [receiptLoading, setReceiptLoading] = useState(false);
+  const approveBankTransferMutation = useOrderAdminControllerApproveBankTransfer(
+    {
+      mutation: {
+        onSuccess: async () => {
+          await Promise.all([
+            queryClient.invalidateQueries({
+              queryKey: getOrderAdminControllerFindAllOrdersQueryKey(),
+            }),
+            queryClient.invalidateQueries({
+              queryKey: getOrderAdminControllerFindOrderQueryKey(
+                selectedOrderId || '',
+              ),
+            }),
+          ]);
+        },
+      },
+    },
+  );
   const meta = ordersData?.meta;
 
   const getStatusBadge = (status: string) => {
@@ -143,6 +174,31 @@ export function Orders() {
       .map((part) => part[0]?.toUpperCase())
       .join('');
   };
+
+  const fetchReceiptUrl = useCallback(async () => {
+    if (!selectedOrderId) return;
+    setReceiptLoading(true);
+    try {
+      const response =
+        await orderAdminControllerGetBankTransferReceiptUrlForOrganizer(
+          selectedOrderId,
+        );
+      setReceiptUrl(response.signedUrl ?? null);
+    } finally {
+      setReceiptLoading(false);
+    }
+  }, [selectedOrderId]);
+
+  useEffect(() => {
+    if (
+      selectedOrder?.paymentMethod === 'bank_transfer' &&
+      selectedOrder?.hasBankTransferReceipt
+    ) {
+      void fetchReceiptUrl();
+      return;
+    }
+    setReceiptUrl(null);
+  }, [fetchReceiptUrl, selectedOrder?.hasBankTransferReceipt, selectedOrder?.paymentMethod]);
 
   return (
     <div className="space-y-6 p-4">
@@ -361,7 +417,11 @@ export function Orders() {
               : 'w-[560px] max-w-[95vw] overflow-y-auto'
           }
         >
-          {selectedOrder ? (
+          {selectedOrderLoading ? (
+            <div className="mt-8 text-sm text-muted-foreground">
+              Cargando detalle de la orden...
+            </div>
+          ) : selectedOrder ? (
             <div className="space-y-6 mt-6">
               <Card>
                 <CardHeader>
@@ -379,6 +439,10 @@ export function Orders() {
                   <div className="flex justify-between">
                     <span>Total</span>
                     <span>${Number(selectedOrder.total).toLocaleString('es-AR')}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Método</span>
+                    <span>{selectedOrder.paymentMethod}</span>
                   </div>
                 </CardContent>
               </Card>
@@ -437,6 +501,86 @@ export function Orders() {
                   </div>
                 </CardContent>
               </Card>
+
+              {selectedOrder.paymentMethod === 'bank_transfer' ? (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">Transferencia</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-sm">
+                    <div className="flex justify-between">
+                      <span>Comprobante</span>
+                      <span>
+                        {selectedOrder.hasBankTransferReceipt
+                          ? 'Cargado'
+                          : 'Pendiente'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Subido</span>
+                      <span>
+                        {selectedOrder.bankTransferReceiptUploadedAt
+                          ? new Date(
+                              selectedOrder.bankTransferReceiptUploadedAt,
+                            ).toLocaleString('es-AR')
+                          : '—'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Aprobado</span>
+                      <span>
+                        {selectedOrder.bankTransferApprovedAt
+                          ? new Date(
+                              selectedOrder.bankTransferApprovedAt,
+                            ).toLocaleString('es-AR')
+                          : '—'}
+                      </span>
+                    </div>
+                    {selectedOrder.hasBankTransferReceipt ? (
+                      <div className="space-y-2">
+                        <div className="text-xs text-muted-foreground">
+                          {receiptLoading
+                            ? 'Cargando comprobante...'
+                            : receiptUrl
+                              ? 'Comprobante cargado'
+                              : 'No se pudo cargar el comprobante'}
+                        </div>
+                        {receiptUrl ? (
+                          <img
+                            src={receiptUrl}
+                            alt="Comprobante de transferencia"
+                            className="w-full max-w-md rounded-md border"
+                          />
+                        ) : null}
+                      </div>
+                    ) : (
+                      <div className="text-sm text-muted-foreground">
+                        Sin comprobante
+                      </div>
+                    )}
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() =>
+                          approveBankTransferMutation.mutate({
+                            id: selectedOrder.id,
+                          })
+                        }
+                        disabled={
+                          approveBankTransferMutation.isPending ||
+                          selectedOrder.status !== 'pending' ||
+                          !selectedOrder.hasBankTransferReceipt
+                        }
+                      >
+                        {selectedOrder.status === 'approved'
+                          ? 'Transferencia aprobada'
+                          : approveBankTransferMutation.isPending
+                            ? 'Aprobando...'
+                            : 'Aprobar transferencia'}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : null}
             </div>
           ) : (
             <div className="mt-8 text-sm text-muted-foreground">

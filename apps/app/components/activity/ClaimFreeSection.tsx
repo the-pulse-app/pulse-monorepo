@@ -40,13 +40,16 @@ export function ClaimFreeSection({
     () => activityData?.sellables?.find((sellable) => sellable.isClaimableFree),
     [activityData?.sellables],
   );
+  const shouldFetchClaimStatus = Boolean(
+    session && activityId && claimableSellable,
+  );
 
   const { data: claimStatusData, isPending: isClaimStatusLoading } = useQuery({
     queryKey: activityId
       ? getOrderControllerGetClaimFreeTicketStatusQueryKey(activityId)
       : ['claimFreeStatus', 'missing-activity'],
     queryFn: () => orderControllerGetClaimFreeTicketStatus(activityId!),
-    enabled: Boolean(session && activityId && claimableSellable),
+    enabled: shouldFetchClaimStatus,
   });
 
   const handleClaimPress = async () => {
@@ -105,17 +108,19 @@ export function ClaimFreeSection({
     return null;
   }
 
+  const showClaimStatusLoader = shouldFetchClaimStatus && isClaimStatusLoading;
+
   return (
     <View style={styles.claimInlineContainer}>
       <View
         style={[
           styles.claimInlineRow,
-          isClaimStatusLoading
+          showClaimStatusLoader
             ? styles.claimInlineRowLoading
             : styles.claimInlineRowReady,
         ]}
       >
-        {isClaimStatusLoading ? (
+        {showClaimStatusLoader ? (
           <ActivityIndicator size="small" color={colors.primary[500]} />
         ) : (
           <>
@@ -135,7 +140,7 @@ export function ClaimFreeSection({
                   ? 'Ver'
                   : claimStatusData?.reason === 'SOLD_OUT'
                     ? 'Agotado'
-                    : 'Reclama'
+                    : 'Reclamar'
               }
               onPress={handleClaimPress}
               variant="outline"

@@ -8,6 +8,7 @@ import type {
   ActivityAdminListResponseDto,
   ActivityAdminResponseDto,
   ActivityControllerFindActivitiesParams,
+  ActivityControllerFindActivityServiceChargeByIdParams,
   ActivityControllerFindUpcomingActivitiesParams,
   ActivityListResponseDto,
   ActivityParticipantsAdminResponseDto,
@@ -16,6 +17,8 @@ import type {
   ActivityTypeListResponseDto,
   ActivityTypeResponseDto,
   AuthUserResponseDto,
+  BankTransferReceiptUploadResponseDto,
+  BankTransferSignedUrlResponseDto,
   CategoryListResponseDto,
   CategoryResponseDto,
   ClaimFreeTicketRequestDto,
@@ -42,6 +45,7 @@ import type {
   EmailAuthDto,
   OrderAdminControllerFindAllOrdersParams,
   OrderControllerGetMyActivitiesParams,
+  OrderControllerUploadBankTransferReceiptBody,
   OrderItemActivityItemsResponseDto,
   OrderItemControllerGetMyActivityItemsParams,
   OrderItemListResponseDto,
@@ -624,9 +628,11 @@ const activityControllerFindActivitiesByCategory = (
  */
 const activityControllerFindActivityServiceChargeById = (
     id: string,
+    params?: ActivityControllerFindActivityServiceChargeByIdParams,
  ) => {
       return client<ActivityServiceChargeResponseDto>(
-      {url: `/activities/${id}/service-charge`, method: 'GET'
+      {url: `/activities/${id}/service-charge`, method: 'GET',
+        params
     },
       );
     }
@@ -956,6 +962,30 @@ const orderAdminControllerDeleteOrder = (
     }
   
 /**
+ * @summary Get signed URL for organizer bank transfer receipt access
+ */
+const orderAdminControllerGetBankTransferReceiptUrlForOrganizer = (
+    id: string,
+ ) => {
+      return client<BankTransferSignedUrlResponseDto>(
+      {url: `/orders-admin/${id}/bank-transfer-receipt-url`, method: 'GET'
+    },
+      );
+    }
+  
+/**
+ * @summary Approve a pending bank transfer order
+ */
+const orderAdminControllerApproveBankTransfer = (
+    id: string,
+ ) => {
+      return client<UpdateOrderResponseDto>(
+      {url: `/orders-admin/${id}/approve-bank-transfer`, method: 'POST'
+    },
+      );
+    }
+  
+/**
  * @summary Scan order item QR code
  */
 const orderAdminControllerScanOrderItem = (
@@ -979,6 +1009,35 @@ const orderControllerCreateOrder = (
       {url: `/orders`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createOrderRequestDto
+    },
+      );
+    }
+  
+/**
+ * @summary Upload a bank transfer receipt for an order
+ */
+const orderControllerUploadBankTransferReceipt = (
+    id: string,
+    orderControllerUploadBankTransferReceiptBody: OrderControllerUploadBankTransferReceiptBody,
+ ) => {const formData = new FormData();
+formData.append(`file`, orderControllerUploadBankTransferReceiptBody.file)
+
+      return client<BankTransferReceiptUploadResponseDto>(
+      {url: `/orders/${id}/bank-transfer-receipt`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData
+    },
+      );
+    }
+  
+/**
+ * @summary Get signed URL for own bank transfer receipt
+ */
+const orderControllerGetBankTransferReceiptUrl = (
+    id: string,
+ ) => {
+      return client<BankTransferSignedUrlResponseDto>(
+      {url: `/orders/${id}/bank-transfer-receipt-url`, method: 'GET'
     },
       );
     }
@@ -1158,7 +1217,7 @@ const dashboardAdminControllerGetKpis = (
       );
     }
   
-return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileControllerUpdateMyProfile,profileControllerDeleteUser,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,profileAdminControllerUpdateProfile,userControllerSearch,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,mPOAuthControllerGenerateMPLink,mPOAuthControllerGetPaymentSettings,mPOAuthControllerHandleCallback,mPOAuthControllerRefreshTokens,mPOAuthControllerRevokeMPAccount,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityTypeAdminControllerCreateActivityType,activityTypeAdminControllerFindAllActivityTypes,activityTypeAdminControllerFindActivityType,activityTypeAdminControllerUpdateActivityType,activityTypeAdminControllerDeleteActivityType,activityTypeControllerFindAllActivityTypes,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityServiceChargeById,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerGetActivityDetails,activityAdminControllerGetActivityParticipants,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,scheduleAdminControllerCreateSchedule,scheduleAdminControllerGetSchedulesByActivityId,scheduleAdminControllerGetScheduleById,scheduleAdminControllerUpdateSchedule,scheduleAdminControllerDeleteSchedule,scheduleAdminControllerUpdateScheduleSlot,scheduleAdminControllerDeleteScheduleSlot,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable,orderAdminControllerCreateOrder,orderAdminControllerFindAllOrders,orderAdminControllerFindOrdersByUserId,orderAdminControllerFindOrder,orderAdminControllerUpdateOrder,orderAdminControllerDeleteOrder,orderAdminControllerScanOrderItem,orderControllerCreateOrder,orderControllerClaimFreeTicket,orderControllerGetClaimFreeTicketStatus,orderControllerGetMyActivities,orderControllerGetActivityOrders,orderControllerFindOrder,orderItemControllerGetMyItems,orderItemControllerGetMyActivityItems,orderItemControllerTransferOrderItem,orderItemControllerGetOrderItemTransfers,reviewControllerCreate,reviewControllerFind,reviewControllerFindById,reviewsAdminControllerSendReviewNotificationsNow,dashboardAdminControllerGetKpis}};
+return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileControllerUpdateMyProfile,profileControllerDeleteUser,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,profileAdminControllerUpdateProfile,userControllerSearch,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,mPOAuthControllerGenerateMPLink,mPOAuthControllerGetPaymentSettings,mPOAuthControllerHandleCallback,mPOAuthControllerRefreshTokens,mPOAuthControllerRevokeMPAccount,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityTypeAdminControllerCreateActivityType,activityTypeAdminControllerFindAllActivityTypes,activityTypeAdminControllerFindActivityType,activityTypeAdminControllerUpdateActivityType,activityTypeAdminControllerDeleteActivityType,activityTypeControllerFindAllActivityTypes,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityServiceChargeById,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerGetActivityDetails,activityAdminControllerGetActivityParticipants,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,scheduleAdminControllerCreateSchedule,scheduleAdminControllerGetSchedulesByActivityId,scheduleAdminControllerGetScheduleById,scheduleAdminControllerUpdateSchedule,scheduleAdminControllerDeleteSchedule,scheduleAdminControllerUpdateScheduleSlot,scheduleAdminControllerDeleteScheduleSlot,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable,orderAdminControllerCreateOrder,orderAdminControllerFindAllOrders,orderAdminControllerFindOrdersByUserId,orderAdminControllerFindOrder,orderAdminControllerUpdateOrder,orderAdminControllerDeleteOrder,orderAdminControllerGetBankTransferReceiptUrlForOrganizer,orderAdminControllerApproveBankTransfer,orderAdminControllerScanOrderItem,orderControllerCreateOrder,orderControllerUploadBankTransferReceipt,orderControllerGetBankTransferReceiptUrl,orderControllerClaimFreeTicket,orderControllerGetClaimFreeTicketStatus,orderControllerGetMyActivities,orderControllerGetActivityOrders,orderControllerFindOrder,orderItemControllerGetMyItems,orderItemControllerGetMyActivityItems,orderItemControllerTransferOrderItem,orderItemControllerGetOrderItemTransfers,reviewControllerCreate,reviewControllerFind,reviewControllerFindById,reviewsAdminControllerSendReviewNotificationsNow,dashboardAdminControllerGetKpis}};
 export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
 export type AppControllerSubscribeToWaitlistResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerSubscribeToWaitlist']>>>
 export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
@@ -1226,8 +1285,12 @@ export type OrderAdminControllerFindOrdersByUserIdResult = NonNullable<Awaited<R
 export type OrderAdminControllerFindOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerFindOrder']>>>
 export type OrderAdminControllerUpdateOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerUpdateOrder']>>>
 export type OrderAdminControllerDeleteOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerDeleteOrder']>>>
+export type OrderAdminControllerGetBankTransferReceiptUrlForOrganizerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerGetBankTransferReceiptUrlForOrganizer']>>>
+export type OrderAdminControllerApproveBankTransferResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerApproveBankTransfer']>>>
 export type OrderAdminControllerScanOrderItemResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerScanOrderItem']>>>
 export type OrderControllerCreateOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerCreateOrder']>>>
+export type OrderControllerUploadBankTransferReceiptResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerUploadBankTransferReceipt']>>>
+export type OrderControllerGetBankTransferReceiptUrlResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerGetBankTransferReceiptUrl']>>>
 export type OrderControllerClaimFreeTicketResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerClaimFreeTicket']>>>
 export type OrderControllerGetClaimFreeTicketStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerGetClaimFreeTicketStatus']>>>
 export type OrderControllerGetMyActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerGetMyActivities']>>>

@@ -16,7 +16,11 @@ import {
   PaymentItemPayload,
 } from '@/processors/domain/types/payment.types';
 import { v4 as uuid } from 'uuid';
-import { OrderStatus, PaymentAccountType } from '@prisma/client';
+import {
+  OrderStatus,
+  PaymentAccountType,
+  PaymentMethod as PrismaPaymentMethod,
+} from '@prisma/client';
 import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
 import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
 import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
@@ -117,6 +121,7 @@ export class CreateOrderUseCase {
       await this.serviceChargeService.calculateFromSubtotalWithAppliedContext(
         activityId,
         subtotal,
+        selectedMethod,
       );
     const service = chargeCalculation.service;
     const total = chargeCalculation.total;
@@ -149,6 +154,7 @@ export class CreateOrderUseCase {
       ambassadorId,
       externalReference,
       status: orderStatus,
+      paymentMethod: selectedMethod as unknown as PrismaPaymentMethod,
     };
 
     // Validate basic order data
@@ -160,41 +166,43 @@ export class CreateOrderUseCase {
     }
 
     let checkoutUrl: string | undefined;
-    try {
-      const paymentItems: PaymentItemPayload[] = items.map((item) => {
-        const sellable = sellables.find((s) => s.id === item.sellableId);
+    if (selectedMethod !== PaymentMethod.BANK_TRANSFER) {
+      try {
+        const paymentItems: PaymentItemPayload[] = items.map((item) => {
+          const sellable = sellables.find((s) => s.id === item.sellableId);
 
-        return {
-          id: sellable!.id,
-          title: sellable!.name,
-          quantity: item.quantity,
-          unitPrice: Number(sellable!.price),
+          return {
+            id: sellable!.id,
+            title: sellable!.name,
+            quantity: item.quantity,
+            unitPrice: Number(sellable!.price),
+            currency: 'ARS',
+          };
+        });
+
+        const paymentPayload: OrderPaymentPayload = {
+          userId,
+          activityId,
+          subtotal,
+          service,
+          total,
+          ambassadorId,
+          items: paymentItems,
+          externalReference,
           currency: 'ARS',
+          organizationId: organizationId,
+          activityOwnerId: userAccount ? activityOwnerId : null, // null = use platform account
         };
-      });
 
-      const paymentPayload: OrderPaymentPayload = {
-        userId,
-        activityId,
-        subtotal,
-        service,
-        total,
-        ambassadorId,
-        items: paymentItems,
-        externalReference,
-        currency: 'ARS',
-        organizationId: organizationId,
-        activityOwnerId: userAccount ? activityOwnerId : null, // null = use platform account
-      };
-
-      const paymentResult = await this.paymentProcessorsService.payWith(
-        paymentPayload,
-        selectedMethod,
-      );
-      checkoutUrl = paymentResult.checkoutUrl;
-    } catch (error) {
-      console.error('Error initiating payment checkout:', error);
-      throw new BadRequestException('Unable to initiate payment checkout');
+        const paymentResult = await this.paymentProcessorsService.payWith(
+          paymentPayload,
+          selectedMethod,
+        );
+        checkoutUrl = paymentResult.checkoutUrl;
+      } catch (error) {
+        console.error('Error initiating payment checkout:', error);
+        throw new BadRequestException('Unable to initiate payment checkout');
+      }
     }
 
     // Save order with items (includes atomic stock updates)

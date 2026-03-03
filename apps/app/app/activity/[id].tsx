@@ -3,6 +3,7 @@ import {
   View,
   StyleSheet,
   ScrollView,
+  FlatList,
   Image,
   TouchableOpacity,
   Dimensions,
@@ -35,7 +36,9 @@ import type { MapRegion } from '../../components/activity/MapSection.types';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   activityControllerFindActivityById,
+  activityControllerFindActivityServiceChargeById,
   getActivityControllerFindActivityByIdQueryKey,
+  getActivityControllerFindActivityServiceChargeByIdQueryKey,
   getOrderControllerGetClaimFreeTicketStatusQueryKey,
   orderControllerClaimFreeTicket,
   orderControllerGetClaimFreeTicketStatus,
@@ -43,7 +46,10 @@ import {
   ReviewResponseDto,
 } from '@pulse/api-client/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { formatTimeDayMonthLong } from '../../utils';
+import {
+  ActivityServiceChargeResponseDto,
+  CreateOrderRequestDtoPaymentMethod,
+} from '@pulse/api-client';
 import { getTimeAgo } from '@/utils/date';
 import { reviewStyles } from '../../styles/reviewStyles';
 import { ReviewsBox } from '@/components/ui/ReviewsBox';
@@ -60,7 +66,64 @@ if (
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-const { height } = Dimensions.get('window');
+const { height, width } = Dimensions.get('window');
+const HERO_HEIGHT = height * 0.35;
+
+function getFirstString(value: unknown): string | null {
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  }
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const resolved = getFirstString(item);
+      if (resolved) {
+        return resolved;
+      }
+    }
+    return null;
+  }
+
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+
+    for (const key of ['url', 'publicUrl', 'src', 'value', 'label', 'name']) {
+      const resolved = getFirstString(record[key]);
+      if (resolved) {
+        return resolved;
+      }
+    }
+
+    for (const nestedValue of Object.values(record)) {
+      const resolved = getFirstString(nestedValue);
+      if (resolved) {
+        return resolved;
+      }
+    }
+  }
+
+  return null;
+}
+
+function getStringList(value: unknown): string[] {
+  if (!value) {
+    return [];
+  }
+
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => getFirstString(item))
+      .filter((item): item is string => Boolean(item));
+  }
+
+  const singleValue = getFirstString(value);
+  return singleValue ? [singleValue] : [];
+}
+
+function getDisplayText(value: unknown, separator = '\n'): string {
+  return getStringList(value).join(separator);
+}
 
 function SkeletonBox({
   width,
@@ -180,12 +243,14 @@ export default function ActivityId() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const activityId = Array.isArray(params.id) ? params.id[0] : params.id;
+  const webHeroScrollRef = useRef<ScrollView>(null);
   const { session, showAuthPrompt } = useAuth();
   const { showSuccess, showError } = useSnackbar();
 
   const [reviews, setReviews] = useState<ReviewResponseDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
 
   const handleGoBack = useCallback(() => {
     if (router.canGoBack()) {
@@ -207,39 +272,51 @@ export default function ActivityId() {
     return () => subscription.remove();
   }, [handleGoBack]);
 
-  const { data: activityData, isPending } = useQuery({
-    queryKey: getActivityControllerFindActivityByIdQueryKey(activityId),
-    queryFn: () => activityControllerFindActivityById(activityId),
-  });
-  const claimableSellable = React.useMemo(
-    () => activityData?.sellables?.find((sellable) => sellable.isClaimableFree),
-    [activityData?.sellables],
-  );
-
-  const { data: claimStatusData, refetch: refetchClaimStatus } = useQuery({
+  const {
+    data: activityData,
+    isPending,
+    error: activityError,
+  } = useQuery({
     queryKey: activityId
-      ? getOrderControllerGetClaimFreeTicketStatusQueryKey(activityId)
-      : ['claimFreeStatus', 'missing-activity'],
-    queryFn: () => orderControllerGetClaimFreeTicketStatus(activityId!),
-    enabled: Boolean(session && activityId && claimableSellable),
+      ? getActivityControllerFindActivityByIdQueryKey(activityId)
+      : ['activity', 'missing-activity-id'],
+    queryFn: () => activityControllerFindActivityById(activityId!),
+    enabled: Boolean(activityId),
   });
-
-  const claimFreeTicketMutation = useMutation({
-    mutationFn: (payload: { sellableId: string }) =>
-      orderControllerClaimFreeTicket(payload),
-    onSuccess: async (response: any) => {
-      await refetchClaimStatus();
-      showSuccess('Ticket gratis reclamado');
-      router.replace(`/feedback?orderId=${response.order.id}`);
-    },
-    onError: (error: any) => {
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        'No se pudo reclamar el ticket gratis';
-      showError(errorMessage);
-    },
-  });
+  const { data: mercadoPagoServiceCharge } =
+    useQuery<ActivityServiceChargeResponseDto>({
+      queryKey: activityId
+        ? getActivityControllerFindActivityServiceChargeByIdQueryKey(
+            activityId,
+            {
+              paymentMethod: CreateOrderRequestDtoPaymentMethod.mercadopago,
+            },
+          )
+        : ['activity-service-charge', 'mercadopago', 'missing-activity'],
+      queryFn: () =>
+        activityControllerFindActivityServiceChargeById(activityId!, {
+          paymentMethod: CreateOrderRequestDtoPaymentMethod.mercadopago,
+        }),
+      enabled: Boolean(activityId),
+    });
+  const { data: bankTransferServiceCharge } =
+    useQuery<ActivityServiceChargeResponseDto>({
+      queryKey: activityId
+        ? getActivityControllerFindActivityServiceChargeByIdQueryKey(
+            activityId,
+            {
+              paymentMethod: CreateOrderRequestDtoPaymentMethod.bank_transfer,
+            },
+          )
+        : ['activity-service-charge', 'bank-transfer', 'missing-activity'],
+      queryFn: () =>
+        activityControllerFindActivityServiceChargeById(activityId!, {
+          paymentMethod: CreateOrderRequestDtoPaymentMethod.bank_transfer,
+        }),
+      enabled: Boolean(
+        activityId && activityData?.organizer?.bankTransferEnabled,
+      ),
+    });
 
   const shareUrl = React.useMemo(() => {
     if (!activityId) return null;
@@ -323,16 +400,19 @@ export default function ActivityId() {
   ]);
 
   useEffect(() => {
+    if (!activityId) {
+      setReviews([]);
+      setLoading(false);
+      setError('No se pudo identificar la actividad');
+      return;
+    }
+
     const fetchReviews = async () => {
       try {
         setLoading(true);
-
-        // llama al servicio
         const response = await reviewControllerFind({
           activityId,
         });
-
-        // asigna el array correcto
         setReviews(response.reviews ?? []);
       } catch (err) {
         console.error(err);
@@ -342,8 +422,8 @@ export default function ActivityId() {
       }
     };
 
-    fetchReviews();
-  }, []);
+    void fetchReviews();
+  }, [activityId]);
 
   // Memoized computations that need to be called on every render
   const formattedStartDate = React.useMemo(() => {
@@ -368,7 +448,11 @@ export default function ActivityId() {
   }, [activityData?.startDate]);
 
   const formattedLocation = React.useMemo(() => {
-    return activityData?.locationName || activityData?.location?.address || '';
+    return (
+      getFirstString(activityData?.locationName) ||
+      activityData?.location?.address ||
+      ''
+    );
   }, [activityData?.locationName, activityData?.location?.address]);
 
   const eventDetails = React.useMemo(() => {
@@ -425,12 +509,55 @@ export default function ActivityId() {
     return `https://maps.googleapis.com/maps/api/staticmap?${params}${keyParam}`;
   }, [coordinateData.latitude, coordinateData.longitude, googleMapsApiKey]);
 
-  const heroImageSource = React.useMemo(() => {
-    return typeof activityData?.banner === 'string' &&
+  const galleryImages = React.useMemo(() => {
+    if (!activityData) return [] as string[];
+
+    const activityImages = (
+      activityData as typeof activityData & { images?: string[] | null }
+    ).images;
+
+    if (Array.isArray(activityImages) && activityImages.length > 0) {
+      return activityImages.filter(
+        (image): image is string =>
+          typeof image === 'string' && image.length > 0,
+      );
+    }
+
+    if (
+      typeof activityData.banner === 'string' &&
       activityData.banner.length > 0
-      ? { uri: activityData.banner as string }
-      : undefined;
-  }, [activityData?.banner]);
+    ) {
+      return [activityData.banner];
+    }
+
+    return [] as string[];
+  }, [activityData]);
+
+  const organizerAvatar = React.useMemo(
+    () =>
+      getFirstString(
+        (activityData?.organizer as { avatar?: unknown } | undefined)?.avatar,
+      ),
+    [activityData?.organizer],
+  );
+
+  const organizerName = React.useMemo(
+    () =>
+      getFirstString(
+        (activityData?.organizer as { name?: unknown } | undefined)?.name,
+      ) || '',
+    [activityData?.organizer],
+  );
+
+  const descriptionText = React.useMemo(
+    () => getDisplayText(activityData?.description),
+    [activityData?.description],
+  );
+
+  const includedItemsText = React.useMemo(
+    () => getDisplayText(activityData?.includedItems, '\n'),
+    [activityData?.includedItems],
+  );
 
   const handleOpenInMaps = React.useCallback(() => {
     if (
@@ -476,7 +603,7 @@ export default function ActivityId() {
     };
 
     const showOptions = async () => {
-      const available: Array<{ label: string; url: string }> = [];
+      const available: { label: string; url: string }[] = [];
 
       for (const app of candidates) {
         try {
@@ -527,8 +654,38 @@ export default function ActivityId() {
     activityData?.title,
   ]);
 
-  if (isPending || !activityData) {
+  useEffect(() => {
+    setActiveSlideIndex(0);
+  }, [activityData?.id]);
+
+  if (!activityId) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.centeredState}>
+          <Text variant="h3" color="inverse" style={styles.centeredStateTitle}>
+            No pudimos encontrar esta actividad
+          </Text>
+          <Button title="Volver" onPress={handleGoBack} />
+        </View>
+      </View>
+    );
+  }
+
+  if (isPending) {
     return <ActivityDetailsSkeleton />;
+  }
+
+  if (activityError || !activityData) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.centeredState}>
+          <Text variant="h3" color="inverse" style={styles.centeredStateTitle}>
+            No pudimos cargar esta actividad
+          </Text>
+          <Button title="Volver" onPress={handleGoBack} />
+        </View>
+      </View>
+    );
   }
 
   const hasAvailableSellables = (activityData.sellables || []).some(
@@ -545,13 +702,18 @@ export default function ActivityId() {
       ),
   );
   const isSoldOut = !(hasAvailableSellables || hasAvailableScheduleSlots);
-  const canClaimFreeTicket =
-    Boolean(session) &&
-    Boolean(claimableSellable) &&
-    Boolean(claimStatusData?.hasClaimableFreeTicket) &&
-    !claimStatusData?.alreadyClaimed &&
-    claimStatusData?.reason !== 'SOLD_OUT' &&
-    claimStatusData?.reason !== 'NOT_VISIBLE';
+
+  const scrollToHeroSlide = (index: number) => {
+    const nextIndex = Math.max(0, Math.min(index, galleryImages.length - 1));
+    setActiveSlideIndex(nextIndex);
+
+    if (Platform.OS === 'web') {
+      webHeroScrollRef.current?.scrollTo({
+        x: nextIndex * width,
+        animated: true,
+      });
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -570,12 +732,134 @@ export default function ActivityId() {
       >
         {/* Hero Image - Edge to Edge */}
         <View style={styles.heroContainer}>
-          {heroImageSource ? (
-            <Image
-              source={heroImageSource}
-              style={styles.heroImage}
-              resizeMode="cover"
-            />
+          {galleryImages.length > 0 ? (
+            <>
+              {Platform.OS === 'web' ? (
+                <ScrollView
+                  ref={webHeroScrollRef}
+                  horizontal
+                  pagingEnabled
+                  scrollEnabled={galleryImages.length > 1}
+                  showsHorizontalScrollIndicator={false}
+                  style={styles.heroCarousel}
+                  contentContainerStyle={[
+                    styles.heroCarouselContent,
+                    styles.heroCarouselContentWeb,
+                  ]}
+                  decelerationRate="fast"
+                  snapToInterval={width}
+                  snapToAlignment="start"
+                  scrollEventThrottle={16}
+                  onScroll={(event) => {
+                    const nextIndex = Math.round(
+                      event.nativeEvent.contentOffset.x / width,
+                    );
+                    if (nextIndex !== activeSlideIndex) {
+                      setActiveSlideIndex(nextIndex);
+                    }
+                  }}
+                  onMomentumScrollEnd={(event) => {
+                    const nextIndex = Math.round(
+                      event.nativeEvent.contentOffset.x /
+                        event.nativeEvent.layoutMeasurement.width,
+                    );
+                    setActiveSlideIndex(nextIndex);
+                  }}
+                >
+                  {galleryImages.map((item, index) => (
+                    <View key={`${item}-${index}`} style={styles.heroSlide}>
+                      <Image
+                        source={{ uri: item }}
+                        style={[styles.heroImage, styles.heroImageWeb]}
+                        resizeMode="cover"
+                        onError={(error) => {
+                          console.warn(
+                            'Failed to load activity image',
+                            item,
+                            error,
+                          );
+                        }}
+                      />
+                    </View>
+                  ))}
+                </ScrollView>
+              ) : (
+                <FlatList
+                  data={galleryImages}
+                  horizontal
+                  pagingEnabled
+                  nestedScrollEnabled
+                  directionalLockEnabled
+                  scrollEnabled={galleryImages.length > 1}
+                  snapToInterval={width}
+                  snapToAlignment="start"
+                  decelerationRate="fast"
+                  style={styles.heroCarousel}
+                  contentContainerStyle={styles.heroCarouselContent}
+                  keyExtractor={(item, index) => `${item}-${index}`}
+                  showsHorizontalScrollIndicator={false}
+                  renderItem={({ item }) => (
+                    <View style={styles.heroSlide}>
+                      <Image
+                        source={{ uri: item }}
+                        style={styles.heroImage}
+                        resizeMode="cover"
+                        onError={(error) => {
+                          console.warn(
+                            'Failed to load activity image',
+                            item,
+                            error,
+                          );
+                        }}
+                      />
+                    </View>
+                  )}
+                  onMomentumScrollEnd={(event) => {
+                    const nextIndex = Math.round(
+                      event.nativeEvent.contentOffset.x /
+                        event.nativeEvent.layoutMeasurement.width,
+                    );
+                    setActiveSlideIndex(nextIndex);
+                  }}
+                />
+              )}
+              {/* {Platform.OS === 'web' && galleryImages.length > 1 ? (
+                <>
+                  <TouchableOpacity
+                    style={[styles.heroNavButton, styles.heroNavButtonLeft]}
+                    onPress={() => scrollToHeroSlide(activeSlideIndex - 1)}
+                  >
+                    <Ionicons
+                      name="chevron-back"
+                      size={20}
+                      color={colors.neutral[0]}
+                    />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.heroNavButton, styles.heroNavButtonRight]}
+                    onPress={() => scrollToHeroSlide(activeSlideIndex + 1)}
+                  >
+                    <Ionicons
+                      name="chevron-forward"
+                      size={20}
+                      color={colors.neutral[0]}
+                    />
+                  </TouchableOpacity>
+                </>
+              ) : null} */}
+              <View style={styles.paginationDots}>
+                {galleryImages.map((_, index) => (
+                  <TouchableOpacity
+                    key={`dot-${index}`}
+                    onPress={() => scrollToHeroSlide(index)}
+                    style={[
+                      styles.paginationDot,
+                      index === activeSlideIndex && styles.paginationDotActive,
+                    ]}
+                  />
+                ))}
+              </View>
+            </>
           ) : (
             <View style={[styles.heroImage, styles.heroImagePlaceholder]} />
           )}
@@ -598,7 +882,7 @@ export default function ActivityId() {
 
           <InfoBox
             icon="location-outline"
-            primaryLabel={activityData?.locationName || 'Por definir'}
+            primaryLabel={formattedLocation || 'Por definir'}
             secondaryLabel={activityData?.location?.address || ''}
           />
 
@@ -623,9 +907,9 @@ export default function ActivityId() {
         {/* Host Information */}
         <View style={styles.hostSection}>
           <View style={styles.hostInfo}>
-            {activityData?.organizer.avatar && (
+            {organizerAvatar && (
               <Image
-                source={{ uri: activityData.organizer.avatar as string }}
+                source={{ uri: organizerAvatar }}
                 style={styles.hostProfileImage}
                 resizeMode="cover"
               />
@@ -633,7 +917,7 @@ export default function ActivityId() {
             <View
               style={[
                 styles.hostDetails,
-                !activityData?.organizer.avatar && styles.hostDetailsNoAvatar,
+                !organizerAvatar && styles.hostDetailsNoAvatar,
               ]}
             >
               <Text
@@ -641,7 +925,7 @@ export default function ActivityId() {
                 color="inverse"
                 style={styles.hostName}
               >
-                {activityData?.organizer.name as string}
+                {organizerName}
               </Text>
             </View>
           </View>
@@ -653,20 +937,20 @@ export default function ActivityId() {
           <Text variant="h2" color="inverse" style={styles.sectionTitle}>
             Acerca de este evento
           </Text>
-          {activityData.description && (
+          {descriptionText ? (
             <Text
               variant="label-large"
               color="inverse"
               style={styles.description}
             >
-              {activityData.description || ''}
+              {descriptionText}
             </Text>
-          )}
-          {activityData.includedItems && (
+          ) : null}
+          {includedItemsText ? (
             <Text variant="label-large" color="inverse" style={styles.includes}>
-              {activityData.includedItems || ''}
+              {includedItemsText}
             </Text>
-          )}
+          ) : null}
         </View>
 
         <MapSection
@@ -688,34 +972,6 @@ export default function ActivityId() {
 
       {/* Call to Action Button */}
       <View style={styles.ctaContainer}>
-        {claimableSellable && session ? (
-          <View style={styles.claimCtaWrapper}>
-            <Button
-              title={
-                claimStatusData?.alreadyClaimed
-                  ? 'YA RECLAMADO'
-                  : claimStatusData?.reason === 'SOLD_OUT'
-                    ? 'AGOTADO'
-                    : claimFreeTicketMutation.isPending
-                      ? 'RECLAMANDO...'
-                      : 'RECLAMAR TICKET GRATIS'
-              }
-              onPress={() => {
-                if (!claimableSellable?.id || !canClaimFreeTicket) {
-                  return;
-                }
-
-                claimFreeTicketMutation.mutate({
-                  sellableId: claimableSellable.id,
-                });
-              }}
-              variant="secondary"
-              size="large"
-              fullWidth={true}
-              disabled={!canClaimFreeTicket || claimFreeTicketMutation.isPending}
-            />
-          </View>
-        ) : null}
         <Button
           title={isSoldOut ? 'SOLD OUT' : 'COMPRAR'}
           onPress={async () => {
@@ -748,11 +1004,19 @@ export default function ActivityId() {
             const checkoutData = {
               activityId: activityData.id,
               activityTitle: activityData.title || 'Sin título',
-              activityBanner: activityData.banner || '',
+              activityBanner: galleryImages[0] || '',
               activityLocation:
                 activityData.location?.address || 'Sin ubicación',
               activityDate: formattedDate,
               activityTime: formattedTime,
+              organizerBankTransferEnabled:
+                activityData.organizer?.bankTransferEnabled || false,
+              organizerBankTransferInstructionsMarkdown:
+                activityData.organizer?.bankTransferInstructionsMarkdown || '',
+              serviceChargeByMethod: {
+                mercadopago: mercadoPagoServiceCharge ?? null,
+                bank_transfer: bankTransferServiceCharge ?? null,
+              },
               sellables:
                 activityData.sellables?.filter(
                   (sellable) => !sellable.isClaimableFree,
@@ -1123,15 +1387,67 @@ const styles = StyleSheet.create({
   },
   heroContainer: {
     position: 'relative',
-    height: height * 0.35,
+    height: HERO_HEIGHT,
     marginBottom: spacing[4],
   },
+  heroCarousel: {
+    height: HERO_HEIGHT,
+  },
+  heroCarouselContent: {
+    height: HERO_HEIGHT,
+  },
+  heroCarouselContentWeb: {
+    flexDirection: 'row',
+  },
+  heroSlide: {
+    width,
+    height: HERO_HEIGHT,
+    overflow: 'hidden',
+  },
   heroImage: {
-    width: '100%',
-    height: '100%',
+    width,
+    height: HERO_HEIGHT,
+  },
+  heroImageWeb: {
+    backgroundColor: colors.neutral[900],
+    objectFit: 'cover',
   },
   heroImagePlaceholder: {
     backgroundColor: colors.neutral[900],
+  },
+  // heroNavButton: {
+  //   position: 'absolute',
+  //   top: HERO_HEIGHT / 2 - 18,
+  //   zIndex: 2,
+  //   width: 36,
+  //   height: 36,
+  //   alignItems: 'center',
+  //   justifyContent: 'center',
+  //   borderRadius: borderRadius.full,
+  //   backgroundColor: colors.overlay.black.soft,
+  // },
+  // heroNavButtonLeft: {
+  //   left: spacing[4],
+  // },
+  // heroNavButtonRight: {
+  //   right: spacing[4],
+  // },
+  paginationDots: {
+    position: 'absolute',
+    bottom: spacing[4],
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing[2],
+  },
+  paginationDot: {
+    width: 8,
+    height: 8,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.overlay.black.soft,
+  },
+  paginationDotActive: {
+    backgroundColor: colors.neutral[0],
   },
   titleSection: {
     paddingHorizontal: spacing[5],
@@ -1190,6 +1506,16 @@ const styles = StyleSheet.create({
   includes: {},
   bottomSpacing: {
     height: spacing[24],
+  },
+  centeredState: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing[6],
+    gap: spacing[4],
+  },
+  centeredStateTitle: {
+    textAlign: 'center',
   },
   ctaContainer: {
     position: 'absolute',

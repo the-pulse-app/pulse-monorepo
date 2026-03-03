@@ -28,6 +28,8 @@ export class CreateOrganizationUseCase {
       website,
       address,
       description,
+      bankTransferEnabled,
+      bankTransferInstructionsMarkdown,
       socialLinks,
     } = createOrganizationDto;
 
@@ -72,6 +74,11 @@ export class CreateOrganizationUseCase {
       website,
       address,
       description,
+      bankTransferEnabled,
+      bankTransferInstructionsMarkdown:
+        this.organizationDomainService.normalizeMarkdown(
+          bankTransferInstructionsMarkdown,
+        ),
       socialLinks: socialLinks || {},
       owner: { connect: { id: ownerId } },
     });

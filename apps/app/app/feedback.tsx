@@ -14,12 +14,17 @@ import { orderControllerFindOrder } from '@pulse/api-client/react';
 import { useTheme, Text, spacing, colors } from '../design-system';
 import Button from '../components/ui/Button';
 import { formatTimeDayMonthLong } from '../utils';
+import { BankTransferDetails } from '../components/BankTransferDetails';
 
 export default function Feedback() {
   const router = useRouter();
   const theme = useTheme();
-  const { orderId } = useLocalSearchParams<{ orderId: string }>();
+  const { orderId, paymentMethod } = useLocalSearchParams<{
+    orderId: string;
+    paymentMethod?: string;
+  }>();
   const [isPolling, setIsPolling] = useState(true);
+  const isBankTransferFromParams = paymentMethod === 'bank_transfer';
 
   // Poll for order status until approved
   const {
@@ -31,17 +36,23 @@ export default function Feedback() {
   } = useQuery({
     queryKey: ['order', orderId],
     queryFn: () => orderControllerFindOrder(orderId!),
-    enabled: !!orderId && isPolling,
-    refetchInterval: isPolling ? 3000 : false, // Poll every 3 seconds
+    enabled: !!orderId,
+    refetchInterval: isBankTransferFromParams ? false : isPolling ? 3000 : false,
     refetchOnWindowFocus: false,
   });
+  const isBankTransfer =
+    isBankTransferFromParams || orderData?.paymentMethod === 'bank_transfer';
 
   // Check if order is approved and stop polling
   useEffect(() => {
-    if (orderData?.status === 'approved' || orderData?.status === 'rejected') {
+    if (
+      isBankTransfer ||
+      orderData?.status === 'approved' ||
+      orderData?.status === 'rejected'
+    ) {
       setIsPolling(false);
     }
-  }, [orderData]);
+  }, [isBankTransfer, orderData]);
 
   // If no order ID, redirect back
   useEffect(() => {
@@ -53,6 +64,10 @@ export default function Feedback() {
   const isOrderApproved =
     orderData?.status === 'approved' || orderData?.status === 'completed';
   const isOrderPending = !isOrderApproved && !error;
+  const bankTransferInstructionsMarkdown =
+    typeof orderData?.activity?.bankTransferInstructionsMarkdown === 'string'
+      ? orderData.activity.bankTransferInstructionsMarkdown
+      : null;
 
   const renderLoadingState = () => (
     <View style={styles.content}>
@@ -65,6 +80,35 @@ export default function Feedback() {
       <Text variant="body1" color="inverse" style={styles.loadingSubtitle}>
         Estamos confirmando tu pago, esto puede tomar unos momentos...
       </Text>
+    </View>
+  );
+
+  const renderBankTransferPendingState = () => (
+    <View style={styles.content}>
+      <View style={styles.loadingIcon}>
+        <Ionicons name="time-outline" size={40} color={theme.colors.primary[500]} />
+      </View>
+      <Text variant="h2" color="inverse" style={styles.loadingTitle}>
+        ORDEN PENDIENTE
+      </Text>
+      <Text variant="body1" color="inverse" style={styles.loadingSubtitle}>
+        Completa la transferencia y sube el comprobante para que el organizador
+        la apruebe.
+      </Text>
+
+      {orderData ? (
+        <View style={styles.bankTransferCard}>
+          <BankTransferDetails
+            orderId={orderData.id}
+            instructionsMarkdown={bankTransferInstructionsMarkdown}
+            hasReceipt={orderData.hasBankTransferReceipt}
+            isPending={orderData.status === 'pending'}
+            onUploaded={async () => {
+              await refetch();
+            }}
+          />
+        </View>
+      ) : null}
     </View>
   );
 
@@ -205,7 +249,9 @@ export default function Feedback() {
         bounces={false}
       >
         {/* Main content based on order status */}
-        {isLoading || isPending || isOrderPending
+        {isBankTransfer && orderData
+          ? renderBankTransferPendingState()
+          : isLoading || isPending || isOrderPending
           ? renderLoadingState()
           : error
             ? renderErrorState()
@@ -319,6 +365,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing[4],
     paddingHorizontal: spacing[4],
+  },
+  bankTransferCard: {
+    width: '100%',
+    marginTop: spacing[4],
   },
   successSlot: {
     marginTop: spacing[1],

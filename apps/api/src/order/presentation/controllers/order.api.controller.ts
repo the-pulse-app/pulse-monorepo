@@ -11,6 +11,8 @@ import {
   HttpStatus,
   Logger,
   Res,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -19,7 +21,10 @@ import {
   ApiParam,
   ApiQuery,
   ApiExcludeEndpoint,
+  ApiBody,
+  ApiConsumes,
 } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { CreateOrderUseCase } from '@/order/application/use-cases/create-order.use-case';
 import { FindOrderUseCase } from '@/order/application/use-cases/find-order.use-case';
@@ -40,12 +45,40 @@ import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 import type { RequestUser } from '@/auth/types/request-user.interface';
 import { WebhookResponseDto } from '@/order/presentation/dtos/webhook-mercadopago.dto';
-import { OrderStatus } from '@prisma/client';
 import type { Response } from 'express';
+import * as multer from 'multer';
 import {
   ClaimFreeTicketRequestDto,
   ClaimFreeTicketStatusResponseDto,
 } from '@/order/presentation/dtos/claim-free-ticket.dto';
+import { UploadBankTransferReceiptUseCase } from '@/order/application/use-cases/upload-bank-transfer-receipt.use-case';
+import { GetBankTransferReceiptUrlUseCase } from '@/order/application/use-cases/get-bank-transfer-receipt-url.use-case';
+import {
+  BankTransferReceiptUploadResponseDto,
+  BankTransferSignedUrlResponseDto,
+} from '@/order/presentation/dtos/bank-transfer.dto';
+
+const storage = multer.memoryStorage();
+const MAX_BYTES = 5 * 1024 * 1024;
+
+interface MercadoPagoWebhookPayload {
+  type?: string;
+  action?: string;
+  data?: {
+    id?: string;
+  };
+}
+
+function imageFileFilter(
+  _req: unknown,
+  file: Express.Multer.File,
+  cb: multer.FileFilterCallback,
+) {
+  if (!/^image\/(png|jpeg|jpg|webp|gif|avif)$/.test(file.mimetype)) {
+    return cb(new BadRequestException('Only image files are allowed!'));
+  }
+  cb(null, true);
+}
 
 @ApiTags('Orders')
 @Controller('orders')
@@ -57,6 +90,8 @@ export class OrderController {
     private readonly findOrderUseCase: FindOrderUseCase,
     private readonly processWebhookPaymentUseCase: ProcessWebhookPaymentUseCase,
     private readonly claimFreeTicketUseCase: ClaimFreeTicketUseCase,
+    private readonly uploadBankTransferReceiptUseCase: UploadBankTransferReceiptUseCase,
+    private readonly getBankTransferReceiptUrlUseCase: GetBankTransferReceiptUrlUseCase,
     private readonly configService: ConfigService,
   ) {}
 
@@ -64,7 +99,7 @@ export class OrderController {
   @HttpCode(HttpStatus.OK)
   @ApiExcludeEndpoint()
   async mercadoPagoWebhook(
-    @Body() webhookData: any,
+    @Body() webhookData: MercadoPagoWebhookPayload,
   ): Promise<WebhookResponseDto> {
     // TODO: remove after go-live (debug payload)
 
@@ -80,8 +115,8 @@ export class OrderController {
       if (webhookData.type === 'payment' && webhookData.data?.id) {
         const result = await this.processWebhookPaymentUseCase.execute(
           webhookData.data.id,
-          webhookData.action,
-          webhookData.type,
+          webhookData.action ?? webhookData.type ?? '',
+          webhookData.type ?? 'payment',
         );
 
         if (!result.success) {
@@ -191,6 +226,73 @@ export class OrderController {
     const result = await this.createOrderUseCase.execute(orderData);
 
     return OrderSerializer.toCreateResponseDto(result);
+  }
+
+  @Post(':id/bank-transfer-receipt')
+  @UseGuards(SupabaseAuthGuard)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage,
+      limits: { fileSize: MAX_BYTES },
+      fileFilter: imageFileFilter,
+    }),
+  )
+  @ApiOperation({ summary: 'Upload a bank transfer receipt for an order' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+      required: ['file'],
+    },
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Receipt uploaded successfully',
+    type: BankTransferReceiptUploadResponseDto,
+  })
+  async uploadBankTransferReceipt(
+    @Param('id') id: string,
+    @UploadedFile() file: Express.Multer.File,
+    @CurrentUser() user: RequestUser,
+  ): Promise<BankTransferReceiptUploadResponseDto> {
+    if (!file) {
+      throw new BadRequestException('file is required');
+    }
+
+    const result = await this.uploadBankTransferReceiptUseCase.execute({
+      orderId: id,
+      customerId: user.profiles.customer.id,
+      file,
+    });
+
+    return {
+      message: result.message,
+      order: OrderSerializer.toResponseDto(result.order),
+    };
+  }
+
+  @Get(':id/bank-transfer-receipt-url')
+  @UseGuards(SupabaseAuthGuard)
+  @ApiOperation({ summary: 'Get signed URL for own bank transfer receipt' })
+  @ApiResponse({
+    status: 200,
+    description: 'Signed URL generated successfully',
+    type: BankTransferSignedUrlResponseDto,
+  })
+  async getBankTransferReceiptUrl(
+    @Param('id') id: string,
+    @CurrentUser() user: RequestUser,
+  ): Promise<BankTransferSignedUrlResponseDto> {
+    return this.getBankTransferReceiptUrlUseCase.executeForCustomer(
+      id,
+      user.profiles.customer.id,
+    );
   }
 
   @Post('claim-free')
