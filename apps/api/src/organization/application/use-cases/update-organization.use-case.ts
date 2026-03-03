@@ -73,10 +73,20 @@ export class UpdateOrganizationUseCase {
       }
     }
 
+    const sanitizedUpdateDto = {
+      ...updateOrganizationDto,
+      bankTransferInstructionsMarkdown:
+        updateOrganizationDto.bankTransferInstructionsMarkdown === undefined
+          ? undefined
+          : this.organizationDomainService.normalizeMarkdown(
+              updateOrganizationDto.bankTransferInstructionsMarkdown,
+            ),
+    };
+
     // Update organization
     const updatedOrganization = await this.organizationRepository.update(
       id,
-      updateOrganizationDto,
+      sanitizedUpdateDto,
     );
 
     return {

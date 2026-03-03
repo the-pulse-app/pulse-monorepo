@@ -15,4 +15,5 @@ export type ActivityServiceChargeResponseDtoAppliedContext = typeof ActivityServ
 export const ActivityServiceChargeResponseDtoAppliedContext = {
   platform: 'platform',
   marketplace: 'marketplace',
+  bank_transfer: 'bank_transfer',
 } as const;

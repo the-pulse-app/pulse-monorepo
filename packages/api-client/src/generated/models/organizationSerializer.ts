@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { OrganizationSerializerStatus } from './organizationSerializerStatus';
+import type { OrganizationSerializerBankTransferInstructionsMarkdown } from './organizationSerializerBankTransferInstructionsMarkdown';
 import type { OrganizationSerializerSocialLinks } from './organizationSerializerSocialLinks';
 
 export interface OrganizationSerializer {
@@ -28,6 +29,13 @@ export interface OrganizationSerializer {
   address?: string;
   /** Organization description */
   description?: string;
+  /** Whether bank transfer is enabled for this organization */
+  bankTransferEnabled: boolean;
+  /**
+   * Markdown instructions for bank transfers
+   * @nullable
+   */
+  bankTransferInstructionsMarkdown?: OrganizationSerializerBankTransferInstructionsMarkdown;
   /** Social media links */
   socialLinks?: OrganizationSerializerSocialLinks;
   /** Creation timestamp */

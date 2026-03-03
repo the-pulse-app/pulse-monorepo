@@ -64,6 +64,11 @@ enum PaymentAccountType {
   linked
 }
 
+enum PaymentMethod {
+  mercadopago
+  bank_transfer
+}
+
 model AuthUser {
   id               String    @id @db.Uuid
   email            String    @unique
@@ -122,14 +127,16 @@ model Organization {
   updatedAt DateTime          @updatedAt
   status    UserProfileStatus @default(pending)
 
-  avatar            String? @map("avatar")
-  phone             String? @map("phone")
-  contactEmail      String? @map("contact_email")
-  website           String? @map("website")
-  address           String? @map("address")
-  description       String? @map("description")
-  socialLinks       Json?   @map("social_links") // Store social media links
-favoriteCategoryId String? @map("favorite_category_id") @db.Uuid
+  avatar                           String? @map("avatar")
+  phone                            String? @map("phone")
+  contactEmail                     String? @map("contact_email")
+  website                          String? @map("website")
+  address                          String? @map("address")
+  description                      String? @map("description")
+  bankTransferEnabled              Boolean @default(false) @map("bank_transfer_enabled")
+  bankTransferInstructionsMarkdown String? @map("bank_transfer_instructions_markdown") @db.Text
+  socialLinks                      Json?   @map("social_links") // Store social media links
+  favoriteCategoryId               String? @map("favorite_category_id") @db.Uuid
 
   owner            UserProfile @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   favoriteCategory Category?   @relation("OrganizationFavoriteCategory", fields: [favoriteCategoryId], references: [id], onDelete: SetNull)
@@ -151,8 +158,12 @@ model Order {
   date         DateTime @default(now())
   ambassadorId String?  @map("ambassador_id") @db.Uuid
   paymentUrl   String?  @map("payment_url")
+  paymentMethod PaymentMethod @default(mercadopago) @map("payment_method")
   paymentAccountType PaymentAccountType @default(platform) @map("payment_account_type")
   paymentAccountId   String? @map("payment_account_id") @db.Uuid
+  bankTransferReceiptPath String? @map("bank_transfer_receipt_path")
+  bankTransferReceiptUploadedAt DateTime? @map("bank_transfer_receipt_uploaded_at")
+  bankTransferApprovedAt DateTime? @map("bank_transfer_approved_at")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @default(now()) @updatedAt
 

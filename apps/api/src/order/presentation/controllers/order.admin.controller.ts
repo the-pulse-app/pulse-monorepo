@@ -24,6 +24,8 @@ import { FindOrderUseCase } from '@/order/application/use-cases/find-order.use-c
 import { UpdateOrderUseCase } from '@/order/application/use-cases/update-order.use-case';
 import { DeleteOrderUseCase } from '@/order/application/use-cases/delete-order.use-case';
 import { ScanOrderItemUseCase } from '@/order/application/use-cases/scan-order-item.use-case';
+import { ApproveBankTransferUseCase } from '@/order/application/use-cases/approve-bank-transfer.use-case';
+import { GetBankTransferReceiptUrlUseCase } from '@/order/application/use-cases/get-bank-transfer-receipt-url.use-case';
 import {
   CreateOrderRequestDto,
   CreateOrderResponseDto,
@@ -37,6 +39,7 @@ import {
   OrdersAdminDetailResponseDto,
   OrdersAdminListResponseDto,
 } from '@/order/presentation/dtos/order-admin-response.dto';
+import { BankTransferSignedUrlResponseDto } from '@/order/presentation/dtos/bank-transfer.dto';
 import { ScanOrderItemRequestDto } from '@/order/presentation/dtos/scan-order-item-request.dto';
 import {
   ScanOrderItemSuccessResponseDto,
@@ -61,6 +64,8 @@ export class OrderAdminController {
     private readonly updateOrderUseCase: UpdateOrderUseCase,
     private readonly deleteOrderUseCase: DeleteOrderUseCase,
     private readonly scanOrderItemUseCase: ScanOrderItemUseCase,
+    private readonly approveBankTransferUseCase: ApproveBankTransferUseCase,
+    private readonly getBankTransferReceiptUrlUseCase: GetBankTransferReceiptUrlUseCase,
   ) {}
 
   @Post()
@@ -250,6 +255,59 @@ export class OrderAdminController {
     return OrderSerializer.toAdminDetailResponseDto(order);
   }
 
+  @Get(':id/bank-transfer-receipt-url')
+  @ApiOperation({
+    summary: 'Get signed URL for organizer bank transfer receipt access',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Signed URL generated successfully',
+    type: BankTransferSignedUrlResponseDto,
+  })
+  async getBankTransferReceiptUrlForOrganizer(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: RequestUser,
+  ): Promise<BankTransferSignedUrlResponseDto> {
+    const organizerId = currentUser?.profiles?.organizer?.id;
+
+    if (!organizerId) {
+      throw new NotFoundException('Order not found');
+    }
+
+    return this.getBankTransferReceiptUrlUseCase.executeForOrganizer(
+      id,
+      organizerId,
+    );
+  }
+
+  @Post(':id/approve-bank-transfer')
+  @ApiOperation({ summary: 'Approve a pending bank transfer order' })
+  @ApiResponse({
+    status: 200,
+    description: 'Bank transfer order approved successfully',
+    type: UpdateOrderResponseDto,
+  })
+  async approveBankTransfer(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: RequestUser,
+  ): Promise<UpdateOrderResponseDto> {
+    const organizerId = currentUser?.profiles?.organizer?.id;
+
+    if (!organizerId) {
+      throw new NotFoundException('Order not found');
+    }
+
+    const order = await this.approveBankTransferUseCase.execute(
+      id,
+      organizerId,
+    );
+
+    return OrderSerializer.toUpdateResponseDto({
+      message: 'Bank transfer approved successfully',
+      order,
+    });
+  }
+
   @Put(':id')
   @ApiOperation({ summary: 'Update order' })
   @ApiParam({
@@ -313,7 +371,7 @@ export class OrderAdminController {
   @ApiResponse({ status: 404, description: 'Order or order item not found' })
   async scanOrderItem(
     @Body() scanData: ScanOrderItemRequestDto,
-    @CurrentUser() currentUser: any,
+    @CurrentUser() currentUser: RequestUser,
   ): Promise<ScanOrderItemSuccessResponseDto> {
     return await this.scanOrderItemUseCase.execute(
       scanData,

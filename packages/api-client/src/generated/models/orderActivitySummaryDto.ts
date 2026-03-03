@@ -8,6 +8,7 @@ import type { OrderActivitySummaryDtoBanner } from './orderActivitySummaryDtoBan
 import type { OrderActivitySummaryDtoStartDate } from './orderActivitySummaryDtoStartDate';
 import type { OrderActivitySummaryDtoEndDate } from './orderActivitySummaryDtoEndDate';
 import type { OrderActivitySummaryDtoLocationName } from './orderActivitySummaryDtoLocationName';
+import type { OrderActivitySummaryDtoBankTransferInstructionsMarkdown } from './orderActivitySummaryDtoBankTransferInstructionsMarkdown';
 
 export interface OrderActivitySummaryDto {
   /** Activity ID */
@@ -34,4 +35,11 @@ export interface OrderActivitySummaryDto {
    * @nullable
    */
   locationName?: OrderActivitySummaryDtoLocationName;
+  /** Whether bank transfer is enabled for the organizer */
+  bankTransferEnabled: boolean;
+  /**
+   * Organizer bank transfer instructions in markdown
+   * @nullable
+   */
+  bankTransferInstructionsMarkdown?: OrderActivitySummaryDtoBankTransferInstructionsMarkdown;
 }

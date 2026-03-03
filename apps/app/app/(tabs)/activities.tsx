@@ -24,6 +24,11 @@ export default function Activities() {
   const [selectedSegment, setSelectedSegment] = useState(1);
 
   const handleActivityPress = (activity: GroupedActivity) => {
+    if (activity.orderStatus === 'pending' && activity.orderId) {
+      router.push(`/order/${activity.orderId}`);
+      return;
+    }
+
     router.push(`/activity/${activity.activityId}/items`);
   };
 
@@ -114,6 +119,9 @@ export default function Activities() {
                   key={activity.activityId}
                   activity={activity}
                   onPress={() => handleActivityPress(activity)}
+                  onReceiptUploaded={async () => {
+                    await refetch();
+                  }}
                 />
               ))
             )}

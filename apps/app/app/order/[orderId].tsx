@@ -14,6 +14,7 @@ import {  colors, spacing, Text, useTheme } from '../../design-system';
 import { OrderSummary } from '../../components/OrderSummary';
 import { QRActionButton } from '../../components/QRActionButton';
 import { QRGalleryModal } from '../../components/QRGalleryModal';
+import { BankTransferDetails } from '../../components/BankTransferDetails';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { OrderResponseDto } from '@pulse/api-client';
 import { useAuth } from '../../contexts/AuthContext';
@@ -31,6 +32,7 @@ export default function OrderDetails() {
     data: orderResponse,
     isLoading: isOrderLoading,
     error,
+    refetch,
   } = useQuery({
     ...getOrderControllerFindOrderQueryOptions(orderId || ''),
     enabled: hasCheckedCache && !cachedOrder,
@@ -58,6 +60,10 @@ export default function OrderDetails() {
 
 
   const order = orderResponse ?? cachedOrder;
+  const bankTransferInstructionsMarkdown =
+    typeof order?.activity?.bankTransferInstructionsMarkdown === 'string'
+      ? order.activity.bankTransferInstructionsMarkdown
+      : null;
 
   const handleViewQR = () => {
     if (!qrEnabled) return;
@@ -277,6 +283,20 @@ export default function OrderDetails() {
               <OrderSummary order={order} />
             </View>
           </View>
+
+          {order.paymentMethod === 'bank_transfer' ? (
+            <View style={styles.section}>
+              <BankTransferDetails
+                orderId={order.id}
+                instructionsMarkdown={bankTransferInstructionsMarkdown}
+                hasReceipt={order.hasBankTransferReceipt}
+                isPending={order.status === 'pending'}
+                onUploaded={async () => {
+                  await refetch();
+                }}
+              />
+            </View>
+          ) : null}
 
           {/* QR Action Button */}
           <View style={styles.section}>

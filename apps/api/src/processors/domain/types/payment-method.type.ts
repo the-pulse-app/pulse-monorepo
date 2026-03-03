@@ -1,5 +1,6 @@
 export enum PaymentMethod {
   MERCADOPAGO = 'mercadopago',
+  BANK_TRANSFER = 'bank_transfer',
   STRIPE = 'stripe',
 }
 

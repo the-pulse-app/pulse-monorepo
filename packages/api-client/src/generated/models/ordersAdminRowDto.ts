@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { OrdersAdminRowDtoStatus } from './ordersAdminRowDtoStatus';
+import type { OrdersAdminRowDtoPaymentMethod } from './ordersAdminRowDtoPaymentMethod';
 import type { OrdersAdminUserDto } from './ordersAdminUserDto';
 import type { OrdersAdminActivityDto } from './ordersAdminActivityDto';
 
@@ -12,6 +13,7 @@ export interface OrdersAdminRowDto {
   id: string;
   externalReference: string;
   status: OrdersAdminRowDtoStatus;
+  paymentMethod: OrdersAdminRowDtoPaymentMethod;
   date: string;
   createdAt: string;
   updatedAt: string;

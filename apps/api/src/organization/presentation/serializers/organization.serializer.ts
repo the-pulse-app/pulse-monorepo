@@ -71,6 +71,19 @@ export class OrganizationSerializer implements Partial<Organization> {
   description?: string;
 
   @ApiProperty({
+    description: 'Whether bank transfer is enabled for this organization',
+    example: false,
+  })
+  bankTransferEnabled: boolean;
+
+  @ApiProperty({
+    description: 'Markdown instructions for bank transfers',
+    required: false,
+    nullable: true,
+  })
+  bankTransferInstructionsMarkdown?: string | null;
+
+  @ApiProperty({
     description: 'Social media links',
     example: {
       instagram: 'https://instagram.com/mountainadventures',
@@ -79,7 +92,7 @@ export class OrganizationSerializer implements Partial<Organization> {
     },
     required: false,
   })
-  socialLinks?: any;
+  socialLinks?: Record<string, string>;
 
   @ApiProperty({
     description: 'Creation timestamp',

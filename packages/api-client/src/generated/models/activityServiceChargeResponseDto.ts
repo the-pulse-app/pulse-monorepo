@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { ActivityServiceChargeResponseDtoAppliedContext } from './activityServiceChargeResponseDtoAppliedContext';
+import type { ActivityServiceChargeResponseDtoRequestedPaymentMethod } from './activityServiceChargeResponseDtoRequestedPaymentMethod';
 import type { ActivityServiceChargeResponseDtoSource } from './activityServiceChargeResponseDtoSource';
 
 export interface ActivityServiceChargeResponseDto {
@@ -14,6 +15,8 @@ export interface ActivityServiceChargeResponseDto {
   hasLinkedMercadoPagoAccount: boolean;
   /** Context applied for service-charge calculations */
   appliedContext: ActivityServiceChargeResponseDtoAppliedContext;
+  /** Payment method used to resolve the applied rate */
+  requestedPaymentMethod: ActivityServiceChargeResponseDtoRequestedPaymentMethod;
   /** Applied service charge rate in decimal format */
   appliedRate: number;
   /** Applied service charge in basis points */
@@ -22,10 +25,14 @@ export interface ActivityServiceChargeResponseDto {
   platformRate: number;
   /** Marketplace service charge rate in decimal format */
   marketplaceRate: number;
+  /** Bank transfer service charge rate in decimal format */
+  bankTransferRate: number;
   /** Platform service charge in basis points */
   platformBps: number;
   /** Marketplace service charge in basis points */
   marketplaceBps: number;
+  /** Bank transfer service charge in basis points */
+  bankTransferBps: number;
   /** Source used to resolve rates */
   source: ActivityServiceChargeResponseDtoSource;
 }

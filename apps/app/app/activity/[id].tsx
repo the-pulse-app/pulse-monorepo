@@ -35,7 +35,9 @@ import type { MapRegion } from '../../components/activity/MapSection.types';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   activityControllerFindActivityById,
+  activityControllerFindActivityServiceChargeById,
   getActivityControllerFindActivityByIdQueryKey,
+  getActivityControllerFindActivityServiceChargeByIdQueryKey,
   getOrderControllerGetClaimFreeTicketStatusQueryKey,
   orderControllerClaimFreeTicket,
   orderControllerGetClaimFreeTicketStatus,
@@ -43,6 +45,10 @@ import {
   ReviewResponseDto,
 } from '@pulse/api-client/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  ActivityServiceChargeResponseDto,
+  CreateOrderRequestDtoPaymentMethod,
+} from '@pulse/api-client';
 import { formatTimeDayMonthLong } from '../../utils';
 import { getTimeAgo } from '@/utils/date';
 import { reviewStyles } from '../../styles/reviewStyles';
@@ -211,6 +217,40 @@ export default function ActivityId() {
     queryKey: getActivityControllerFindActivityByIdQueryKey(activityId),
     queryFn: () => activityControllerFindActivityById(activityId),
   });
+  const { data: mercadoPagoServiceCharge } =
+    useQuery<ActivityServiceChargeResponseDto>({
+      queryKey: activityId
+        ? getActivityControllerFindActivityServiceChargeByIdQueryKey(
+            activityId,
+            {
+              paymentMethod: CreateOrderRequestDtoPaymentMethod.mercadopago,
+            },
+          )
+        : ['activity-service-charge', 'mercadopago', 'missing-activity'],
+      queryFn: () =>
+        activityControllerFindActivityServiceChargeById(activityId!, {
+          paymentMethod: CreateOrderRequestDtoPaymentMethod.mercadopago,
+        }),
+      enabled: Boolean(activityId),
+    });
+  const { data: bankTransferServiceCharge } =
+    useQuery<ActivityServiceChargeResponseDto>({
+      queryKey: activityId
+        ? getActivityControllerFindActivityServiceChargeByIdQueryKey(
+            activityId,
+            {
+              paymentMethod: CreateOrderRequestDtoPaymentMethod.bank_transfer,
+            },
+          )
+        : ['activity-service-charge', 'bank-transfer', 'missing-activity'],
+      queryFn: () =>
+        activityControllerFindActivityServiceChargeById(activityId!, {
+          paymentMethod: CreateOrderRequestDtoPaymentMethod.bank_transfer,
+        }),
+      enabled: Boolean(
+        activityId && activityData?.organizer?.bankTransferEnabled,
+      ),
+    });
   const claimableSellable = React.useMemo(
     () => activityData?.sellables?.find((sellable) => sellable.isClaimableFree),
     [activityData?.sellables],
@@ -476,7 +516,7 @@ export default function ActivityId() {
     };
 
     const showOptions = async () => {
-      const available: Array<{ label: string; url: string }> = [];
+      const available: { label: string; url: string }[] = [];
 
       for (const app of candidates) {
         try {
@@ -712,7 +752,9 @@ export default function ActivityId() {
               variant="secondary"
               size="large"
               fullWidth={true}
-              disabled={!canClaimFreeTicket || claimFreeTicketMutation.isPending}
+              disabled={
+                !canClaimFreeTicket || claimFreeTicketMutation.isPending
+              }
             />
           </View>
         ) : null}
@@ -753,6 +795,14 @@ export default function ActivityId() {
                 activityData.location?.address || 'Sin ubicación',
               activityDate: formattedDate,
               activityTime: formattedTime,
+              organizerBankTransferEnabled:
+                activityData.organizer?.bankTransferEnabled || false,
+              organizerBankTransferInstructionsMarkdown:
+                activityData.organizer?.bankTransferInstructionsMarkdown || '',
+              serviceChargeByMethod: {
+                mercadopago: mercadoPagoServiceCharge ?? null,
+                bank_transfer: bankTransferServiceCharge ?? null,
+              },
               sellables:
                 activityData.sellables?.filter(
                   (sellable) => !sellable.isClaimableFree,
