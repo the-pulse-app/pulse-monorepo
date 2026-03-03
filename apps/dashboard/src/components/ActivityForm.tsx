@@ -29,7 +29,7 @@ import {
   type FileWithPreview,
   type CropConstraints,
 } from '@/components/ui/image-crop';
-import { Upload, X, Plus, Loader2 } from 'lucide-react';
+import { Upload, X, Plus, Loader2, ArrowLeft, ArrowRight } from 'lucide-react';
 import { ScheduleBuilder } from './ScheduleBuilder';
 import { ScheduleDisplay } from './ScheduleDisplay';
 import { ScheduleButton } from './ScheduleButton';
@@ -55,6 +55,7 @@ interface LocationData {
 interface ActivityFormData {
   id?: string;
   banner: string; // Changed from 'image' to 'banner' to match schema
+  images: string[];
   title: string;
   categoryId: string; // Changed from 'category' to 'categoryId' to match schema
   activityTypeId: string; // Added activity type field
@@ -169,6 +170,12 @@ export function ActivityForm({
   } = useForm<ActivityFormData>({
     defaultValues: {
       banner: initialData?.banner || '',
+      images:
+        initialData?.images && initialData.images.length > 0
+          ? initialData.images
+          : initialData?.banner
+            ? [initialData.banner]
+            : [],
       title: initialData?.title || '',
       categoryId: initialData?.categoryId || '',
       activityTypeId: initialData?.activityTypeId || '',
@@ -189,7 +196,7 @@ export function ActivityForm({
     },
   });
 
-  const bannerValue = watch('banner');
+  const imagesValue = watch('images');
   const requiredItems = watch('requiredItems');
   const includedItems = watch('includedItems');
   const locationValue = watch('location');
@@ -314,7 +321,16 @@ export function ActivityForm({
   };
 
   const handleImageCrop = (croppedImageUrl: string) => {
-    setValue('banner', croppedImageUrl);
+    const currentImages = getValues('images');
+    if (currentImages.length >= 8) {
+      setUploadError('Puedes cargar hasta 8 imágenes.');
+      setDialogOpen(false);
+      return;
+    }
+    const nextImages = [...currentImages, croppedImageUrl];
+    setValue('images', nextImages);
+    setValue('banner', nextImages[0] || '');
+    clearErrors('images');
     clearErrors('banner');
     setDialogOpen(false);
     if (selectedFile) {
@@ -323,16 +339,32 @@ export function ActivityForm({
     setSelectedFile(null);
   };
 
-  const removeImage = () => {
-    setValue('banner', '');
+  const removeGalleryImage = (index: number) => {
+    const nextImages = getValues('images').filter(
+      (_, currentIndex) => currentIndex !== index,
+    );
+    setValue('images', nextImages);
+    setValue('banner', nextImages[0] || '');
+  };
+
+  const moveGalleryImage = (index: number, direction: -1 | 1) => {
+    const currentImages = [...getValues('images')];
+    const nextIndex = index + direction;
+    if (nextIndex < 0 || nextIndex >= currentImages.length) return;
+    [currentImages[index], currentImages[nextIndex]] = [
+      currentImages[nextIndex],
+      currentImages[index],
+    ];
+    setValue('images', currentImages);
+    setValue('banner', currentImages[0] || '');
   };
 
   const handleFormSubmit = async (data: ActivityFormData) => {
     if (isSubmitting || isUploading) return;
-    if (!data.banner?.trim()) {
-      setError('banner', {
+    if (!data.images?.length) {
+      setError('images', {
         type: 'required',
-        message: 'El banner de la actividad es requerido',
+        message: 'Debes agregar al menos una imagen',
       });
       return;
     }
@@ -355,38 +387,33 @@ export function ActivityForm({
       setIsSubmitting(true);
       setUploadError(null);
 
-      let bannerUrl = data.banner;
-
-      // Upload image if it's a blob URL or data URL (cropped image)
-      if (data.banner && (isBlobUrl(data.banner) || isDataUrl(data.banner))) {
-        try {
-          setIsUploading(true);
+      const uploadedImages: string[] = [];
+      setIsUploading(true);
+      for (let index = 0; index < data.images.length; index++) {
+        const image = data.images[index];
+        if (isBlobUrl(image) || isDataUrl(image)) {
           let file: File;
-
-          if (isBlobUrl(data.banner)) {
-            file = await blobUrlToFile(data.banner, 'activity-banner.jpg');
+          if (isBlobUrl(image)) {
+            file = await blobUrlToFile(
+              image,
+              `activity-image-${index + 1}.jpg`,
+            );
           } else {
-            file = dataUrlToFile(data.banner, 'activity-banner.jpg');
+            file = dataUrlToFile(image, `activity-image-${index + 1}.jpg`);
           }
-
           const uploadResult = await uploadImageMutation.mutateAsync({
             data: { file },
           });
-          bannerUrl = uploadResult.publicUrl || '';
-
-          // Update the form field with the uploaded URL to avoid re-uploading
-          setValue('banner', bannerUrl);
-        } catch (error) {
-          showErrorToast(
-            'Error al subir la imagen',
-            error,
-            'No se pudo subir la imagen. Inténtalo de nuevo.',
-          );
-          throw error;
-        } finally {
-          setIsUploading(false);
+          uploadedImages.push(uploadResult.publicUrl || '');
+        } else {
+          uploadedImages.push(image);
         }
       }
+      setIsUploading(false);
+      setValue('images', uploadedImages);
+
+      const bannerUrl = uploadedImages[0] ?? data.banner ?? '';
+      setValue('banner', bannerUrl);
 
       const activityData = {
         title: data.title,
@@ -399,6 +426,7 @@ export function ActivityForm({
         location: data.location,
         locationName: data.locationName,
         banner: bannerUrl,
+        images: uploadedImages,
         requiresDocumentation: data.requiresDocumentation,
         status: data.status as ActivityStatus,
         requiredItems: data.requiredItems,
@@ -468,63 +496,101 @@ export function ActivityForm({
             )}
             {/* Image Upload */}
             <div className="space-y-2">
-              <Label htmlFor="image">Banner de la Actividad</Label>
+              <Label htmlFor="image">Galería de Imágenes (máx. 8)</Label>
               <input
                 type="hidden"
                 {...register('banner', {
                   required: 'El banner de la actividad es requerido',
                 })}
               />
-              {bannerValue ? (
-                <div className="relative">
-                  <img
-                    src={bannerValue}
-                    alt="Preview"
-                    className="w-full h-48 object-cover rounded-lg"
-                  />
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="sm"
-                    className="absolute top-2 right-2"
-                    onClick={removeImage}
-                    disabled={isSubmitting}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ) : (
-                <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6">
-                  <div className="text-center">
-                    <Upload className="mx-auto h-12 w-12 text-muted-foreground/50" />
-                    <div className="mt-4">
-                      <Label
-                        htmlFor="image-upload"
-                        className="cursor-pointer text-primary hover:text-primary/80"
-                      >
-                        Haz clic para subir una imagen
-                      </Label>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        PNG, JPG, GIF hasta 5MB
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Las imágenes grandes se recortarán automáticamente
-                      </p>
-                    </div>
+              <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6">
+                <div className="text-center">
+                  <Upload className="mx-auto h-12 w-12 text-muted-foreground/50" />
+                  <div className="mt-4">
+                    <Label
+                      htmlFor="image-upload"
+                      className="cursor-pointer text-primary hover:text-primary/80"
+                    >
+                      Agregar imagen
+                    </Label>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      PNG, JPG, GIF hasta 5MB
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Las imágenes grandes se recortarán automáticamente
+                    </p>
                   </div>
                 </div>
+              </div>
+
+              {!!imagesValue?.length && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {imagesValue.map((image, index) => (
+                    <div
+                      key={`${image}-${index}`}
+                      className="relative border rounded-lg p-2 space-y-2"
+                    >
+                      <img
+                        src={image}
+                        alt={`Imagen ${index + 1}`}
+                        className="w-full h-32 object-cover rounded"
+                      />
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs text-muted-foreground">
+                          {index === 0
+                            ? 'Principal (banner)'
+                            : `Imagen ${index + 1}`}
+                        </span>
+                        <div className="flex gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            onClick={() => moveGalleryImage(index, -1)}
+                            disabled={isSubmitting || index === 0}
+                          >
+                            <ArrowLeft className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            onClick={() => moveGalleryImage(index, 1)}
+                            disabled={
+                              isSubmitting || index === imagesValue.length - 1
+                            }
+                          >
+                            <ArrowRight className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="icon"
+                            onClick={() => removeGalleryImage(index)}
+                            disabled={isSubmitting}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               )}
+
               <Input
                 id="image-upload"
                 type="file"
                 accept="image/*"
-                onChange={handleImageUpload}
+                onChange={(event) => {
+                  void handleImageUpload(event);
+                }}
                 className="hidden"
-                disabled={isSubmitting}
+                disabled={isSubmitting || imagesValue.length >= 8}
               />
-              {errors.banner && (
+              {(errors.images || errors.banner) && (
                 <p className="text-sm text-destructive">
-                  {errors.banner.message}
+                  {errors.images?.message || errors.banner?.message}
                 </p>
               )}
             </div>

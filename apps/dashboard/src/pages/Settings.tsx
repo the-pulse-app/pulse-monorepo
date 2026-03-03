@@ -300,7 +300,7 @@ export function Settings() {
       setProfileStatus({
         type: 'error',
         title: 'Validación',
-        message: 'Ingresa un nombre para continuar.',
+        message: 'Ingresá un nombre para continuar.',
       });
       return;
     }
@@ -353,7 +353,7 @@ export function Settings() {
       setOrganizationStatus({
         type: 'error',
         title: 'Validación',
-        message: 'Ingresa el nombre de la organización para continuar.',
+        message: 'Ingresá el nombre de la organización para continuar.',
       });
       return;
     }

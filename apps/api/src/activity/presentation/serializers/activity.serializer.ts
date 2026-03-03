@@ -41,6 +41,12 @@ export class ActivitySerializer {
       date: activity.date,
       description: activity.description,
       banner: activity.banner,
+      images:
+        activity.images.length > 0
+          ? activity.images
+          : activity.banner
+            ? [activity.banner]
+            : [],
       location: activity.location
         ? {
             id: activity.location.id,

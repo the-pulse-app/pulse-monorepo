@@ -3,6 +3,7 @@ import {
   View,
   StyleSheet,
   ScrollView,
+  FlatList,
   Image,
   TouchableOpacity,
   Dimensions,
@@ -66,7 +67,7 @@ if (
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-const { height } = Dimensions.get('window');
+const { height, width } = Dimensions.get('window');
 
 function SkeletonBox({
   width,
@@ -192,6 +193,7 @@ export default function ActivityId() {
   const [reviews, setReviews] = useState<ReviewResponseDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
 
   const handleGoBack = useCallback(() => {
     if (router.canGoBack()) {
@@ -465,12 +467,25 @@ export default function ActivityId() {
     return `https://maps.googleapis.com/maps/api/staticmap?${params}${keyParam}`;
   }, [coordinateData.latitude, coordinateData.longitude, googleMapsApiKey]);
 
-  const heroImageSource = React.useMemo(() => {
-    return typeof activityData?.banner === 'string' &&
+  const galleryImages = React.useMemo(() => {
+    if (!activityData) return [] as string[];
+
+    if (Array.isArray(activityData.images) && activityData.images.length > 0) {
+      return activityData.images.filter(
+        (image): image is string =>
+          typeof image === 'string' && image.length > 0,
+      );
+    }
+
+    if (
+      typeof activityData.banner === 'string' &&
       activityData.banner.length > 0
-      ? { uri: activityData.banner as string }
-      : undefined;
-  }, [activityData?.banner]);
+    ) {
+      return [activityData.banner];
+    }
+
+    return [] as string[];
+  }, [activityData]);
 
   const handleOpenInMaps = React.useCallback(() => {
     if (
@@ -567,6 +582,10 @@ export default function ActivityId() {
     activityData?.title,
   ]);
 
+  useEffect(() => {
+    setActiveSlideIndex(0);
+  }, [activityData?.id]);
+
   if (isPending || !activityData) {
     return <ActivityDetailsSkeleton />;
   }
@@ -610,12 +629,41 @@ export default function ActivityId() {
       >
         {/* Hero Image - Edge to Edge */}
         <View style={styles.heroContainer}>
-          {heroImageSource ? (
-            <Image
-              source={heroImageSource}
-              style={styles.heroImage}
-              resizeMode="cover"
-            />
+          {galleryImages.length > 0 ? (
+            <>
+              <FlatList
+                data={galleryImages}
+                horizontal
+                pagingEnabled
+                keyExtractor={(item, index) => `${item}-${index}`}
+                showsHorizontalScrollIndicator={false}
+                renderItem={({ item }) => (
+                  <Image
+                    source={{ uri: item }}
+                    style={[styles.heroImage, styles.heroSlideImage]}
+                    resizeMode="cover"
+                  />
+                )}
+                onMomentumScrollEnd={(event) => {
+                  const nextIndex = Math.round(
+                    event.nativeEvent.contentOffset.x /
+                      event.nativeEvent.layoutMeasurement.width,
+                  );
+                  setActiveSlideIndex(nextIndex);
+                }}
+              />
+              <View style={styles.paginationDots}>
+                {galleryImages.map((_, index) => (
+                  <View
+                    key={`dot-${index}`}
+                    style={[
+                      styles.paginationDot,
+                      index === activeSlideIndex && styles.paginationDotActive,
+                    ]}
+                  />
+                ))}
+              </View>
+            </>
           ) : (
             <View style={[styles.heroImage, styles.heroImagePlaceholder]} />
           )}
@@ -1180,8 +1228,28 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  heroSlideImage: {
+    width,
+  },
   heroImagePlaceholder: {
     backgroundColor: colors.neutral[900],
+  },
+  paginationDots: {
+    position: 'absolute',
+    bottom: spacing[4],
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing[2],
+  },
+  paginationDot: {
+    width: 8,
+    height: 8,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.overlay.black.soft,
+  },
+  paginationDotActive: {
+    backgroundColor: colors.neutral[0],
   },
   titleSection: {
     paddingHorizontal: spacing[5],
