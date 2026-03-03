@@ -61,7 +61,7 @@ if (
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-const { height } = Dimensions.get('window');
+const { height, width } = Dimensions.get('window');
 
 function SkeletonBox({
   width,
@@ -600,7 +600,7 @@ export default function ActivityId() {
                 renderItem={({ item }) => (
                   <Image
                     source={{ uri: item }}
-                    style={styles.heroImage}
+                    style={[styles.heroImage, styles.heroSlideImage]}
                     resizeMode="cover"
                   />
                 )}
@@ -1179,6 +1179,9 @@ const styles = StyleSheet.create({
   heroImage: {
     width: '100%',
     height: '100%',
+  },
+  heroSlideImage: {
+    width,
   },
   heroImagePlaceholder: {
     backgroundColor: colors.neutral[900],
