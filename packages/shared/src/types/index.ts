@@ -69,6 +69,7 @@ export interface Activity {
   date: string;
   description: string | null;
   banner: string | null;
+  images?: string[];
   location?: {
     id: string;
     name: string;
@@ -115,6 +116,7 @@ export interface CreateActivityRequest {
   date: string;
   description?: string;
   banner?: string;
+  images?: string[];
   location?: {
     name?: string;
     address: string;
@@ -137,6 +139,7 @@ export interface UpdateActivityRequest {
   date?: string;
   description?: string;
   banner?: string;
+  images?: string[];
   location?: {
     name?: string;
     address: string;
