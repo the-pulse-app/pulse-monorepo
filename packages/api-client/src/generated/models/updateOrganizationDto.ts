@@ -21,6 +21,10 @@ export interface UpdateOrganizationDto {
   address?: string;
   /** Organization description */
   description?: string;
+  /** Whether bank transfer payments are enabled for this organizer */
+  bankTransferEnabled?: boolean;
+  /** Markdown instructions for bank transfers */
+  bankTransferInstructionsMarkdown?: string;
   /** Social media links */
   socialLinks?: UpdateOrganizationDtoSocialLinks;
   /** Favorite category ID for the organization */

@@ -9,6 +9,10 @@ import type { UserActivitySummaryDtoActivityBanner } from './userActivitySummary
 import type { UserActivitySummaryDtoStartDate } from './userActivitySummaryDtoStartDate';
 import type { UserActivitySummaryDtoEndDate } from './userActivitySummaryDtoEndDate';
 import type { UserActivitySummaryDtoLocationName } from './userActivitySummaryDtoLocationName';
+import type { UserActivitySummaryDtoOrderId } from './userActivitySummaryDtoOrderId';
+import type { UserActivitySummaryDtoOrderStatus } from './userActivitySummaryDtoOrderStatus';
+import type { UserActivitySummaryDtoPaymentMethod } from './userActivitySummaryDtoPaymentMethod';
+import type { UserActivitySummaryDtoBankTransferInstructionsMarkdown } from './userActivitySummaryDtoBankTransferInstructionsMarkdown';
 
 export interface UserActivitySummaryDto {
   /** Activity ID */
@@ -42,4 +46,26 @@ export interface UserActivitySummaryDto {
   orderCount: number;
   /** Total amount spent on this activity */
   totalAmount: number;
+  /**
+   * Representative order ID for this activity summary
+   * @nullable
+   */
+  orderId?: UserActivitySummaryDtoOrderId;
+  /**
+   * Representative order status
+   * @nullable
+   */
+  orderStatus?: UserActivitySummaryDtoOrderStatus;
+  /**
+   * Representative payment method
+   * @nullable
+   */
+  paymentMethod?: UserActivitySummaryDtoPaymentMethod;
+  /** Whether the representative bank transfer order has receipt */
+  hasBankTransferReceipt?: boolean;
+  /**
+   * Bank transfer instructions in markdown
+   * @nullable
+   */
+  bankTransferInstructionsMarkdown?: UserActivitySummaryDtoBankTransferInstructionsMarkdown;
 }

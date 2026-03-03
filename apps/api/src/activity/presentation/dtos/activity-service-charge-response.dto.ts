@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { PaymentMethod } from '@/processors/domain/types/payment-method.type';
 
 export class ActivityServiceChargeResponseDto {
   @ApiProperty({
@@ -15,10 +16,17 @@ export class ActivityServiceChargeResponseDto {
 
   @ApiProperty({
     description: 'Context applied for service-charge calculations',
-    enum: ['platform', 'marketplace'],
+    enum: ['platform', 'marketplace', 'bank_transfer'],
     example: 'marketplace',
   })
-  appliedContext: 'platform' | 'marketplace';
+  appliedContext: 'platform' | 'marketplace' | 'bank_transfer';
+
+  @ApiProperty({
+    description: 'Payment method used to resolve the applied rate',
+    enum: ['mercadopago', 'bank_transfer'],
+    example: 'mercadopago',
+  })
+  requestedPaymentMethod: PaymentMethod;
 
   @ApiProperty({
     description: 'Applied service charge rate in decimal format',
@@ -45,6 +53,12 @@ export class ActivityServiceChargeResponseDto {
   marketplaceRate: number;
 
   @ApiProperty({
+    description: 'Bank transfer service charge rate in decimal format',
+    example: 0.03,
+  })
+  bankTransferRate: number;
+
+  @ApiProperty({
     description: 'Platform service charge in basis points',
     example: 1500,
   })
@@ -55,6 +69,12 @@ export class ActivityServiceChargeResponseDto {
     example: 500,
   })
   marketplaceBps: number;
+
+  @ApiProperty({
+    description: 'Bank transfer service charge in basis points',
+    example: 300,
+  })
+  bankTransferBps: number;
 
   @ApiProperty({
     description: 'Source used to resolve rates',

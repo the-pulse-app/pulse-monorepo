@@ -4,8 +4,11 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { OrderResponseDtoPaymentMethod } from './orderResponseDtoPaymentMethod';
 import type { OrderResponseDtoPaymentAccountId } from './orderResponseDtoPaymentAccountId';
 import type { OrderResponseDtoPaymentUrl } from './orderResponseDtoPaymentUrl';
+import type { OrderResponseDtoBankTransferReceiptUploadedAt } from './orderResponseDtoBankTransferReceiptUploadedAt';
+import type { OrderResponseDtoBankTransferApprovedAt } from './orderResponseDtoBankTransferApprovedAt';
 import type { OrderItemResponseDto } from './orderItemResponseDto';
 import type { OrderActivitySummaryDto } from './orderActivitySummaryDto';
 
@@ -28,6 +31,8 @@ export interface OrderResponseDto {
   status: string;
   /** Payment account type used for checkout */
   paymentAccountType: string;
+  /** Payment method selected for this order */
+  paymentMethod: OrderResponseDtoPaymentMethod;
   /**
    * Linked account ID when using organizer account
    * @nullable
@@ -40,6 +45,18 @@ export interface OrderResponseDto {
    * @nullable
    */
   paymentUrl?: OrderResponseDtoPaymentUrl;
+  /** Whether a bank transfer receipt has been uploaded */
+  hasBankTransferReceipt: boolean;
+  /**
+   * When the bank transfer receipt was uploaded
+   * @nullable
+   */
+  bankTransferReceiptUploadedAt?: OrderResponseDtoBankTransferReceiptUploadedAt;
+  /**
+   * When the bank transfer order was approved
+   * @nullable
+   */
+  bankTransferApprovedAt?: OrderResponseDtoBankTransferApprovedAt;
   /** Creation date */
   createdAt: string;
   /** Update date */

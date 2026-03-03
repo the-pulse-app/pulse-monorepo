@@ -36,8 +36,13 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         total: order.total!,
         ambassadorId: order.ambassadorId,
         paymentUrl: order.paymentUrl ?? null,
+        paymentMethod: order.paymentMethod ?? 'mercadopago',
         paymentAccountType: order.paymentAccountType ?? 'platform',
         paymentAccountId: order.paymentAccountId ?? null,
+        bankTransferReceiptPath: order.bankTransferReceiptPath ?? null,
+        bankTransferReceiptUploadedAt:
+          order.bankTransferReceiptUploadedAt ?? null,
+        bankTransferApprovedAt: order.bankTransferApprovedAt ?? null,
       },
     });
   }
@@ -66,8 +71,13 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
           total: order.total!,
           ambassadorId: order.ambassadorId,
           paymentUrl: order.paymentUrl ?? null,
+          paymentMethod: order.paymentMethod ?? 'mercadopago',
           paymentAccountType: order.paymentAccountType ?? 'platform',
           paymentAccountId: order.paymentAccountId ?? null,
+          bankTransferReceiptPath: order.bankTransferReceiptPath ?? null,
+          bankTransferReceiptUploadedAt:
+            order.bankTransferReceiptUploadedAt ?? null,
+          bankTransferApprovedAt: order.bankTransferApprovedAt ?? null,
         },
         include: { activity: true },
       });
@@ -117,7 +127,15 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
             scheduleSlot: true,
           },
         },
-        activity: true,
+        activity: {
+          include: {
+            organizer: {
+              include: {
+                organization: true,
+              },
+            },
+          },
+        },
         user: true,
         ambassador: true,
         payments: true,
@@ -216,7 +234,15 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
             scheduleSlot: true,
           },
         },
-        activity: true,
+        activity: {
+          include: {
+            organizer: {
+              include: {
+                organization: true,
+              },
+            },
+          },
+        },
         user: true,
         ambassador: true,
         payments: true,
@@ -371,7 +397,15 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
             scheduleSlot: true,
           },
         },
-        activity: true,
+        activity: {
+          include: {
+            organizer: {
+              include: {
+                organization: true,
+              },
+            },
+          },
+        },
         user: true,
         ambassador: true,
         payments: true,
@@ -445,6 +479,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
           include: {
             category: true,
             location: true,
+            organizer: {
+              include: {
+                organization: true,
+              },
+            },
           },
         },
         user: true,
@@ -467,6 +506,9 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       where: {
         ...ownershipWhere,
         OR: [
+          {
+            status: 'pending',
+          },
           {
             items: {
               some: {
@@ -511,6 +553,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
           include: {
             category: true,
             location: true,
+            organizer: {
+              include: {
+                organization: true,
+              },
+            },
           },
         },
         user: true,
@@ -530,6 +577,9 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     return this.prisma.order.findMany({
       where: {
         ...ownershipWhere,
+        status: {
+          not: 'pending',
+        },
         OR: [
           {
             AND: [
@@ -599,6 +649,11 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
           include: {
             category: true,
             location: true,
+            organizer: {
+              include: {
+                organization: true,
+              },
+            },
           },
         },
         user: true,
@@ -876,7 +931,15 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
             scheduleSlot: true,
           },
         },
-        activity: true,
+        activity: {
+          include: {
+            organizer: {
+              include: {
+                organization: true,
+              },
+            },
+          },
+        },
         user: true,
         ambassador: true,
         payments: true,

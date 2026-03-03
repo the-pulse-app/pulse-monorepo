@@ -1,6 +1,8 @@
+const input = process.env.ORVAL_INPUT || 'http://localhost:3000/api-json';
+
 export default {
     apiAxios: {
-        input: 'http://localhost:3000/api-json',
+        input,
         output: {
             target: 'packages/api-client/src/generated/base',
             schemas: 'packages/api-client/src/generated/models',
@@ -13,7 +15,7 @@ export default {
         }
     },
     apiReactQuery: {
-        input: 'http://localhost:3000/api-json',
+        input,
         output: {
             target: 'packages/api-client/src/generated/react',
             schemas: 'packages/api-client/src/generated/models',

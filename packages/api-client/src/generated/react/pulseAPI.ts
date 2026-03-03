@@ -22,6 +22,7 @@ import type {
   ActivityAdminListResponseDto,
   ActivityAdminResponseDto,
   ActivityControllerFindActivitiesParams,
+  ActivityControllerFindActivityServiceChargeByIdParams,
   ActivityControllerFindUpcomingActivitiesParams,
   ActivityListResponseDto,
   ActivityParticipantsAdminResponseDto,
@@ -30,6 +31,8 @@ import type {
   ActivityTypeListResponseDto,
   ActivityTypeResponseDto,
   AuthUserResponseDto,
+  BankTransferReceiptUploadResponseDto,
+  BankTransferSignedUrlResponseDto,
   CategoryListResponseDto,
   CategoryResponseDto,
   ClaimFreeTicketRequestDto,
@@ -57,6 +60,7 @@ import type {
   ErrorResponseDto,
   OrderAdminControllerFindAllOrdersParams,
   OrderControllerGetMyActivitiesParams,
+  OrderControllerUploadBankTransferReceiptBody,
   OrderItemActivityItemsResponseDto,
   OrderItemControllerGetMyActivityItemsParams,
   OrderItemListResponseDto,
@@ -2845,12 +2849,14 @@ export function useActivityControllerFindActivitiesByCategory<TData = Awaited<Re
  */
 export const activityControllerFindActivityServiceChargeById = (
     id: string,
+    params?: ActivityControllerFindActivityServiceChargeByIdParams,
  signal?: AbortSignal
 ) => {
       
       
       return client<ActivityServiceChargeResponseDto>(
-      {url: `/activities/${id}/service-charge`, method: 'GET', signal
+      {url: `/activities/${id}/service-charge`, method: 'GET',
+        params, signal
     },
       );
     }
@@ -2858,23 +2864,25 @@ export const activityControllerFindActivityServiceChargeById = (
 
 
 
-export const getActivityControllerFindActivityServiceChargeByIdQueryKey = (id?: string,) => {
+export const getActivityControllerFindActivityServiceChargeByIdQueryKey = (id?: string,
+    params?: ActivityControllerFindActivityServiceChargeByIdParams,) => {
     return [
-    `/activities/${id}/service-charge`
+    `/activities/${id}/service-charge`, ...(params ? [params]: [])
     ] as const;
     }
 
     
-export const getActivityControllerFindActivityServiceChargeByIdQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>, TError = unknown>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>, TError, TData>, }
+export const getActivityControllerFindActivityServiceChargeByIdQueryOptions = <TData = Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>, TError = unknown>(id: string,
+    params?: ActivityControllerFindActivityServiceChargeByIdParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>, TError, TData>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getActivityControllerFindActivityServiceChargeByIdQueryKey(id);
+  const queryKey =  queryOptions?.queryKey ?? getActivityControllerFindActivityServiceChargeByIdQueryKey(id,params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>> = ({ signal }) => activityControllerFindActivityServiceChargeById(id, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>> = ({ signal }) => activityControllerFindActivityServiceChargeById(id,params, signal);
 
       
 
@@ -2892,11 +2900,12 @@ export type ActivityControllerFindActivityServiceChargeByIdQueryError = unknown
  */
 
 export function useActivityControllerFindActivityServiceChargeById<TData = Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>, TError = unknown>(
- id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>, TError, TData>, }
+ id: string,
+    params?: ActivityControllerFindActivityServiceChargeByIdParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof activityControllerFindActivityServiceChargeById>>, TError, TData>, }
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getActivityControllerFindActivityServiceChargeByIdQueryOptions(id,options)
+  const queryOptions = getActivityControllerFindActivityServiceChargeByIdQueryOptions(id,params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -4565,6 +4574,138 @@ export const useOrderAdminControllerDeleteOrder = <TError = void,
     }
     
 /**
+ * @summary Get signed URL for organizer bank transfer receipt access
+ */
+export const orderAdminControllerGetBankTransferReceiptUrlForOrganizer = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<BankTransferSignedUrlResponseDto>(
+      {url: `/orders-admin/${id}/bank-transfer-receipt-url`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getOrderAdminControllerGetBankTransferReceiptUrlForOrganizerQueryKey = (id?: string,) => {
+    return [
+    `/orders-admin/${id}/bank-transfer-receipt-url`
+    ] as const;
+    }
+
+    
+export const getOrderAdminControllerGetBankTransferReceiptUrlForOrganizerQueryOptions = <TData = Awaited<ReturnType<typeof orderAdminControllerGetBankTransferReceiptUrlForOrganizer>>, TError = unknown>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerGetBankTransferReceiptUrlForOrganizer>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrderAdminControllerGetBankTransferReceiptUrlForOrganizerQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderAdminControllerGetBankTransferReceiptUrlForOrganizer>>> = ({ signal }) => orderAdminControllerGetBankTransferReceiptUrlForOrganizer(id, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerGetBankTransferReceiptUrlForOrganizer>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type OrderAdminControllerGetBankTransferReceiptUrlForOrganizerQueryResult = NonNullable<Awaited<ReturnType<typeof orderAdminControllerGetBankTransferReceiptUrlForOrganizer>>>
+export type OrderAdminControllerGetBankTransferReceiptUrlForOrganizerQueryError = unknown
+
+
+/**
+ * @summary Get signed URL for organizer bank transfer receipt access
+ */
+
+export function useOrderAdminControllerGetBankTransferReceiptUrlForOrganizer<TData = Awaited<ReturnType<typeof orderAdminControllerGetBankTransferReceiptUrlForOrganizer>>, TError = unknown>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderAdminControllerGetBankTransferReceiptUrlForOrganizer>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getOrderAdminControllerGetBankTransferReceiptUrlForOrganizerQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
+ * @summary Approve a pending bank transfer order
+ */
+export const orderAdminControllerApproveBankTransfer = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<UpdateOrderResponseDto>(
+      {url: `/orders-admin/${id}/approve-bank-transfer`, method: 'POST', signal
+    },
+      );
+    }
+  
+
+
+export const getOrderAdminControllerApproveBankTransferMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerApproveBankTransfer>>, TError,{id: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerApproveBankTransfer>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['orderAdminControllerApproveBankTransfer'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof orderAdminControllerApproveBankTransfer>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  orderAdminControllerApproveBankTransfer(id,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OrderAdminControllerApproveBankTransferMutationResult = NonNullable<Awaited<ReturnType<typeof orderAdminControllerApproveBankTransfer>>>
+    
+    export type OrderAdminControllerApproveBankTransferMutationError = unknown
+
+    /**
+ * @summary Approve a pending bank transfer order
+ */
+export const useOrderAdminControllerApproveBankTransfer = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderAdminControllerApproveBankTransfer>>, TError,{id: string}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof orderAdminControllerApproveBankTransfer>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getOrderAdminControllerApproveBankTransferMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+/**
  * @summary Scan order item QR code
  */
 export const orderAdminControllerScanOrderItem = (
@@ -4694,6 +4835,143 @@ export const useOrderControllerCreateOrder = <TError = void,
       return useMutation(mutationOptions);
     }
     
+/**
+ * @summary Upload a bank transfer receipt for an order
+ */
+export const orderControllerUploadBankTransferReceipt = (
+    id: string,
+    orderControllerUploadBankTransferReceiptBody: OrderControllerUploadBankTransferReceiptBody,
+ signal?: AbortSignal
+) => {
+      
+      const formData = new FormData();
+formData.append(`file`, orderControllerUploadBankTransferReceiptBody.file)
+
+      return client<BankTransferReceiptUploadResponseDto>(
+      {url: `/orders/${id}/bank-transfer-receipt`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+  
+
+
+export const getOrderControllerUploadBankTransferReceiptMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderControllerUploadBankTransferReceipt>>, TError,{id: string;data: OrderControllerUploadBankTransferReceiptBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof orderControllerUploadBankTransferReceipt>>, TError,{id: string;data: OrderControllerUploadBankTransferReceiptBody}, TContext> => {
+
+const mutationKey = ['orderControllerUploadBankTransferReceipt'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof orderControllerUploadBankTransferReceipt>>, {id: string;data: OrderControllerUploadBankTransferReceiptBody}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  orderControllerUploadBankTransferReceipt(id,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OrderControllerUploadBankTransferReceiptMutationResult = NonNullable<Awaited<ReturnType<typeof orderControllerUploadBankTransferReceipt>>>
+    export type OrderControllerUploadBankTransferReceiptMutationBody = OrderControllerUploadBankTransferReceiptBody
+    export type OrderControllerUploadBankTransferReceiptMutationError = unknown
+
+    /**
+ * @summary Upload a bank transfer receipt for an order
+ */
+export const useOrderControllerUploadBankTransferReceipt = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orderControllerUploadBankTransferReceipt>>, TError,{id: string;data: OrderControllerUploadBankTransferReceiptBody}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof orderControllerUploadBankTransferReceipt>>,
+        TError,
+        {id: string;data: OrderControllerUploadBankTransferReceiptBody},
+        TContext
+      > => {
+
+      const mutationOptions = getOrderControllerUploadBankTransferReceiptMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+/**
+ * @summary Get signed URL for own bank transfer receipt
+ */
+export const orderControllerGetBankTransferReceiptUrl = (
+    id: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<BankTransferSignedUrlResponseDto>(
+      {url: `/orders/${id}/bank-transfer-receipt-url`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getOrderControllerGetBankTransferReceiptUrlQueryKey = (id?: string,) => {
+    return [
+    `/orders/${id}/bank-transfer-receipt-url`
+    ] as const;
+    }
+
+    
+export const getOrderControllerGetBankTransferReceiptUrlQueryOptions = <TData = Awaited<ReturnType<typeof orderControllerGetBankTransferReceiptUrl>>, TError = unknown>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderControllerGetBankTransferReceiptUrl>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrderControllerGetBankTransferReceiptUrlQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orderControllerGetBankTransferReceiptUrl>>> = ({ signal }) => orderControllerGetBankTransferReceiptUrl(id, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orderControllerGetBankTransferReceiptUrl>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type OrderControllerGetBankTransferReceiptUrlQueryResult = NonNullable<Awaited<ReturnType<typeof orderControllerGetBankTransferReceiptUrl>>>
+export type OrderControllerGetBankTransferReceiptUrlQueryError = unknown
+
+
+/**
+ * @summary Get signed URL for own bank transfer receipt
+ */
+
+export function useOrderControllerGetBankTransferReceiptUrl<TData = Awaited<ReturnType<typeof orderControllerGetBankTransferReceiptUrl>>, TError = unknown>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof orderControllerGetBankTransferReceiptUrl>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getOrderControllerGetBankTransferReceiptUrlQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
 /**
  * @summary Claim free ticket for an event (one per user)
  */

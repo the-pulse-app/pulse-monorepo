@@ -1,9 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import type {
   Order,
-  OrderItem,
   OrderStatus,
   PaymentAccountType,
+  PaymentMethod,
 } from '@prisma/client';
 
 export class CreateOrderResponseDto {
@@ -178,6 +178,19 @@ export class OrderActivitySummaryDto {
     nullable: true,
   })
   locationName?: string | null;
+
+  @ApiProperty({
+    description: 'Whether bank transfer is enabled for the organizer',
+    example: false,
+  })
+  bankTransferEnabled: boolean;
+
+  @ApiProperty({
+    description: 'Organizer bank transfer instructions in markdown',
+    required: false,
+    nullable: true,
+  })
+  bankTransferInstructionsMarkdown?: string | null;
 }
 
 export class OrderResponseDto {
@@ -236,6 +249,13 @@ export class OrderResponseDto {
   paymentAccountType: PaymentAccountType;
 
   @ApiProperty({
+    description: 'Payment method selected for this order',
+    enum: ['mercadopago', 'bank_transfer'],
+    example: 'mercadopago',
+  })
+  paymentMethod: PaymentMethod;
+
+  @ApiProperty({
     description: 'Linked account ID when using organizer account',
     example: '123e4567-e89b-12d3-a456-426614174000',
     required: false,
@@ -257,6 +277,26 @@ export class OrderResponseDto {
     nullable: true,
   })
   paymentUrl?: string | null;
+
+  @ApiProperty({
+    description: 'Whether a bank transfer receipt has been uploaded',
+    example: false,
+  })
+  hasBankTransferReceipt: boolean;
+
+  @ApiProperty({
+    description: 'When the bank transfer receipt was uploaded',
+    required: false,
+    nullable: true,
+  })
+  bankTransferReceiptUploadedAt?: Date | null;
+
+  @ApiProperty({
+    description: 'When the bank transfer order was approved',
+    required: false,
+    nullable: true,
+  })
+  bankTransferApprovedAt?: Date | null;
 
   @ApiProperty({
     description: 'Creation date',

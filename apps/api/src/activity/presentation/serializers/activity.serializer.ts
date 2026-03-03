@@ -74,6 +74,10 @@ export class ActivitySerializer {
             website: activity.organizer.organization.website as string,
             address: activity.organizer.organization.address as string,
             description: activity.organizer.organization.description as string,
+            bankTransferEnabled:
+              activity.organizer.organization.bankTransferEnabled,
+            bankTransferInstructionsMarkdown:
+              activity.organizer.organization.bankTransferInstructionsMarkdown,
             socialLinks: activity.organizer.organization.socialLinks as Record<
               string,
               string
@@ -84,6 +88,8 @@ export class ActivitySerializer {
             userType: activity.organizer.type,
             name: activity.organizer.name as string,
             avatar: activity.organizer.avatar as string,
+            bankTransferEnabled: false,
+            bankTransferInstructionsMarkdown: null,
           },
       category: {
         id: activity.category.id,
@@ -103,7 +109,9 @@ export class ActivitySerializer {
     };
   }
 
-  private static mapSchedule(schedule: any): ScheduleResponseDto {
+  private static mapSchedule(
+    schedule: NonNullable<ActivityWithRelations['schedules']>[number],
+  ): ScheduleResponseDto {
     return {
       id: schedule.id,
       activityId: schedule.activityId,
@@ -120,12 +128,16 @@ export class ActivitySerializer {
       createdAt: schedule.createdAt,
       updatedAt: schedule.updatedAt,
       slots: schedule.scheduleSlots
-        ? schedule.scheduleSlots.map((slot: any) => this.mapScheduleSlot(slot))
+        ? schedule.scheduleSlots.map((slot) => this.mapScheduleSlot(slot))
         : [],
     };
   }
 
-  private static mapScheduleSlot(slot: any): ScheduleSlotResponseDto {
+  private static mapScheduleSlot(
+    slot: NonNullable<
+      NonNullable<ActivityWithRelations['schedules']>[number]['scheduleSlots']
+    >[number],
+  ): ScheduleSlotResponseDto {
     return {
       id: slot.id,
       scheduleId: slot.scheduleId,

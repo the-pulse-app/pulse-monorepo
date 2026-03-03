@@ -2,9 +2,10 @@ import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@/prisma/prisma.service';
 import type { AccountRepositoryInterface } from '@/accounts/domain/interfaces/account.repository-interface';
+import { PaymentMethod } from '@/processors/domain/types/payment-method.type';
 
 export type ServiceChargeSource = 'global_default';
-export type ServiceChargeContext = 'platform' | 'marketplace';
+export type ServiceChargeContext = 'platform' | 'marketplace' | 'bank_transfer';
 
 export interface ServiceChargeRates {
   activityId: string;
@@ -12,10 +13,13 @@ export interface ServiceChargeRates {
   appliedContext: ServiceChargeContext;
   appliedRate: number;
   appliedBps: number;
+  requestedPaymentMethod: PaymentMethod;
   platformRate: number;
   marketplaceRate: number;
+  bankTransferRate: number;
   platformBps: number;
   marketplaceBps: number;
+  bankTransferBps: number;
   source: ServiceChargeSource;
 }
 
@@ -30,6 +34,7 @@ export interface ServiceChargeAmounts {
 export class ServiceChargeService {
   private static readonly DEFAULT_PLATFORM_RATE = 0.15;
   private static readonly DEFAULT_MARKETPLACE_RATE = 0.05;
+  private static readonly DEFAULT_BANK_TRANSFER_RATE = 0.03;
 
   constructor(
     private readonly prismaService: PrismaService,
@@ -38,7 +43,10 @@ export class ServiceChargeService {
     private readonly accountRepository: AccountRepositoryInterface,
   ) {}
 
-  async getRatesByActivityId(activityId: string): Promise<ServiceChargeRates> {
+  async getRatesByActivityId(
+    activityId: string,
+    paymentMethod: PaymentMethod = PaymentMethod.MERCADOPAGO,
+  ): Promise<ServiceChargeRates> {
     const activity = await this.prismaService.activity.findUnique({
       where: { id: activityId },
       select: {
@@ -62,15 +70,23 @@ export class ServiceChargeService {
 
     const platformRate = defaultPlatformRate;
     const marketplaceRate = defaultMarketplaceRate;
+    const bankTransferRate = ServiceChargeService.DEFAULT_BANK_TRANSFER_RATE;
     // Reuse the same linked-account resolution used by order creation.
     const hasLinkedMercadoPagoAccount = Boolean(
       await this.accountRepository.findByUserId(activity.organizerId),
     );
-    const appliedContext: ServiceChargeContext = hasLinkedMercadoPagoAccount
-      ? 'marketplace'
-      : 'platform';
+    const appliedContext: ServiceChargeContext =
+      paymentMethod === PaymentMethod.BANK_TRANSFER
+        ? 'bank_transfer'
+        : hasLinkedMercadoPagoAccount
+          ? 'marketplace'
+          : 'platform';
     const appliedRate =
-      appliedContext === 'marketplace' ? marketplaceRate : platformRate;
+      appliedContext === 'bank_transfer'
+        ? bankTransferRate
+        : appliedContext === 'marketplace'
+          ? marketplaceRate
+          : platformRate;
     const source: ServiceChargeSource = 'global_default';
 
     return {
@@ -79,10 +95,13 @@ export class ServiceChargeService {
       appliedContext,
       appliedRate,
       appliedBps: this.rateToBps(appliedRate),
+      requestedPaymentMethod: paymentMethod,
       platformRate,
       marketplaceRate,
+      bankTransferRate,
       platformBps: this.rateToBps(platformRate),
       marketplaceBps: this.rateToBps(marketplaceRate),
+      bankTransferBps: this.rateToBps(bankTransferRate),
       source,
     };
   }
@@ -94,7 +113,11 @@ export class ServiceChargeService {
   ): Promise<ServiceChargeAmounts> {
     const rates = await this.getRatesByActivityId(activityId);
     const appliedRate =
-      context === 'marketplace' ? rates.marketplaceRate : rates.platformRate;
+      context === 'bank_transfer'
+        ? rates.bankTransferRate
+        : context === 'marketplace'
+          ? rates.marketplaceRate
+          : rates.platformRate;
     const service = Math.round(subtotal * appliedRate);
 
     return {
@@ -108,8 +131,9 @@ export class ServiceChargeService {
   async calculateFromSubtotalWithAppliedContext(
     activityId: string,
     subtotal: number,
+    paymentMethod: PaymentMethod = PaymentMethod.MERCADOPAGO,
   ): Promise<ServiceChargeAmounts> {
-    const rates = await this.getRatesByActivityId(activityId);
+    const rates = await this.getRatesByActivityId(activityId, paymentMethod);
     const service = Math.round(subtotal * rates.appliedRate);
 
     return {

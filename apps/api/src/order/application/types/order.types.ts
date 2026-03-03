@@ -7,6 +7,8 @@ import {
   OrderStatus,
   ScheduleSlot,
   Sellable,
+  UserProfile,
+  Organization,
 } from '@prisma/client';
 
 export interface CreateOrderResponse {
@@ -28,6 +30,11 @@ export interface OrderWithItems extends Order {
   activity?: Activity & {
     category?: Category | null;
     location?: Location | null;
+    organizer?:
+      | (UserProfile & {
+          organization?: Organization | null;
+        })
+      | null;
   };
 }
 

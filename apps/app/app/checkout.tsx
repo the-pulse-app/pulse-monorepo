@@ -8,14 +8,13 @@ import {
   Platform,
   Animated,
   Easing,
+  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
-  activityControllerFindActivityServiceChargeById,
-  getActivityControllerFindActivityServiceChargeByIdQueryKey,
   orderControllerCreateOrder,
   profileControllerGetMyProfile,
   getProfileControllerGetMyProfileQueryKey,
@@ -26,6 +25,7 @@ import type {
   ScheduleResponseDto,
   ScheduleSlotResponseDto,
 } from '@pulse/api-client';
+import { CreateOrderRequestDtoPaymentMethod } from '@pulse/api-client';
 import {
   spacing,
   useTheme,
@@ -56,6 +56,14 @@ interface CheckoutData {
   activityLocation: string;
   activityDate: string;
   activityTime: string;
+  organizerBankTransferEnabled: boolean;
+  organizerBankTransferInstructionsMarkdown: string;
+  serviceChargeByMethod: Partial<
+    Record<
+      CreateOrderRequestDtoPaymentMethod,
+      ActivityServiceChargeResponseDto | null
+    >
+  >;
   sellables: SellableResponseDto[];
   schedules: ScheduleResponseDto[];
 }
@@ -92,6 +100,10 @@ export default function Checkout() {
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [checkoutData, setCheckoutData] = useState<CheckoutData | null>(null);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] =
+    useState<CreateOrderRequestDtoPaymentMethod>(
+      CreateOrderRequestDtoPaymentMethod.mercadopago,
+    );
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [shouldLoadFromAPI, setShouldLoadFromAPI] = useState(false);
@@ -114,21 +126,6 @@ export default function Checkout() {
     queryFn: () => profileControllerGetMyProfile(),
     enabled: shouldLoadFromAPI,
   });
-  const {
-    data: serviceChargeData,
-    isPending: isServiceChargeLoading,
-    error: serviceChargeError,
-  } = useQuery<ActivityServiceChargeResponseDto>({
-    queryKey: checkoutData?.activityId
-      ? getActivityControllerFindActivityServiceChargeByIdQueryKey(
-          checkoutData.activityId,
-        )
-      : ['activityServiceCharge', 'missing-activity'],
-    queryFn: () =>
-      activityControllerFindActivityServiceChargeById(checkoutData!.activityId),
-    enabled: Boolean(checkoutData?.activityId),
-  });
-
   const createOrderMutation = useMutation({
     mutationFn: (orderRequest: any) => orderControllerCreateOrder(orderRequest),
     onSuccess: async (response: any) => {
@@ -167,14 +164,17 @@ export default function Checkout() {
       }
 
       showSuccess('¡Orden creada exitosamente!');
-      router.replace(`/feedback?orderId=${response.order.id}`);
+      router.replace(
+        `/feedback?orderId=${response.order.id}&paymentMethod=${selectedPaymentMethod}`,
+      );
     },
     onError: (error) => {
       setIsProcessingPayment(false);
 
+      const typedError = error as any;
       const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
+        typedError?.response?.data?.message ||
+        typedError?.message ||
         'Error del servidor. Por favor intenta de nuevo.';
       console.log(errorMessage);
       showError(errorMessage, {
@@ -248,14 +248,6 @@ export default function Checkout() {
     }
   }, [apiUserProfile, apiProfileError, shouldLoadFromAPI, router, showError]);
 
-  useEffect(() => {
-    if (serviceChargeError) {
-      showError(
-        'No pudimos cargar el cargo por servicio. Reintenta en unos segundos.',
-      );
-    }
-  }, [serviceChargeError, showError]);
-
   const steps = useMemo<Step[]>(
     () =>
       needsScheduleSelection
@@ -313,6 +305,8 @@ export default function Checkout() {
     [cartItems],
   );
 
+  const serviceChargeData =
+    checkoutData?.serviceChargeByMethod?.[selectedPaymentMethod] ?? null;
   const effectiveServiceRate = serviceChargeData?.appliedRate ?? 0;
   const getPriceWithService = (basePrice: number): number =>
     Math.round(basePrice * (1 + effectiveServiceRate));
@@ -568,6 +562,7 @@ export default function Checkout() {
       subtotal,
       service,
       total,
+      paymentMethod: selectedPaymentMethod,
       items: orderItems,
     };
 
@@ -577,7 +572,6 @@ export default function Checkout() {
   if (
     isLoadingProfile ||
     isApiProfileLoading ||
-    isServiceChargeLoading ||
     !checkoutData ||
     (needsScheduleSelection && checkoutData.schedules.length === 0) ||
     !userProfile
@@ -590,9 +584,7 @@ export default function Checkout() {
         ]}
       >
         <View style={styles.loadingContainer}>
-          <Text variant="h2" color="inverse">
-            Cargando...
-          </Text>
+          <ActivityIndicator size="large" color={theme.colors.primary[500]} />
         </View>
       </View>
     );
@@ -853,7 +845,13 @@ export default function Checkout() {
                 opacity: paymentMethodOpacity,
               }}
             >
-              <PaymentMethod />
+              <PaymentMethod
+                value={selectedPaymentMethod}
+                onChange={setSelectedPaymentMethod}
+                bankTransferEnabled={
+                  checkoutData?.organizerBankTransferEnabled || false
+                }
+              />
             </Animated.View>
           ) : null}
           <PaymentButton
@@ -877,7 +875,6 @@ export default function Checkout() {
               currentStep === 'payment'
                 ? isProcessingPayment ||
                   cartItems.length === 0 ||
-                  isServiceChargeLoading ||
                   !serviceChargeData
                 : currentStep === 'schedule'
                   ? isScheduleContinueDisabled
@@ -886,8 +883,8 @@ export default function Checkout() {
             loading={currentStep === 'payment' ? isProcessingPayment : false}
             total={total}
             currency="$"
-            subtotal={total}
-            service={0}
+            subtotal={subtotal}
+            service={service}
           />
         </View>
       </View>
