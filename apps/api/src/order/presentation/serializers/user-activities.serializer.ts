@@ -19,8 +19,6 @@ export class UserActivitiesSerializer {
         const firstOrder = activityOrders[0];
         const activity = firstOrder?.activity;
         const nextScheduleSlot = this.getNextUserSlot(activityOrders);
-        const representativeOrder =
-          this.getRepresentativeOrder(activityOrders) ?? firstOrder;
 
         const totalAmount = activityOrders.reduce(
           (sum, order) => sum + Number(order.total),
@@ -36,15 +34,6 @@ export class UserActivitiesSerializer {
           locationName: activity?.locationName ?? null,
           orderCount: activityOrders.length,
           totalAmount,
-          orderId: representativeOrder?.id ?? null,
-          orderStatus: representativeOrder?.status ?? null,
-          paymentMethod: representativeOrder?.paymentMethod ?? null,
-          hasBankTransferReceipt: Boolean(
-            representativeOrder?.bankTransferReceiptPath,
-          ),
-          bankTransferInstructionsMarkdown:
-            activity?.organizer?.organization
-              ?.bankTransferInstructionsMarkdown ?? null,
         };
       },
     );
@@ -78,23 +67,5 @@ export class UserActivitiesSerializer {
     }
 
     return null;
-  }
-
-  private static getRepresentativeOrder(
-    orders: OrderWithItems[],
-  ): OrderWithItems | null {
-    const sortedOrders = [...orders].sort(
-      (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
-    );
-
-    return (
-      sortedOrders.find(
-        (order) =>
-          order.status === 'pending' && order.paymentMethod === 'bank_transfer',
-      ) ??
-      sortedOrders.find((order) => order.status === 'pending') ??
-      sortedOrders[0] ??
-      null
-    );
   }
 }

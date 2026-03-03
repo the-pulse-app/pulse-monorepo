@@ -69,6 +69,62 @@ if (
 
 const { height, width } = Dimensions.get('window');
 
+function getFirstString(value: unknown): string | null {
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  }
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const resolved = getFirstString(item);
+      if (resolved) {
+        return resolved;
+      }
+    }
+    return null;
+  }
+
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+
+    for (const key of ['url', 'publicUrl', 'src', 'value', 'label', 'name']) {
+      const resolved = getFirstString(record[key]);
+      if (resolved) {
+        return resolved;
+      }
+    }
+
+    for (const nestedValue of Object.values(record)) {
+      const resolved = getFirstString(nestedValue);
+      if (resolved) {
+        return resolved;
+      }
+    }
+  }
+
+  return null;
+}
+
+function getStringList(value: unknown): string[] {
+  if (!value) {
+    return [];
+  }
+
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => getFirstString(item))
+      .filter((item): item is string => Boolean(item));
+  }
+
+  const singleValue = getFirstString(value);
+  return singleValue ? [singleValue] : [];
+}
+
+function getDisplayText(value: unknown, separator = '\n'): string {
+  return getStringList(value).join(separator);
+}
+
 function SkeletonBox({
   width,
   height,
@@ -215,9 +271,16 @@ export default function ActivityId() {
     return () => subscription.remove();
   }, [handleGoBack]);
 
-  const { data: activityData, isPending } = useQuery({
-    queryKey: getActivityControllerFindActivityByIdQueryKey(activityId),
-    queryFn: () => activityControllerFindActivityById(activityId),
+  const {
+    data: activityData,
+    isPending,
+    error: activityError,
+  } = useQuery({
+    queryKey: activityId
+      ? getActivityControllerFindActivityByIdQueryKey(activityId)
+      : ['activity', 'missing-activity-id'],
+    queryFn: () => activityControllerFindActivityById(activityId!),
+    enabled: Boolean(activityId),
   });
   const { data: mercadoPagoServiceCharge } =
     useQuery<ActivityServiceChargeResponseDto>({
@@ -365,16 +428,19 @@ export default function ActivityId() {
   ]);
 
   useEffect(() => {
+    if (!activityId) {
+      setReviews([]);
+      setLoading(false);
+      setError('No se pudo identificar la actividad');
+      return;
+    }
+
     const fetchReviews = async () => {
       try {
         setLoading(true);
-
-        // llama al servicio
         const response = await reviewControllerFind({
           activityId,
         });
-
-        // asigna el array correcto
         setReviews(response.reviews ?? []);
       } catch (err) {
         console.error(err);
@@ -384,8 +450,8 @@ export default function ActivityId() {
       }
     };
 
-    fetchReviews();
-  }, []);
+    void fetchReviews();
+  }, [activityId]);
 
   // Memoized computations that need to be called on every render
   const formattedStartDate = React.useMemo(() => {
@@ -410,7 +476,11 @@ export default function ActivityId() {
   }, [activityData?.startDate]);
 
   const formattedLocation = React.useMemo(() => {
-    return activityData?.locationName || activityData?.location?.address || '';
+    return (
+      getFirstString(activityData?.locationName) ||
+      activityData?.location?.address ||
+      ''
+    );
   }, [activityData?.locationName, activityData?.location?.address]);
 
   const eventDetails = React.useMemo(() => {
@@ -470,22 +540,47 @@ export default function ActivityId() {
   const galleryImages = React.useMemo(() => {
     if (!activityData) return [] as string[];
 
-    if (Array.isArray(activityData.images) && activityData.images.length > 0) {
-      return activityData.images.filter(
-        (image): image is string =>
-          typeof image === 'string' && image.length > 0,
-      );
+    const activityImages = getStringList(
+      (activityData as { images?: unknown }).images,
+    );
+
+    if (activityImages.length > 0) {
+      return activityImages;
     }
 
-    if (
-      typeof activityData.banner === 'string' &&
-      activityData.banner.length > 0
-    ) {
-      return [activityData.banner];
+    const bannerImage = getFirstString(activityData.banner);
+    if (bannerImage) {
+      return [bannerImage];
     }
 
     return [] as string[];
   }, [activityData]);
+
+  const organizerAvatar = React.useMemo(
+    () =>
+      getFirstString(
+        (activityData?.organizer as { avatar?: unknown } | undefined)?.avatar,
+      ),
+    [activityData?.organizer],
+  );
+
+  const organizerName = React.useMemo(
+    () =>
+      getFirstString(
+        (activityData?.organizer as { name?: unknown } | undefined)?.name,
+      ) || '',
+    [activityData?.organizer],
+  );
+
+  const descriptionText = React.useMemo(
+    () => getDisplayText(activityData?.description),
+    [activityData?.description],
+  );
+
+  const includedItemsText = React.useMemo(
+    () => getDisplayText(activityData?.includedItems, '\n'),
+    [activityData?.includedItems],
+  );
 
   const handleOpenInMaps = React.useCallback(() => {
     if (
@@ -586,8 +681,34 @@ export default function ActivityId() {
     setActiveSlideIndex(0);
   }, [activityData?.id]);
 
-  if (isPending || !activityData) {
+  if (!activityId) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.centeredState}>
+          <Text variant="h3" color="inverse" style={styles.centeredStateTitle}>
+            No pudimos encontrar esta actividad
+          </Text>
+          <Button title="Volver" onPress={handleGoBack} />
+        </View>
+      </View>
+    );
+  }
+
+  if (isPending) {
     return <ActivityDetailsSkeleton />;
+  }
+
+  if (activityError || !activityData) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.centeredState}>
+          <Text variant="h3" color="inverse" style={styles.centeredStateTitle}>
+            No pudimos cargar esta actividad
+          </Text>
+          <Button title="Volver" onPress={handleGoBack} />
+        </View>
+      </View>
+    );
   }
 
   const hasAvailableSellables = (activityData.sellables || []).some(
@@ -686,7 +807,7 @@ export default function ActivityId() {
 
           <InfoBox
             icon="location-outline"
-            primaryLabel={activityData?.locationName || 'Por definir'}
+            primaryLabel={formattedLocation || 'Por definir'}
             secondaryLabel={activityData?.location?.address || ''}
           />
 
@@ -711,9 +832,9 @@ export default function ActivityId() {
         {/* Host Information */}
         <View style={styles.hostSection}>
           <View style={styles.hostInfo}>
-            {activityData?.organizer.avatar && (
+            {organizerAvatar && (
               <Image
-                source={{ uri: activityData.organizer.avatar as string }}
+                source={{ uri: organizerAvatar }}
                 style={styles.hostProfileImage}
                 resizeMode="cover"
               />
@@ -721,7 +842,7 @@ export default function ActivityId() {
             <View
               style={[
                 styles.hostDetails,
-                !activityData?.organizer.avatar && styles.hostDetailsNoAvatar,
+                !organizerAvatar && styles.hostDetailsNoAvatar,
               ]}
             >
               <Text
@@ -729,7 +850,7 @@ export default function ActivityId() {
                 color="inverse"
                 style={styles.hostName}
               >
-                {activityData?.organizer.name as string}
+                {organizerName}
               </Text>
             </View>
           </View>
@@ -741,20 +862,20 @@ export default function ActivityId() {
           <Text variant="h2" color="inverse" style={styles.sectionTitle}>
             Acerca de este evento
           </Text>
-          {activityData.description && (
+          {descriptionText ? (
             <Text
               variant="label-large"
               color="inverse"
               style={styles.description}
             >
-              {activityData.description || ''}
+              {descriptionText}
             </Text>
-          )}
-          {activityData.includedItems && (
+          ) : null}
+          {includedItemsText ? (
             <Text variant="label-large" color="inverse" style={styles.includes}>
-              {activityData.includedItems || ''}
+              {includedItemsText}
             </Text>
-          )}
+          ) : null}
         </View>
 
         <MapSection
@@ -776,36 +897,6 @@ export default function ActivityId() {
 
       {/* Call to Action Button */}
       <View style={styles.ctaContainer}>
-        {claimableSellable && session ? (
-          <View style={styles.claimCtaWrapper}>
-            <Button
-              title={
-                claimStatusData?.alreadyClaimed
-                  ? 'YA RECLAMADO'
-                  : claimStatusData?.reason === 'SOLD_OUT'
-                    ? 'AGOTADO'
-                    : claimFreeTicketMutation.isPending
-                      ? 'RECLAMANDO...'
-                      : 'RECLAMAR TICKET GRATIS'
-              }
-              onPress={() => {
-                if (!claimableSellable?.id || !canClaimFreeTicket) {
-                  return;
-                }
-
-                claimFreeTicketMutation.mutate({
-                  sellableId: claimableSellable.id,
-                });
-              }}
-              variant="secondary"
-              size="large"
-              fullWidth={true}
-              disabled={
-                !canClaimFreeTicket || claimFreeTicketMutation.isPending
-              }
-            />
-          </View>
-        ) : null}
         <Button
           title={isSoldOut ? 'SOLD OUT' : 'COMPRAR'}
           onPress={async () => {
@@ -838,7 +929,7 @@ export default function ActivityId() {
             const checkoutData = {
               activityId: activityData.id,
               activityTitle: activityData.title || 'Sin título',
-              activityBanner: activityData.banner || '',
+              activityBanner: galleryImages[0] || '',
               activityLocation:
                 activityData.location?.address || 'Sin ubicación',
               activityDate: formattedDate,
@@ -1308,6 +1399,16 @@ const styles = StyleSheet.create({
   includes: {},
   bottomSpacing: {
     height: spacing[24],
+  },
+  centeredState: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing[6],
+    gap: spacing[4],
+  },
+  centeredStateTitle: {
+    textAlign: 'center',
   },
   ctaContainer: {
     position: 'absolute',

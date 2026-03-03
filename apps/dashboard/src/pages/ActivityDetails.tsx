@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import { useParams, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -231,12 +231,24 @@ export function ActivityDetails() {
     );
   }
 
+  const normalizedImages = Array.isArray(activityData.images)
+    ? activityData.images.filter(
+        (image): image is string =>
+          typeof image === 'string' && image.length > 0,
+      )
+    : [];
   const galleryImages =
-    Array.isArray(activityData.images) && activityData.images.length > 0
-      ? activityData.images
-      : activityData.banner
+    normalizedImages.length > 0
+      ? normalizedImages
+      : typeof activityData.banner === 'string' &&
+          activityData.banner.length > 0
         ? [activityData.banner]
         : [];
+  const primaryImage =
+    galleryImages[0] ||
+    (typeof activityData.banner === 'string' && activityData.banner.length > 0
+      ? activityData.banner
+      : null);
 
   const syncActivityImages = async (images: string[]) => {
     const nextBanner = images[0] ?? '';
@@ -493,10 +505,10 @@ export function ActivityDetails() {
       {/* Hero Section */}
       <div className="relative">
         {/* Activity Banner - Full Width Hero */}
-        {activityData.banner ? (
+        {primaryImage ? (
           <div className="relative h-64 md:h-80 lg:h-90">
             <img
-              src={String(activityData.banner)}
+              src={primaryImage}
               alt={activityData.title || 'Activity image'}
               className="w-full h-full object-cover"
             />
@@ -1474,6 +1486,14 @@ function ScheduleSlotsTable({
   onDeleteSlot,
   actionState,
 }: ScheduleSlotsTableProps) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 5;
+  const totalPages = Math.max(1, Math.ceil(slots.length / pageSize));
+
+  useEffect(() => {
+    setCurrentPage((prevPage) => Math.min(prevPage, totalPages));
+  }, [totalPages]);
+
   if (!slots || slots.length === 0) {
     return (
       <div className="border rounded-lg bg-muted/40 p-4 text-sm text-muted-foreground">
@@ -1482,9 +1502,6 @@ function ScheduleSlotsTable({
     );
   }
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 5;
-  const totalPages = Math.max(1, Math.ceil(slots.length / pageSize));
   const clampedPage = Math.min(Math.max(1, currentPage), totalPages);
   const paginatedSlots = slots.slice(
     (clampedPage - 1) * pageSize,

@@ -664,8 +664,7 @@ export default function Checkout() {
   if (
     isLoadingProfile ||
     isApiProfileLoading ||
-    !isClaimMode ||
-    !checkoutData ||
+    (!isClaimMode && !checkoutData) ||
     (needsScheduleSelection && checkoutData.schedules.length === 0) ||
     !userProfile
   ) {

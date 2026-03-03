@@ -3,23 +3,17 @@ import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { spacing, colors, Text } from '../../design-system';
 import { formatDayNumber, formatMonthShort } from '../../utils/date';
 import type { GroupedActivity } from '../../hooks/useMyActivities';
-import { BankTransferDetails } from '../BankTransferDetails';
 
 interface GroupedActivityCardProps {
   activity: GroupedActivity;
   onPress?: () => void;
-  onReceiptUploaded?: () => Promise<void> | void;
 }
 
 export default function GroupedActivityCard({
   activity,
   onPress,
-  onReceiptUploaded,
 }: GroupedActivityCardProps) {
   const startDate = activity.startDate ? new Date(activity.startDate) : null;
-  const isPending = activity.orderStatus === 'pending';
-  const isPendingBankTransfer =
-    isPending && activity.paymentMethod === 'bank_transfer' && activity.orderId;
 
   return (
     <View style={styles.card}>
@@ -58,29 +52,6 @@ export default function GroupedActivityCard({
           </View>
         </View>
       </TouchableOpacity>
-
-      {isPendingBankTransfer ? (
-        <View style={styles.pendingSection}>
-          <BankTransferDetails
-            orderId={activity.orderId!}
-            instructionsMarkdown={activity.bankTransferInstructionsMarkdown}
-            hasReceipt={Boolean(activity.hasBankTransferReceipt)}
-            isPending={true}
-            onUploaded={onReceiptUploaded}
-          />
-        </View>
-      ) : isPending ? (
-        <View style={styles.pendingSection}>
-          <View style={styles.pendingCard}>
-            <Text variant="h3" color="inverse">
-              Pago pendiente
-            </Text>
-            <Text variant="body2" color="muted" style={styles.pendingText}>
-              Estamos esperando la confirmación de MercadoPago.
-            </Text>
-          </View>
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -126,17 +97,5 @@ const styles = StyleSheet.create({
   },
   location: {
     fontWeight: '600',
-  },
-  pendingSection: {
-    padding: spacing[3],
-  },
-  pendingCard: {
-    backgroundColor: colors.neutral[900],
-    borderRadius: 16,
-    padding: spacing[4],
-    gap: spacing[2],
-  },
-  pendingText: {
-    lineHeight: 20,
   },
 });
