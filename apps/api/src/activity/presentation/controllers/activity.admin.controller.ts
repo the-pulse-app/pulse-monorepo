@@ -9,6 +9,7 @@ import {
   Param,
   UseGuards,
   Get,
+  Headers,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { CreateActivityUseCase } from '@/activity/application/use-cases/create-activity.use-case';
@@ -35,6 +36,10 @@ import { FindActivityUseCase } from '@/activity/application/use-cases/find-activ
 import { FindActivityAdminUseCase } from '@/activity/application/use-cases/find-activity-admin.use-case';
 import type { RequestUser } from '@/auth/types/request-user.interface';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
+import {
+  IMPERSONATE_ORGANIZER_ID_HEADER,
+  resolveEffectiveOrganizerId,
+} from '@/auth/utils/impersonation-context';
 
 @ApiTags('activities-admin')
 @Controller('activities-admin')
@@ -57,8 +62,12 @@ export class ActivityAdminController {
   })
   async findActivitiesByOrganizer(
     @CurrentUser() user: RequestUser,
+    @Headers(IMPERSONATE_ORGANIZER_ID_HEADER) impersonatedOrganizerId?: string,
   ): Promise<ActivityAdminListResponseDto> {
-    const organizerId = user.profiles.organizer.id;
+    const organizerId = resolveEffectiveOrganizerId(
+      user,
+      impersonatedOrganizerId,
+    );
 
     const activities = organizerId
       ? await this.findActivityAdminUseCase.findByOrganizerWithAggregations(
@@ -139,14 +148,17 @@ export class ActivityAdminController {
   async createActivity(
     @Body() createActivityDto: CreateActivityRequestDto,
     @CurrentUser() user: RequestUser,
+    @Headers(IMPERSONATE_ORGANIZER_ID_HEADER) impersonatedOrganizerId?: string,
   ): Promise<CreateActivityResponseDto> {
-    const organizerId = user.hasAdmin
-      ? createActivityDto.organizerId
-      : user.profiles.organizer.id;
+    const organizerId = impersonatedOrganizerId
+      ? resolveEffectiveOrganizerId(user, impersonatedOrganizerId)
+      : user.hasAdmin
+        ? createActivityDto.organizerId
+        : resolveEffectiveOrganizerId(user);
 
     const result = await this.createActivityUseCase.execute({
       ...createActivityDto,
-      organizerId,
+      organizerId: organizerId ?? undefined,
     });
     return ActivitySerializer.toCreateResponseDto(result);
   }

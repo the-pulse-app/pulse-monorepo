@@ -59,6 +59,15 @@ export const client = async <T>(config: AxiosRequestConfig): Promise<T> => {
         requestConfig.headers = requestConfig.headers ?? {};
         requestConfig.headers.Authorization = `Bearer ${token}`;
       }
+
+      const extraHeaders = apiConfig.getExtraHeaders?.();
+      if (extraHeaders) {
+        requestConfig.headers = {
+          ...(requestConfig.headers ?? {}),
+          ...extraHeaders,
+        };
+      }
+
       return requestConfig;
     });
   }

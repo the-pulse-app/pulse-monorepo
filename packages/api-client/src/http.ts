@@ -5,6 +5,7 @@ let globalConfig: {
   baseURL: string;
   authBaseURL?: string;
   getToken?: () => string | null;
+  getExtraHeaders?: () => Record<string, string> | null;
   onUnauthorized?: (error: any) => void | Promise<void>;
 } | null = null;
 let hasHandledUnauthorized = false;
@@ -37,6 +38,7 @@ export function initApi(options: {
   baseURL: string;
   authBaseURL?: string;
   getToken?: () => string | null;
+  getExtraHeaders?: () => Record<string, string> | null;
   onUnauthorized?: (error: any) => void | Promise<void>;
 }) {
   globalConfig = options;
@@ -52,6 +54,15 @@ export function initApi(options: {
         config.headers = config.headers ?? {};
         config.headers.Authorization = `Bearer ${token}`;
       }
+
+      const extraHeaders = options.getExtraHeaders?.();
+      if (extraHeaders) {
+        config.headers = {
+          ...(config.headers ?? {}),
+          ...extraHeaders,
+        };
+      }
+
       return config;
     });
     http.defaults.headers[key] = true;
