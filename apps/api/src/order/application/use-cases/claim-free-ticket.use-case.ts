@@ -83,7 +83,6 @@ export class ClaimFreeTicketUseCase {
       const slotOwnershipValidation =
         this.scheduleDomainService.validateScheduleSlotOwnership({
           scheduleSlot,
-          sellableScheduleId: sellable.scheduleId,
           sellableActivityId: sellable.activityId,
           scheduleActivityId: schedule?.activityId,
           linkedToSchedules: sellable.linkedToSchedules,
