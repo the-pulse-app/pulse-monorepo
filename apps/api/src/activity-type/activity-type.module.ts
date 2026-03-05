@@ -9,13 +9,13 @@ import { ActivityTypeDomainService } from './domain/services/activity-type.domai
 import { ActivityTypeRepositoryInterface } from './domain/interfaces/activity-type.repository-interface';
 import { ActivityTypePrismaRepository } from './infrastructure/persistence/prisma/repositories/activity-type-prisma.repository';
 import { PrismaModule } from '../prisma/prisma.module';
-import { SupabaseService } from '@/supabase/supabase.service';
+import { AuthModule } from '@/auth/auth.module';
+import { SupabaseModule } from '@/supabase/supabase.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, AuthModule, SupabaseModule],
   controllers: [ActivityTypeAdminController, ActivityTypeController],
   providers: [
-    SupabaseService,
     // Use Cases
     CreateActivityTypeUseCase,
     FindActivityTypeUseCase,

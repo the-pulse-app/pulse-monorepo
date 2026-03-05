@@ -130,14 +130,12 @@ export class ScheduleDomainService {
 
   validateScheduleSlotOwnership(params: {
     scheduleSlot: ScheduleSlot | null;
-    sellableScheduleId?: string | null;
     sellableActivityId: string;
     scheduleActivityId?: string | null;
     linkedToSchedules: boolean;
   }): ScheduleSlotValidationResult {
     const {
       scheduleSlot,
-      sellableScheduleId,
       sellableActivityId,
       scheduleActivityId,
       linkedToSchedules,
@@ -150,17 +148,10 @@ export class ScheduleDomainService {
       };
     }
 
-    if (!linkedToSchedules || !sellableScheduleId) {
+    if (!linkedToSchedules) {
       return {
         isValid: false,
         reason: 'Schedule slot is not valid for this claimable ticket',
-      };
-    }
-
-    if (scheduleSlot.scheduleId !== sellableScheduleId) {
-      return {
-        isValid: false,
-        reason: 'Schedule slot does not belong to this claimable ticket',
       };
     }
 

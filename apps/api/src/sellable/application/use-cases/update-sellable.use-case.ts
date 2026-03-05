@@ -33,8 +33,11 @@ export class UpdateSellableUseCase {
     data: UpdateSellableData,
   ): Promise<UpdateSellableResponse> {
     // Check if sellable exists and get sold items status
-    const { sellable: existingSellable, hasSoldItems, hasOrderItems } =
-      await this.sellableRepository.findWithOrderItems(id);
+    const {
+      sellable: existingSellable,
+      hasSoldItems,
+      hasOrderItems,
+    } = await this.sellableRepository.findWithOrderItems(id);
 
     // Validate type change if provided
     if (data.type) {

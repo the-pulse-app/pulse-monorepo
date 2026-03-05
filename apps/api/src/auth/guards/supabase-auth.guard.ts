@@ -11,6 +11,8 @@ import { SupabaseService } from '@/supabase/supabase.service';
 import { GetUserProfilesUseCase } from '@/profile/application/use-cases/get-user-profiles.use-case';
 import { UserProfile } from '@prisma/client';
 import { find } from 'lodash';
+import { ImpersonationService } from '@/auth/impersonation.service';
+import { IMPERSONATION_TOKEN_HEADER } from '@/auth/utils/impersonation-context';
 
 export const BYPASS_AUTH_KEY = 'bypass_auth';
 export const BypassAuth = (bypass: boolean = true) =>
@@ -22,6 +24,7 @@ export class SupabaseAuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly supabaseService: SupabaseService,
     private readonly getUserProfilesUseCase: GetUserProfilesUseCase,
+    private readonly impersonationService: ImpersonationService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -56,62 +59,94 @@ export class SupabaseAuthGuard implements CanActivate {
       const user = data.user;
 
       // Get active user profiles from the database
-      let activeProfiles: UserProfile[] = [];
-      let profileInfo = {
-        hasOrganizer: false,
-        hasCollaborator: false,
-        hasAdmin: false,
-        hasCustomer: false,
-        hasAmbassador: false,
-        profiles: {
-          organizer: null,
-          collaborator: null,
-          admin: null,
-          customer: null,
-          ambassador: null,
-        },
-      };
+      let actorProfiles: UserProfile[] = [];
+      let actorProfileInfo = this.buildProfileInfo([]);
 
       try {
-        activeProfiles = await this.getUserProfilesUseCase.execute(user.id);
-
-        // Map profiles to boolean flags
-        profileInfo = {
-          hasOrganizer: activeProfiles.some((p) => p.type === 'organizer'),
-          hasCollaborator: activeProfiles.some(
-            (p) => p.type === 'collaborator',
-          ),
-          hasAdmin: activeProfiles.some((p) => p.type === 'admin'),
-          hasCustomer: activeProfiles.some((p) => p.type === 'customer'),
-          hasAmbassador: activeProfiles.some((p) => p.type === 'ambassador'),
-          profiles: {
-            organizer: find(activeProfiles, { type: 'organizer' }),
-            collaborator: find(activeProfiles, { type: 'collaborator' }),
-            admin: find(activeProfiles, { type: 'admin' }),
-            customer: find(activeProfiles, { type: 'customer' }),
-            ambassador: find(activeProfiles, { type: 'ambassador' }),
-          },
-        };
-      } catch (profileError) {
+        actorProfiles = await this.getUserProfilesUseCase.execute(user.id);
+        actorProfileInfo = this.buildProfileInfo(actorProfiles);
+      } catch {
         // Continue with empty profiles if database fetch fails
       }
 
       // Attach user info and JWT claims to request
+      const organizerProfileId =
+        actorProfileInfo.profiles.organizer?.id ?? null;
+      const impersonationHeader =
+        request.headers[IMPERSONATION_TOKEN_HEADER] ??
+        request.headers[IMPERSONATION_TOKEN_HEADER.toLowerCase()];
+      const impersonationToken = Array.isArray(impersonationHeader)
+        ? impersonationHeader[0]
+        : impersonationHeader;
+
+      let actorUserId = user.id;
+      let effectiveUserId = user.id;
+      let effectiveOrganizerId = organizerProfileId;
+      let isImpersonating = false;
+      let effectiveProfiles = actorProfiles;
+      let effectiveProfileInfo = actorProfileInfo;
+
+      if (impersonationToken) {
+        if (!actorProfileInfo.hasAdmin) {
+          throw new UnauthorizedException('Only admins can impersonate');
+        }
+
+        const impersonationPayload =
+          this.impersonationService.verifyImpersonationToken(
+            impersonationToken,
+          );
+
+        if (impersonationPayload.actorUserId !== user.id) {
+          throw new UnauthorizedException(
+            'Impersonation token does not match current actor',
+          );
+        }
+
+        actorUserId = user.id;
+        effectiveUserId = impersonationPayload.organizerUserId;
+        effectiveOrganizerId = impersonationPayload.organizerProfileId;
+        isImpersonating = true;
+        effectiveProfiles =
+          await this.getUserProfilesUseCase.execute(effectiveUserId);
+        effectiveProfileInfo = this.buildProfileInfo(effectiveProfiles);
+      }
+
       (request as Request & { user?: unknown }).user = {
-        id: user.id,
+        id: effectiveUserId,
         email: user.email || '',
-        appUserId: user.id,
-        userRoles: activeProfiles.map((p) => p.type),
+        appUserId: effectiveUserId,
+        actorUserId,
+        effectiveUserId,
+        effectiveOrganizerId,
+        isImpersonating,
+        userRoles: effectiveProfiles.map((p) => p.type),
         // Custom claims from JWT hook (fallback to database values)
-        ...profileInfo,
+        ...effectiveProfileInfo,
         // Original user metadata
         userMetadata: user.user_metadata,
         appMetadata: user.app_metadata,
       };
 
       return true;
-    } catch (error) {
+    } catch {
       throw new UnauthorizedException('Authentication failed');
     }
+  }
+
+  private buildProfileInfo(activeProfiles: UserProfile[]) {
+    return {
+      hasOrganizer: activeProfiles.some((p) => p.type === 'organizer'),
+      hasCollaborator: activeProfiles.some((p) => p.type === 'collaborator'),
+      hasAdmin: activeProfiles.some((p) => p.type === 'admin'),
+      hasCustomer: activeProfiles.some((p) => p.type === 'customer'),
+      hasAmbassador: activeProfiles.some((p) => p.type === 'ambassador'),
+      profiles: {
+        organizer: find(activeProfiles, { type: 'organizer' }) ?? null,
+        collaborator: find(activeProfiles, { type: 'collaborator' }) ?? null,
+        admin: find(activeProfiles, { type: 'admin' }) ?? null,
+        customer: find(activeProfiles, { type: 'customer' }) ?? null,
+        ambassador: find(activeProfiles, { type: 'ambassador' }) ?? null,
+      },
+    };
   }
 }

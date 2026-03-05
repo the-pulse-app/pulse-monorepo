@@ -65,7 +65,9 @@ export class GoogleMapsUrlResolverService extends MapUrlResolverInterface {
 
     const geocode = await this.searchAddress(extracted.query);
     if (!geocode) {
-      this.logger.warn(`Unable to geocode query from map URL: ${extracted.query}`);
+      this.logger.warn(
+        `Unable to geocode query from map URL: ${extracted.query}`,
+      );
       throw new BadRequestException(
         'Unable to geocode this Google Maps URL location',
       );

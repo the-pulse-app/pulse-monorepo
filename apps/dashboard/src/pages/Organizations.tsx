@@ -1,4 +1,5 @@
 import { useOrganizationControllerFindAll } from '@pulse/api-client/react';
+import { useProfileAdminControllerGetMyProfile } from '@pulse/api-client/react';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -11,17 +12,48 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { useImpersonation } from '@/contexts/ImpersonationContext';
 import { useNavigate } from '@tanstack/react-router';
+import { toast } from 'sonner';
+import { useState } from 'react';
 
 export function Organizations() {
   const navigate = useNavigate();
+  const { data: profileData, isPending: profilePending } =
+    useProfileAdminControllerGetMyProfile();
+  const [startingOrganizerId, setStartingOrganizerId] = useState<string | null>(
+    null,
+  );
   const { startImpersonation, impersonatedOrganizerId } = useImpersonation();
-  const { data, isPending, error, refetch } = useOrganizationControllerFindAll();
+  const { data, isPending, error, refetch } =
+    useOrganizationControllerFindAll();
+
+  if (profilePending) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold">Organizaciones</h1>
+        <p className="text-sm text-muted-foreground">Validando permisos...</p>
+      </div>
+    );
+  }
+
+  if (profileData?.type !== 'admin') {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold">Organizaciones</h1>
+        <p className="text-sm text-red-500">
+          Tu usuario no tiene perfil admin. La impersonación requiere un perfil
+          `admin` activo en backend.
+        </p>
+      </div>
+    );
+  }
 
   if (error) {
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-bold">Organizaciones</h1>
-        <p className="text-sm text-red-500">No se pudieron cargar las organizaciones.</p>
+        <p className="text-sm text-red-500">
+          No se pudieron cargar las organizaciones.
+        </p>
         <Button onClick={() => refetch()}>Reintentar</Button>
       </div>
     );
@@ -54,10 +86,13 @@ export function Organizations() {
               </TableRow>
             ) : data?.length ? (
               data.map((organization) => {
-                const isCurrent = impersonatedOrganizerId === organization.ownerId;
+                const isCurrent =
+                  impersonatedOrganizerId === organization.ownerId;
                 return (
                   <TableRow key={organization.id}>
-                    <TableCell className="font-medium">{organization.name}</TableCell>
+                    <TableCell className="font-medium">
+                      {organization.name}
+                    </TableCell>
                     <TableCell>{organization.ownerId}</TableCell>
                     <TableCell>
                       <Badge variant="outline">{organization.status}</Badge>
@@ -68,12 +103,31 @@ export function Organizations() {
                     <TableCell className="text-right">
                       <Button
                         variant={isCurrent ? 'secondary' : 'default'}
-                        onClick={() => {
-                          startImpersonation(organization.ownerId, organization.name);
-                          navigate({ to: '/' });
+                        disabled={startingOrganizerId === organization.ownerId}
+                        onClick={async () => {
+                          setStartingOrganizerId(organization.ownerId);
+                          try {
+                            await startImpersonation(
+                              organization.ownerId,
+                              organization.name,
+                            );
+                            await navigate({ to: '/' });
+                          } catch (error) {
+                            const message =
+                              error instanceof Error
+                                ? error.message
+                                : 'No se pudo iniciar impersonación';
+                            toast.error(message);
+                          } finally {
+                            setStartingOrganizerId(null);
+                          }
                         }}
                       >
-                        {isCurrent ? 'Activo' : 'Login as'}
+                        {isCurrent
+                          ? 'Activo'
+                          : startingOrganizerId === organization.ownerId
+                            ? 'Iniciando...'
+                            : 'Login as'}
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -81,7 +135,9 @@ export function Organizations() {
               })
             ) : (
               <TableRow>
-                <TableCell colSpan={5}>No hay organizaciones disponibles.</TableCell>
+                <TableCell colSpan={5}>
+                  No hay organizaciones disponibles.
+                </TableCell>
               </TableRow>
             )}
           </TableBody>

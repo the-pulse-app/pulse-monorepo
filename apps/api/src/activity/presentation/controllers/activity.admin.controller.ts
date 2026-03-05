@@ -9,7 +9,6 @@ import {
   Param,
   UseGuards,
   Get,
-  Headers,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { CreateActivityUseCase } from '@/activity/application/use-cases/create-activity.use-case';
@@ -41,10 +40,7 @@ import { FindActivityAdminUseCase } from '@/activity/application/use-cases/find-
 import { ResolveMapUrlUseCase } from '@/activity/application/use-cases/resolve-map-url.use-case';
 import type { RequestUser } from '@/auth/types/request-user.interface';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
-import {
-  IMPERSONATE_ORGANIZER_ID_HEADER,
-  resolveEffectiveOrganizerId,
-} from '@/auth/utils/impersonation-context';
+import { resolveEffectiveOrganizerId } from '@/auth/utils/impersonation-context';
 
 @ApiTags('activities-admin')
 @Controller('activities-admin')
@@ -68,12 +64,8 @@ export class ActivityAdminController {
   })
   async findActivitiesByOrganizer(
     @CurrentUser() user: RequestUser,
-    @Headers(IMPERSONATE_ORGANIZER_ID_HEADER) impersonatedOrganizerId?: string,
   ): Promise<ActivityAdminListResponseDto> {
-    const organizerId = resolveEffectiveOrganizerId(
-      user,
-      impersonatedOrganizerId,
-    );
+    const organizerId = resolveEffectiveOrganizerId(user);
 
     const activities = organizerId
       ? await this.findActivityAdminUseCase.findByOrganizerWithAggregations(
@@ -171,13 +163,12 @@ export class ActivityAdminController {
   async createActivity(
     @Body() createActivityDto: CreateActivityRequestDto,
     @CurrentUser() user: RequestUser,
-    @Headers(IMPERSONATE_ORGANIZER_ID_HEADER) impersonatedOrganizerId?: string,
   ): Promise<CreateActivityResponseDto> {
-    const organizerId = impersonatedOrganizerId
-      ? resolveEffectiveOrganizerId(user, impersonatedOrganizerId)
-      : user.hasAdmin
+    const effectiveOrganizerId = resolveEffectiveOrganizerId(user);
+    const organizerId =
+      user.hasAdmin && !user.isImpersonating
         ? createActivityDto.organizerId
-        : resolveEffectiveOrganizerId(user);
+        : effectiveOrganizerId;
 
     const result = await this.createActivityUseCase.execute({
       ...createActivityDto,

@@ -6,7 +6,6 @@ import { initApi } from '@pulse/api-client';
 import { getAuthToken } from './lib/api-config';
 import { supabase } from './lib/supabase';
 
-
 const getImpersonationHeaders = () => {
   try {
     const stored = localStorage.getItem('pulse.impersonation');
@@ -15,15 +14,21 @@ const getImpersonationHeaders = () => {
     }
 
     const parsed = JSON.parse(stored) as {
-      impersonatedOrganizerId?: string;
+      token?: string;
+      expiresAt?: string;
     };
 
-    if (!parsed.impersonatedOrganizerId) {
+    if (!parsed.token || !parsed.expiresAt) {
+      return null;
+    }
+
+    if (Date.parse(parsed.expiresAt) <= Date.now()) {
+      localStorage.removeItem('pulse.impersonation');
       return null;
     }
 
     return {
-      'x-impersonate-organizer-id': parsed.impersonatedOrganizerId,
+      'x-impersonation-token': parsed.token,
     };
   } catch {
     return null;

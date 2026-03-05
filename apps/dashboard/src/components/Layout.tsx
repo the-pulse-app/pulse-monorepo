@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
+import { useProfileAdminControllerGetMyProfile } from '@pulse/api-client/react';
 import { useState, useEffect } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import {
@@ -138,14 +139,15 @@ export function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const [isDark, setIsDark] = useState(true);
   const { user, signOut } = useAuth();
-  const { impersonatedOrganizationName, impersonatedOrganizerId, stopImpersonation } =
-    useImpersonation();
+  const {
+    impersonatedOrganizationName,
+    impersonatedOrganizerId,
+    stopImpersonation,
+  } = useImpersonation();
   const navigate = useNavigate();
+  const { data: profileData } = useProfileAdminControllerGetMyProfile();
 
-  // Check if user is admin or specific allowed emails
-  const isAdmin =
-    user?.email === 'santiagoalejadiaz@gmail.com' ||
-    user?.email === 'alfredobosch00@gmail.com';
+  const isAdmin = profileData?.type === 'admin';
 
   // Combine navigation items based on admin status
   const allNavigation = [...navigation, ...(isAdmin ? adminNavigation : [])];

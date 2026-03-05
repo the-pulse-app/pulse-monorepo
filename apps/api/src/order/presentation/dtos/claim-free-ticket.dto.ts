@@ -23,7 +23,10 @@ export class ClaimFreeTicketStatusResponseDto {
   @ApiProperty({ example: true })
   hasClaimableFreeTicket: boolean;
 
-  @ApiProperty({ required: false, example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiProperty({
+    required: false,
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   sellableId?: string;
 
   @ApiProperty({ example: false })

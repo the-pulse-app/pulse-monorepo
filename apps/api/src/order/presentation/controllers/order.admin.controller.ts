@@ -11,7 +11,6 @@ import {
   UseGuards,
   Query,
   NotFoundException,
-  Headers,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -53,10 +52,7 @@ import { Roles } from '@/auth/decorators/roles.decorator';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 import { OrderStatus, UserProfileType } from '@prisma/client';
 import type { RequestUser } from '@/auth/types/request-user.interface';
-import {
-  IMPERSONATE_ORGANIZER_ID_HEADER,
-  resolveEffectiveOrganizerId,
-} from '@/auth/utils/impersonation-context';
+import { resolveEffectiveOrganizerId } from '@/auth/utils/impersonation-context';
 
 @ApiTags('Admin - Orders')
 @Controller('orders-admin')
@@ -152,7 +148,6 @@ export class OrderAdminController {
   })
   async findAllOrders(
     @CurrentUser() currentUser: RequestUser,
-    @Headers(IMPERSONATE_ORGANIZER_ID_HEADER) impersonatedOrganizerId?: string,
     @Query('status') status?: string | string[],
     @Query('search') search?: string,
     @Query('activityId') activityId?: string,
@@ -163,10 +158,7 @@ export class OrderAdminController {
     @Query('sortBy') sortBy?: 'createdAt' | 'date' | 'total',
     @Query('sortDir') sortDir?: 'asc' | 'desc',
   ): Promise<OrdersAdminListResponseDto> {
-    const organizerId = resolveEffectiveOrganizerId(
-      currentUser,
-      impersonatedOrganizerId,
-    );
+    const organizerId = resolveEffectiveOrganizerId(currentUser);
     const parsedPage = page ? Number(page) : 1;
     const parsedLimit = limit ? Number(limit) : 20;
 
@@ -250,12 +242,8 @@ export class OrderAdminController {
   async findOrder(
     @Param('id') id: string,
     @CurrentUser() currentUser: RequestUser,
-    @Headers(IMPERSONATE_ORGANIZER_ID_HEADER) impersonatedOrganizerId?: string,
   ): Promise<OrdersAdminDetailResponseDto> {
-    const organizerId = resolveEffectiveOrganizerId(
-      currentUser,
-      impersonatedOrganizerId,
-    );
+    const organizerId = resolveEffectiveOrganizerId(currentUser);
 
     if (!organizerId) {
       throw new NotFoundException('Order not found');
@@ -280,12 +268,8 @@ export class OrderAdminController {
   async getBankTransferReceiptUrlForOrganizer(
     @Param('id') id: string,
     @CurrentUser() currentUser: RequestUser,
-    @Headers(IMPERSONATE_ORGANIZER_ID_HEADER) impersonatedOrganizerId?: string,
   ): Promise<BankTransferSignedUrlResponseDto> {
-    const organizerId = resolveEffectiveOrganizerId(
-      currentUser,
-      impersonatedOrganizerId,
-    );
+    const organizerId = resolveEffectiveOrganizerId(currentUser);
 
     if (!organizerId) {
       throw new NotFoundException('Order not found');
@@ -307,12 +291,8 @@ export class OrderAdminController {
   async approveBankTransfer(
     @Param('id') id: string,
     @CurrentUser() currentUser: RequestUser,
-    @Headers(IMPERSONATE_ORGANIZER_ID_HEADER) impersonatedOrganizerId?: string,
   ): Promise<UpdateOrderResponseDto> {
-    const organizerId = resolveEffectiveOrganizerId(
-      currentUser,
-      impersonatedOrganizerId,
-    );
+    const organizerId = resolveEffectiveOrganizerId(currentUser);
 
     if (!organizerId) {
       throw new NotFoundException('Order not found');
@@ -393,12 +373,8 @@ export class OrderAdminController {
   async scanOrderItem(
     @Body() scanData: ScanOrderItemRequestDto,
     @CurrentUser() currentUser: RequestUser,
-    @Headers(IMPERSONATE_ORGANIZER_ID_HEADER) impersonatedOrganizerId?: string,
   ): Promise<ScanOrderItemSuccessResponseDto> {
-    const organizerId = resolveEffectiveOrganizerId(
-      currentUser,
-      impersonatedOrganizerId,
-    );
+    const organizerId = resolveEffectiveOrganizerId(currentUser);
 
     if (!organizerId) {
       throw new NotFoundException('Order not found');

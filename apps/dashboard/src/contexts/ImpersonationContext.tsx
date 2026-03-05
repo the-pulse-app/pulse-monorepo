@@ -6,27 +6,46 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { useAuth } from './AuthContext';
 
 type ImpersonationStorage = {
+  token: string;
+  expiresAt: string;
   impersonatedOrganizerId: string;
   impersonatedOrganizationName: string;
+};
+
+type StartImpersonationApiResponse = {
+  token: string;
+  expiresAt: string;
+  organizerId: string;
 };
 
 interface ImpersonationContextType {
   impersonatedOrganizerId: string | null;
   impersonatedOrganizationName: string | null;
-  startImpersonation: (organizerId: string, organizationName: string) => void;
+  startImpersonation: (
+    organizerId: string,
+    organizationName: string,
+  ) => Promise<void>;
   stopImpersonation: () => void;
 }
 
 const STORAGE_KEY = 'pulse.impersonation';
 
-const ImpersonationContext = createContext<ImpersonationContextType | undefined>(
-  undefined,
-);
+const ImpersonationContext = createContext<
+  ImpersonationContextType | undefined
+>(undefined);
 
-export function ImpersonationProvider({ children }: { children: React.ReactNode }) {
-  const [impersonatedOrganizerId, setImpersonatedOrganizerId] = useState<string | null>(null);
+export function ImpersonationProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { session } = useAuth();
+  const [impersonatedOrganizerId, setImpersonatedOrganizerId] = useState<
+    string | null
+  >(null);
   const [impersonatedOrganizationName, setImpersonatedOrganizationName] =
     useState<string | null>(null);
 
@@ -38,9 +57,21 @@ export function ImpersonationProvider({ children }: { children: React.ReactNode 
 
     try {
       const parsed = JSON.parse(savedValue) as Partial<ImpersonationStorage>;
-      if (parsed.impersonatedOrganizerId && parsed.impersonatedOrganizationName) {
+      const isExpired = parsed.expiresAt
+        ? Date.parse(parsed.expiresAt) <= Date.now()
+        : true;
+
+      if (
+        parsed.token &&
+        parsed.expiresAt &&
+        !isExpired &&
+        parsed.impersonatedOrganizerId &&
+        parsed.impersonatedOrganizationName
+      ) {
         setImpersonatedOrganizerId(parsed.impersonatedOrganizerId);
         setImpersonatedOrganizationName(parsed.impersonatedOrganizationName);
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
       }
     } catch (error) {
       console.error('Failed to parse impersonation state', error);
@@ -49,8 +80,18 @@ export function ImpersonationProvider({ children }: { children: React.ReactNode 
   }, []);
 
   const persist = useCallback(
-    (nextOrganizerId: string | null, nextOrganizationName: string | null) => {
-      if (!nextOrganizerId || !nextOrganizationName) {
+    (
+      nextToken: string | null,
+      nextExpiresAt: string | null,
+      nextOrganizerId: string | null,
+      nextOrganizationName: string | null,
+    ) => {
+      if (
+        !nextToken ||
+        !nextExpiresAt ||
+        !nextOrganizerId ||
+        !nextOrganizationName
+      ) {
         localStorage.removeItem(STORAGE_KEY);
         return;
       }
@@ -58,6 +99,8 @@ export function ImpersonationProvider({ children }: { children: React.ReactNode 
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
+          token: nextToken,
+          expiresAt: nextExpiresAt,
           impersonatedOrganizerId: nextOrganizerId,
           impersonatedOrganizationName: nextOrganizationName,
         } satisfies ImpersonationStorage),
@@ -67,18 +110,49 @@ export function ImpersonationProvider({ children }: { children: React.ReactNode 
   );
 
   const startImpersonation = useCallback(
-    (organizerId: string, organizationName: string) => {
+    async (organizerId: string, organizationName: string) => {
+      const accessToken = session?.access_token;
+      if (!accessToken) {
+        throw new Error('Missing authentication token');
+      }
+
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+      const response = await fetch(`${apiUrl}/auth/impersonation/start`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          organizerId,
+        }),
+      });
+
+      if (!response.ok) {
+        let message = 'No se pudo iniciar impersonación';
+        try {
+          const errorBody = (await response.json()) as { message?: string };
+          if (errorBody?.message) {
+            message = errorBody.message;
+          }
+        } catch {
+          // Ignore JSON parse errors and use default message
+        }
+        throw new Error(message);
+      }
+
+      const payload = (await response.json()) as StartImpersonationApiResponse;
       setImpersonatedOrganizerId(organizerId);
       setImpersonatedOrganizationName(organizationName);
-      persist(organizerId, organizationName);
+      persist(payload.token, payload.expiresAt, organizerId, organizationName);
     },
-    [persist],
+    [persist, session?.access_token],
   );
 
   const stopImpersonation = useCallback(() => {
     setImpersonatedOrganizerId(null);
     setImpersonatedOrganizationName(null);
-    persist(null, null);
+    persist(null, null, null, null);
   }, [persist]);
 
   const value = useMemo(
@@ -106,7 +180,9 @@ export function ImpersonationProvider({ children }: { children: React.ReactNode 
 export function useImpersonation() {
   const context = useContext(ImpersonationContext);
   if (!context) {
-    throw new Error('useImpersonation must be used within an ImpersonationProvider');
+    throw new Error(
+      'useImpersonation must be used within an ImpersonationProvider',
+    );
   }
 
   return context;
