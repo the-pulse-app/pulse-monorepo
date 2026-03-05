@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import {
   useCategoryAdminControllerCreateCategory,
   useCategoryAdminControllerUpdateCategory,
@@ -16,6 +16,11 @@ import {
   type CropConstraints,
 } from '@/components/ui/image-crop';
 import { Upload, X, Loader2 } from 'lucide-react';
+import {
+  getImageUploadErrorMessage,
+  normalizeImageForUpload,
+  urlToFile,
+} from '@/lib/image-upload';
 
 interface CategoryFormData {
   id?: string;
@@ -42,6 +47,7 @@ export function CategoryForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [pendingBannerFile, setPendingBannerFile] = useState<File | null>(null);
 
   const createCategoryMutation = useCategoryAdminControllerCreateCategory();
   const updateCategoryMutation = useCategoryAdminControllerUpdateCategory();
@@ -53,13 +59,15 @@ export function CategoryForm({
       if (selectedFile) {
         URL.revokeObjectURL(selectedFile.preview);
       }
+      if (pendingBannerFile && bannerValue?.startsWith('blob:')) {
+        URL.revokeObjectURL(bannerValue);
+      }
     };
-  }, [selectedFile]);
+  }, [bannerValue, pendingBannerFile, selectedFile]);
 
   const {
     register,
     handleSubmit,
-    control,
     watch,
     setValue,
     formState: { errors },
@@ -77,30 +85,6 @@ export function CategoryForm({
   const isBlobUrl = (url: string): boolean => url.startsWith('blob:');
   const isDataUrl = (url: string): boolean => url.startsWith('data:');
 
-  const blobUrlToFile = async (
-    blobUrl: string,
-    fileName: string = 'icon.jpg',
-  ): Promise<File> => {
-    const response = await fetch(blobUrl);
-    const blob = await response.blob();
-    return new File([blob], fileName, { type: blob.type });
-  };
-
-  const dataUrlToFile = (
-    dataUrl: string,
-    fileName: string = 'icon.jpg',
-  ): File => {
-    const arr = dataUrl.split(',');
-    const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
-    const bstr = atob(arr[1]);
-    let n = bstr.length;
-    const u8arr = new Uint8Array(n);
-    while (n--) {
-      u8arr[n] = bstr.charCodeAt(n);
-    }
-    return new File([u8arr], fileName, { type: mime });
-  };
-
   // Image crop constraints - set aspect ratio for category icons
   const cropConstraints: CropConstraints = {
     minWidth: 200,
@@ -115,10 +99,10 @@ export function CategoryForm({
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = event.target.files?.[0];
+    event.currentTarget.value = '';
     if (file) {
-      // Check file size (2MB = 2 * 1024 * 1024 bytes)
-      if (file.size > 2 * 1024 * 1024) {
-        alert('El archivo es demasiado grande. El tamaño máximo es 2MB.');
+      if (!file.type.startsWith('image/')) {
+        setUploadError('Solo se permiten archivos de imagen.');
         return;
       }
 
@@ -133,16 +117,35 @@ export function CategoryForm({
     }
   };
 
-  const handleImageCrop = (croppedImageUrl: string) => {
-    setValue('banner', croppedImageUrl);
-    setDialogOpen(false);
-    if (selectedFile) {
-      URL.revokeObjectURL(selectedFile.preview);
+  const handleImageCrop = async (croppedImage: Blob | File) => {
+    try {
+      const normalized = await normalizeImageForUpload(croppedImage, {
+        fileName: 'category-banner.jpg',
+      });
+      const previewUrl = URL.createObjectURL(normalized);
+
+      if (pendingBannerFile && bannerValue?.startsWith('blob:')) {
+        URL.revokeObjectURL(bannerValue);
+      }
+
+      setPendingBannerFile(normalized);
+      setValue('banner', previewUrl);
+      setUploadError(null);
+      setDialogOpen(false);
+      if (selectedFile) {
+        URL.revokeObjectURL(selectedFile.preview);
+      }
+      setSelectedFile(null);
+    } catch (error) {
+      setUploadError(getImageUploadErrorMessage(error));
     }
-    setSelectedFile(null);
   };
 
   const removeImage = () => {
+    if (pendingBannerFile && bannerValue?.startsWith('blob:')) {
+      URL.revokeObjectURL(bannerValue);
+    }
+    setPendingBannerFile(null);
     setValue('banner', '');
   };
 
@@ -155,26 +158,39 @@ export function CategoryForm({
 
       let bannerUrl = data.banner;
 
-      // Upload image if it's a blob URL or data URL (cropped image)
-      if (data.banner && (isBlobUrl(data.banner) || isDataUrl(data.banner))) {
+      // Upload image if it's a local preview or pending file
+      if (pendingBannerFile) {
         try {
           setIsUploading(true);
-          let file: File;
-
-          if (isBlobUrl(data.banner)) {
-            file = await blobUrlToFile(data.banner, 'category-banner.jpg');
-          } else {
-            file = dataUrlToFile(data.banner, 'category-banner.jpg');
-          }
-
           const uploadResult = await uploadImageMutation.mutateAsync({
-            data: { file },
+            data: { file: pendingBannerFile },
           });
           bannerUrl = uploadResult.publicUrl || '';
-
-          // Update the form field with the uploaded URL to avoid re-uploading
           setValue('banner', bannerUrl);
-        } catch (uploadErr) {
+          if (bannerValue?.startsWith('blob:')) {
+            URL.revokeObjectURL(bannerValue);
+          }
+          setPendingBannerFile(null);
+        } catch {
+          const errorMessage = 'Error al subir la imagen';
+          setUploadError(errorMessage);
+          throw new Error(errorMessage);
+        } finally {
+          setIsUploading(false);
+        }
+      } else if (data.banner && (isBlobUrl(data.banner) || isDataUrl(data.banner))) {
+        try {
+          setIsUploading(true);
+          const rawFile = await urlToFile(data.banner, 'category-banner.jpg');
+          const normalized = await normalizeImageForUpload(rawFile, {
+            fileName: 'category-banner.jpg',
+          });
+          const uploadResult = await uploadImageMutation.mutateAsync({
+            data: { file: normalized },
+          });
+          bannerUrl = uploadResult.publicUrl || '';
+          setValue('banner', bannerUrl);
+        } catch {
           const errorMessage = 'Error al subir la imagen';
           setUploadError(errorMessage);
           throw new Error(errorMessage);
@@ -201,7 +217,7 @@ export function CategoryForm({
         });
       }
       await onSubmit();
-    } catch (error) {
+    } catch {
       if (!uploadError) {
         // Only set a generic error if we don't already have an upload error
         setUploadError('Error al procesar el formulario');
@@ -292,10 +308,10 @@ export function CategoryForm({
                       Haz clic para subir un banner
                     </Label>
                     <p className="text-sm text-muted-foreground mt-1">
-                      PNG, JPG, GIF hasta 2MB
+                      PNG, JPG, GIF, WEBP o AVIF
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Se recortará a formato cuadrado
+                      Se recortará a formato cuadrado y se optimizará automáticamente
                     </p>
                   </div>
                 </div>

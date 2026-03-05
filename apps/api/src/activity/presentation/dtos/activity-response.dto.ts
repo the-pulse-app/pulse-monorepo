@@ -57,6 +57,7 @@ export class ActivityResponseDto {
 
   @ApiProperty({
     description: 'Activity gallery image URLs',
+    type: String,
     example: [
       'https://example.com/activity-image-1.jpg',
       'https://example.com/activity-image-2.jpg',
@@ -106,6 +107,8 @@ export class ActivityResponseDto {
 
   @ApiProperty({
     description: 'Required items for the activity',
+    type: String,
+    isArray: true,
     example: ['Passport', 'Medical certificate', 'Sports shoes'],
     required: false,
   })
@@ -113,6 +116,8 @@ export class ActivityResponseDto {
 
   @ApiProperty({
     description: 'Items included in the activity',
+    type: String,
+    isArray: true,
     example: ['Transportation', 'Meals', 'Equipment rental'],
     required: false,
   })

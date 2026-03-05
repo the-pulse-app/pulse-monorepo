@@ -10,8 +10,6 @@ import type { ActivityResponseDtoBanner } from './activityResponseDtoBanner';
 import type { LocationResponseDto } from './locationResponseDto';
 import type { ActivityResponseDtoLocationName } from './activityResponseDtoLocationName';
 import type { ActivityResponseDtoDuration } from './activityResponseDtoDuration';
-import type { ActivityResponseDtoRequiredItems } from './activityResponseDtoRequiredItems';
-import type { ActivityResponseDtoIncludedItems } from './activityResponseDtoIncludedItems';
 import type { ActivityResponseDtoStatus } from './activityResponseDtoStatus';
 import type { ActivityResponseDtoBadge } from './activityResponseDtoBadge';
 import type { ActivityResponseDtoOrganizer } from './activityResponseDtoOrganizer';
@@ -37,6 +35,8 @@ export interface ActivityResponseDto {
   description?: ActivityResponseDtoDescription;
   /** Activity banner image URL */
   banner?: ActivityResponseDtoBanner;
+  /** Activity gallery image URLs */
+  images: string[];
   /** Activity location */
   location?: LocationResponseDto;
   /** Location name for display in the app */
@@ -50,9 +50,9 @@ export interface ActivityResponseDto {
   /** Whether the activity requires documentation */
   requiresDocumentation: boolean;
   /** Required items for the activity */
-  requiredItems?: ActivityResponseDtoRequiredItems;
+  requiredItems?: string[];
   /** Items included in the activity */
-  includedItems?: ActivityResponseDtoIncludedItems;
+  includedItems?: string[];
   /** Activity status */
   status: ActivityResponseDtoStatus;
   /** Activity badge */
