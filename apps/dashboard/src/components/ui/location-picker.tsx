@@ -23,9 +23,11 @@ interface LocationPickerProps {
   value?: string;
   onChange?: (location: string) => void;
   onLocationChange?: (location: Location | null) => void;
+  onMapsUrlSubmit?: (url: string) => Promise<void> | void;
   placeholder?: string;
   id?: string;
   disabled?: boolean;
+  isResolvingMapsUrl?: boolean;
   className?: string;
   showMap?: boolean;
 }
@@ -51,9 +53,11 @@ export function LocationPicker({
   value = '',
   onChange,
   onLocationChange,
+  onMapsUrlSubmit,
   placeholder = 'Buscar ubicación...',
   id,
   disabled = false,
+  isResolvingMapsUrl = false,
   className,
   showMap = false,
 }: LocationPickerProps) {
@@ -67,8 +71,27 @@ export function LocationPicker({
 
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
+  const isGoogleMapsUrl = useCallback((query: string): boolean => {
+    try {
+      const parsed = new URL(query.trim());
+      const host = parsed.hostname.toLowerCase();
+      return (
+        host === 'maps.app.goo.gl' ||
+        host === 'www.google.com' ||
+        host === 'google.com' ||
+        host.endsWith('.google.com')
+      );
+    } catch {
+      return false;
+    }
+  }, []);
+
   const searchLocations = useCallback(async (query: string) => {
     if (!query.trim() || query.length < 3) {
+      setLocations([]);
+      return;
+    }
+    if (isGoogleMapsUrl(query)) {
       setLocations([]);
       return;
     }
@@ -87,7 +110,11 @@ export function LocationPicker({
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [isGoogleMapsUrl]);
+
+  useEffect(() => {
+    setSearchQuery(value);
+  }, [value]);
 
   useEffect(() => {
     if (debouncedSearchQuery && open) {
@@ -106,6 +133,12 @@ export function LocationPicker({
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;
     setSearchQuery(newValue);
+    onChange?.(newValue);
+
+    if (isGoogleMapsUrl(newValue)) {
+      setOpen(false);
+      return;
+    }
 
     // Only open popover if we have meaningful input and it's not already open
     if (newValue.length >= 2 && !open) {
@@ -117,9 +150,18 @@ export function LocationPicker({
 
   const handleInputFocus = () => {
     // Only auto-open if we have enough characters
-    if (searchQuery.length >= 2) {
+    if (searchQuery.length >= 2 && !isGoogleMapsUrl(searchQuery)) {
       setOpen(true);
     }
+  };
+
+  const submitMapsUrl = async (valueToResolve: string) => {
+    const trimmed = valueToResolve.trim();
+    if (!onMapsUrlSubmit || !isGoogleMapsUrl(trimmed)) {
+      return;
+    }
+    setOpen(false);
+    await onMapsUrlSubmit(trimmed);
   };
 
   return (
@@ -133,9 +175,23 @@ export function LocationPicker({
               value={searchQuery}
               onChange={handleInputChange}
               onFocus={handleInputFocus}
+              onPaste={(event) => {
+                const pastedValue = event.clipboardData.getData('text');
+                if (isGoogleMapsUrl(pastedValue)) {
+                  setSearchQuery(pastedValue);
+                  onChange?.(pastedValue);
+                  void submitMapsUrl(pastedValue);
+                }
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter') return;
+                if (!isGoogleMapsUrl(searchQuery)) return;
+                event.preventDefault();
+                void submitMapsUrl(searchQuery);
+              }}
               placeholder={placeholder}
               className="pl-9"
-              disabled={disabled}
+              disabled={disabled || isResolvingMapsUrl}
             />
           </div>
         </PopoverTrigger>

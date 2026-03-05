@@ -28,11 +28,16 @@ import {
   ActivityAdminResponseDto,
 } from '@/activity/presentation/dtos/activity-admin-response.dto';
 import { ActivityParticipantsAdminResponseDto } from '@/activity/presentation/dtos/activity-participants-admin.dto';
+import {
+  ResolveMapUrlRequestDto,
+  ResolveMapUrlResponseDto,
+} from '@/activity/presentation/dtos/resolve-map-url.dto';
 import { ActivitySerializer } from '@/activity/presentation/serializers/activity.serializer';
 import { ActivityAdminSerializer } from '@/activity/presentation/serializers/activity-admin.serializer';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { FindActivityUseCase } from '@/activity/application/use-cases/find-activity.use-case';
 import { FindActivityAdminUseCase } from '@/activity/application/use-cases/find-activity-admin.use-case';
+import { ResolveMapUrlUseCase } from '@/activity/application/use-cases/resolve-map-url.use-case';
 import type { RequestUser } from '@/auth/types/request-user.interface';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 
@@ -46,6 +51,7 @@ export class ActivityAdminController {
     private readonly deleteActivityUseCase: DeleteActivityUseCase,
     private readonly findActivityUseCase: FindActivityUseCase,
     private readonly findActivityAdminUseCase: FindActivityAdminUseCase,
+    private readonly resolveMapUrlUseCase: ResolveMapUrlUseCase,
   ) {}
 
   @Get()
@@ -122,6 +128,23 @@ export class ActivityAdminController {
       totalParticipants: participants.length,
       participants,
     };
+  }
+
+  @Post('resolve-map-url')
+  @ApiOperation({ summary: 'Resolve Google Maps URL to location coordinates' })
+  @ApiResponse({
+    status: 200,
+    description: 'Map URL resolved successfully',
+    type: ResolveMapUrlResponseDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid or unsupported map URL',
+  })
+  async resolveMapUrl(
+    @Body() dto: ResolveMapUrlRequestDto,
+  ): Promise<ResolveMapUrlResponseDto> {
+    return this.resolveMapUrlUseCase.execute(dto.url);
   }
 
   @Post()

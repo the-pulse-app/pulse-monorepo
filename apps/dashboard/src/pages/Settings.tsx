@@ -8,7 +8,7 @@ import {
   useUploadsControllerUploadImage,
   useProfileAdminControllerUpdateProfile,
 } from '@pulse/api-client/react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ImageCropper, type FileWithPreview } from '@/components/ui/image-crop';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -18,6 +18,11 @@ import { PaymentSettings } from '@/components/PaymentSettings';
 import { useAuth } from '@/contexts/AuthContext';
 import { ChevronDownIcon } from 'lucide-react';
 import type { OnboardingFormData } from '@/components/onboarding/types';
+import { useLocalDraft } from '@/hooks/useLocalDraft';
+import {
+  getImageUploadErrorMessage,
+  normalizeImageForUpload,
+} from '@/lib/image-upload';
 
 interface StatusMessage {
   type: 'success' | 'error';
@@ -47,6 +52,25 @@ const DEFAULT_FORM_DATA: OnboardingFormData = {
   skipSearch: false,
 };
 
+const ORGANIZATION_DRAFT_KEY = 'dashboard:organization-form:settings';
+
+const getOrganizationDraftFromFormData = (formData: OnboardingFormData) => ({
+  organizationName: formData.organizationName || '',
+  organizationAvatar: formData.organizationAvatar || '',
+  organizationPhone: formData.organizationPhone || '',
+  organizationEmail: formData.organizationEmail || '',
+  organizationWebsite: formData.organizationWebsite || '',
+  organizationAddress: formData.organizationAddress || '',
+  organizationDescription: formData.organizationDescription || '',
+  organizationSocialLinks: {
+    instagram: formData.organizationSocialLinks?.instagram || '',
+    facebook: formData.organizationSocialLinks?.facebook || '',
+    twitter: formData.organizationSocialLinks?.twitter || '',
+    linkedin: formData.organizationSocialLinks?.linkedin || '',
+  },
+  favoriteCategoryId: formData.favoriteCategoryId || '',
+});
+
 const parseErrorMessage = (error: unknown): string => {
   if (error && typeof error === 'object') {
     const maybeError = error as {
@@ -69,6 +93,12 @@ const parseErrorMessage = (error: unknown): string => {
 
 export function Settings() {
   const { user } = useAuth();
+  const organizationDraft = useLocalDraft<
+    ReturnType<typeof getOrganizationDraftFromFormData>
+  >(ORGANIZATION_DRAFT_KEY, {
+    version: 1,
+    debounceMs: 400,
+  });
 
   const [formData, setFormData] =
     useState<OnboardingFormData>(DEFAULT_FORM_DATA);
@@ -157,6 +187,23 @@ export function Settings() {
   }, [organizationQuery.data]);
 
   useEffect(() => {
+    const draft = organizationDraft.read();
+    if (!draft) return;
+    setFormData((prev) => ({
+      ...prev,
+      ...draft,
+      organizationSocialLinks: {
+        ...prev.organizationSocialLinks,
+        ...(draft.organizationSocialLinks || {}),
+      },
+    }));
+  }, [organizationDraft, organizationQuery.data]);
+
+  useEffect(() => {
+    organizationDraft.writeDebounced(getOrganizationDraftFromFormData(formData));
+  }, [formData, organizationDraft]);
+
+  useEffect(() => {
     if (
       categoriesQuery.data?.categories?.length &&
       !formData.favoriteCategoryId
@@ -172,16 +219,17 @@ export function Settings() {
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = event.target.files?.[0];
+    event.currentTarget.value = '';
 
     if (!file) {
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (!file.type.startsWith('image/')) {
       setProfileStatus({
         type: 'error',
-        title: 'Archivo muy grande',
-        message: 'El archivo supera el límite de 5MB.',
+        title: 'Archivo invalido',
+        message: 'Solo se permiten archivos de imagen.',
       });
       return;
     }
@@ -195,14 +243,13 @@ export function Settings() {
     setDialogOpen(true);
   };
 
-  const handleImageCrop = async (croppedImageUrl: string) => {
+  const handleImageCrop = async (croppedImage: Blob | File) => {
     try {
       setIsUploading(true);
       setDialogOpen(false);
-
-      const response = await fetch(croppedImageUrl);
-      const blob = await response.blob();
-      const file = new File([blob], 'avatar.jpg', { type: blob.type });
+      const file = await normalizeImageForUpload(croppedImage, {
+        fileName: 'avatar.jpg',
+      });
 
       const uploadResult = await uploadImageMutation.mutateAsync({
         data: { file },
@@ -210,18 +257,18 @@ export function Settings() {
 
       setFormData((prev) => ({
         ...prev,
-        avatar: uploadResult.publicUrl || croppedImageUrl,
+        avatar: uploadResult.publicUrl || prev.avatar,
       }));
 
       if (selectedFile) {
         URL.revokeObjectURL(selectedFile.preview);
       }
       setSelectedFile(null);
-    } catch {
+    } catch (error) {
       setProfileStatus({
         type: 'error',
         title: 'Error al subir',
-        message: 'No se pudo guardar la imagen. Intenta nuevamente.',
+        message: getImageUploadErrorMessage(error),
       });
     } finally {
       setIsUploading(false);
@@ -232,16 +279,17 @@ export function Settings() {
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = event.target.files?.[0];
+    event.currentTarget.value = '';
 
     if (!file) {
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (!file.type.startsWith('image/')) {
       setOrganizationStatus({
         type: 'error',
-        title: 'Archivo muy grande',
-        message: 'El archivo supera el límite de 5MB.',
+        title: 'Archivo invalido',
+        message: 'Solo se permiten archivos de imagen.',
       });
       return;
     }
@@ -255,15 +303,12 @@ export function Settings() {
     setOrgDialogOpen(true);
   };
 
-  const handleOrganizationImageCrop = async (croppedImageUrl: string) => {
+  const handleOrganizationImageCrop = async (croppedImage: Blob | File) => {
     try {
       setIsOrgUploading(true);
       setOrgDialogOpen(false);
-
-      const response = await fetch(croppedImageUrl);
-      const blob = await response.blob();
-      const file = new File([blob], 'organization-avatar.jpg', {
-        type: blob.type,
+      const file = await normalizeImageForUpload(croppedImage, {
+        fileName: 'organization-avatar.jpg',
       });
 
       const uploadResult = await uploadImageMutation.mutateAsync({
@@ -272,18 +317,18 @@ export function Settings() {
 
       setFormData((prev) => ({
         ...prev,
-        organizationAvatar: uploadResult.publicUrl || croppedImageUrl,
+        organizationAvatar: uploadResult.publicUrl || prev.organizationAvatar,
       }));
 
       if (selectedOrgFile) {
         URL.revokeObjectURL(selectedOrgFile.preview);
       }
       setSelectedOrgFile(null);
-    } catch {
+    } catch (error) {
       setOrganizationStatus({
         type: 'error',
         title: 'Error al subir',
-        message: 'No se pudo guardar la imagen. Intenta nuevamente.',
+        message: getImageUploadErrorMessage(error),
       });
     } finally {
       setIsOrgUploading(false);
@@ -403,6 +448,7 @@ export function Settings() {
       }
 
       await organizationQuery.refetch();
+      organizationDraft.clear();
 
       setOrganizationStatus({
         type: 'success',
@@ -418,6 +464,28 @@ export function Settings() {
     } finally {
       setIsOrganizationSubmitting(false);
     }
+  };
+
+  const handleClearOrganizationForm = () => {
+    setFormData((prev) => ({
+      ...prev,
+      organizationName: '',
+      organizationAvatar: '',
+      organizationPhone: '',
+      organizationEmail: '',
+      organizationWebsite: '',
+      organizationAddress: '',
+      organizationDescription: '',
+      organizationSocialLinks: {
+        instagram: '',
+        facebook: '',
+        twitter: '',
+        linkedin: '',
+      },
+      favoriteCategoryId: '',
+    }));
+    setOrganizationStatus(null);
+    organizationDraft.clear();
   };
 
   const categoryOptions =
@@ -520,6 +588,7 @@ export function Settings() {
                 formData={formData}
                 categories={categoryOptions}
                 onSubmit={handleOrganizationSubmit}
+                onClear={handleClearOrganizationForm}
                 onFormDataChange={setFormData}
                 onAvatarChange={handleOrganizationAvatarUpload}
                 isUploading={isOrgUploading}

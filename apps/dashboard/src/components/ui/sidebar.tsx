@@ -38,6 +38,7 @@ type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void;
   isMobile: boolean;
   toggleSidebar: () => void;
+  closeSidebar: () => void;
 };
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null);
@@ -100,6 +101,14 @@ const SidebarProvider = React.forwardRef<
         : setOpen((open) => !open);
     }, [isMobile, setOpen, setOpenMobile]);
 
+    const closeSidebar = React.useCallback(() => {
+      if (isMobile) {
+        setOpenMobile(false);
+        return;
+      }
+      setOpen(false);
+    }, [isMobile, setOpen, setOpenMobile]);
+
     // Adds a keyboard shortcut to toggle the sidebar.
     React.useEffect(() => {
       const handleKeyDown = (event: KeyboardEvent) => {
@@ -116,6 +125,30 @@ const SidebarProvider = React.forwardRef<
       return () => window.removeEventListener('keydown', handleKeyDown);
     }, [toggleSidebar]);
 
+    React.useEffect(() => {
+      const isOpen = isMobile ? openMobile : open;
+      if (!isOpen) return;
+
+      const handlePointerDown = (event: PointerEvent) => {
+        const target = event.target as HTMLElement | null;
+        if (!target) return;
+
+        const sidebarElement = document.querySelector(
+          '[data-sidebar="sidebar"]',
+        );
+        const triggerElement = target.closest('[data-sidebar="trigger"]');
+        if (triggerElement) return;
+        if (sidebarElement && sidebarElement.contains(target)) return;
+
+        closeSidebar();
+      };
+
+      document.addEventListener('pointerdown', handlePointerDown);
+      return () => {
+        document.removeEventListener('pointerdown', handlePointerDown);
+      };
+    }, [closeSidebar, isMobile, open, openMobile]);
+
     // We add a state so that we can do data-state="expanded" or "collapsed".
     // This makes it easier to style the sidebar with Tailwind classes.
     const state = open ? 'expanded' : 'collapsed';
@@ -129,6 +162,7 @@ const SidebarProvider = React.forwardRef<
         openMobile,
         setOpenMobile,
         toggleSidebar,
+        closeSidebar,
       }),
       [
         state,
@@ -138,6 +172,7 @@ const SidebarProvider = React.forwardRef<
         openMobile,
         setOpenMobile,
         toggleSidebar,
+        closeSidebar,
       ],
     );
 

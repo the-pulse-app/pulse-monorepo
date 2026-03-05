@@ -1,36 +1,35 @@
 const input = process.env.ORVAL_INPUT || 'http://localhost:3000/api-json';
 
 export default {
-    apiAxios: {
-        input,
-        output: {
-            target: 'packages/api-client/src/generated/base',
-            schemas: 'packages/api-client/src/generated/models',
-            client: 'axios',
-            mode: 'single',
-            override: {
-                mutator: { path: 'packages/api-client/src/mutator.ts', name: 'client' },
-                useOperationId: true
-            }
-        }
+  apiAxios: {
+    input,
+    output: {
+      target: 'packages/api-client/src/generated/base',
+      schemas: 'packages/api-client/src/generated/models',
+      client: 'axios',
+      mode: 'single',
+      override: {
+        mutator: { path: 'packages/api-client/src/mutator.ts', name: 'client' },
+        useOperationId: true,
+      },
     },
-    apiReactQuery: {
-        input,
-        output: {
-            target: 'packages/api-client/src/generated/react',
-            schemas: 'packages/api-client/src/generated/models',
-            client: 'react-query',
-            mode: 'split',
-            override: {
-                mutator: { path: 'packages/api-client/src/mutator.ts', name: 'client' },
-                useOperationId: true,
-                // ensure hooks use TanStack v5
-                reactQuery: { version: 5 }
-            }
-        }
-    }
-}
-
+  },
+  apiReactQuery: {
+    input,
+    output: {
+      target: 'packages/api-client/src/generated/react',
+      schemas: 'packages/api-client/src/generated/models',
+      client: 'react-query',
+      mode: 'split',
+      override: {
+        mutator: { path: 'packages/api-client/src/mutator.ts', name: 'client' },
+        useOperationId: true,
+        // ensure hooks use TanStack v5
+        reactQuery: { version: 5 },
+      },
+    },
+  },
+};
 
 // export default {
 //     apiAxios: {

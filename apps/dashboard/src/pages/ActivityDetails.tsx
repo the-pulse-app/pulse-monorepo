@@ -70,10 +70,14 @@ import {
 } from '@/hooks/useScheduleIntegration';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { copyToClipboard } from '@/utils/clipboard';
 import { GoogleMapPreview } from '@/components/ui/google-map';
+import { ImageCropper, type FileWithPreview } from '@/components/ui/image-crop';
+import {
+  getImageUploadErrorMessage,
+  normalizeImageForUpload,
+} from '@/lib/image-upload';
 
 type ActivityOrderRow = {
   id: string;
@@ -116,8 +120,20 @@ export function ActivityDetails() {
   );
   const [ordersPage, setOrdersPage] = useState(1);
   const [isImageUpdating, setIsImageUpdating] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<FileWithPreview | null>(
+    null,
+  );
+  const [dialogOpen, setDialogOpen] = useState(false);
   const isMobile = useIsMobile();
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    return () => {
+      if (selectedFile) {
+        URL.revokeObjectURL(selectedFile.preview);
+      }
+    };
+  }, [selectedFile]);
 
   // Get the activity data from API with aggregations
   const {
@@ -283,8 +299,29 @@ export function ActivityDetails() {
       return;
     }
 
+    if (!file.type.startsWith('image/')) {
+      toast.error('Archivo invalido', {
+        description: 'Solo se permiten archivos de imagen.',
+      });
+      return;
+    }
+
+    const preview = URL.createObjectURL(file);
+    const fileWithPreview = Object.assign(file, {
+      preview,
+    }) as FileWithPreview;
+
+    setSelectedFile(fileWithPreview);
+    setDialogOpen(true);
+  };
+
+  const handleImageCrop = async (croppedImage: Blob | File) => {
     try {
       setIsImageUpdating(true);
+      setDialogOpen(false);
+      const file = await normalizeImageForUpload(croppedImage, {
+        fileName: `activity-image-${Date.now()}.jpg`,
+      });
       const uploadResult = await uploadImageMutation.mutateAsync({
         data: { file },
       });
@@ -295,8 +332,14 @@ export function ActivityDetails() {
 
       await syncActivityImages([...galleryImages, uploadedUrl]);
       toast.success('Imagen agregada');
-    } catch {
-      toast.error('No se pudo subir la imagen');
+      if (selectedFile) {
+        URL.revokeObjectURL(selectedFile.preview);
+      }
+      setSelectedFile(null);
+    } catch (error) {
+      toast.error('No se pudo subir la imagen', {
+        description: getImageUploadErrorMessage(error),
+      });
     } finally {
       setIsImageUpdating(false);
     }
@@ -1320,6 +1363,17 @@ export function ActivityDetails() {
             />
           </div>
         </div>
+      )}
+
+      {selectedFile && (
+        <ImageCropper
+          selectedFile={selectedFile}
+          dialogOpen={dialogOpen}
+          setDialogOpen={setDialogOpen}
+          setSelectedFile={setSelectedFile}
+          onCrop={handleImageCrop}
+          aspect={2}
+        />
       )}
 
       <Sheet

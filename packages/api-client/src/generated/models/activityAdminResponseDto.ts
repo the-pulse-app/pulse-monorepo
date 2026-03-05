@@ -10,8 +10,6 @@ import type { ActivityAdminResponseDtoBanner } from './activityAdminResponseDtoB
 import type { LocationResponseDto } from './locationResponseDto';
 import type { ActivityAdminResponseDtoLocationName } from './activityAdminResponseDtoLocationName';
 import type { ActivityAdminResponseDtoDuration } from './activityAdminResponseDtoDuration';
-import type { ActivityAdminResponseDtoRequiredItems } from './activityAdminResponseDtoRequiredItems';
-import type { ActivityAdminResponseDtoIncludedItems } from './activityAdminResponseDtoIncludedItems';
 import type { ActivityAdminResponseDtoStatus } from './activityAdminResponseDtoStatus';
 import type { ActivityAdminResponseDtoBadge } from './activityAdminResponseDtoBadge';
 import type { ActivityAdminResponseDtoOrganizer } from './activityAdminResponseDtoOrganizer';
@@ -38,6 +36,8 @@ export interface ActivityAdminResponseDto {
   description?: ActivityAdminResponseDtoDescription;
   /** Activity banner image URL */
   banner?: ActivityAdminResponseDtoBanner;
+  /** Activity gallery image URLs */
+  images: string[];
   /** Activity location */
   location?: LocationResponseDto;
   /** Location name for display in the app */
@@ -51,9 +51,9 @@ export interface ActivityAdminResponseDto {
   /** Whether the activity requires documentation */
   requiresDocumentation: boolean;
   /** Required items for the activity */
-  requiredItems?: ActivityAdminResponseDtoRequiredItems;
+  requiredItems?: string[];
   /** Items included in the activity */
-  includedItems?: ActivityAdminResponseDtoIncludedItems;
+  includedItems?: string[];
   /** Activity status */
   status: ActivityAdminResponseDtoStatus;
   /** Activity badge */

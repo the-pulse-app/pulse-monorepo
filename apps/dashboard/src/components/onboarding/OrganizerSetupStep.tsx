@@ -21,6 +21,7 @@ interface OrganizerSetupStepProps {
   categories?: Array<{ id: string; name: string }>;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   onBack?: () => void;
+  onClear?: () => void;
   onFormDataChange: Dispatch<SetStateAction<OnboardingFormData>>;
   onAvatarChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   isUploading?: boolean;
@@ -34,6 +35,7 @@ export function OrganizerSetupStep({
   categories,
   onSubmit,
   onBack,
+  onClear,
   onFormDataChange,
   onAvatarChange,
   isUploading = false,
@@ -44,14 +46,26 @@ export function OrganizerSetupStep({
   const fileInputRef = useRef<HTMLInputElement>(null);
   return (
     <form onSubmit={onSubmit} className="space-y-6">
-      <div className="space-y-2">
-        <h2 className="text-xl font-semibold">
-          {title ?? 'Contanos sobre tu organización'}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {description ??
-            'Compartí detalles de tu organización para ayudar a las personas a descubrir y conectar con tus actividades.'}
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-2">
+          <h2 className="text-xl font-semibold">
+            {title ?? 'Contanos sobre tu organización'}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {description ??
+              'Compartí detalles de tu organización para ayudar a las personas a descubrir y conectar con tus actividades.'}
+          </p>
+        </div>
+        {onClear && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="text-destructive hover:text-destructive"
+            onClick={onClear}
+          >
+            Limpiar formulario
+          </Button>
+        )}
       </div>
 
       <Separator />
