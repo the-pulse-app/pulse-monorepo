@@ -29,6 +29,11 @@ import { OrganizerSetupStep } from './OrganizerSetupStep';
 import { CollaboratorSetupStep } from './CollaboratorSetupStep';
 import { PaymentAccountSetupStep } from './PaymentAccountSetupStep';
 import type { OnboardingFormData, UserType } from './types';
+import {
+  getImageUploadErrorMessage,
+  normalizeImageForUpload,
+} from '@/lib/image-upload';
+import { useLocalDraft } from '@/hooks/useLocalDraft';
 
 interface OnboardingFormProps {
   onComplete?: () => void;
@@ -51,12 +56,37 @@ interface PaymentSettingsData {
   marketplaceBps?: number;
 }
 
+const ORGANIZATION_DRAFT_KEY = 'dashboard:organization-form:onboarding';
+
+const getOrganizationDraftFromFormData = (formData: OnboardingFormData) => ({
+  organizationName: formData.organizationName || '',
+  organizationAvatar: formData.organizationAvatar || '',
+  organizationPhone: formData.organizationPhone || '',
+  organizationEmail: formData.organizationEmail || '',
+  organizationWebsite: formData.organizationWebsite || '',
+  organizationAddress: formData.organizationAddress || '',
+  organizationDescription: formData.organizationDescription || '',
+  organizationSocialLinks: {
+    instagram: formData.organizationSocialLinks?.instagram || '',
+    facebook: formData.organizationSocialLinks?.facebook || '',
+    twitter: formData.organizationSocialLinks?.twitter || '',
+    linkedin: formData.organizationSocialLinks?.linkedin || '',
+  },
+  favoriteCategoryId: formData.favoriteCategoryId || '',
+});
+
 export function OnboardingForm({
   onComplete,
   onCancel,
   existingProfile,
 }: OnboardingFormProps) {
   const { user: _user } = useAuth();
+  const organizationDraft = useLocalDraft<
+    ReturnType<typeof getOrganizationDraftFromFormData>
+  >(ORGANIZATION_DRAFT_KEY, {
+    version: 1,
+    debounceMs: 400,
+  });
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasExistingProfile, setHasExistingProfile] = useState(false);
@@ -168,6 +198,23 @@ export function OnboardingForm({
     }
   }, [categories, formData.favoriteCategoryId]);
 
+  useEffect(() => {
+    const draft = organizationDraft.read();
+    if (!draft) return;
+    setFormData((prev) => ({
+      ...prev,
+      ...draft,
+      organizationSocialLinks: {
+        ...prev.organizationSocialLinks,
+        ...(draft.organizationSocialLinks || {}),
+      },
+    }));
+  }, [organizationDraft]);
+
+  useEffect(() => {
+    organizationDraft.writeDebounced(getOrganizationDraftFromFormData(formData));
+  }, [formData, organizationDraft]);
+
   // Prefill avatar from Supabase user metadata (e.g. Google OAuth picture)
   useEffect(() => {
     if (!_user || formData.avatar) return;
@@ -189,13 +236,13 @@ export function OnboardingForm({
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = event.target.files?.[0];
+    event.currentTarget.value = '';
     if (file) {
-      // Check file size (5MB = 5 * 1024 * 1024 bytes)
-      if (file.size > 5 * 1024 * 1024) {
+      if (!file.type.startsWith('image/')) {
         setError({
           type: 'general',
-          title: 'Archivo demasiado grande',
-          message: 'El archivo es demasiado grande. El tamaño máximo es 5MB.',
+          title: 'Archivo invalido',
+          message: 'Solo se permiten archivos de imagen.',
         });
         return;
       }
@@ -211,15 +258,13 @@ export function OnboardingForm({
     }
   };
 
-  const handleImageCrop = async (croppedImageUrl: string) => {
+  const handleImageCrop = async (croppedImage: Blob | File) => {
     try {
       setIsUploading(true);
       setDialogOpen(false);
-
-      // Convert cropped image to file and upload
-      const response = await fetch(croppedImageUrl);
-      const blob = await response.blob();
-      const file = new File([blob], 'avatar.jpg', { type: blob.type });
+      const file = await normalizeImageForUpload(croppedImage, {
+        fileName: 'avatar.jpg',
+      });
 
       const uploadResult = await uploadImageMutation.mutateAsync({
         data: { file },
@@ -228,7 +273,7 @@ export function OnboardingForm({
       // Update form data with uploaded URL
       setFormData((prev) => ({
         ...prev,
-        avatar: uploadResult.publicUrl || croppedImageUrl,
+        avatar: uploadResult.publicUrl || prev.avatar,
       }));
 
       // Cleanup
@@ -236,11 +281,11 @@ export function OnboardingForm({
         URL.revokeObjectURL(selectedFile.preview);
       }
       setSelectedFile(null);
-    } catch {
+    } catch (error) {
       setError({
         type: 'general',
         title: 'Error de subida',
-        message: 'Error al subir la imagen. Inténtalo de nuevo.',
+        message: getImageUploadErrorMessage(error),
       });
     } finally {
       setIsUploading(false);
@@ -251,12 +296,13 @@ export function OnboardingForm({
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = event.target.files?.[0];
+    event.currentTarget.value = '';
     if (file) {
-      if (file.size > 5 * 1024 * 1024) {
+      if (!file.type.startsWith('image/')) {
         setError({
           type: 'general',
-          title: 'Archivo demasiado grande',
-          message: 'El archivo es demasiado grande. El tamaño máximo es 5MB.',
+          title: 'Archivo invalido',
+          message: 'Solo se permiten archivos de imagen.',
         });
         return;
       }
@@ -271,15 +317,12 @@ export function OnboardingForm({
     }
   };
 
-  const handleOrganizationImageCrop = async (croppedImageUrl: string) => {
+  const handleOrganizationImageCrop = async (croppedImage: Blob | File) => {
     try {
       setIsOrgUploading(true);
       setOrgDialogOpen(false);
-
-      const response = await fetch(croppedImageUrl);
-      const blob = await response.blob();
-      const file = new File([blob], 'organization-avatar.jpg', {
-        type: blob.type,
+      const file = await normalizeImageForUpload(croppedImage, {
+        fileName: 'organization-avatar.jpg',
       });
 
       const uploadResult = await uploadImageMutation.mutateAsync({
@@ -288,18 +331,18 @@ export function OnboardingForm({
 
       setFormData((prev) => ({
         ...prev,
-        organizationAvatar: uploadResult.publicUrl || croppedImageUrl,
+        organizationAvatar: uploadResult.publicUrl || prev.organizationAvatar,
       }));
 
       if (selectedOrgFile) {
         URL.revokeObjectURL(selectedOrgFile.preview);
       }
       setSelectedOrgFile(null);
-    } catch {
+    } catch (error) {
       setError({
         type: 'general',
         title: 'Error de subida',
-        message: 'Error al subir la imagen. Inténtalo de nuevo.',
+        message: getImageUploadErrorMessage(error),
       });
     } finally {
       setIsOrgUploading(false);
@@ -426,6 +469,7 @@ export function OnboardingForm({
               favoriteCategoryId: formData.favoriteCategoryId || undefined,
             },
           });
+          organizationDraft.clear();
         }
 
         setOrganizerSetupReady(true);
@@ -595,6 +639,7 @@ export function OnboardingForm({
               favoriteCategoryId: formData.favoriteCategoryId || undefined,
             },
           });
+          organizationDraft.clear();
           setSuccess('¡Organización creada correctamente!');
         } catch (orgError) {
           setError({
@@ -625,6 +670,29 @@ export function OnboardingForm({
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleClearOrganizationForm = () => {
+    setFormData((prev) => ({
+      ...prev,
+      organizationName: '',
+      organizationAvatar: '',
+      organizationPhone: '',
+      organizationEmail: '',
+      organizationWebsite: '',
+      organizationAddress: '',
+      organizationDescription: '',
+      organizationSocialLinks: {
+        instagram: '',
+        facebook: '',
+        twitter: '',
+        linkedin: '',
+      },
+      favoriteCategoryId: '',
+    }));
+    setError(null);
+    setSuccess(null);
+    organizationDraft.clear();
   };
 
   return (
@@ -687,6 +755,7 @@ export function OnboardingForm({
             categories={categoryOptions}
             onSubmit={handleOrganizerSubmit}
             onBack={hasExistingProfile ? undefined : () => setCurrentStep(1)}
+            onClear={handleClearOrganizationForm}
             onFormDataChange={setFormData}
             onAvatarChange={handleOrganizationAvatarUpload}
             isUploading={isOrgUploading}

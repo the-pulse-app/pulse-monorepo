@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/image-crop';
 import { Upload, X, Plus, Loader2, ArrowLeft, ArrowRight } from 'lucide-react';
 import { ScheduleBuilder } from './ScheduleBuilder';
+import type { ScheduleData } from './ScheduleBuilder';
 import { ScheduleDisplay } from './ScheduleDisplay';
 import { ScheduleButton } from './ScheduleButton';
 import { useScheduleIntegration } from '@/hooks/useScheduleIntegration';
@@ -44,9 +45,16 @@ import { Info } from 'lucide-react';
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { LocationPicker } from './ui/location-picker';
+import {
+  getImageUploadErrorMessage,
+  normalizeImageForUpload,
+  urlToFile,
+} from '@/lib/image-upload';
+import { useLocalDraft } from '@/hooks/useLocalDraft';
+import { supabase } from '@/lib/supabase';
 
 interface LocationData {
-  name?: { [key: string]: unknown };
+  name?: string | { [key: string]: unknown };
   address: string;
   latitude: number;
   longitude: number;
@@ -86,11 +94,146 @@ interface ActivityFormProps {
   initialData?: Partial<ActivityFormData>;
 }
 
+interface ActivityFormDraft {
+  values: Partial<ActivityFormData> & {
+    category?: string;
+    activityType?: string;
+  };
+  scheduleData?: {
+    type: 'multiple' | 'recurring';
+    name?: string;
+    description?: string;
+    occurrences?: Array<{
+      startDate: string;
+      endDate: string;
+      maxOccupancy: number;
+    }>;
+    recurrencePattern?: 'daily' | 'weekly' | 'monthly';
+    recurrenceStart?: string;
+    recurrenceEnd?: string;
+    recurrenceConfig?: {
+      weeklyTimeRanges?: Array<{
+        dayOfWeek: number;
+        startTime: string;
+        endTime: string;
+      }>;
+      interval?: number;
+      daysOfWeek?: number[];
+      dayOfMonth?: number;
+      weekOfMonth?: number;
+      dayOfWeek?: number;
+      startTime?: string;
+      endTime?: string;
+      maxOccurrences?: number;
+      endDate?: string;
+      maxOccupancy?: number;
+    };
+  };
+}
+
+const isBlobUrl = (url: string): boolean => url.startsWith('blob:');
+const isDataUrl = (url: string): boolean => url.startsWith('data:');
+
+const fileToDataUrl = async (file: Blob): Promise<string> =>
+  await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Failed to read image file'));
+    reader.readAsDataURL(file);
+  });
+
+const serializeScheduleData = (
+  schedule: ScheduleData | null,
+): ActivityFormDraft['scheduleData'] | undefined => {
+  if (!schedule) return undefined;
+
+  return {
+    ...schedule,
+    occurrences: schedule.occurrences?.map((occurrence) => ({
+      ...occurrence,
+      startDate: occurrence.startDate.toISOString(),
+      endDate: occurrence.endDate.toISOString(),
+    })),
+    recurrenceStart: schedule.recurrenceStart?.toISOString(),
+    recurrenceEnd: schedule.recurrenceEnd?.toISOString(),
+    recurrenceConfig: schedule.recurrenceConfig
+      ? {
+          ...schedule.recurrenceConfig,
+          endDate: schedule.recurrenceConfig.endDate?.toISOString(),
+        }
+      : undefined,
+  };
+};
+
+const deserializeScheduleData = (
+  schedule?: ActivityFormDraft['scheduleData'],
+): ScheduleData | null => {
+  if (!schedule) return null;
+
+  return {
+    ...schedule,
+    occurrences: schedule.occurrences?.map((occurrence) => ({
+      ...occurrence,
+      startDate: new Date(occurrence.startDate),
+      endDate: new Date(occurrence.endDate),
+    })),
+    recurrenceStart: schedule.recurrenceStart
+      ? new Date(schedule.recurrenceStart)
+      : undefined,
+    recurrenceEnd: schedule.recurrenceEnd
+      ? new Date(schedule.recurrenceEnd)
+      : undefined,
+    recurrenceConfig: schedule.recurrenceConfig
+      ? {
+          ...schedule.recurrenceConfig,
+          endDate: schedule.recurrenceConfig.endDate
+            ? new Date(schedule.recurrenceConfig.endDate)
+            : undefined,
+        }
+      : undefined,
+  } as ScheduleData;
+};
+
+const buildDefaultValues = (
+  initialData?: Partial<ActivityFormData>,
+): ActivityFormData => ({
+  banner: initialData?.banner || '',
+  images:
+    initialData?.images && initialData.images.length > 0
+      ? initialData.images
+      : initialData?.banner
+        ? [initialData.banner]
+        : [],
+  title: initialData?.title || '',
+  categoryId: initialData?.categoryId || '',
+  activityTypeId: initialData?.activityTypeId || '',
+  date: initialData?.date ? new Date(initialData.date) : new Date(),
+  startDate: initialData?.startDate ? new Date(initialData.startDate) : undefined,
+  endDate: initialData?.endDate ? new Date(initialData.endDate) : undefined,
+  location: initialData?.location,
+  locationName: initialData?.locationName || '',
+  description: initialData?.description || '',
+  requiresDocumentation: initialData?.requiresDocumentation || false,
+  status: initialData?.status || 'draft',
+  requiredItems: initialData?.requiredItems || [],
+  includedItems: initialData?.includedItems || [],
+  badge: initialData?.badge,
+  highlighted: initialData?.highlighted || false,
+});
+
 export function ActivityForm({
   onSubmit,
   onCancel,
   initialData,
 }: ActivityFormProps) {
+  const draftKey = initialData?.id
+    ? `dashboard:activity-form:edit:${initialData.id}`
+    : 'dashboard:activity-form:new';
+  const activityDraft = useLocalDraft<ActivityFormDraft>(draftKey, {
+    version: 1,
+    debounceMs: 400,
+  });
+
   const [selectedFile, setSelectedFile] = useState<FileWithPreview | null>(
     null,
   );
@@ -98,6 +241,14 @@ export function ActivityForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [pendingImageFiles, setPendingImageFiles] = useState<
+    Record<string, File>
+  >({});
+  const [isResolvingMapUrl, setIsResolvingMapUrl] = useState(false);
+  const [isDraftHydrated, setIsDraftHydrated] = useState(false);
+  const [hydratedDraftSchedule, setHydratedDraftSchedule] =
+    useState<ScheduleData | null>(null);
+  const pendingImageFilesRef = useRef<Record<string, File>>({});
   const hasToastedCategoriesError = useRef(false);
   const hasToastedActivityTypesError = useRef(false);
 
@@ -127,6 +278,20 @@ export function ActivityForm({
       }
     };
   }, [selectedFile]);
+
+  useEffect(() => {
+    pendingImageFilesRef.current = pendingImageFiles;
+  }, [pendingImageFiles]);
+
+  useEffect(() => {
+    return () => {
+      Object.keys(pendingImageFilesRef.current).forEach((previewUrl) => {
+        if (isBlobUrl(previewUrl)) {
+          URL.revokeObjectURL(previewUrl);
+        }
+      });
+    };
+  }, []);
 
   useEffect(() => {
     if (categoriesError && !hasToastedCategoriesError.current) {
@@ -162,39 +327,60 @@ export function ActivityForm({
     handleSubmit,
     control,
     watch,
+    reset,
     setValue,
     getValues,
     setError,
     clearErrors,
     formState: { errors },
   } = useForm<ActivityFormData>({
-    defaultValues: {
-      banner: initialData?.banner || '',
-      images:
-        initialData?.images && initialData.images.length > 0
-          ? initialData.images
-          : initialData?.banner
-            ? [initialData.banner]
-            : [],
-      title: initialData?.title || '',
-      categoryId: initialData?.categoryId || '',
-      activityTypeId: initialData?.activityTypeId || '',
-      date: initialData?.date ? new Date(initialData.date) : new Date(),
-      startDate: initialData?.startDate
-        ? new Date(initialData.startDate)
-        : undefined,
-      endDate: initialData?.endDate ? new Date(initialData.endDate) : undefined,
-      location: initialData?.location,
-      locationName: initialData?.locationName || '',
-      description: initialData?.description || '',
-      requiresDocumentation: initialData?.requiresDocumentation || false,
-      status: initialData?.status || 'draft',
-      requiredItems: initialData?.requiredItems || [],
-      includedItems: initialData?.includedItems || [],
-      badge: initialData?.badge,
-      highlighted: initialData?.highlighted || false,
-    },
+    defaultValues: buildDefaultValues(initialData),
   });
+
+  useEffect(() => {
+    setIsDraftHydrated(false);
+    setHydratedDraftSchedule(null);
+    const defaults = buildDefaultValues(initialData);
+    const draft = activityDraft.read();
+    if (!draft?.values) {
+      reset(defaults);
+      setIsDraftHydrated(true);
+      return;
+    }
+
+    const draftValues = draft.values;
+    const categoryId =
+      draftValues.categoryId ?? draftValues.category ?? defaults.categoryId;
+    const activityTypeId =
+      draftValues.activityTypeId ??
+      draftValues.activityType ??
+      defaults.activityTypeId;
+
+    const hydrated = {
+      ...defaults,
+      ...draftValues,
+      categoryId,
+      activityTypeId,
+      images: (draftValues.images ?? defaults.images ?? []).filter(
+        (image): image is string => Boolean(image) && !isBlobUrl(image),
+      ),
+      date: draftValues.date ? new Date(draftValues.date as unknown as string) : defaults.date,
+      startDate: draftValues.startDate
+        ? new Date(draftValues.startDate as unknown as string)
+        : defaults.startDate,
+      endDate: draftValues.endDate
+        ? new Date(draftValues.endDate as unknown as string)
+        : defaults.endDate,
+    } as ActivityFormData;
+
+    reset(hydrated);
+    setHydratedDraftSchedule(deserializeScheduleData(draft.scheduleData));
+    setIsDraftHydrated(true);
+  }, [activityDraft, initialData, reset]);
+
+  const watchedValues = watch();
+  const watchedCategoryId = watch('categoryId');
+  const watchedActivityTypeId = watch('activityTypeId');
 
   const imagesValue = watch('images');
   const requiredItems = watch('requiredItems');
@@ -233,33 +419,52 @@ export function ActivityForm({
     watch,
   });
 
-  // Utility functions
-  const isBlobUrl = (url: string): boolean => url.startsWith('blob:');
-  const isDataUrl = (url: string): boolean => url.startsWith('data:');
-
-  const blobUrlToFile = async (
-    blobUrl: string,
-    fileName: string = 'image.jpg',
-  ): Promise<File> => {
-    const response = await fetch(blobUrl);
-    const blob = await response.blob();
-    return new File([blob], fileName, { type: blob.type });
-  };
-
-  const dataUrlToFile = (
-    dataUrl: string,
-    fileName: string = 'image.jpg',
-  ): File => {
-    const arr = dataUrl.split(',');
-    const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
-    const bstr = atob(arr[1]);
-    let n = bstr.length;
-    const u8arr = new Uint8Array(n);
-    while (n--) {
-      u8arr[n] = bstr.charCodeAt(n);
+  useEffect(() => {
+    if (!isDraftHydrated) {
+      return;
     }
-    return new File([u8arr], fileName, { type: mime });
-  };
+    if (scheduleData || !hydratedDraftSchedule) {
+      return;
+    }
+
+    void handleScheduleSave(hydratedDraftSchedule);
+    setHydratedDraftSchedule(null);
+  }, [
+    handleScheduleSave,
+    hydratedDraftSchedule,
+    isDraftHydrated,
+    scheduleData,
+  ]);
+
+  useEffect(() => {
+    if (!isDraftHydrated) {
+      return;
+    }
+
+    const values = watchedValues as ActivityFormData;
+    activityDraft.writeDebounced({
+      values: {
+        ...values,
+        categoryId: watchedCategoryId || '',
+        activityTypeId: watchedActivityTypeId || '',
+        images: (values.images || []).filter(
+          (image) => !isBlobUrl(image),
+        ),
+        banner:
+          values.banner && !isBlobUrl(values.banner)
+            ? values.banner
+            : '',
+      },
+      scheduleData: serializeScheduleData(scheduleData),
+    });
+  }, [
+    activityDraft,
+    isDraftHydrated,
+    scheduleData,
+    watchedActivityTypeId,
+    watchedCategoryId,
+    watchedValues,
+  ]);
 
   // Image crop constraints - set aspect ratio for activity banners
   const cropConstraints: CropConstraints = {
@@ -297,11 +502,11 @@ export function ActivityForm({
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = event.target.files?.[0];
+    event.currentTarget.value = '';
     if (file) {
-      // Check file size (5MB = 5 * 1024 * 1024 bytes)
-      if (file.size > 5 * 1024 * 1024) {
+      if (!file.type.startsWith('image/')) {
         const errorMessage =
-          'El archivo es demasiado grande. El tamaño máximo es 5MB.';
+          'Solo se permiten archivos de imagen (PNG, JPG, GIF, WEBP, AVIF).';
         setUploadError(errorMessage);
         toast.error('No se pudo cargar la imagen', {
           description: errorMessage,
@@ -320,29 +525,60 @@ export function ActivityForm({
     }
   };
 
-  const handleImageCrop = (croppedImageUrl: string) => {
-    const currentImages = getValues('images');
-    if (currentImages.length >= 8) {
-      setUploadError('Puedes cargar hasta 8 imágenes.');
+  const handleImageCrop = async (croppedImage: Blob | File) => {
+    try {
+      const currentImages = getValues('images');
+      if (currentImages.length >= 8) {
+        setUploadError('Puedes cargar hasta 8 imágenes.');
+        setDialogOpen(false);
+        return;
+      }
+
+      const normalized = await normalizeImageForUpload(croppedImage, {
+        fileName: `activity-image-${Date.now()}.jpg`,
+      });
+      const previewUrl = await fileToDataUrl(normalized);
+
+      const nextImages = [...currentImages, previewUrl];
+      setValue('images', nextImages);
+      setValue('banner', nextImages[0] || '');
+      setPendingImageFiles((current) => ({
+        ...current,
+        [previewUrl]: normalized,
+      }));
+      setUploadError(null);
+      clearErrors('images');
+      clearErrors('banner');
       setDialogOpen(false);
-      return;
+      if (selectedFile) {
+        URL.revokeObjectURL(selectedFile.preview);
+      }
+      setSelectedFile(null);
+    } catch (error) {
+      const message = getImageUploadErrorMessage(error);
+      setUploadError(message);
+      toast.error('No se pudo procesar la imagen', {
+        description: message,
+      });
     }
-    const nextImages = [...currentImages, croppedImageUrl];
-    setValue('images', nextImages);
-    setValue('banner', nextImages[0] || '');
-    clearErrors('images');
-    clearErrors('banner');
-    setDialogOpen(false);
-    if (selectedFile) {
-      URL.revokeObjectURL(selectedFile.preview);
-    }
-    setSelectedFile(null);
   };
 
   const removeGalleryImage = (index: number) => {
-    const nextImages = getValues('images').filter(
+    const currentImages = getValues('images');
+    const removedImage = currentImages[index];
+    const nextImages = currentImages.filter(
       (_, currentIndex) => currentIndex !== index,
     );
+
+    const pendingFile = pendingImageFiles[removedImage];
+    if (pendingFile) {
+      setPendingImageFiles((current) => {
+        const next = { ...current };
+        delete next[removedImage];
+        return next;
+      });
+    }
+
     setValue('images', nextImages);
     setValue('banner', nextImages[0] || '');
   };
@@ -357,6 +593,92 @@ export function ActivityForm({
     ];
     setValue('images', currentImages);
     setValue('banner', currentImages[0] || '');
+  };
+
+  const handleMapUrlResolve = async (url: string) => {
+    const trimmedUrl = url.trim();
+    if (!trimmedUrl) {
+      toast.error('Pegá una URL de Google Maps');
+      return;
+    }
+
+    try {
+      setIsResolvingMapUrl(true);
+      const sessionResult = await supabase.auth.getSession();
+      const token = sessionResult.data.session?.access_token;
+      if (!token) {
+        throw new Error('No session token available');
+      }
+
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/activities-admin/resolve-map-url`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ url: trimmedUrl }),
+        },
+      );
+
+      if (!response.ok) {
+        const maybeError = (await response.json().catch(() => null)) as
+          | { message?: string | string[] }
+          | null;
+        const message = maybeError?.message;
+        throw new Error(Array.isArray(message) ? message.join(', ') : message);
+      }
+
+      const resolved = (await response.json()) as {
+        name: string | null;
+        address: string;
+        latitude: number;
+        longitude: number;
+        resolvedUrl: string;
+      };
+
+      setValue('location', {
+        name: resolved.name || '',
+        address: resolved.address,
+        latitude: resolved.latitude,
+        longitude: resolved.longitude,
+      });
+
+      const currentLocationName = getValues('locationName');
+      if (!currentLocationName?.trim() && resolved.name) {
+        setValue('locationName', resolved.name);
+      }
+
+      clearErrors('location');
+      toast.success('Ubicación detectada correctamente');
+    } catch (error) {
+      toast.error('No se pudo resolver la URL de Google Maps', {
+        description:
+          getApiErrorMessage(error) ||
+          'Verifica que la URL sea válida y vuelva a intentar.',
+      });
+    } finally {
+      setIsResolvingMapUrl(false);
+    }
+  };
+
+  const clearActivityForm = () => {
+    const defaults = buildDefaultValues(initialData);
+    Object.keys(pendingImageFilesRef.current).forEach((previewUrl) => {
+      if (isBlobUrl(previewUrl)) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    });
+    setPendingImageFiles({});
+    setHydratedDraftSchedule(null);
+    setUploadError(null);
+    clearErrors();
+    reset(defaults);
+    activityDraft.clear();
+    if (!initialData?.id) {
+      void handleScheduleRemove();
+    }
   };
 
   const handleFormSubmit = async (data: ActivityFormData) => {
@@ -391,16 +713,20 @@ export function ActivityForm({
       setIsUploading(true);
       for (let index = 0; index < data.images.length; index++) {
         const image = data.images[index];
+        const pendingFile = pendingImageFiles[image];
+        if (pendingFile) {
+          const uploadResult = await uploadImageMutation.mutateAsync({
+            data: { file: pendingFile },
+          });
+          uploadedImages.push(uploadResult.publicUrl || '');
+          continue;
+        }
+
         if (isBlobUrl(image) || isDataUrl(image)) {
-          let file: File;
-          if (isBlobUrl(image)) {
-            file = await blobUrlToFile(
-              image,
-              `activity-image-${index + 1}.jpg`,
-            );
-          } else {
-            file = dataUrlToFile(image, `activity-image-${index + 1}.jpg`);
-          }
+          const rawFile = await urlToFile(image, `activity-image-${index + 1}.jpg`);
+          const file = await normalizeImageForUpload(rawFile, {
+            fileName: `activity-image-${index + 1}.jpg`,
+          });
           const uploadResult = await uploadImageMutation.mutateAsync({
             data: { file },
           });
@@ -414,6 +740,12 @@ export function ActivityForm({
 
       const bannerUrl = uploadedImages[0] ?? data.banner ?? '';
       setValue('banner', bannerUrl);
+      Object.keys(pendingImageFiles).forEach((previewUrl) => {
+        if (isBlobUrl(previewUrl)) {
+          URL.revokeObjectURL(previewUrl);
+        }
+      });
+      setPendingImageFiles({});
 
       const activityData = {
         title: data.title,
@@ -462,6 +794,7 @@ export function ActivityForm({
         await persistScheduleForActivity(activityId, scheduleData);
       }
 
+      activityDraft.clear();
       await onSubmit();
     } catch (error) {
       console.error('Error submitting activity form:', error);
@@ -481,10 +814,19 @@ export function ActivityForm({
   return (
     <TooltipProvider>
       <Card className="border-0 shadow-none">
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>
             {initialData ? 'Editar Actividad' : 'Crear Nueva Actividad'}
           </CardTitle>
+          <Button
+            type="button"
+            variant="ghost"
+            className="text-destructive hover:text-destructive"
+            onClick={clearActivityForm}
+            disabled={isSubmitting || isUploading}
+          >
+            Limpiar formulario
+          </Button>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
@@ -503,80 +845,75 @@ export function ActivityForm({
                   required: 'El banner de la actividad es requerido',
                 })}
               />
-              <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6">
-                <div className="text-center">
-                  <Upload className="mx-auto h-12 w-12 text-muted-foreground/50" />
-                  <div className="mt-4">
-                    <Label
-                      htmlFor="image-upload"
-                      className="cursor-pointer text-primary hover:text-primary/80"
-                    >
-                      Agregar imagen
-                    </Label>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      PNG, JPG, GIF hasta 5MB
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Las imágenes grandes se recortarán automáticamente
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {!!imagesValue?.length && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {imagesValue.map((image, index) => (
-                    <div
-                      key={`${image}-${index}`}
-                      className="relative border rounded-lg p-2 space-y-2"
-                    >
-                      <img
-                        src={image}
-                        alt={`Imagen ${index + 1}`}
-                        className="w-full h-32 object-cover rounded"
-                      />
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs text-muted-foreground">
-                          {index === 0
-                            ? 'Principal (banner)'
-                            : `Imagen ${index + 1}`}
-                        </span>
-                        <div className="flex gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="icon"
-                            onClick={() => moveGalleryImage(index, -1)}
-                            disabled={isSubmitting || index === 0}
-                          >
-                            <ArrowLeft className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="icon"
-                            onClick={() => moveGalleryImage(index, 1)}
-                            disabled={
-                              isSubmitting || index === imagesValue.length - 1
-                            }
-                          >
-                            <ArrowRight className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="icon"
-                            onClick={() => removeGalleryImage(index)}
-                            disabled={isSubmitting}
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
-                        </div>
+              <p className="text-sm text-muted-foreground">
+                PNG, JPG, GIF, WEBP o AVIF. Puedes subir imágenes de cualquier
+                tamaño, se optimizan automaticamente.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {imagesValue.map((image, index) => (
+                  <div
+                    key={`${image}-${index}`}
+                    className="relative border rounded-lg p-2 space-y-2"
+                  >
+                    <img
+                      src={image}
+                      alt={`Imagen ${index + 1}`}
+                      className="w-full h-32 object-cover rounded"
+                    />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs text-muted-foreground">
+                        {index === 0
+                          ? 'Principal (banner)'
+                          : `Imagen ${index + 1}`}
+                      </span>
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={() => moveGalleryImage(index, -1)}
+                          disabled={isSubmitting || index === 0}
+                        >
+                          <ArrowLeft className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={() => moveGalleryImage(index, 1)}
+                          disabled={
+                            isSubmitting || index === imagesValue.length - 1
+                          }
+                        >
+                          <ArrowRight className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="icon"
+                          onClick={() => removeGalleryImage(index)}
+                          disabled={isSubmitting}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
                       </div>
                     </div>
-                  ))}
-                </div>
-              )}
+                  </div>
+                ))}
+
+                {imagesValue.length < 8 && (
+                  <Label
+                    htmlFor="image-upload"
+                    className="cursor-pointer border-2 border-dashed border-muted-foreground/25 rounded-lg p-4 h-full min-h-[208px] flex flex-col items-center justify-center text-center hover:border-primary/40 transition-colors"
+                  >
+                    <Upload className="h-10 w-10 text-muted-foreground/50" />
+                    <span className="mt-3 text-primary">Agregar imagen</span>
+                    <span className="mt-1 text-xs text-muted-foreground">
+                      Se agregará al final de la galería
+                    </span>
+                  </Label>
+                )}
+              </div>
 
               <Input
                 id="image-upload"
@@ -834,7 +1171,7 @@ export function ActivityForm({
                   <LocationPicker
                     value={field.value?.address || ''}
                     onChange={() => {
-                      // This is called when user types, we only update address if we have full location data
+                      // User typing only updates picker text; form location is set on selection/URL resolve.
                     }}
                     onLocationChange={(location) => {
                       if (location) {
@@ -848,9 +1185,13 @@ export function ActivityForm({
                         field.onChange(undefined);
                       }
                     }}
-                    placeholder="Buscar ubicación..."
+                    onMapsUrlSubmit={async (url) => {
+                      await handleMapUrlResolve(url);
+                    }}
+                    placeholder="Buscar ubicación o pegar URL de Google Maps..."
                     id="location"
                     disabled={isSubmitting}
+                    isResolvingMapsUrl={isResolvingMapUrl}
                   />
                 )}
               />

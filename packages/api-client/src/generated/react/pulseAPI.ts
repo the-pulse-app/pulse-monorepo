@@ -71,6 +71,8 @@ import type {
   OrdersAdminListResponseDto,
   OrganizationSerializer,
   ProfileSerializer,
+  ResolveMapUrlRequestDto,
+  ResolveMapUrlResponseDto,
   ReviewControllerFindParams,
   ReviewListResponseDto,
   ReviewResponseDto,
@@ -3259,6 +3261,71 @@ export function useActivityAdminControllerGetActivityParticipants<TData = Awaite
 
 
 
+/**
+ * @summary Resolve Google Maps URL to location coordinates
+ */
+export const activityAdminControllerResolveMapUrl = (
+    resolveMapUrlRequestDto: ResolveMapUrlRequestDto,
+ signal?: AbortSignal
+) => {
+      
+      
+      return client<ResolveMapUrlResponseDto>(
+      {url: `/activities-admin/resolve-map-url`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: resolveMapUrlRequestDto, signal
+    },
+      );
+    }
+  
+
+
+export const getActivityAdminControllerResolveMapUrlMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityAdminControllerResolveMapUrl>>, TError,{data: ResolveMapUrlRequestDto}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof activityAdminControllerResolveMapUrl>>, TError,{data: ResolveMapUrlRequestDto}, TContext> => {
+
+const mutationKey = ['activityAdminControllerResolveMapUrl'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activityAdminControllerResolveMapUrl>>, {data: ResolveMapUrlRequestDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  activityAdminControllerResolveMapUrl(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActivityAdminControllerResolveMapUrlMutationResult = NonNullable<Awaited<ReturnType<typeof activityAdminControllerResolveMapUrl>>>
+    export type ActivityAdminControllerResolveMapUrlMutationBody = ResolveMapUrlRequestDto
+    export type ActivityAdminControllerResolveMapUrlMutationError = void
+
+    /**
+ * @summary Resolve Google Maps URL to location coordinates
+ */
+export const useActivityAdminControllerResolveMapUrl = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activityAdminControllerResolveMapUrl>>, TError,{data: ResolveMapUrlRequestDto}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof activityAdminControllerResolveMapUrl>>,
+        TError,
+        {data: ResolveMapUrlRequestDto},
+        TContext
+      > => {
+
+      const mutationOptions = getActivityAdminControllerResolveMapUrlMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
 /**
  * @summary Update activity by ID
  */

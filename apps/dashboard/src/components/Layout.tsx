@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import { useState, useEffect } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import {
   Home,
   Sparkles,
@@ -26,10 +27,10 @@ import {
   SidebarTrigger,
   SidebarFooter,
   SidebarHeader,
+  useSidebar,
 } from './ui/sidebar';
 import { Button } from './ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
-import { Logo } from './Logo';
 import { Toaster } from './ui/sonner';
 
 const navigation = [
@@ -103,7 +104,37 @@ const adminNavigation = [
   },
 ];
 
-export function Layout({ children }: { children: React.ReactNode }) {
+function SidebarNavItem({
+  title,
+  url,
+  icon: Icon,
+  isActive,
+}: {
+  title: string;
+  url: string;
+  icon: ComponentType<{ className?: string }>;
+  isActive: boolean;
+}) {
+  const { closeSidebar } = useSidebar();
+
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild isActive={isActive} tooltip={title}>
+        <Link
+          to={url}
+          onClick={() => {
+            closeSidebar();
+          }}
+        >
+          <Icon className="size-4" />
+          <span>{title}</span>
+        </Link>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
+}
+
+export function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const [isDark, setIsDark] = useState(true);
   const { user, signOut } = useAuth();
@@ -140,26 +171,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <Sidebar className="z-50">
         <SidebarHeader className="border-b border-sidebar-border">
           <div className="flex items-center gap-2 px-2 py-2">
-            <Logo className="size-4" />
-            PULSE
+            <img src="/pulse-logo.svg" className="h-6 w-auto object-contain" />
           </div>
         </SidebarHeader>
         <SidebarContent className="p-2">
           <SidebarMenu>
             {allNavigation.map((item) => (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={location.pathname === item.url}
-                  tooltip={item.title}
-                  // className="data-[active=true]:bg-lime-400 data-[active=true]:text-black"
-                >
-                  <Link to={item.url}>
-                    <item.icon className="size-4" />
-                    <span>{item.title}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              <SidebarNavItem
+                key={item.title}
+                title={item.title}
+                url={item.url}
+                icon={item.icon}
+                isActive={location.pathname === item.url}
+              />
             ))}
           </SidebarMenu>
         </SidebarContent>

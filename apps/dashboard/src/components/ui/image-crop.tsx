@@ -30,7 +30,7 @@ interface ImageCropperProps {
   setDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
   selectedFile: FileWithPreview | null;
   setSelectedFile: React.Dispatch<React.SetStateAction<FileWithPreview | null>>;
-  onCrop?: (croppedImageUrl: string) => void;
+  onCrop?: (croppedImage: Blob | File) => void;
   aspect?: number;
 }
 
@@ -45,8 +45,7 @@ export function ImageCropper({
   const imgRef = React.useRef<HTMLImageElement | null>(null);
 
   const [crop, setCrop] = React.useState<Crop>();
-  const [croppedImageUrl, setCroppedImageUrl] = React.useState<string>('');
-  const [croppedImage, setCroppedImage] = React.useState<string>('');
+  const [completedCrop, setCompletedCrop] = React.useState<PixelCrop>();
 
   function onImageLoad(e: SyntheticEvent<HTMLImageElement>) {
     if (aspect) {
@@ -55,76 +54,82 @@ export function ImageCropper({
     }
   }
 
-  function onCropComplete(crop: PixelCrop) {
-    if (imgRef.current && crop.width && crop.height) {
-      const croppedImageUrl = getCroppedImg(imgRef.current, crop);
-      setCroppedImageUrl(croppedImageUrl);
-    }
-  }
-
-  function getCroppedImg(image: HTMLImageElement, crop: PixelCrop): string {
+  async function getCroppedBlob(
+    image: HTMLImageElement,
+    cropArea: PixelCrop,
+  ): Promise<Blob> {
     const canvas = document.createElement('canvas');
     const scaleX = image.naturalWidth / image.width;
     const scaleY = image.naturalHeight / image.height;
 
-    canvas.width = crop.width * scaleX;
-    canvas.height = crop.height * scaleY;
+    canvas.width = cropArea.width * scaleX;
+    canvas.height = cropArea.height * scaleY;
 
     const ctx = canvas.getContext('2d');
 
     if (ctx) {
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
 
       ctx.drawImage(
         image,
-        crop.x * scaleX,
-        crop.y * scaleY,
-        crop.width * scaleX,
-        crop.height * scaleY,
+        cropArea.x * scaleX,
+        cropArea.y * scaleY,
+        cropArea.width * scaleX,
+        cropArea.height * scaleY,
         0,
         0,
-        crop.width * scaleX,
-        crop.height * scaleY,
+        cropArea.width * scaleX,
+        cropArea.height * scaleY,
       );
     }
 
-    return canvas.toDataURL('image/png', 1.0);
+    const blob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob(resolve, 'image/jpeg', 0.95);
+    });
+    if (!blob) {
+      throw new Error('No se pudo recortar la imagen.');
+    }
+    return blob;
   }
 
   async function onCropAction() {
     try {
-      setCroppedImage(croppedImageUrl);
+      if (!imgRef.current || !completedCrop?.width || !completedCrop.height) {
+        throw new Error('No se pudo recortar la imagen.');
+      }
+      const croppedBlob = await getCroppedBlob(imgRef.current, completedCrop);
       if (onCrop) {
-        onCrop(croppedImageUrl);
+        onCrop(croppedBlob);
       }
       setDialogOpen(false);
-    } catch (error) {
+    } catch {
       alert('¡Algo salió mal!');
     }
   }
 
   return (
     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-      <DialogContent className="p-0 gap-0 max-w-4xl max-h-[90vh]">
-        <div className="p-6 flex justify-center items-center min-h-[400px] max-h-[600px] overflow-auto">
+      <DialogContent className="p-0 gap-0 w-[96vw] max-w-[96vw] h-[92vh] max-h-[92vh] overflow-hidden grid-rows-[1fr_auto]">
+        <div className="p-4 md:p-6 min-h-0 overflow-hidden flex justify-center items-center">
           <ReactCrop
             crop={crop}
             onChange={(_, percentCrop) => setCrop(percentCrop)}
-            onComplete={(c) => onCropComplete(c)}
+            onComplete={setCompletedCrop}
             aspect={aspect}
-            className="max-w-full max-h-full"
+            className="max-h-full max-w-full"
           >
             <img
               ref={imgRef}
-              className="max-w-full max-h-[500px] object-contain block"
+              className="max-w-full max-h-full object-contain block"
               alt="Recortador de imagen"
               src={selectedFile?.preview}
               onLoad={onImageLoad}
-              style={{ maxWidth: '100%', height: 'auto' }}
+              style={{ width: 'auto', height: 'auto' }}
             />
           </ReactCrop>
         </div>
-        <DialogFooter className="p-6 pt-0 justify-center ">
+        <DialogFooter className="p-4 md:p-6 pt-0 justify-center">
           <DialogClose asChild>
             <Button
               size={'sm'}
@@ -159,13 +164,13 @@ export function centerAspectCrop(
   mediaWidth: number,
   mediaHeight: number,
   aspect: number,
+  coverage = 100,
 ): Crop {
   return centerCrop(
     makeAspectCrop(
       {
         unit: '%',
-        width: 50,
-        height: 50,
+        width: coverage,
       },
       aspect,
       mediaWidth,

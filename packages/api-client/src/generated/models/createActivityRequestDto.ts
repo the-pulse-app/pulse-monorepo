@@ -22,6 +22,11 @@ export interface CreateActivityRequestDto {
   description?: string;
   /** Activity banner image URL */
   banner?: string;
+  /**
+   * Activity gallery image URLs (max 8)
+   * @maxItems 8
+   */
+  images?: string[];
   /** Activity location */
   location?: LocationDto;
   /** Location name for display in the app */
