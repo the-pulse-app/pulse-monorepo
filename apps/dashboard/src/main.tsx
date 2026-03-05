@@ -6,10 +6,35 @@ import { initApi } from '@pulse/api-client';
 import { getAuthToken } from './lib/api-config';
 import { supabase } from './lib/supabase';
 
+
+const getImpersonationHeaders = () => {
+  try {
+    const stored = localStorage.getItem('pulse.impersonation');
+    if (!stored) {
+      return null;
+    }
+
+    const parsed = JSON.parse(stored) as {
+      impersonatedOrganizerId?: string;
+    };
+
+    if (!parsed.impersonatedOrganizerId) {
+      return null;
+    }
+
+    return {
+      'x-impersonate-organizer-id': parsed.impersonatedOrganizerId,
+    };
+  } catch {
+    return null;
+  }
+};
+
 initApi({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
   authBaseURL: import.meta.env.VITE_API_URL_AUTH, // Optional: separate auth service URL
   getToken: getAuthToken,
+  getExtraHeaders: getImpersonationHeaders,
   onUnauthorized: async (error) => {
     console.error('Unauthorized error:', error);
     try {

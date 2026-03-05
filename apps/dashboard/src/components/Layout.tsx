@@ -1,4 +1,4 @@
-import { Link, useLocation } from '@tanstack/react-router';
+import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import { useState, useEffect } from 'react';
 import {
   Home,
@@ -10,8 +10,10 @@ import {
   LogOut,
   Tag,
   Type,
+  Building2,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useImpersonation } from '@/contexts/ImpersonationContext';
 import {
   Sidebar,
   SidebarContent,
@@ -85,6 +87,11 @@ const navigation = [
 
 const adminNavigation = [
   {
+    title: 'Organizaciones',
+    url: '/organizations',
+    icon: Building2,
+  },
+  {
     title: 'Categorías',
     url: '/categories',
     icon: Tag,
@@ -100,9 +107,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const [isDark, setIsDark] = useState(true);
   const { user, signOut } = useAuth();
+  const { impersonatedOrganizationName, impersonatedOrganizerId, stopImpersonation } =
+    useImpersonation();
+  const navigate = useNavigate();
 
   // Check if user is admin or specific allowed emails
-  const isAdmin = user?.email === 'santiagoalejadiaz@gmail.com' || user?.email === 'alfredobosch00@gmail.com';
+  const isAdmin =
+    user?.email === 'santiagoalejadiaz@gmail.com' ||
+    user?.email === 'alfredobosch00@gmail.com';
 
   // Combine navigation items based on admin status
   const allNavigation = [...navigation, ...(isAdmin ? adminNavigation : [])];
@@ -177,7 +189,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <SidebarMenuItem>
               <SidebarMenuButton
                 tooltip="Cerrar sesión"
-                onClick={() => signOut()}
+                onClick={async () => {
+                  if (impersonatedOrganizerId) {
+                    stopImpersonation();
+                    await navigate({ to: '/' });
+                    return;
+                  }
+
+                  await signOut();
+                }}
                 className="text-muted-foreground hover:text-foreground hover:bg-muted"
               >
                 <LogOut className="size-4" />
@@ -191,6 +211,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ml-1" />
+          {impersonatedOrganizationName ? (
+            <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs text-amber-200">
+              Impersonating: {impersonatedOrganizationName}
+            </div>
+          ) : null}
           <div className="ml-auto">
             <Button variant="ghost" size="icon" onClick={toggleTheme}>
               {isDark ? (
