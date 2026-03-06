@@ -60,8 +60,7 @@ const sellableFormSchema = z
       .or(z.literal('')),
     price: z
       .number()
-      .min(0, 'El precio no puede ser negativo')
-      .max(1000000, 'El precio no puede exceder $1,000,000'),
+      .min(0, 'El precio no puede ser negativo'),
     quantity: z
       .number()
       .int('La cantidad debe ser un número entero')
