@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from '@tanstack/react-router';
+import { Link, useLocation } from '@tanstack/react-router';
 import { useProfileAdminControllerGetMyProfile } from '@pulse/api-client/react';
 import { useState, useEffect } from 'react';
 import type { ComponentType, ReactNode } from 'react';
@@ -144,7 +144,6 @@ export function Layout({ children }: { children: ReactNode }) {
     impersonatedOrganizerId,
     stopImpersonation,
   } = useImpersonation();
-  const navigate = useNavigate();
   const { data: profileData } = useProfileAdminControllerGetMyProfile();
 
   const isAdmin = profileData?.type === 'admin';
@@ -217,8 +216,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 tooltip="Cerrar sesión"
                 onClick={async () => {
                   if (impersonatedOrganizerId) {
-                    stopImpersonation();
-                    await navigate({ to: '/' });
+                    await stopImpersonation();
                     return;
                   }
 

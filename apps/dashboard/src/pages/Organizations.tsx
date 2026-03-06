@@ -11,12 +11,10 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { useImpersonation } from '@/contexts/ImpersonationContext';
-import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { useState } from 'react';
 
 export function Organizations() {
-  const navigate = useNavigate();
   const { data: profileData, isPending: profilePending } =
     useProfileAdminControllerGetMyProfile();
   const [startingOrganizerId, setStartingOrganizerId] = useState<string | null>(
@@ -111,7 +109,6 @@ export function Organizations() {
                               organization.ownerId,
                               organization.name,
                             );
-                            await navigate({ to: '/' });
                           } catch (error) {
                             const message =
                               error instanceof Error

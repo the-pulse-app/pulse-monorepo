@@ -29,7 +29,7 @@ interface ImpersonationContextType {
     organizerId: string,
     organizationName: string,
   ) => Promise<void>;
-  stopImpersonation: () => void;
+  stopImpersonation: () => Promise<void>;
 }
 
 const STORAGE_KEY = 'pulse.impersonation';
@@ -147,16 +147,20 @@ export function ImpersonationProvider({
       setImpersonatedOrganizerId(organizerId);
       setImpersonatedOrganizationName(organizationName);
       persist(payload.token, payload.expiresAt, organizerId, organizationName);
-      await queryClient.invalidateQueries();
+      await queryClient.cancelQueries();
+      queryClient.removeQueries();
+      window.location.replace('/');
     },
     [persist, queryClient, session?.access_token],
   );
 
-  const stopImpersonation = useCallback(() => {
+  const stopImpersonation = useCallback(async () => {
     setImpersonatedOrganizerId(null);
     setImpersonatedOrganizationName(null);
     persist(null, null, null, null);
-    void queryClient.invalidateQueries();
+    await queryClient.cancelQueries();
+    queryClient.removeQueries();
+    window.location.replace('/');
   }, [persist, queryClient]);
 
   const value = useMemo(

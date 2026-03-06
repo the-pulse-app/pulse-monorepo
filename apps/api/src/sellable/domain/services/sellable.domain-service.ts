@@ -22,6 +22,20 @@ export class SellableDomainService {
       throw new Error('Name cannot be empty');
     }
 
+    if (data.type === SellableType.merch) {
+      if (data.scheduleId) {
+        throw new Error('Merch sellables cannot be linked to a schedule');
+      }
+
+      if (data.linkedToSchedules) {
+        throw new Error('Merch sellables cannot be linked to schedules');
+      }
+
+      if (data.isClaimableFree) {
+        throw new Error('Merch sellables cannot be claimable free');
+      }
+    }
+
     if (data.isClaimableFree) {
       if (data.type && data.type !== SellableType.access) {
         throw new Error('Claimable free ticket must be of type access');
@@ -45,9 +59,11 @@ export class SellableDomainService {
     }
   }
 
-  validateAccessType(type: SellableType): void {
-    if (type !== SellableType.access) {
-      throw new Error('Only access type sellables are currently supported');
+  validateSupportedType(type: SellableType): void {
+    if (type !== SellableType.access && type !== SellableType.merch) {
+      throw new Error(
+        'Only access and merch sellables are currently supported',
+      );
     }
   }
 
