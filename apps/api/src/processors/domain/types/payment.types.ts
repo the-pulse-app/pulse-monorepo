@@ -13,6 +13,8 @@ export interface PaymentItemPayload {
 export interface OrderPaymentPayload extends PaymentPayload {
   userId: string;
   activityId: string;
+  organizationId?: string;
+  activityOwnerId?: string | null;
   subtotal: number;
   service: number;
   total: number;
