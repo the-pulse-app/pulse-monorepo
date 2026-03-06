@@ -24,11 +24,39 @@ export class UploadsService {
     filename: string;
     path?: string;
   }) {
+    return this.uploadPublicFile({
+      buffer: params.buffer,
+      mime: params.mime,
+      filename: params.filename,
+      pathPrefix: params.path || 'images',
+    });
+  }
+
+  async uploadPublicDocument(params: {
+    buffer: Buffer;
+    mime: string;
+    filename: string;
+    pathPrefix?: string;
+  }) {
+    return this.uploadPublicFile({
+      buffer: params.buffer,
+      mime: params.mime,
+      filename: params.filename,
+      pathPrefix: params.pathPrefix || 'documents',
+    });
+  }
+
+  private async uploadPublicFile(params: {
+    buffer: Buffer;
+    mime: string;
+    filename: string;
+    pathPrefix: string;
+  }) {
     const bucket =
       this.configService.get<string>('SUPABASE_BUCKET') ||
       DEFAULT_PUBLIC_BUCKET;
     const ext = params.filename.split('.').pop() || 'bin';
-    const path = `${params.path || 'images'}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const path = `${params.pathPrefix}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 
     const { error } = await this.supabase.storage
       .from(bucket)
@@ -50,11 +78,39 @@ export class UploadsService {
     filename: string;
     orderId: string;
   }) {
+    return this.uploadPrivateFile({
+      buffer: params.buffer,
+      mime: params.mime,
+      filename: params.filename,
+      pathPrefix: `receipts/${params.orderId}`,
+    });
+  }
+
+  async uploadPrivateDocument(params: {
+    buffer: Buffer;
+    mime: string;
+    filename: string;
+    pathPrefix?: string;
+  }) {
+    return this.uploadPrivateFile({
+      buffer: params.buffer,
+      mime: params.mime,
+      filename: params.filename,
+      pathPrefix: params.pathPrefix || 'documents',
+    });
+  }
+
+  private async uploadPrivateFile(params: {
+    buffer: Buffer;
+    mime: string;
+    filename: string;
+    pathPrefix: string;
+  }) {
     const bucket =
       this.configService.get<string>('SUPABASE_PRIVATE_BUCKET') ||
       DEFAULT_PRIVATE_BUCKET;
     const ext = params.filename.split('.').pop() || 'bin';
-    const path = `receipts/${params.orderId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const path = `${params.pathPrefix}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 
     const { error } = await this.supabase.storage
       .from(bucket)

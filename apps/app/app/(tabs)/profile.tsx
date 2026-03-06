@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Modal, Platform } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  Modal,
+  Platform,
+} from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { Text, colors, spacing, borderRadius } from '../../design-system';
@@ -8,6 +14,8 @@ import Onboarding from '../onboarding';
 import Button from '../../components/ui/Button';
 import { router } from 'expo-router';
 import { useProfileControllerDeleteUser } from '@pulse/api-client/react';
+
+const readString = (value: unknown) => (typeof value === 'string' ? value : '');
 
 export default function Profile() {
   const { userProfile, signOut } = useAuth();
@@ -54,7 +62,11 @@ export default function Profile() {
 
   const handleDeleteAccount = () => {
     if (Platform.OS === 'web') {
-      if (confirm('¿Estás seguro de que querés eliminar tu cuenta? Esta acción no se puede deshacer.')) {
+      if (
+        confirm(
+          '¿Estás seguro de que querés eliminar tu cuenta? Esta acción no se puede deshacer.',
+        )
+      ) {
         performDeleteAccount();
       }
     } else {
@@ -104,6 +116,38 @@ export default function Profile() {
     );
   }
 
+  const displayName =
+    [readString(userProfile.firstName), readString(userProfile.lastName)]
+      .filter(Boolean)
+      .join(' ') ||
+    readString(userProfile.name) ||
+    'Pedro Gomez';
+  const birthDate = readString(userProfile.birthDate);
+  const formattedBirthDate = birthDate
+    ? new Date(birthDate).toLocaleDateString('es-AR')
+    : 'Pendiente';
+  const formattedGender =
+    userProfile.gender === 'male'
+      ? 'Hombre'
+      : userProfile.gender === 'female'
+        ? 'Mujer'
+        : userProfile.gender === 'other'
+          ? 'Otro'
+          : 'Pendiente';
+  const formattedDocumentType =
+    userProfile.documentType === 'dni'
+      ? 'DNI'
+      : userProfile.documentType === 'passport'
+        ? 'Pasaporte'
+        : userProfile.documentType === 'other'
+          ? 'Otro'
+          : 'Pendiente';
+  const safetyStatus =
+    userProfile.medicalCertificateStatus === 'completed' ||
+    userProfile.emergencyContactStatus === 'completed'
+      ? 'Completo'
+      : 'Pendiente';
+
   return (
     <View style={styles.container}>
       <View style={styles.content}>
@@ -120,9 +164,9 @@ export default function Profile() {
           <View style={styles.profileContent}>
             {/* Profile Picture */}
             <View style={styles.avatarContainer}>
-              {userProfile.avatar ? (
+              {readString(userProfile.avatar) ? (
                 <Image
-                  source={{ uri: userProfile.avatar }}
+                  source={{ uri: readString(userProfile.avatar) }}
                   style={styles.avatar}
                 />
               ) : (
@@ -139,79 +183,92 @@ export default function Profile() {
             {/* Profile Info */}
             <View style={styles.profileInfo}>
               <Text variant="h1" color="inverse" style={styles.name}>
-                {userProfile.name || 'Pedro Gomez'}
+                {displayName}
               </Text>
             </View>
           </View>
         </View>
 
-        {/* Menu Options */}
         <View style={styles.menuContainer}>
-          {/* <TouchableOpacity style={styles.menuItem}>
-            <View style={styles.menuItemLeft}>
-              <Ionicons
-                name="document-text-outline"
-                size={24}
-                color={colors.neutral[0]}
-              />
-              <Text variant="body1" color="inverse" style={styles.menuItemText}>
-                Datos Personales
+          <View style={styles.infoCard}>
+            <Text variant="body1" color="inverse" style={styles.cardTitle}>
+              Datos personales
+            </Text>
+            <View style={styles.infoRow}>
+              <Text variant="body2" color="muted">
+                Documento
+              </Text>
+              <Text variant="body2" color="inverse">
+                {formattedDocumentType}{' '}
+                {readString(userProfile.documentNumber) || 'Pendiente'}
               </Text>
             </View>
-            <Ionicons
-              name="chevron-forward"
-              size={20}
-              color={colors.neutral[400]}
-            />
-          </TouchableOpacity>
+            <View style={styles.infoRow}>
+              <Text variant="body2" color="muted">
+                Nacimiento
+              </Text>
+              <Text variant="body2" color="inverse">
+                {formattedBirthDate}
+              </Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text variant="body2" color="muted">
+                Género
+              </Text>
+              <Text variant="body2" color="inverse">
+                {formattedGender}
+              </Text>
+            </View>
+          </View>
 
-          <TouchableOpacity style={styles.menuItem}>
-            <View style={styles.menuItemLeft}>
-              <Ionicons
-                name="notifications-outline"
-                size={24}
-                color={colors.neutral[0]}
-              />
-              <Text variant="body1" color="inverse" style={styles.menuItemText}>
-                Notificaciones
+          <View style={styles.infoCard}>
+            <Text variant="body1" color="inverse" style={styles.cardTitle}>
+              Seguridad
+            </Text>
+            <View style={styles.infoRow}>
+              <Text variant="body2" color="muted">
+                Estado
+              </Text>
+              <Text variant="body2" color="inverse">
+                {safetyStatus}
               </Text>
             </View>
-            <Ionicons
-              name="chevron-forward"
-              size={20}
-              color={colors.neutral[400]}
-            />
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem}>
-            <View style={styles.menuItemLeft}>
-              <Ionicons
-                name="help-circle-outline"
-                size={24}
-                color={colors.neutral[0]}
-              />
-              <Text variant="body1" color="inverse" style={styles.menuItemText}>
-                Ayuda
+            <View style={styles.infoRow}>
+              <Text variant="body2" color="muted">
+                Contacto
+              </Text>
+              <Text variant="body2" color="inverse">
+                {readString(userProfile.emergencyContactName) || 'Pendiente'}
               </Text>
             </View>
-            <Ionicons
-              name="chevron-forward"
-              size={20}
-              color={colors.neutral[400]}
-            />
-          </TouchableOpacity> */}
+            <View style={styles.infoRow}>
+              <Text variant="body2" color="muted">
+                Certificado
+              </Text>
+              <Text variant="body2" color="inverse">
+                {readString(userProfile.medicalCertificateOriginalName) ||
+                  'No cargado'}
+              </Text>
+            </View>
+          </View>
         </View>
 
         {/* Delete Account Section */}
         <View style={styles.deleteContainer}>
-          <TouchableOpacity style={[styles.menuItem, styles.deleteMenuItem]} onPress={handleDeleteAccount}>
+          <TouchableOpacity
+            style={[styles.menuItem, styles.deleteMenuItem]}
+            onPress={handleDeleteAccount}
+          >
             <View style={styles.menuItemLeft}>
               <Ionicons
                 name="trash-outline"
                 size={24}
                 color={colors.error[500]}
               />
-              <Text variant="body1" style={[styles.menuItemText, styles.deleteMenuItemText]}>
+              <Text
+                variant="body1"
+                style={[styles.menuItemText, styles.deleteMenuItemText]}
+              >
                 Eliminar cuenta
               </Text>
             </View>
@@ -262,7 +319,11 @@ export default function Profile() {
             <Text variant="h2" color="inverse" style={styles.logoutModalTitle}>
               Cerrar sesión
             </Text>
-            <Text variant="body1" color="inverse" style={styles.logoutModalText}>
+            <Text
+              variant="body1"
+              color="inverse"
+              style={styles.logoutModalText}
+            >
               ¿Querés cerrar sesión en Pulse?
             </Text>
             <View style={styles.logoutModalButtons}>
@@ -278,7 +339,10 @@ export default function Profile() {
                 variant="primary"
                 size="small"
                 onPress={handleLogoutConfirm}
-                style={[styles.logoutModalButton, styles.logoutModalConfirmButton]}
+                style={{
+                  ...styles.logoutModalButton,
+                  ...styles.logoutModalConfirmButton,
+                }}
                 textStyle={styles.logoutModalConfirmText}
               />
             </View>
@@ -304,8 +368,13 @@ export default function Profile() {
             <Text variant="h2" color="inverse" style={styles.deleteModalTitle}>
               Eliminar cuenta
             </Text>
-            <Text variant="body1" color="inverse" style={styles.deleteModalText}>
-              ¿Estás seguro de que querés eliminar tu cuenta permanentemente? Esta acción no se puede deshacer y perderás todos tus datos.
+            <Text
+              variant="body1"
+              color="inverse"
+              style={styles.deleteModalText}
+            >
+              ¿Estás seguro de que querés eliminar tu cuenta permanentemente?
+              Esta acción no se puede deshacer y perderás todos tus datos.
             </Text>
             <View style={styles.deleteModalButtons}>
               <Button
@@ -320,14 +389,16 @@ export default function Profile() {
                 variant="primary"
                 size="small"
                 onPress={handleDeleteConfirm}
-                style={[styles.deleteModalButton, styles.deleteModalConfirmButton]}
+                style={{
+                  ...styles.deleteModalButton,
+                  ...styles.deleteModalConfirmButton,
+                }}
                 textStyle={styles.deleteModalConfirmText}
               />
             </View>
           </View>
         </View>
       </Modal>
-
     </View>
   );
 }
@@ -427,7 +498,21 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   menuContainer: {
-    gap: spacing[1],
+    gap: spacing[3],
+  },
+  infoCard: {
+    backgroundColor: colors.neutral[900],
+    borderRadius: borderRadius.lg,
+    padding: spacing[5],
+    gap: spacing[3],
+  },
+  cardTitle: {
+    fontWeight: '600',
+  },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: spacing[4],
   },
   menuItem: {
     flexDirection: 'row',

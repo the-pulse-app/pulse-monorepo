@@ -2,6 +2,7 @@ import { Injectable, ConflictException } from '@nestjs/common';
 import { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
 import { CreateProfileDto } from '@/profile/presentation/dtos/create-profile.dto';
 import { UserProfile, UserProfileStatus } from '@prisma/client';
+import { buildProfileCreateData } from '@/profile/application/profile-persistence.utils';
 
 @Injectable()
 export class CreateProfileUseCase {
@@ -20,10 +21,8 @@ export class CreateProfileUseCase {
     // Create new profile
     return this.profileRepository.create({
       user: { connect: { id: userId } },
-      type: data.type,
-      name: data.name,
-      avatar: data.avatar,
       status: UserProfileStatus.active,
+      ...buildProfileCreateData(data),
     });
   }
 }
