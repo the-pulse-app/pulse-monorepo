@@ -15,6 +15,7 @@ import {
   ApiResponse,
   ApiBody,
   ApiHeader,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
@@ -23,6 +24,16 @@ import { EmailAuthDto } from './dtos/email-auth.dto';
 import { AuthUserResponseDto } from './dtos/user-profile.response.dto';
 import { ErrorResponseDto } from './dtos/error-response.dto';
 import { SupabaseAuthGuard } from './guards/supabase-auth.guard';
+import { RolesGuard } from './guards/roles.guard';
+import { Roles } from './decorators/roles.decorator';
+import { UserProfileType } from '@prisma/client';
+import { CurrentUser } from './decorators/current-user.decorator';
+import type { RequestUser } from './types/request-user.interface';
+import {
+  StartImpersonationRequestDto,
+  StartImpersonationResponseDto,
+} from './dtos/start-impersonation.dto';
+import { ImpersonationService } from './impersonation.service';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -30,6 +41,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly configService: ConfigService,
+    private readonly impersonationService: ImpersonationService,
   ) {}
 
   // @Get('signin/google')
@@ -190,5 +202,37 @@ export class AuthController {
         statusCode,
       });
     }
+  }
+
+  @Post('impersonation/start')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Start admin impersonation session' })
+  @ApiBody({ type: StartImpersonationRequestDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Impersonation token issued',
+    type: StartImpersonationResponseDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Organizer profile is invalid',
+    type: ErrorResponseDto,
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized',
+    type: ErrorResponseDto,
+  })
+  @UseGuards(SupabaseAuthGuard, RolesGuard)
+  @Roles(UserProfileType.admin)
+  async startImpersonation(
+    @Body() body: StartImpersonationRequestDto,
+    @CurrentUser() user: RequestUser,
+  ): Promise<StartImpersonationResponseDto> {
+    return this.impersonationService.startImpersonation({
+      actorUserId: user.id,
+      organizerId: body.organizerId,
+      reason: body.reason,
+    });
   }
 }

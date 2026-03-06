@@ -10,10 +10,10 @@ import { SellableRepositoryInterface } from './domain/interfaces/sellable.reposi
 import { SellablePrismaRepository } from './infrastructure/persistence/prisma/repositories/sellable-prisma.repository';
 import { PrismaModule } from '../prisma/prisma.module';
 import { AuthModule } from '../auth/auth.module';
-import { SupabaseService } from '@/supabase/supabase.service';
+import { SupabaseModule } from '@/supabase/supabase.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule],
+  imports: [PrismaModule, AuthModule, SupabaseModule],
   controllers: [SellableAdminController],
   providers: [
     // Use Cases
@@ -25,7 +25,6 @@ import { SupabaseService } from '@/supabase/supabase.service';
     SellableStockService,
     // Domain Services
     SellableDomainService,
-    SupabaseService,
     // Infrastructure
     {
       provide: SellableRepositoryInterface,

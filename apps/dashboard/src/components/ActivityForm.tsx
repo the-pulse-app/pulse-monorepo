@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import {
   useActivityAdminControllerCreateActivity,
+  useActivityAdminControllerResolveMapUrl,
   useActivityAdminControllerUpdateActivity,
   useCategoryControllerFindAllCategories,
   useActivityTypeControllerFindAllActivityTypes,
@@ -51,7 +52,6 @@ import {
   urlToFile,
 } from '@/lib/image-upload';
 import { useLocalDraft } from '@/hooks/useLocalDraft';
-import { supabase } from '@/lib/supabase';
 
 interface LocationData {
   name?: string | { [key: string]: unknown };
@@ -208,7 +208,9 @@ const buildDefaultValues = (
   categoryId: initialData?.categoryId || '',
   activityTypeId: initialData?.activityTypeId || '',
   date: initialData?.date ? new Date(initialData.date) : new Date(),
-  startDate: initialData?.startDate ? new Date(initialData.startDate) : undefined,
+  startDate: initialData?.startDate
+    ? new Date(initialData.startDate)
+    : undefined,
   endDate: initialData?.endDate ? new Date(initialData.endDate) : undefined,
   location: initialData?.location,
   locationName: initialData?.locationName || '',
@@ -269,6 +271,7 @@ export function ActivityForm({
   const createActivityMutation = useActivityAdminControllerCreateActivity();
   const updateActivityMutation = useActivityAdminControllerUpdateActivity();
   const uploadImageMutation = useUploadsControllerUploadImage();
+  const resolveMapUrlMutation = useActivityAdminControllerResolveMapUrl();
 
   // Cleanup preview URLs on unmount
   useEffect(() => {
@@ -364,7 +367,9 @@ export function ActivityForm({
       images: (draftValues.images ?? defaults.images ?? []).filter(
         (image): image is string => Boolean(image) && !isBlobUrl(image),
       ),
-      date: draftValues.date ? new Date(draftValues.date as unknown as string) : defaults.date,
+      date: draftValues.date
+        ? new Date(draftValues.date as unknown as string)
+        : defaults.date,
       startDate: draftValues.startDate
         ? new Date(draftValues.startDate as unknown as string)
         : defaults.startDate,
@@ -447,13 +452,8 @@ export function ActivityForm({
         ...values,
         categoryId: watchedCategoryId || '',
         activityTypeId: watchedActivityTypeId || '',
-        images: (values.images || []).filter(
-          (image) => !isBlobUrl(image),
-        ),
-        banner:
-          values.banner && !isBlobUrl(values.banner)
-            ? values.banner
-            : '',
+        images: (values.images || []).filter((image) => !isBlobUrl(image)),
+        banner: values.banner && !isBlobUrl(values.banner) ? values.banner : '',
       },
       scheduleData: serializeScheduleData(scheduleData),
     });
@@ -604,33 +604,9 @@ export function ActivityForm({
 
     try {
       setIsResolvingMapUrl(true);
-      const sessionResult = await supabase.auth.getSession();
-      const token = sessionResult.data.session?.access_token;
-      if (!token) {
-        throw new Error('No session token available');
-      }
-
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/activities-admin/resolve-map-url`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ url: trimmedUrl }),
-        },
-      );
-
-      if (!response.ok) {
-        const maybeError = (await response.json().catch(() => null)) as
-          | { message?: string | string[] }
-          | null;
-        const message = maybeError?.message;
-        throw new Error(Array.isArray(message) ? message.join(', ') : message);
-      }
-
-      const resolved = (await response.json()) as {
+      const resolved = (await resolveMapUrlMutation.mutateAsync({
+        data: { url: trimmedUrl },
+      })) as {
         name: string | null;
         address: string;
         latitude: number;
@@ -723,7 +699,10 @@ export function ActivityForm({
         }
 
         if (isBlobUrl(image) || isDataUrl(image)) {
-          const rawFile = await urlToFile(image, `activity-image-${index + 1}.jpg`);
+          const rawFile = await urlToFile(
+            image,
+            `activity-image-${index + 1}.jpg`,
+          );
           const file = await normalizeImageForUpload(rawFile, {
             fileName: `activity-image-${index + 1}.jpg`,
           });

@@ -14,6 +14,7 @@ import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { SupabaseService } from '@/supabase/supabase.service';
 import { UserController } from './presentation/controllers/user.api.controller';
 import { SearchUserByEmailUseCase } from './application/use-cases/search-user-by-email.use-case';
+import { ImpersonationService } from '@/auth/impersonation.service';
 
 @Module({})
 export class ProfileModule {
@@ -33,8 +34,13 @@ export class ProfileModule {
           provide: ProfileRepositoryInterface,
           useClass: ProfilePrismaRepository,
         },
+        {
+          provide: 'ProfileRepositoryInterface',
+          useExisting: ProfileRepositoryInterface,
+        },
         SupabaseAuthGuard,
         SupabaseService,
+        ImpersonationService,
         SearchUserByEmailUseCase,
       ],
       exports: [

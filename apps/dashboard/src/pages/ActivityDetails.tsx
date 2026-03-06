@@ -59,6 +59,7 @@ import {
   getActivityAdminControllerGetActivityDetailsQueryKey,
 } from '@pulse/api-client/react';
 import { SellableForm } from '@/components/forms/SellableForm';
+import type { EditableSellable } from '@/components/forms/SellableForm';
 import { SellableCard } from '@/components/SellableCard';
 import { ScheduleBuilder } from '@/components/ScheduleBuilder';
 import { ScheduleDisplay } from '@/components/ScheduleDisplay';
@@ -1336,6 +1337,12 @@ export function ActivityDetails() {
             <SellableForm
               activityId={params.activityId}
               sellableId={editingSellableId}
+              initialSellable={
+                activityData.sellables?.find(
+                  (sellable: { id: string }) =>
+                    sellable.id === editingSellableId,
+                ) as EditableSellable | undefined
+              }
               onSuccess={() => {
                 setIsEditSellableOpen(false);
                 setEditingSellableId(null);

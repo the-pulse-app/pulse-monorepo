@@ -12,6 +12,7 @@ import { MPOAuthService } from './mp-oauth.service';
 import { AccountPrismaRepository } from '../accounts/infrastructure/persistence/prisma/repositories/account-prisma.repository';
 import { ProfilePrismaRepository } from '@/profile/infrastructure/persistence/prisma/repositories/profile-prisma.repository';
 import { OrganizationPrismaRepository } from '@/organization/infrastructure/persistence/prisma/repositories/organization-prisma.repository';
+import { ImpersonationService } from './impersonation.service';
 
 @Module({
   providers: [
@@ -21,6 +22,7 @@ import { OrganizationPrismaRepository } from '@/organization/infrastructure/pers
     NonProductionGuard,
     Reflector,
     MPOAuthService,
+    ImpersonationService,
     {
       provide: 'AccountRepositoryInterface',
       useClass: AccountPrismaRepository,
@@ -41,6 +43,7 @@ import { OrganizationPrismaRepository } from '@/organization/infrastructure/pers
     SupabaseAuthGuard,
     RolesGuard,
     MPOAuthService,
+    ImpersonationService,
     'AccountRepositoryInterface',
   ],
 })

@@ -30,8 +30,7 @@ export class CreateSellableUseCase {
   ) {}
 
   async execute(data: CreateSellableData): Promise<CreateSellableResponse> {
-    // Validate access type only for now
-    this.sellableDomainService.validateAccessType(data.type);
+    this.sellableDomainService.validateSupportedType(data.type);
 
     // Convert to repository format
     const repositoryData = {
@@ -49,7 +48,10 @@ export class CreateSellableUseCase {
       step: data.isClaimableFree ? 1 : (data.step ?? 1),
       transferable: data.transferable ?? false,
       visible: data.visible ?? false,
-      linkedToSchedules: data.linkedToSchedules ?? false,
+      linkedToSchedules:
+        data.type === SellableType.merch
+          ? false
+          : (data.linkedToSchedules ?? false),
       isClaimableFree: data.isClaimableFree ?? false,
     };
 

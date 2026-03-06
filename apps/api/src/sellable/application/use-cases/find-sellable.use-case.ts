@@ -17,9 +17,8 @@ export class FindSellableUseCase {
       return { sellable: null };
     }
 
-    const { hasOrderItems } = await this.sellableRepository.findWithOrderItems(
-      id,
-    );
+    const { hasOrderItems } =
+      await this.sellableRepository.findWithOrderItems(id);
 
     return { sellable, hasOrderItems };
   }

@@ -257,6 +257,8 @@ export * from './sellableResponseDto';
 export * from './sellableResponseDtoDescription';
 export * from './sellableResponseDtoImage';
 export * from './sellableResponseDtoType';
+export * from './startImpersonationRequestDto';
+export * from './startImpersonationResponseDto';
 export * from './subscribeToWaitlistDto';
 export * from './ticketActivitySummaryDto';
 export * from './ticketActivitySummaryDtoBanner';

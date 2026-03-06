@@ -1,0 +1,10 @@
+.git
+.turbo
+node_modules
+coverage
+dist
+build
+web-build
+.expo
+.next
+package-lock.json

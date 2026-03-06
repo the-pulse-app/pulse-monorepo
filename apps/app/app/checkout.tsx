@@ -4,11 +4,14 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Image,
   Linking,
   Platform,
   Animated,
   Easing,
   ActivityIndicator,
+  Modal,
+  Pressable,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -93,6 +96,11 @@ const getSellableDescription = (
   return '';
 };
 
+const getSellableImage = (
+  image: SellableResponseDto['image'],
+): string | null =>
+  typeof image === 'string' && image.length > 0 ? image : null;
+
 export default function Checkout() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState<Step>('schedule');
@@ -103,6 +111,7 @@ export default function Checkout() {
   const [checkoutData, setCheckoutData] = useState<CheckoutData | null>(null);
   const [isClaimMode, setIsClaimMode] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [isMerchModalVisible, setIsMerchModalVisible] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
     useState<CreateOrderRequestDtoPaymentMethod>(
       CreateOrderRequestDtoPaymentMethod.mercadopago,
@@ -201,9 +210,10 @@ export default function Checkout() {
     },
     onError: (error) => {
       setIsProcessingPayment(false);
+      const typedError = error as any;
       const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
+        typedError?.response?.data?.message ||
+        typedError?.message ||
         'Error del servidor. Por favor intenta de nuevo.';
       showError(errorMessage, {
         action: {
@@ -355,13 +365,13 @@ export default function Checkout() {
     [checkoutData],
   );
 
-  const addonSellables = useMemo(
+  const merchSellables = useMemo(
     () =>
-      checkoutData?.sellables.filter(
-        (sellable) => sellable.type !== 'access',
-      ) ?? [],
+      checkoutData?.sellables.filter((sellable) => sellable.type === 'merch') ??
+      [],
     [checkoutData],
   );
+  const merchPreviewSellables = merchSellables.slice(0, 4);
 
   const subtotal = useMemo(
     () =>
@@ -665,7 +675,7 @@ export default function Checkout() {
   if (
     isLoadingProfile ||
     isApiProfileLoading ||
-    (!isClaimMode && !checkoutData) ||
+    !checkoutData ||
     (needsScheduleSelection && checkoutData.schedules.length === 0) ||
     !userProfile
   ) {
@@ -789,6 +799,311 @@ export default function Checkout() {
         </View>
       )} */}
     </>
+  );
+
+  const renderMerchUpsellSection = () => {
+    if (isClaimMode || merchSellables.length === 0) {
+      return null;
+    }
+
+    return (
+      <View style={styles.section}>
+        <View style={styles.sectionHeaderRow}>
+          <View style={styles.sectionHeaderText}>
+            <Text variant="h2" color="inverse" style={styles.sectionTitle}>
+              Llevá tu merch!
+            </Text>
+            <Text variant="body2" color="muted">
+              Agrégalo antes de terminar tu compra.
+            </Text>
+          </View>
+          {merchSellables.length > 4 && (
+            <TouchableOpacity onPress={() => setIsMerchModalVisible(true)}>
+              <Text variant="label-medium" color="brand">
+                Ver más
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <View style={styles.merchGrid}>
+          {merchPreviewSellables.map((sellable) => {
+            const quantity =
+              cartItems.find((item) => item.id === sellable.id)?.quantity || 0;
+            const sellableImage = getSellableImage(sellable.image);
+
+            return (
+              <TouchableOpacity
+                key={sellable.id}
+                style={[
+                  styles.merchCard,
+                  {
+                    backgroundColor: theme.colors.neutral[900],
+                    borderColor:
+                      quantity > 0
+                        ? theme.colors.primary[500]
+                        : theme.colors.neutral[800],
+                  },
+                ]}
+                onPress={() => setIsMerchModalVisible(true)}
+              >
+                {sellableImage ? (
+                  <Image
+                    source={{ uri: sellableImage }}
+                    style={styles.merchImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.merchImageFallback,
+                      { backgroundColor: theme.colors.neutral[800] },
+                    ]}
+                  >
+                    <Ionicons
+                      name="shirt-outline"
+                      size={20}
+                      color={theme.colors.neutral[0]}
+                    />
+                  </View>
+                )}
+                <View style={styles.merchCardBody}>
+                  <Text
+                    variant="label-large"
+                    color="inverse"
+                    style={styles.merchCardTitle}
+                  >
+                    {sellable.name}
+                  </Text>
+                  {!!sellable.description && (
+                    <Text
+                      variant="body2"
+                      color="muted"
+                      style={styles.merchCardDescription}
+                    >
+                      {getSellableDescription(sellable.description)}
+                    </Text>
+                  )}
+                  <View style={styles.merchCardFooter}>
+                    <Text variant="label-large" color="inverse">
+                      ${getPriceWithService(sellable.price)}
+                    </Text>
+                    {quantity > 0 && (
+                      <View
+                        style={[
+                          styles.merchQuantityBadge,
+                          { backgroundColor: theme.colors.primary[500] },
+                        ]}
+                      >
+                        <Text variant="label-small" color="inverse">
+                          {quantity}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+    );
+  };
+
+  const renderMerchModal = () => (
+    <Modal
+      visible={isMerchModalVisible}
+      animationType="slide"
+      transparent
+      onRequestClose={() => setIsMerchModalVisible(false)}
+    >
+      <Pressable
+        style={styles.merchModalBackdrop}
+        onPress={() => setIsMerchModalVisible(false)}
+      />
+      <View
+        style={[
+          styles.merchModalSheet,
+          { backgroundColor: theme.colors.neutral[1000] },
+        ]}
+      >
+        <View style={styles.merchModalHeader}>
+          <View>
+            <Text variant="h2" color="inverse">
+              Merch
+            </Text>
+            <Text variant="body2" color="muted">
+              Agrega productos a tu compra.
+            </Text>
+          </View>
+          <TouchableOpacity onPress={() => setIsMerchModalVisible(false)}>
+            <Ionicons name="close" size={24} color={theme.colors.neutral[0]} />
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView
+          style={styles.merchModalContent}
+          contentContainerStyle={styles.merchModalContentContainer}
+          showsVerticalScrollIndicator={false}
+        >
+          {merchSellables.map((sellable) => {
+            const quantity =
+              cartItems.find((item) => item.id === sellable.id)?.quantity || 0;
+            const sellableImage = getSellableImage(sellable.image);
+            const minQuantity = sellable.minQuantity || 1;
+            const maxQuantity = sellable.maxQuantity || 2;
+            const step = sellable.step || 1;
+            const canIncrease = quantity < maxQuantity;
+            const canDecrease =
+              quantity > minQuantity ||
+              (quantity > 0 && quantity <= minQuantity);
+
+            return (
+              <TouchableOpacity
+                key={sellable.id}
+                style={[
+                  styles.merchModalCard,
+                  {
+                    backgroundColor: theme.colors.neutral[900],
+                    borderColor:
+                      quantity > 0
+                        ? theme.colors.primary[500]
+                        : theme.colors.neutral[800],
+                  },
+                ]}
+                activeOpacity={0.9}
+                onPress={() => {
+                  const nextQuantity =
+                    quantity > 0 ? quantity + step : minQuantity;
+                  if (nextQuantity <= maxQuantity) {
+                    handleQuantityChange(sellable.id, nextQuantity);
+                  }
+                }}
+              >
+                {sellableImage ? (
+                  <Image
+                    source={{ uri: sellableImage }}
+                    style={styles.merchModalImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.merchModalImageFallback,
+                      { backgroundColor: theme.colors.neutral[800] },
+                    ]}
+                  >
+                    <Ionicons
+                      name="shirt-outline"
+                      size={24}
+                      color={theme.colors.neutral[0]}
+                    />
+                  </View>
+                )}
+                <View style={styles.merchModalCardBody}>
+                  <View style={styles.merchModalCardHeader}>
+                    <View style={styles.merchModalCardInfo}>
+                      <Text
+                        variant="label-large"
+                        color="inverse"
+                        style={styles.merchCardTitle}
+                      >
+                        {sellable.name}
+                      </Text>
+                      {!!sellable.description && (
+                        <Text
+                          variant="body2"
+                          color="muted"
+                          style={styles.merchModalCardDescription}
+                          numberOfLines={3}
+                        >
+                          {getSellableDescription(sellable.description)}
+                        </Text>
+                      )}
+                    </View>
+                    <View style={styles.merchModalCardMeta}>
+                      <Text
+                        variant="label-large"
+                        color="inverse"
+                        style={styles.merchModalPrice}
+                      >
+                        ${getPriceWithService(sellable.price)}
+                      </Text>
+                      <View style={styles.merchModalQuantityControls}>
+                        <TouchableOpacity
+                          style={[
+                            styles.merchModalQuantityButton,
+                            {
+                              backgroundColor: theme.colors.neutral[800],
+                              opacity: canDecrease ? 1 : 0.4,
+                            },
+                          ]}
+                          disabled={!canDecrease}
+                          onPress={(event) => {
+                            event.stopPropagation?.();
+                            if (!canDecrease) {
+                              return;
+                            }
+
+                            const nextQuantity = quantity - step;
+                            if (nextQuantity >= minQuantity) {
+                              handleQuantityChange(sellable.id, nextQuantity);
+                            } else if (quantity > 0) {
+                              handleQuantityChange(sellable.id, 0);
+                            }
+                          }}
+                        >
+                          <Ionicons
+                            name="remove"
+                            size={16}
+                            color={theme.colors.neutral[0]}
+                          />
+                        </TouchableOpacity>
+                        <Text
+                          variant="label-medium"
+                          color="inverse"
+                          style={styles.merchModalQuantityValue}
+                        >
+                          {quantity}
+                        </Text>
+                        <TouchableOpacity
+                          style={[
+                            styles.merchModalQuantityButton,
+                            {
+                              backgroundColor: theme.colors.neutral[800],
+                              opacity: canIncrease ? 1 : 0.4,
+                            },
+                          ]}
+                          disabled={!canIncrease}
+                          onPress={(event) => {
+                            event.stopPropagation?.();
+                            if (!canIncrease) {
+                              return;
+                            }
+
+                            const nextQuantity =
+                              quantity > 0 ? quantity + step : minQuantity;
+                            if (nextQuantity <= maxQuantity) {
+                              handleQuantityChange(sellable.id, nextQuantity);
+                            }
+                          }}
+                        >
+                          <Ionicons
+                            name="add"
+                            size={16}
+                            color={theme.colors.neutral[0]}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
+    </Modal>
   );
 
   return (
@@ -921,10 +1236,12 @@ export default function Checkout() {
                 </View>
               )}
               {renderCartSummary()}
+              {renderMerchUpsellSection()}
             </>
           )}
         </Animated.View>
       </ScrollView>
+      {renderMerchModal()}
 
       <View
         style={[
@@ -1044,12 +1361,149 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[5],
     marginBottom: 24,
   },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: spacing[3],
+    marginBottom: spacing[4],
+  },
+  sectionHeaderText: {
+    flex: 1,
+  },
   sectionTitle: {
     marginBottom: 12,
   },
   selectedItemsSection: {
     paddingHorizontal: spacing[5],
     marginBottom: 24,
+  },
+  merchGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing[3],
+  },
+  merchCard: {
+    width: '48%',
+    borderRadius: borderRadius['2xl'],
+    overflow: 'hidden',
+    borderWidth: 1,
+  },
+  merchImage: {
+    width: '100%',
+    height: 112,
+  },
+  merchImageFallback: {
+    width: '100%',
+    height: 112,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  merchCardBody: {
+    padding: spacing[3],
+    gap: spacing[2],
+  },
+  merchCardTitle: {
+    fontWeight: '600',
+  },
+  merchCardDescription: {
+    minHeight: 32,
+  },
+  merchCardFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  merchQuantityBadge: {
+    minWidth: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing[2],
+  },
+  merchModalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+  },
+  merchModalSheet: {
+    maxHeight: '80%',
+    borderTopLeftRadius: borderRadius['3xl'],
+    borderTopRightRadius: borderRadius['3xl'],
+    paddingTop: spacing[5],
+    paddingHorizontal: spacing[5],
+    paddingBottom: spacing[8],
+  },
+  merchModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing[4],
+  },
+  merchModalContent: {
+    flexGrow: 0,
+  },
+  merchModalContentContainer: {
+    paddingBottom: spacing[6],
+  },
+  merchModalCard: {
+    marginBottom: spacing[4],
+    borderRadius: borderRadius['2xl'],
+    overflow: 'hidden',
+    borderWidth: 1,
+  },
+  merchModalImage: {
+    width: '100%',
+    height: 180,
+  },
+  merchModalImageFallback: {
+    width: '100%',
+    height: 180,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  merchModalCardBody: {
+    padding: spacing[4],
+  },
+  merchModalCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: spacing[3],
+  },
+  merchModalCardInfo: {
+    flex: 1,
+    maxWidth: '56%',
+    gap: spacing[1],
+  },
+  merchModalCardDescription: {
+    minHeight: 0,
+  },
+  merchModalCardMeta: {
+    width: 108,
+    alignItems: 'flex-end',
+    gap: spacing[1],
+  },
+  merchModalPrice: {
+    textAlign: 'right',
+  },
+  merchModalQuantityControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: spacing[2],
+    marginTop: spacing[1],
+  },
+  merchModalQuantityButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  merchModalQuantityValue: {
+    minWidth: 18,
+    textAlign: 'center',
   },
   emptyCartText: {
     opacity: 0.7,

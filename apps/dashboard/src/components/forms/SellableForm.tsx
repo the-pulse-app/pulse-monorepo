@@ -6,8 +6,8 @@ import {
   useSellableAdminControllerCreateSellable,
   useSellableAdminControllerUpdateSellable,
   useSellableAdminControllerFindSellableById,
+  useUploadsControllerUploadImage,
 } from '@pulse/api-client/react';
-// Note: Types are inferred from the API hooks
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -20,16 +20,30 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { DollarSign, Ticket, Save, X } from 'lucide-react';
+import { ImageCropper, type FileWithPreview } from '@/components/ui/image-crop';
+import {
+  getImageUploadErrorMessage,
+  normalizeImageForUpload,
+} from '@/lib/image-upload';
+import { DollarSign, Ticket, Save, X, ShoppingBag, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 
-// Schema for sellable form validation
+const SELLABLE_TYPES = ['access', 'merch'] as const;
+
 const sellableFormSchema = z
   .object({
+    type: z.enum(SELLABLE_TYPES),
     name: z
       .string()
       .min(1, 'El nombre es requerido')
@@ -37,6 +51,11 @@ const sellableFormSchema = z
     description: z
       .string()
       .max(500, 'La descripción no puede exceder 500 caracteres')
+      .optional()
+      .or(z.literal('')),
+    image: z
+      .string()
+      .url('La imagen debe ser una URL válida')
       .optional()
       .or(z.literal('')),
     price: z
@@ -67,13 +86,45 @@ const sellableFormSchema = z
   .refine((data) => data.maxQuantity >= data.minQuantity, {
     message: 'La cantidad máxima debe ser mayor o igual a la cantidad mínima',
     path: ['maxQuantity'],
+  })
+  .superRefine((data, ctx) => {
+    if (data.type !== 'merch') {
+      return;
+    }
+
+    if (data.linkedToSchedules) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Merch no puede vincularse a horarios',
+        path: ['linkedToSchedules'],
+      });
+    }
+
+    if (data.isClaimableFree) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Merch no puede ser un ticket gratis reclamable',
+        path: ['isClaimableFree'],
+      });
+    }
   });
 
 type SellableFormData = z.infer<typeof sellableFormSchema>;
+export type EditableSellable = NonNullable<
+  ReturnType<typeof useSellableAdminControllerFindSellableById>['data']
+> & {
+  minQuantity?: number;
+  maxQuantity?: number;
+  step?: number;
+  linkedToSchedules?: boolean;
+  isClaimableFree?: boolean;
+  hasOrderItems?: boolean;
+};
 
 interface SellableFormProps {
   activityId: string;
-  sellableId?: string; // For editing existing sellables
+  sellableId?: string;
+  initialSellable?: EditableSellable;
   onSuccess?: () => void;
   onCancel: () => void;
 }
@@ -81,13 +132,19 @@ interface SellableFormProps {
 export function SellableForm({
   activityId,
   sellableId,
+  initialSellable,
   onSuccess,
   onCancel,
 }: SellableFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<FileWithPreview | null>(
+    null,
+  );
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const isEditing = Boolean(sellableId);
 
-  // API hooks
   const { data: sellableData, isLoading: isLoadingSellable } =
     useSellableAdminControllerFindSellableById(sellableId || '', {
       query: {
@@ -100,11 +157,11 @@ export function SellableForm({
     mutation: {
       onSuccess: () => {
         toast.success('Item creado exitosamente', {
-          description: 'El item de acceso ha sido añadido a la actividad.',
+          description: 'El item ha sido añadido a la actividad.',
         });
         onSuccess?.();
       },
-      onError: (error) => {
+      onError: () => {
         toast.error('Error al crear el item', {
           description:
             'Ha ocurrido un error al crear el item. Inténtalo de nuevo.',
@@ -121,7 +178,7 @@ export function SellableForm({
         });
         onSuccess?.();
       },
-      onError: (error) => {
+      onError: () => {
         toast.error('Error al actualizar el item', {
           description:
             'Ha ocurrido un error al actualizar el item. Inténtalo de nuevo.',
@@ -129,12 +186,15 @@ export function SellableForm({
       },
     },
   });
+  const uploadImageMutation = useUploadsControllerUploadImage();
 
   const form = useForm<SellableFormData>({
     resolver: zodResolver(sellableFormSchema),
     defaultValues: {
+      type: 'access',
       name: '',
       description: '',
+      image: '',
       price: 0,
       quantity: 1,
       minQuantity: 1,
@@ -147,34 +207,39 @@ export function SellableForm({
     },
   });
 
-  // Watch linkedToSchedules to disable stock field when true
+  const sellableType = form.watch('type');
   const linkedToSchedules = form.watch('linkedToSchedules');
   const isClaimableFree = form.watch('isClaimableFree');
+  const isMerch = sellableType === 'merch';
+  const editableSellable =
+    (sellableData as EditableSellable | undefined) ?? initialSellable;
   const hasOrderItems = Boolean(
-    (sellableData as any)?.hasOrderItems ??
+    editableSellable?.hasOrderItems ??
       (isEditing &&
-        sellableData &&
-        sellableData.availableAmount < sellableData.quantity),
+        editableSellable &&
+        editableSellable.availableAmount < editableSellable.quantity),
   );
 
-  // Update form when sellable data is loaded (for editing)
   useEffect(() => {
-    if (sellableData && isEditing) {
+    if (editableSellable && isEditing) {
       form.reset({
-        name: sellableData.name,
-        description: (sellableData.description as string) || '',
-        price: sellableData.price,
-        quantity: sellableData.quantity,
-        minQuantity: (sellableData as any).minQuantity || 1,
-        maxQuantity: (sellableData as any).maxQuantity || 2,
-        step: (sellableData as any).step || 1,
-        transferable: sellableData.transferable,
-        visible: sellableData.visible,
-        linkedToSchedules: (sellableData as any).linkedToSchedules || false,
-        isClaimableFree: (sellableData as any).isClaimableFree || false,
+        type:
+          (editableSellable.type as 'access' | 'merch' | undefined) ?? 'access',
+        name: editableSellable.name,
+        description: editableSellable.description || '',
+        image: editableSellable.image || '',
+        price: editableSellable.price,
+        quantity: editableSellable.quantity,
+        minQuantity: editableSellable.minQuantity || 1,
+        maxQuantity: editableSellable.maxQuantity || 2,
+        step: editableSellable.step || 1,
+        transferable: editableSellable.transferable,
+        visible: editableSellable.visible,
+        linkedToSchedules: editableSellable.linkedToSchedules || false,
+        isClaimableFree: editableSellable.isClaimableFree || false,
       });
     }
-  }, [sellableData, isEditing, form]);
+  }, [editableSellable, isEditing, form]);
 
   useEffect(() => {
     if (isClaimableFree) {
@@ -185,69 +250,127 @@ export function SellableForm({
     }
   }, [isClaimableFree, form]);
 
+  useEffect(() => {
+    if (isMerch) {
+      form.setValue('linkedToSchedules', false);
+      form.setValue('isClaimableFree', false);
+    } else {
+      form.setValue('image', '');
+    }
+  }, [isMerch, form]);
+
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.currentTarget.value = '';
+
+    if (!file) {
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      setUploadError('Solo se permiten archivos de imagen.');
+      return;
+    }
+
+    const preview = URL.createObjectURL(file);
+    const fileWithPreview = Object.assign(file, {
+      preview,
+    }) as FileWithPreview;
+
+    setSelectedFile(fileWithPreview);
+    setDialogOpen(true);
+    setUploadError(null);
+  };
+
+  const handleImageCrop = async (croppedImage: Blob | File) => {
+    try {
+      setIsUploadingImage(true);
+      const normalized = await normalizeImageForUpload(croppedImage, {
+        fileName: `sellable-image-${Date.now()}.jpg`,
+      });
+      const uploadResult = await uploadImageMutation.mutateAsync({
+        data: { file: normalized },
+      });
+      const uploadedUrl = uploadResult.publicUrl || '';
+
+      if (!uploadedUrl) {
+        throw new Error('No se recibió URL de imagen');
+      }
+
+      form.setValue('image', uploadedUrl, { shouldDirty: true });
+      setUploadError(null);
+      setDialogOpen(false);
+      if (selectedFile) {
+        URL.revokeObjectURL(selectedFile.preview);
+      }
+      setSelectedFile(null);
+    } catch (error) {
+      setUploadError(getImageUploadErrorMessage(error));
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
+  const removeImage = () => {
+    form.setValue('image', '', { shouldDirty: true });
+    setUploadError(null);
+  };
+
   const handleSubmit = async (data: SellableFormData) => {
     if (isSubmitting) return;
 
     try {
       setIsSubmitting(true);
 
+      if (
+        isEditing &&
+        sellableId &&
+        hasOrderItems &&
+        sellableData &&
+        Number(data.price) !== Number(sellableData.price)
+      ) {
+        form.setError('price', {
+          type: 'manual',
+          message:
+            'No se puede actualizar el precio cuando ya existe al menos un item vendido.',
+        });
+        toast.error('Precio bloqueado', {
+          description:
+            'No se puede actualizar el precio cuando ya existe al menos un item vendido.',
+        });
+        return;
+      }
+
+      const payload = {
+        type: data.type,
+        name: data.name,
+        description: data.description || undefined,
+        image: data.type === 'merch' ? data.image || undefined : undefined,
+        price: data.isClaimableFree ? 0 : data.price,
+        quantity: data.quantity,
+        minQuantity: data.isClaimableFree ? 1 : data.minQuantity,
+        maxQuantity: data.isClaimableFree ? 1 : data.maxQuantity,
+        step: data.isClaimableFree ? 1 : data.step,
+        transferable: data.transferable,
+        visible: data.visible,
+        linkedToSchedules:
+          data.type === 'merch' ? false : data.linkedToSchedules,
+        isClaimableFree: data.type === 'merch' ? false : data.isClaimableFree,
+      };
+
       if (isEditing && sellableId) {
-        if (
-          hasOrderItems &&
-          sellableData &&
-          Number(data.price) !== Number(sellableData.price)
-        ) {
-          form.setError('price', {
-            type: 'manual',
-            message:
-              'No se puede actualizar el precio cuando ya existe al menos un item vendido.',
-          });
-          toast.error('Precio bloqueado', {
-            description:
-              'No se puede actualizar el precio cuando ya existe al menos un item vendido.',
-          });
-          return;
-        }
-
-        const updateData = {
-          name: data.name,
-          description: data.description || undefined,
-          price: data.isClaimableFree ? 0 : data.price,
-          quantity: data.quantity,
-          minQuantity: data.isClaimableFree ? 1 : data.minQuantity,
-          maxQuantity: data.isClaimableFree ? 1 : data.maxQuantity,
-          step: data.isClaimableFree ? 1 : data.step,
-          transferable: data.transferable,
-          visible: data.visible,
-          type: 'access' as const, // Type is fixed to access for now
-          linkedToSchedules: data.linkedToSchedules,
-          isClaimableFree: data.isClaimableFree,
-        };
-
         await updateSellableMutation.mutateAsync({
           id: sellableId,
-          data: updateData,
+          data: payload,
         });
       } else {
-        const createData = {
-          activityId,
-          type: 'access' as const, // Type is fixed to access for now
-          name: data.name,
-          description: data.description || undefined,
-          price: data.isClaimableFree ? 0 : data.price,
-          quantity: data.quantity,
-          minQuantity: data.isClaimableFree ? 1 : data.minQuantity,
-          maxQuantity: data.isClaimableFree ? 1 : data.maxQuantity,
-          step: data.isClaimableFree ? 1 : data.step,
-          transferable: data.transferable,
-          visible: data.visible,
-          linkedToSchedules: data.linkedToSchedules,
-          isClaimableFree: data.isClaimableFree,
-        };
-
-        await createSellableMutation.mutateAsync({ data: createData });
+        await createSellableMutation.mutateAsync({
+          data: {
+            activityId,
+            ...payload,
+          },
+        });
       }
-    } catch (error) {
     } finally {
       setIsSubmitting(false);
     }
@@ -256,43 +379,59 @@ export function SellableForm({
   const isFormLoading =
     isLoadingSellable ||
     isSubmitting ||
+    isUploadingImage ||
     createSellableMutation.isPending ||
-    updateSellableMutation.isPending;
+    updateSellableMutation.isPending ||
+    uploadImageMutation.isPending;
 
   return (
     <Card className="w-full max-w-2xl mx-auto">
       <CardHeader>
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-            <Ticket className="h-5 w-5 text-primary" />
+            {isMerch ? (
+              <ShoppingBag className="h-5 w-5 text-primary" />
+            ) : (
+              <Ticket className="h-5 w-5 text-primary" />
+            )}
           </div>
           <div>
             <CardTitle className="text-xl">
-              {isEditing ? 'Editar Item de Acceso' : 'Crear Item de Acceso'}
+              {isEditing ? 'Editar Item' : 'Crear Item'}
             </CardTitle>
             <p className="text-sm text-muted-foreground">
               {isEditing
-                ? 'Modifica los detalles del item de acceso'
-                : 'Añade un nuevo item de acceso para esta actividad'}
+                ? 'Modifica los detalles del item de la actividad'
+                : 'Añade un nuevo item para esta actividad'}
             </p>
           </div>
         </div>
       </CardHeader>
 
       <CardContent className="space-y-6">
+        {uploadError && (
+          <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4">
+            <p className="text-sm text-destructive">{uploadError}</p>
+          </div>
+        )}
+
         <div className="flex items-center gap-2">
           <Badge
             variant="outline"
             className="bg-blue-50 text-blue-700 border-blue-200"
           >
-            <Ticket className="h-3 w-3 mr-1" />
-            Tipo: Acceso
+            {isMerch ? (
+              <ShoppingBag className="h-3 w-3 mr-1" />
+            ) : (
+              <Ticket className="h-3 w-3 mr-1" />
+            )}
+            Tipo: {isMerch ? 'Merch' : 'Acceso'}
           </Badge>
           <Badge
             variant="outline"
             className="bg-green-50 text-green-700 border-green-200"
           >
-            Sin imagen requerida
+            Imagen opcional
           </Badge>
         </div>
 
@@ -303,9 +442,38 @@ export function SellableForm({
             onSubmit={form.handleSubmit(handleSubmit)}
             className="space-y-6"
           >
-            {/* Basic Information */}
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">Información Básica</h3>
+
+              <FormField
+                control={form.control}
+                name="type"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tipo</FormLabel>
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      disabled={isFormLoading}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecciona un tipo" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="access">Acceso</SelectItem>
+                        <SelectItem value="merch">Merch</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      Acceso entra al flujo principal. Merch se muestra como
+                      upsell en checkout.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <FormField
                 control={form.control}
@@ -315,13 +483,17 @@ export function SellableForm({
                     <FormLabel>Nombre del Item</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="ej. Entrada General, Acceso VIP, etc."
+                        placeholder={
+                          isMerch
+                            ? 'ej. Remera oficial, gorra, botella, etc.'
+                            : 'ej. Entrada General, Acceso VIP, etc.'
+                        }
                         disabled={isFormLoading}
                         {...field}
                       />
                     </FormControl>
                     <FormDescription>
-                      Nombre descriptivo del item de acceso
+                      Nombre descriptivo del item.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -336,24 +508,94 @@ export function SellableForm({
                     <FormLabel>Descripción (Opcional)</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Describe qué incluye este acceso, beneficios, restricciones, etc."
+                        placeholder={
+                          isMerch
+                            ? 'Describe el producto, talle, material o detalles importantes.'
+                            : 'Describe qué incluye este acceso, beneficios, restricciones, etc.'
+                        }
                         className="min-h-[100px]"
                         disabled={isFormLoading}
                         {...field}
                       />
                     </FormControl>
                     <FormDescription>
-                      Información adicional sobre el item de acceso
+                      Información adicional sobre el item.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+
+              {isMerch && (
+                <FormField
+                  control={form.control}
+                  name="image"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Imagen del merch (Opcional)</FormLabel>
+                      <FormControl>
+                        <div className="space-y-3">
+                          {field.value ? (
+                            <div className="relative">
+                              <img
+                                src={field.value}
+                                alt="Preview merch"
+                                className="w-full h-48 object-cover rounded-lg"
+                              />
+                              <Button
+                                type="button"
+                                variant="destructive"
+                                size="sm"
+                                className="absolute top-2 right-2"
+                                onClick={removeImage}
+                                disabled={isFormLoading}
+                              >
+                                <X className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          ) : (
+                            <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6">
+                              <div className="text-center">
+                                <Upload className="mx-auto h-12 w-12 text-muted-foreground/50" />
+                                <div className="mt-4">
+                                  <label
+                                    htmlFor="sellable-image-upload"
+                                    className="cursor-pointer text-primary hover:text-primary/80"
+                                  >
+                                    Haz clic para subir una imagen
+                                  </label>
+                                  <p className="text-sm text-muted-foreground mt-1">
+                                    PNG, JPG, GIF, WEBP o AVIF
+                                  </p>
+                                  <p className="text-xs text-muted-foreground mt-1">
+                                    Se recortará antes de subirla
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                          <Input
+                            id="sellable-image-upload"
+                            type="file"
+                            accept="image/*"
+                            onChange={handleImageUpload}
+                            className="hidden"
+                            disabled={isFormLoading}
+                          />
+                        </div>
+                      </FormControl>
+                      <FormDescription>
+                        Usa una sola imagen principal para el merch.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
             </div>
 
             <Separator />
 
-            {/* Pricing and Availability */}
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">Precio y Disponibilidad</h3>
 
@@ -414,8 +656,8 @@ export function SellableForm({
                       </FormControl>
                       <FormDescription>
                         {linkedToSchedules
-                          ? 'Stock deshabilitado - se maneja por horario específico'
-                          : 'Número total de items disponibles'}
+                          ? 'Stock deshabilitado, se maneja por horario específico.'
+                          : 'Número total de items disponibles.'}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -423,7 +665,6 @@ export function SellableForm({
                 />
               </div>
 
-              {/* Quantity Constraints */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <FormField
                   control={form.control}
@@ -444,7 +685,7 @@ export function SellableForm({
                         />
                       </FormControl>
                       <FormDescription>
-                        Cantidad mínima por compra
+                        Cantidad mínima por compra.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -470,7 +711,7 @@ export function SellableForm({
                         />
                       </FormControl>
                       <FormDescription>
-                        Cantidad máxima por compra
+                        Cantidad máxima por compra.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -496,7 +737,7 @@ export function SellableForm({
                         />
                       </FormControl>
                       <FormDescription>
-                        Incremento para selección
+                        Incremento para selección.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -507,7 +748,6 @@ export function SellableForm({
 
             <Separator />
 
-            {/* Settings */}
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">Configuración</h3>
 
@@ -522,7 +762,7 @@ export function SellableForm({
                           Visible al Público
                         </FormLabel>
                         <FormDescription>
-                          Los usuarios podrán ver y comprar este item
+                          Los usuarios podrán ver y comprar este item.
                         </FormDescription>
                       </div>
                       <FormControl>
@@ -547,7 +787,7 @@ export function SellableForm({
                         </FormLabel>
                         <FormDescription>
                           Los compradores podrán transferir este item a otros
-                          usuarios
+                          usuarios.
                         </FormDescription>
                       </div>
                       <FormControl>
@@ -561,59 +801,62 @@ export function SellableForm({
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="isClaimableFree"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                      <div className="space-y-0.5">
-                        <FormLabel className="text-base">
-                          Ticket gratis reclamable
-                        </FormLabel>
-                        <FormDescription>
-                          Si está activo, se limita a un reclamo por usuario por
-                          evento.
-                        </FormDescription>
-                      </div>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          disabled={isFormLoading}
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
+                {!isMerch && (
+                  <>
+                    <FormField
+                      control={form.control}
+                      name="isClaimableFree"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                          <div className="space-y-0.5">
+                            <FormLabel className="text-base">
+                              Ticket gratis reclamable
+                            </FormLabel>
+                            <FormDescription>
+                              Si está activo, se limita a un reclamo por usuario
+                              por evento.
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              disabled={isFormLoading}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
 
-                <FormField
-                  control={form.control}
-                  name="linkedToSchedules"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                      <div className="space-y-0.5">
-                        <FormLabel className="text-base">
-                          Vincular a varios horarios
-                        </FormLabel>
-                        <FormDescription>
-                          El stock se manejará por horario específico en lugar
-                          de stock general
-                        </FormDescription>
-                      </div>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          disabled={isFormLoading}
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
+                    <FormField
+                      control={form.control}
+                      name="linkedToSchedules"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                          <div className="space-y-0.5">
+                            <FormLabel className="text-base">
+                              Vincular a varios horarios
+                            </FormLabel>
+                            <FormDescription>
+                              El stock se manejará por horario específico en
+                              lugar de stock general.
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              disabled={isFormLoading}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  </>
+                )}
               </div>
             </div>
 
-            {/* Form Actions */}
             <Separator />
 
             <div className="flex flex-col sm:flex-row gap-3 pt-4">
@@ -648,6 +891,16 @@ export function SellableForm({
             </div>
           </form>
         </Form>
+        {selectedFile && (
+          <ImageCropper
+            selectedFile={selectedFile}
+            dialogOpen={dialogOpen}
+            setDialogOpen={setDialogOpen}
+            setSelectedFile={setSelectedFile}
+            onCrop={handleImageCrop}
+            aspect={1}
+          />
+        )}
       </CardContent>
     </Card>
   );

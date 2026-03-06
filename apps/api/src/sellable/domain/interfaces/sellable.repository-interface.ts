@@ -17,9 +17,7 @@ export abstract class SellableRepositoryInterface {
   abstract findClaimableFreeByActivityId(
     activityId: string,
   ): Promise<Sellable | null>;
-  abstract findWithOrderItems(
-    id: string,
-  ): Promise<{
+  abstract findWithOrderItems(id: string): Promise<{
     sellable: Sellable;
     hasSoldItems: boolean;
     hasOrderItems: boolean;

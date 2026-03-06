@@ -18,15 +18,15 @@ import { DeleteScheduleSlotUseCase } from './application/use-cases/delete-schedu
 
 // Presentation
 import { ScheduleAdminController } from './presentation/controllers/schedule.admin.controller';
-import { SupabaseService } from '@/supabase/supabase.service';
+import { AuthModule } from '@/auth/auth.module';
+import { SupabaseModule } from '@/supabase/supabase.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, AuthModule, SupabaseModule],
   controllers: [ScheduleAdminController],
   providers: [
     // Domain Services
     ScheduleDomainService,
-    SupabaseService,
 
     // Repositories
     {

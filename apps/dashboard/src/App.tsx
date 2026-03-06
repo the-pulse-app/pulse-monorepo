@@ -5,6 +5,7 @@ import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { routeTree } from './routeTree.gen';
 import { AuthProvider } from './contexts/AuthContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { ImpersonationProvider } from './contexts/ImpersonationContext';
 
 // // Conditionally import React Query devtools only in development
 // const ReactQueryDevtools = import.meta.env.DEV
@@ -40,7 +41,9 @@ function App() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <RouterProvider router={router} />
+          <ImpersonationProvider>
+            <RouterProvider router={router} />
+          </ImpersonationProvider>
         </AuthProvider>
       </QueryClientProvider>
     </ErrorBoundary>

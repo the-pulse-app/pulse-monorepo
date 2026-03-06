@@ -11,7 +11,11 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ImageCropper, type FileWithPreview } from '@/components/ui/image-crop';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import { ProfileSetupStep } from '@/components/onboarding/ProfileSetupStep';
 import { OrganizerSetupStep } from '@/components/onboarding/OrganizerSetupStep';
 import { PaymentSettings } from '@/components/PaymentSettings';
@@ -200,7 +204,9 @@ export function Settings() {
   }, [organizationDraft, organizationQuery.data]);
 
   useEffect(() => {
-    organizationDraft.writeDebounced(getOrganizationDraftFromFormData(formData));
+    organizationDraft.writeDebounced(
+      getOrganizationDraftFromFormData(formData),
+    );
   }, [formData, organizationDraft]);
 
   useEffect(() => {
@@ -495,7 +501,7 @@ export function Settings() {
     })) ?? [];
 
   const toggleSection = (section: keyof typeof openSections) => {
-    setOpenSections(prev => ({
+    setOpenSections((prev) => ({
       ...prev,
       [section]: !prev[section],
     }));
@@ -519,7 +525,9 @@ export function Settings() {
       >
         <CollapsibleTrigger className="flex items-center justify-between w-full p-4 rounded-lg border bg-slate-900 text-white border-slate-800 hover:bg-slate-800 transition-colors dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700">
           <h2 className="text-lg font-semibold">Tu Perfil</h2>
-          <ChevronDownIcon className={`w-5 h-5 transition-transform ${openSections.profile ? 'rotate-180' : ''}`} />
+          <ChevronDownIcon
+            className={`w-5 h-5 transition-transform ${openSections.profile ? 'rotate-180' : ''}`}
+          />
         </CollapsibleTrigger>
         <CollapsibleContent className="mt-4">
           <Card>
@@ -557,14 +565,16 @@ export function Settings() {
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Tu Organización - Collapsible */}
+      {/* Organización - Collapsible */}
       <Collapsible
         open={openSections.organization}
         onOpenChange={() => toggleSection('organization')}
       >
         <CollapsibleTrigger className="flex items-center justify-between w-full p-4 rounded-lg border bg-slate-900 text-white border-slate-800 hover:bg-slate-800 transition-colors dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700">
-          <h2 className="text-lg font-semibold">Tu Organización</h2>
-          <ChevronDownIcon className={`w-5 h-5 transition-transform ${openSections.organization ? 'rotate-180' : ''}`} />
+          <h2 className="text-lg font-semibold">Organización</h2>
+          <ChevronDownIcon
+            className={`w-5 h-5 transition-transform ${openSections.organization ? 'rotate-180' : ''}`}
+          />
         </CollapsibleTrigger>
         <CollapsibleContent className="mt-4">
           <Card>
@@ -597,7 +607,7 @@ export function Settings() {
                     ? 'Guardando...'
                     : 'Guardar organización'
                 }
-                title="Tu organización"
+                title="Organización"
                 description="Comparte la información clave para que las personas puedan conocerte."
               />
             </CardContent>
@@ -605,14 +615,16 @@ export function Settings() {
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Configuración de Pagos - New Collapsible Section */}
+      {/* Cobros - Collapsible Section */}
       <Collapsible
         open={openSections.paymentSettings}
         onOpenChange={() => toggleSection('paymentSettings')}
       >
         <CollapsibleTrigger className="flex items-center justify-between w-full p-4 rounded-lg border bg-slate-900 text-white border-slate-800 hover:bg-slate-800 transition-colors dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700">
-          <h2 className="text-lg font-semibold">Configuración de Pagos</h2>
-          <ChevronDownIcon className={`w-5 h-5 transition-transform ${openSections.paymentSettings ? 'rotate-180' : ''}`} />
+          <h2 className="text-lg font-semibold">Cobros</h2>
+          <ChevronDownIcon
+            className={`w-5 h-5 transition-transform ${openSections.paymentSettings ? 'rotate-180' : ''}`}
+          />
         </CollapsibleTrigger>
         <CollapsibleContent className="mt-4">
           <PaymentSettings />

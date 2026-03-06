@@ -6,6 +6,7 @@ import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 
 import { GetDashboardKpisUseCase } from '@/dashboard/application/use-cases/get-dashboard-kpis.use-case';
 import { DashboardKpisResponseDto } from '@/dashboard/presentation/dtos/dashboard-kpis-response.dto';
+import { resolveEffectiveOrganizerId } from '@/auth/utils/impersonation-context';
 
 @ApiTags('dashboard-admin')
 @Controller('dashboard-admin')
@@ -23,7 +24,7 @@ export class DashboardAdminController {
   async getKpis(
     @CurrentUser() user: RequestUser,
   ): Promise<DashboardKpisResponseDto> {
-    const organizerProfileId = user?.profiles?.organizer?.id ?? null;
+    const organizerProfileId = resolveEffectiveOrganizerId(user);
     return this.getDashboardKpis.execute({ organizerProfileId });
   }
 }

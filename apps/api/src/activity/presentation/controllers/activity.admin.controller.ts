@@ -40,6 +40,7 @@ import { FindActivityAdminUseCase } from '@/activity/application/use-cases/find-
 import { ResolveMapUrlUseCase } from '@/activity/application/use-cases/resolve-map-url.use-case';
 import type { RequestUser } from '@/auth/types/request-user.interface';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
+import { resolveEffectiveOrganizerId } from '@/auth/utils/impersonation-context';
 
 @ApiTags('activities-admin')
 @Controller('activities-admin')
@@ -64,7 +65,7 @@ export class ActivityAdminController {
   async findActivitiesByOrganizer(
     @CurrentUser() user: RequestUser,
   ): Promise<ActivityAdminListResponseDto> {
-    const organizerId = user.profiles.organizer.id;
+    const organizerId = resolveEffectiveOrganizerId(user);
 
     const activities = organizerId
       ? await this.findActivityAdminUseCase.findByOrganizerWithAggregations(
@@ -163,13 +164,15 @@ export class ActivityAdminController {
     @Body() createActivityDto: CreateActivityRequestDto,
     @CurrentUser() user: RequestUser,
   ): Promise<CreateActivityResponseDto> {
-    const organizerId = user.hasAdmin
-      ? createActivityDto.organizerId
-      : user.profiles.organizer.id;
+    const effectiveOrganizerId = resolveEffectiveOrganizerId(user);
+    const organizerId =
+      user.hasAdmin && !user.isImpersonating
+        ? createActivityDto.organizerId
+        : effectiveOrganizerId;
 
     const result = await this.createActivityUseCase.execute({
       ...createActivityDto,
-      organizerId,
+      organizerId: organizerId ?? undefined,
     });
     return ActivitySerializer.toCreateResponseDto(result);
   }

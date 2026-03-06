@@ -46,9 +46,10 @@ export class OrganizationDomainService {
     return { canUpdate: true };
   }
 
-  validateSocialLinks(
-    socialLinks: unknown,
-  ): { isValid: boolean; reason?: string } {
+  validateSocialLinks(socialLinks: unknown): {
+    isValid: boolean;
+    reason?: string;
+  } {
     if (!socialLinks) {
       return { isValid: true };
     }
