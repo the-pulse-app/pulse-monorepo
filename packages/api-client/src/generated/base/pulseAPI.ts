@@ -70,6 +70,8 @@ import type {
   SellableAdminControllerFindAllSellablesParams,
   SellableListResponseDto,
   SellableResponseDto,
+  StartImpersonationRequestDto,
+  StartImpersonationResponseDto,
   SubscribeToWaitlistDto,
   TransferOrderItemRequestDto,
   TransferOrderItemResponseDto,
@@ -93,1232 +95,1713 @@ import type {
   UploadsControllerUploadImageBody,
   UserActivitiesResponseDto,
   UserControllerSearchParams,
-  UserSearchResponseDto
+  UserSearchResponseDto,
 } from '../models';
 
 import { client } from '../../mutator';
 export const getPulseAPI = () => {
-const appControllerGetStatus = (
-    
- ) => {
-      return client<void>(
-      {url: `/health`, method: 'GET'
-    },
-      );
-    }
-  
-const appControllerSubscribeToWaitlist = (
+  const appControllerGetStatus = () => {
+    return client<void>({ url: `/health`, method: 'GET' });
+  };
+
+  const appControllerSubscribeToWaitlist = (
     subscribeToWaitlistDto: SubscribeToWaitlistDto,
- ) => {
-      return client<void>(
-      {url: `/waitlist/subscribe`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: subscribeToWaitlistDto
-    },
-      );
-    }
-  
-/**
- * @summary Create a new user profile
- */
-const profileControllerCreate = (
-    createProfileDto: CreateProfileDto,
- ) => {
-      return client<ProfileSerializer>(
-      {url: `/profiles`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createProfileDto
-    },
-      );
-    }
-  
-/**
- * @summary Get profile for user
- */
-const profileControllerGetMyProfile = (
-    
- ) => {
-      return client<ProfileSerializer>(
-      {url: `/profiles`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Update profile for user
- */
-const profileControllerUpdateMyProfile = (
+  ) => {
+    return client<void>({
+      url: `/waitlist/subscribe`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: subscribeToWaitlistDto,
+    });
+  };
+
+  /**
+   * @summary Create a new user profile
+   */
+  const profileControllerCreate = (createProfileDto: CreateProfileDto) => {
+    return client<ProfileSerializer>({
+      url: `/profiles`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createProfileDto,
+    });
+  };
+
+  /**
+   * @summary Get profile for user
+   */
+  const profileControllerGetMyProfile = () => {
+    return client<ProfileSerializer>({ url: `/profiles`, method: 'GET' });
+  };
+
+  /**
+   * @summary Update profile for user
+   */
+  const profileControllerUpdateMyProfile = (
     updateProfileDto: UpdateProfileDto,
- ) => {
-      return client<ProfileSerializer>(
-      {url: `/profiles`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateProfileDto
-    },
-      );
-    }
-  
-/**
- * @summary Delete user profile(s)
- */
-const profileControllerDeleteUser = (
-    
- ) => {
-      return client<void>(
-      {url: `/profiles`, method: 'DELETE'
-    },
-      );
-    }
-  
-/**
- * @summary Create a new organizer profile (Admin only)
- */
-const profileAdminControllerCreateOrganizer = (
+  ) => {
+    return client<ProfileSerializer>({
+      url: `/profiles`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateProfileDto,
+    });
+  };
+
+  /**
+   * @summary Delete user profile(s)
+   */
+  const profileControllerDeleteUser = () => {
+    return client<void>({ url: `/profiles`, method: 'DELETE' });
+  };
+
+  /**
+   * @summary Create a new organizer profile (Admin only)
+   */
+  const profileAdminControllerCreateOrganizer = (
     createProfileDto: CreateProfileDto,
- ) => {
-      return client<ProfileSerializer>(
-      {url: `/profiles-admin/organizer`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createProfileDto
-    },
-      );
-    }
-  
-/**
- * @summary Create a new admin profile (Admin only)
- */
-const profileAdminControllerCreateAdmin = (
+  ) => {
+    return client<ProfileSerializer>({
+      url: `/profiles-admin/organizer`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createProfileDto,
+    });
+  };
+
+  /**
+   * @summary Create a new admin profile (Admin only)
+   */
+  const profileAdminControllerCreateAdmin = (
     createProfileDto: CreateProfileDto,
- ) => {
-      return client<ProfileSerializer>(
-      {url: `/profiles-admin/admin`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createProfileDto
-    },
-      );
-    }
-  
-/**
- * @summary Get my profile
- */
-const profileAdminControllerGetMyProfile = (
-    
- ) => {
-      return client<ProfileSerializer>(
-      {url: `/profiles-admin`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get a profile by user ID (Admin only)
- */
-const profileAdminControllerGetProfileByUserId = (
-    id: string,
- ) => {
-      return client<ProfileSerializer>(
-      {url: `/profiles-admin/${id}`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Update a profile by ID (Admin only)
- */
-const profileAdminControllerUpdateProfile = (
+  ) => {
+    return client<ProfileSerializer>({
+      url: `/profiles-admin/admin`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createProfileDto,
+    });
+  };
+
+  /**
+   * @summary Get my profile
+   */
+  const profileAdminControllerGetMyProfile = () => {
+    return client<ProfileSerializer>({ url: `/profiles-admin`, method: 'GET' });
+  };
+
+  /**
+   * @summary Get a profile by user ID (Admin only)
+   */
+  const profileAdminControllerGetProfileByUserId = (id: string) => {
+    return client<ProfileSerializer>({
+      url: `/profiles-admin/${id}`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Update a profile by ID (Admin only)
+   */
+  const profileAdminControllerUpdateProfile = (
     id: string,
     updateProfileDto: UpdateProfileDto,
- ) => {
-      return client<ProfileSerializer>(
-      {url: `/profiles-admin/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateProfileDto
-    },
-      );
-    }
-  
-/**
- * @summary Search user by email (public: customer+ambassador)
- */
-const userControllerSearch = (
-    params: UserControllerSearchParams,
- ) => {
-      return client<UserSearchResponseDto[]>(
-      {url: `/users/search`, method: 'GET',
-        params
-    },
-      );
-    }
-  
-/**
- * @summary Handle OAuth callback
- */
-const authControllerHandleAuthCallback = (
-    
- ) => {
-      return client<unknown>(
-      {url: `/auth/callback`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * Sends a magic link to the provided email address for account creation
- * @summary Sign up with email (magic link)
- */
-const authControllerEmailSignIn = (
-    emailAuthDto: EmailAuthDto,
- ) => {
-      return client<unknown>(
-      {url: `/auth/signin/email`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: emailAuthDto
-    },
-      );
-    }
-  
-/**
- * Retrieves the profile information of the currently authenticated user
- * @summary Get authenticated user profile
- */
-const authControllerGetUser = (
-    
- ) => {
-      return client<AuthUserResponseDto>(
-      {url: `/auth/user`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Generate MercadoPago OAuth link for user
- */
-const mPOAuthControllerGenerateMPLink = (
-    
- ) => {
-      return client<unknown>(
-      {url: `/auth/mercadopago/link`, method: 'POST'
-    },
-      );
-    }
-  
-/**
- * @summary Get MercadoPago payment settings for user
- */
-const mPOAuthControllerGetPaymentSettings = (
-    
- ) => {
-      return client<void>(
-      {url: `/auth/mercadopago/status`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Handle MercadoPago OAuth callback
- */
-const mPOAuthControllerHandleCallback = (
-    
- ) => {
-      return client<unknown>(
-      {url: `/auth/mercadopago/callback`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Refresh MercadoPago tokens for a profile (non-production only)
- */
-const mPOAuthControllerRefreshTokens = (
-    profileId: string,
- ) => {
-      return client<void>(
-      {url: `/auth/mercadopago/refresh/${profileId}`, method: 'POST'
-    },
-      );
-    }
-  
-/**
- * @summary Revoke MercadoPago account access for user
- */
-const mPOAuthControllerRevokeMPAccount = (
-    
- ) => {
-      return client<unknown>(
-      {url: `/auth/mercadopago/revoke`, method: 'DELETE'
-    },
-      );
-    }
-  
-/**
- * @summary Create a new organization
- */
-const organizationControllerCreate = (
+  ) => {
+    return client<ProfileSerializer>({
+      url: `/profiles-admin/${id}`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateProfileDto,
+    });
+  };
+
+  /**
+   * @summary Search user by email (public: customer+ambassador)
+   */
+  const userControllerSearch = (params: UserControllerSearchParams) => {
+    return client<UserSearchResponseDto[]>({
+      url: `/users/search`,
+      method: 'GET',
+      params,
+    });
+  };
+
+  /**
+   * @summary Handle OAuth callback
+   */
+  const authControllerHandleAuthCallback = () => {
+    return client<unknown>({ url: `/auth/callback`, method: 'GET' });
+  };
+
+  /**
+   * Sends a magic link to the provided email address for account creation
+   * @summary Sign up with email (magic link)
+   */
+  const authControllerEmailSignIn = (emailAuthDto: EmailAuthDto) => {
+    return client<unknown>({
+      url: `/auth/signin/email`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: emailAuthDto,
+    });
+  };
+
+  /**
+   * Retrieves the profile information of the currently authenticated user
+   * @summary Get authenticated user profile
+   */
+  const authControllerGetUser = () => {
+    return client<AuthUserResponseDto>({ url: `/auth/user`, method: 'GET' });
+  };
+
+  /**
+   * @summary Start admin impersonation session
+   */
+  const authControllerStartImpersonation = (
+    startImpersonationRequestDto: StartImpersonationRequestDto,
+  ) => {
+    return client<StartImpersonationResponseDto>({
+      url: `/auth/impersonation/start`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: startImpersonationRequestDto,
+    });
+  };
+
+  /**
+   * @summary Generate MercadoPago OAuth link for user
+   */
+  const mPOAuthControllerGenerateMPLink = () => {
+    return client<unknown>({ url: `/auth/mercadopago/link`, method: 'POST' });
+  };
+
+  /**
+   * @summary Get MercadoPago payment settings for user
+   */
+  const mPOAuthControllerGetPaymentSettings = () => {
+    return client<void>({ url: `/auth/mercadopago/status`, method: 'GET' });
+  };
+
+  /**
+   * @summary Handle MercadoPago OAuth callback
+   */
+  const mPOAuthControllerHandleCallback = () => {
+    return client<unknown>({
+      url: `/auth/mercadopago/callback`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Refresh MercadoPago tokens for a profile (non-production only)
+   */
+  const mPOAuthControllerRefreshTokens = (profileId: string) => {
+    return client<void>({
+      url: `/auth/mercadopago/refresh/${profileId}`,
+      method: 'POST',
+    });
+  };
+
+  /**
+   * @summary Revoke MercadoPago account access for user
+   */
+  const mPOAuthControllerRevokeMPAccount = () => {
+    return client<unknown>({
+      url: `/auth/mercadopago/revoke`,
+      method: 'DELETE',
+    });
+  };
+
+  /**
+   * @summary Create a new organization
+   */
+  const organizationControllerCreate = (
     createOrganizationDto: CreateOrganizationDto,
- ) => {
-      return client<OrganizationSerializer>(
-      {url: `/organizations-admin`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createOrganizationDto
-    },
-      );
-    }
-  
-/**
- * @summary Get all organizations
- */
-const organizationControllerFindAll = (
-    
- ) => {
-      return client<OrganizationSerializer[]>(
-      {url: `/organizations-admin`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get organization by ID
- */
-const organizationControllerFindOne = (
-    id: string,
- ) => {
-      return client<OrganizationSerializer>(
-      {url: `/organizations-admin/${id}`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Update organization
- */
-const organizationControllerUpdate = (
+  ) => {
+    return client<OrganizationSerializer>({
+      url: `/organizations-admin`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createOrganizationDto,
+    });
+  };
+
+  /**
+   * @summary Get all organizations
+   */
+  const organizationControllerFindAll = () => {
+    return client<OrganizationSerializer[]>({
+      url: `/organizations-admin`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Get organization by ID
+   */
+  const organizationControllerFindOne = (id: string) => {
+    return client<OrganizationSerializer>({
+      url: `/organizations-admin/${id}`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Update organization
+   */
+  const organizationControllerUpdate = (
     id: string,
     updateOrganizationDto: UpdateOrganizationDto,
- ) => {
-      return client<OrganizationSerializer>(
-      {url: `/organizations-admin/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateOrganizationDto
-    },
-      );
-    }
-  
-/**
- * @summary Get current user's organization
- */
-const organizationControllerFindMyOrganization = (
-    
- ) => {
-      return client<OrganizationSerializer>(
-      {url: `/organizations-admin/my/organization`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Upload an image file
- */
-const uploadsControllerUploadImage = (
-    uploadsControllerUploadImageBody: UploadsControllerUploadImageBody,
- ) => {const formData = new FormData();
-if(uploadsControllerUploadImageBody.file !== undefined) {
- formData.append(`file`, uploadsControllerUploadImageBody.file)
- }
+  ) => {
+    return client<OrganizationSerializer>({
+      url: `/organizations-admin/${id}`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateOrganizationDto,
+    });
+  };
 
-      return client<UploadsControllerUploadImage200>(
-      {url: `/uploads/image`, method: 'POST',
-      headers: {'Content-Type': 'multipart/form-data', },
-       data: formData
-    },
-      );
+  /**
+   * @summary Get current user's organization
+   */
+  const organizationControllerFindMyOrganization = () => {
+    return client<OrganizationSerializer>({
+      url: `/organizations-admin/my/organization`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Upload an image file
+   */
+  const uploadsControllerUploadImage = (
+    uploadsControllerUploadImageBody: UploadsControllerUploadImageBody,
+  ) => {
+    const formData = new FormData();
+    if (uploadsControllerUploadImageBody.file !== undefined) {
+      formData.append(`file`, uploadsControllerUploadImageBody.file);
     }
-  
-/**
- * @summary Create a new category
- */
-const categoryAdminControllerCreateCategory = (
+
+    return client<UploadsControllerUploadImage200>({
+      url: `/uploads/image`,
+      method: 'POST',
+      headers: { 'Content-Type': 'multipart/form-data' },
+      data: formData,
+    });
+  };
+
+  /**
+   * @summary Create a new category
+   */
+  const categoryAdminControllerCreateCategory = (
     createCategoryRequestDto: CreateCategoryRequestDto,
- ) => {
-      return client<CreateCategoryResponseDto>(
-      {url: `/categories-admin`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createCategoryRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Get all categories
- */
-const categoryAdminControllerFindAllCategories = (
-    
- ) => {
-      return client<CategoryListResponseDto>(
-      {url: `/categories-admin`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get category by ID
- */
-const categoryAdminControllerFindCategory = (
-    id: string,
- ) => {
-      return client<CategoryResponseDto>(
-      {url: `/categories-admin/${id}`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Update category
- */
-const categoryAdminControllerUpdateCategory = (
+  ) => {
+    return client<CreateCategoryResponseDto>({
+      url: `/categories-admin`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createCategoryRequestDto,
+    });
+  };
+
+  /**
+   * @summary Get all categories
+   */
+  const categoryAdminControllerFindAllCategories = () => {
+    return client<CategoryListResponseDto>({
+      url: `/categories-admin`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Get category by ID
+   */
+  const categoryAdminControllerFindCategory = (id: string) => {
+    return client<CategoryResponseDto>({
+      url: `/categories-admin/${id}`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Update category
+   */
+  const categoryAdminControllerUpdateCategory = (
     id: string,
     updateCategoryRequestDto: UpdateCategoryRequestDto,
- ) => {
-      return client<UpdateCategoryResponseDto>(
-      {url: `/categories-admin/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateCategoryRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Delete category
- */
-const categoryAdminControllerDeleteCategory = (
-    id: string,
- ) => {
-      return client<void>(
-      {url: `/categories-admin/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  
-/**
- * @summary Get all categories
- */
-const categoryControllerFindAllCategories = (
-    
- ) => {
-      return client<CategoryListResponseDto>(
-      {url: `/categories`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Create a new activity type
- */
-const activityTypeAdminControllerCreateActivityType = (
+  ) => {
+    return client<UpdateCategoryResponseDto>({
+      url: `/categories-admin/${id}`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateCategoryRequestDto,
+    });
+  };
+
+  /**
+   * @summary Delete category
+   */
+  const categoryAdminControllerDeleteCategory = (id: string) => {
+    return client<void>({ url: `/categories-admin/${id}`, method: 'DELETE' });
+  };
+
+  /**
+   * @summary Get all categories
+   */
+  const categoryControllerFindAllCategories = () => {
+    return client<CategoryListResponseDto>({
+      url: `/categories`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Create a new activity type
+   */
+  const activityTypeAdminControllerCreateActivityType = (
     createActivityTypeRequestDto: CreateActivityTypeRequestDto,
- ) => {
-      return client<CreateActivityTypeResponseDto>(
-      {url: `/activity-types-admin`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createActivityTypeRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Get all activity types
- */
-const activityTypeAdminControllerFindAllActivityTypes = (
-    
- ) => {
-      return client<ActivityTypeListResponseDto>(
-      {url: `/activity-types-admin`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get activity type by ID
- */
-const activityTypeAdminControllerFindActivityType = (
-    id: string,
- ) => {
-      return client<ActivityTypeResponseDto>(
-      {url: `/activity-types-admin/${id}`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Update activity type
- */
-const activityTypeAdminControllerUpdateActivityType = (
+  ) => {
+    return client<CreateActivityTypeResponseDto>({
+      url: `/activity-types-admin`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createActivityTypeRequestDto,
+    });
+  };
+
+  /**
+   * @summary Get all activity types
+   */
+  const activityTypeAdminControllerFindAllActivityTypes = () => {
+    return client<ActivityTypeListResponseDto>({
+      url: `/activity-types-admin`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Get activity type by ID
+   */
+  const activityTypeAdminControllerFindActivityType = (id: string) => {
+    return client<ActivityTypeResponseDto>({
+      url: `/activity-types-admin/${id}`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Update activity type
+   */
+  const activityTypeAdminControllerUpdateActivityType = (
     id: string,
     updateActivityTypeRequestDto: UpdateActivityTypeRequestDto,
- ) => {
-      return client<UpdateActivityTypeResponseDto>(
-      {url: `/activity-types-admin/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateActivityTypeRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Delete activity type
- */
-const activityTypeAdminControllerDeleteActivityType = (
-    id: string,
- ) => {
-      return client<void>(
-      {url: `/activity-types-admin/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  
-/**
- * @summary Get all activity types
- */
-const activityTypeControllerFindAllActivityTypes = (
-    
- ) => {
-      return client<ActivityTypeListResponseDto>(
-      {url: `/activity-types`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get all activities
- */
-const activityControllerFindActivities = (
+  ) => {
+    return client<UpdateActivityTypeResponseDto>({
+      url: `/activity-types-admin/${id}`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateActivityTypeRequestDto,
+    });
+  };
+
+  /**
+   * @summary Delete activity type
+   */
+  const activityTypeAdminControllerDeleteActivityType = (id: string) => {
+    return client<void>({
+      url: `/activity-types-admin/${id}`,
+      method: 'DELETE',
+    });
+  };
+
+  /**
+   * @summary Get all activity types
+   */
+  const activityTypeControllerFindAllActivityTypes = () => {
+    return client<ActivityTypeListResponseDto>({
+      url: `/activity-types`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Get all activities
+   */
+  const activityControllerFindActivities = (
     params?: ActivityControllerFindActivitiesParams,
- ) => {
-      return client<ActivityListResponseDto>(
-      {url: `/activities`, method: 'GET',
-        params
-    },
-      );
-    }
-  
-/**
- * @summary Get upcoming activities
- */
-const activityControllerFindUpcomingActivities = (
+  ) => {
+    return client<ActivityListResponseDto>({
+      url: `/activities`,
+      method: 'GET',
+      params,
+    });
+  };
+
+  /**
+   * @summary Get upcoming activities
+   */
+  const activityControllerFindUpcomingActivities = (
     params?: ActivityControllerFindUpcomingActivitiesParams,
- ) => {
-      return client<ActivityListResponseDto>(
-      {url: `/activities/upcoming`, method: 'GET',
-        params
-    },
-      );
-    }
-  
-/**
- * @summary Get activities by category
- */
-const activityControllerFindActivitiesByCategory = (
-    categoryId: string,
- ) => {
-      return client<ActivityListResponseDto>(
-      {url: `/activities/category/${categoryId}`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get service charge rates by activity ID
- */
-const activityControllerFindActivityServiceChargeById = (
+  ) => {
+    return client<ActivityListResponseDto>({
+      url: `/activities/upcoming`,
+      method: 'GET',
+      params,
+    });
+  };
+
+  /**
+   * @summary Get activities by category
+   */
+  const activityControllerFindActivitiesByCategory = (categoryId: string) => {
+    return client<ActivityListResponseDto>({
+      url: `/activities/category/${categoryId}`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Get service charge rates by activity ID
+   */
+  const activityControllerFindActivityServiceChargeById = (
     id: string,
     params?: ActivityControllerFindActivityServiceChargeByIdParams,
- ) => {
-      return client<ActivityServiceChargeResponseDto>(
-      {url: `/activities/${id}/service-charge`, method: 'GET',
-        params
-    },
-      );
-    }
-  
-/**
- * @summary Get activity by ID
- */
-const activityControllerFindActivityById = (
-    id: string,
- ) => {
-      return client<ActivityResponseDto>(
-      {url: `/activities/${id}`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get activities with aggregated data for admin
- */
-const activityAdminControllerFindActivitiesByOrganizer = (
-    
- ) => {
-      return client<ActivityAdminListResponseDto>(
-      {url: `/activities-admin`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Create a new activity
- */
-const activityAdminControllerCreateActivity = (
+  ) => {
+    return client<ActivityServiceChargeResponseDto>({
+      url: `/activities/${id}/service-charge`,
+      method: 'GET',
+      params,
+    });
+  };
+
+  /**
+   * @summary Get activity by ID
+   */
+  const activityControllerFindActivityById = (id: string) => {
+    return client<ActivityResponseDto>({
+      url: `/activities/${id}`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Get activities with aggregated data for admin
+   */
+  const activityAdminControllerFindActivitiesByOrganizer = () => {
+    return client<ActivityAdminListResponseDto>({
+      url: `/activities-admin`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Create a new activity
+   */
+  const activityAdminControllerCreateActivity = (
     createActivityRequestDto: CreateActivityRequestDto,
- ) => {
-      return client<CreateActivityResponseDto>(
-      {url: `/activities-admin`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createActivityRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Get activity details with aggregated data
- */
-const activityAdminControllerGetActivityDetails = (
-    id: string,
- ) => {
-      return client<ActivityAdminResponseDto>(
-      {url: `/activities-admin/${id}/details`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get activity participants for admin view
- */
-const activityAdminControllerGetActivityParticipants = (
-    id: string,
- ) => {
-      return client<ActivityParticipantsAdminResponseDto>(
-      {url: `/activities-admin/${id}/participants`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Resolve Google Maps URL to location coordinates
- */
-const activityAdminControllerResolveMapUrl = (
+  ) => {
+    return client<CreateActivityResponseDto>({
+      url: `/activities-admin`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createActivityRequestDto,
+    });
+  };
+
+  /**
+   * @summary Get activity details with aggregated data
+   */
+  const activityAdminControllerGetActivityDetails = (id: string) => {
+    return client<ActivityAdminResponseDto>({
+      url: `/activities-admin/${id}/details`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Get activity participants for admin view
+   */
+  const activityAdminControllerGetActivityParticipants = (id: string) => {
+    return client<ActivityParticipantsAdminResponseDto>({
+      url: `/activities-admin/${id}/participants`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Resolve Google Maps URL to location coordinates
+   */
+  const activityAdminControllerResolveMapUrl = (
     resolveMapUrlRequestDto: ResolveMapUrlRequestDto,
- ) => {
-      return client<ResolveMapUrlResponseDto>(
-      {url: `/activities-admin/resolve-map-url`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: resolveMapUrlRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Update activity by ID
- */
-const activityAdminControllerUpdateActivity = (
+  ) => {
+    return client<ResolveMapUrlResponseDto>({
+      url: `/activities-admin/resolve-map-url`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: resolveMapUrlRequestDto,
+    });
+  };
+
+  /**
+   * @summary Update activity by ID
+   */
+  const activityAdminControllerUpdateActivity = (
     id: string,
     updateActivityRequestDto: UpdateActivityRequestDto,
- ) => {
-      return client<UpdateActivityResponseDto>(
-      {url: `/activities-admin/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateActivityRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Delete activity by ID
- */
-const activityAdminControllerDeleteActivity = (
-    id: string,
- ) => {
-      return client<DeleteActivityResponseDto>(
-      {url: `/activities-admin/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  
-/**
- * @summary Create a new schedule
- */
-const scheduleAdminControllerCreateSchedule = (
+  ) => {
+    return client<UpdateActivityResponseDto>({
+      url: `/activities-admin/${id}`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateActivityRequestDto,
+    });
+  };
+
+  /**
+   * @summary Delete activity by ID
+   */
+  const activityAdminControllerDeleteActivity = (id: string) => {
+    return client<DeleteActivityResponseDto>({
+      url: `/activities-admin/${id}`,
+      method: 'DELETE',
+    });
+  };
+
+  /**
+   * @summary Create a new schedule
+   */
+  const scheduleAdminControllerCreateSchedule = (
     createScheduleRequestDto: CreateScheduleRequestDto,
- ) => {
-      return client<CreateScheduleResponseDto>(
-      {url: `/schedules`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createScheduleRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Get schedules by activity ID
- */
-const scheduleAdminControllerGetSchedulesByActivityId = (
+  ) => {
+    return client<CreateScheduleResponseDto>({
+      url: `/schedules`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createScheduleRequestDto,
+    });
+  };
+
+  /**
+   * @summary Get schedules by activity ID
+   */
+  const scheduleAdminControllerGetSchedulesByActivityId = (
     params: ScheduleAdminControllerGetSchedulesByActivityIdParams,
- ) => {
-      return client<ScheduleListResponseDto>(
-      {url: `/schedules`, method: 'GET',
-        params
-    },
-      );
-    }
-  
-/**
- * @summary Get schedule by ID
- */
-const scheduleAdminControllerGetScheduleById = (
-    id: string,
- ) => {
-      return client<ScheduleResponseDto>(
-      {url: `/schedules/${id}`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Update schedule
- */
-const scheduleAdminControllerUpdateSchedule = (
+  ) => {
+    return client<ScheduleListResponseDto>({
+      url: `/schedules`,
+      method: 'GET',
+      params,
+    });
+  };
+
+  /**
+   * @summary Get schedule by ID
+   */
+  const scheduleAdminControllerGetScheduleById = (id: string) => {
+    return client<ScheduleResponseDto>({
+      url: `/schedules/${id}`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Update schedule
+   */
+  const scheduleAdminControllerUpdateSchedule = (
     id: string,
     updateScheduleRequestDto: UpdateScheduleRequestDto,
- ) => {
-      return client<UpdateScheduleResponseDto>(
-      {url: `/schedules/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateScheduleRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Delete schedule
- */
-const scheduleAdminControllerDeleteSchedule = (
-    id: string,
- ) => {
-      return client<DeleteScheduleResponseDto>(
-      {url: `/schedules/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  
-/**
- * @summary Update schedule slot
- */
-const scheduleAdminControllerUpdateScheduleSlot = (
+  ) => {
+    return client<UpdateScheduleResponseDto>({
+      url: `/schedules/${id}`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateScheduleRequestDto,
+    });
+  };
+
+  /**
+   * @summary Delete schedule
+   */
+  const scheduleAdminControllerDeleteSchedule = (id: string) => {
+    return client<DeleteScheduleResponseDto>({
+      url: `/schedules/${id}`,
+      method: 'DELETE',
+    });
+  };
+
+  /**
+   * @summary Update schedule slot
+   */
+  const scheduleAdminControllerUpdateScheduleSlot = (
     slotId: string,
     updateScheduleSlotRequestDto: UpdateScheduleSlotRequestDto,
- ) => {
-      return client<UpdateScheduleSlotResponseDto>(
-      {url: `/schedules/slots/${slotId}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateScheduleSlotRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Delete schedule slot
- */
-const scheduleAdminControllerDeleteScheduleSlot = (
-    slotId: string,
- ) => {
-      return client<DeleteScheduleSlotResponseDto>(
-      {url: `/schedules/slots/${slotId}`, method: 'DELETE'
-    },
-      );
-    }
-  
-/**
- * @summary Create a new sellable
- */
-const sellableAdminControllerCreateSellable = (
+  ) => {
+    return client<UpdateScheduleSlotResponseDto>({
+      url: `/schedules/slots/${slotId}`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateScheduleSlotRequestDto,
+    });
+  };
+
+  /**
+   * @summary Delete schedule slot
+   */
+  const scheduleAdminControllerDeleteScheduleSlot = (slotId: string) => {
+    return client<DeleteScheduleSlotResponseDto>({
+      url: `/schedules/slots/${slotId}`,
+      method: 'DELETE',
+    });
+  };
+
+  /**
+   * @summary Create a new sellable
+   */
+  const sellableAdminControllerCreateSellable = (
     createSellableRequestDto: CreateSellableRequestDto,
- ) => {
-      return client<CreateSellableResponseDto>(
-      {url: `/sellables-admin`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createSellableRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Get all sellables
- */
-const sellableAdminControllerFindAllSellables = (
+  ) => {
+    return client<CreateSellableResponseDto>({
+      url: `/sellables-admin`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createSellableRequestDto,
+    });
+  };
+
+  /**
+   * @summary Get all sellables
+   */
+  const sellableAdminControllerFindAllSellables = (
     params?: SellableAdminControllerFindAllSellablesParams,
- ) => {
-      return client<SellableListResponseDto>(
-      {url: `/sellables-admin`, method: 'GET',
-        params
-    },
-      );
-    }
-  
-/**
- * @summary Get sellable by ID
- */
-const sellableAdminControllerFindSellableById = (
-    id: string,
- ) => {
-      return client<SellableResponseDto>(
-      {url: `/sellables-admin/${id}`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Update sellable by ID
- */
-const sellableAdminControllerUpdateSellable = (
+  ) => {
+    return client<SellableListResponseDto>({
+      url: `/sellables-admin`,
+      method: 'GET',
+      params,
+    });
+  };
+
+  /**
+   * @summary Get sellable by ID
+   */
+  const sellableAdminControllerFindSellableById = (id: string) => {
+    return client<SellableResponseDto>({
+      url: `/sellables-admin/${id}`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Update sellable by ID
+   */
+  const sellableAdminControllerUpdateSellable = (
     id: string,
     updateSellableRequestDto: UpdateSellableRequestDto,
- ) => {
-      return client<UpdateSellableResponseDto>(
-      {url: `/sellables-admin/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateSellableRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Delete sellable by ID
- */
-const sellableAdminControllerDeleteSellable = (
-    id: string,
- ) => {
-      return client<SellableAdminControllerDeleteSellable200>(
-      {url: `/sellables-admin/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  
-/**
- * @summary Create a new order
- */
-const orderAdminControllerCreateOrder = (
-    
- ) => {
-      return client<CreateOrderResponseDto>(
-      {url: `/orders-admin`, method: 'POST'
-    },
-      );
-    }
-  
-/**
- * @summary Get organizer orders (paginated)
- */
-const orderAdminControllerFindAllOrders = (
+  ) => {
+    return client<UpdateSellableResponseDto>({
+      url: `/sellables-admin/${id}`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateSellableRequestDto,
+    });
+  };
+
+  /**
+   * @summary Delete sellable by ID
+   */
+  const sellableAdminControllerDeleteSellable = (id: string) => {
+    return client<SellableAdminControllerDeleteSellable200>({
+      url: `/sellables-admin/${id}`,
+      method: 'DELETE',
+    });
+  };
+
+  /**
+   * @summary Create a new order
+   */
+  const orderAdminControllerCreateOrder = () => {
+    return client<CreateOrderResponseDto>({
+      url: `/orders-admin`,
+      method: 'POST',
+    });
+  };
+
+  /**
+   * @summary Get organizer orders (paginated)
+   */
+  const orderAdminControllerFindAllOrders = (
     params?: OrderAdminControllerFindAllOrdersParams,
- ) => {
-      return client<OrdersAdminListResponseDto>(
-      {url: `/orders-admin`, method: 'GET',
-        params
-    },
-      );
-    }
-  
-/**
- * @summary Get orders by user ID
- */
-const orderAdminControllerFindOrdersByUserId = (
-    userId: string,
- ) => {
-      return client<OrderListResponseDto>(
-      {url: `/orders-admin/user/${userId}`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get organizer order by ID
- */
-const orderAdminControllerFindOrder = (
-    id: string,
- ) => {
-      return client<OrdersAdminDetailResponseDto>(
-      {url: `/orders-admin/${id}`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Update order
- */
-const orderAdminControllerUpdateOrder = (
+  ) => {
+    return client<OrdersAdminListResponseDto>({
+      url: `/orders-admin`,
+      method: 'GET',
+      params,
+    });
+  };
+
+  /**
+   * @summary Get orders by user ID
+   */
+  const orderAdminControllerFindOrdersByUserId = (userId: string) => {
+    return client<OrderListResponseDto>({
+      url: `/orders-admin/user/${userId}`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Get organizer order by ID
+   */
+  const orderAdminControllerFindOrder = (id: string) => {
+    return client<OrdersAdminDetailResponseDto>({
+      url: `/orders-admin/${id}`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Update order
+   */
+  const orderAdminControllerUpdateOrder = (
     id: string,
     updateOrderRequestDto: UpdateOrderRequestDto,
- ) => {
-      return client<UpdateOrderResponseDto>(
-      {url: `/orders-admin/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateOrderRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Delete order
- */
-const orderAdminControllerDeleteOrder = (
+  ) => {
+    return client<UpdateOrderResponseDto>({
+      url: `/orders-admin/${id}`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateOrderRequestDto,
+    });
+  };
+
+  /**
+   * @summary Delete order
+   */
+  const orderAdminControllerDeleteOrder = (id: string) => {
+    return client<void>({ url: `/orders-admin/${id}`, method: 'DELETE' });
+  };
+
+  /**
+   * @summary Get signed URL for organizer bank transfer receipt access
+   */
+  const orderAdminControllerGetBankTransferReceiptUrlForOrganizer = (
     id: string,
- ) => {
-      return client<void>(
-      {url: `/orders-admin/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  
-/**
- * @summary Get signed URL for organizer bank transfer receipt access
- */
-const orderAdminControllerGetBankTransferReceiptUrlForOrganizer = (
-    id: string,
- ) => {
-      return client<BankTransferSignedUrlResponseDto>(
-      {url: `/orders-admin/${id}/bank-transfer-receipt-url`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Approve a pending bank transfer order
- */
-const orderAdminControllerApproveBankTransfer = (
-    id: string,
- ) => {
-      return client<UpdateOrderResponseDto>(
-      {url: `/orders-admin/${id}/approve-bank-transfer`, method: 'POST'
-    },
-      );
-    }
-  
-/**
- * @summary Scan order item QR code
- */
-const orderAdminControllerScanOrderItem = (
+  ) => {
+    return client<BankTransferSignedUrlResponseDto>({
+      url: `/orders-admin/${id}/bank-transfer-receipt-url`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Approve a pending bank transfer order
+   */
+  const orderAdminControllerApproveBankTransfer = (id: string) => {
+    return client<UpdateOrderResponseDto>({
+      url: `/orders-admin/${id}/approve-bank-transfer`,
+      method: 'POST',
+    });
+  };
+
+  /**
+   * @summary Scan order item QR code
+   */
+  const orderAdminControllerScanOrderItem = (
     scanOrderItemRequestDto: ScanOrderItemRequestDto,
- ) => {
-      return client<ScanOrderItemSuccessResponseDto>(
-      {url: `/orders-admin/scanner`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: scanOrderItemRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Create a new order
- */
-const orderControllerCreateOrder = (
+  ) => {
+    return client<ScanOrderItemSuccessResponseDto>({
+      url: `/orders-admin/scanner`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: scanOrderItemRequestDto,
+    });
+  };
+
+  /**
+   * @summary Create a new order
+   */
+  const orderControllerCreateOrder = (
     createOrderRequestDto: CreateOrderRequestDto,
- ) => {
-      return client<CreateOrderResponseDto>(
-      {url: `/orders`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createOrderRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Upload a bank transfer receipt for an order
- */
-const orderControllerUploadBankTransferReceipt = (
+  ) => {
+    return client<CreateOrderResponseDto>({
+      url: `/orders`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createOrderRequestDto,
+    });
+  };
+
+  /**
+   * @summary Upload a bank transfer receipt for an order
+   */
+  const orderControllerUploadBankTransferReceipt = (
     id: string,
     orderControllerUploadBankTransferReceiptBody: OrderControllerUploadBankTransferReceiptBody,
- ) => {const formData = new FormData();
-formData.append(`file`, orderControllerUploadBankTransferReceiptBody.file)
+  ) => {
+    const formData = new FormData();
+    formData.append(`file`, orderControllerUploadBankTransferReceiptBody.file);
 
-      return client<BankTransferReceiptUploadResponseDto>(
-      {url: `/orders/${id}/bank-transfer-receipt`, method: 'POST',
-      headers: {'Content-Type': 'multipart/form-data', },
-       data: formData
-    },
-      );
-    }
-  
-/**
- * @summary Get signed URL for own bank transfer receipt
- */
-const orderControllerGetBankTransferReceiptUrl = (
-    id: string,
- ) => {
-      return client<BankTransferSignedUrlResponseDto>(
-      {url: `/orders/${id}/bank-transfer-receipt-url`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Claim free ticket for an event (one per user)
- */
-const orderControllerClaimFreeTicket = (
+    return client<BankTransferReceiptUploadResponseDto>({
+      url: `/orders/${id}/bank-transfer-receipt`,
+      method: 'POST',
+      headers: { 'Content-Type': 'multipart/form-data' },
+      data: formData,
+    });
+  };
+
+  /**
+   * @summary Get signed URL for own bank transfer receipt
+   */
+  const orderControllerGetBankTransferReceiptUrl = (id: string) => {
+    return client<BankTransferSignedUrlResponseDto>({
+      url: `/orders/${id}/bank-transfer-receipt-url`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Claim free ticket for an event (one per user)
+   */
+  const orderControllerClaimFreeTicket = (
     claimFreeTicketRequestDto: ClaimFreeTicketRequestDto,
- ) => {
-      return client<CreateOrderResponseDto>(
-      {url: `/orders/claim-free`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: claimFreeTicketRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Get free-ticket claim status for current user
- */
-const orderControllerGetClaimFreeTicketStatus = (
-    activityId: string,
- ) => {
-      return client<ClaimFreeTicketStatusResponseDto>(
-      {url: `/orders/claim-free/activity/${activityId}/status`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get current user purchased activities
- */
-const orderControllerGetMyActivities = (
+  ) => {
+    return client<CreateOrderResponseDto>({
+      url: `/orders/claim-free`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: claimFreeTicketRequestDto,
+    });
+  };
+
+  /**
+   * @summary Get free-ticket claim status for current user
+   */
+  const orderControllerGetClaimFreeTicketStatus = (activityId: string) => {
+    return client<ClaimFreeTicketStatusResponseDto>({
+      url: `/orders/claim-free/activity/${activityId}/status`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Get current user purchased activities
+   */
+  const orderControllerGetMyActivities = (
     params?: OrderControllerGetMyActivitiesParams,
- ) => {
-      return client<UserActivitiesResponseDto>(
-      {url: `/orders/my-activities`, method: 'GET',
-        params
-    },
-      );
-    }
-  
-/**
- * @summary Get current user orders for specific activity
- */
-const orderControllerGetActivityOrders = (
-    activityId: string,
- ) => {
-      return client<OrderListResponseDto>(
-      {url: `/orders/activity/${activityId}`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get order by ID
- */
-const orderControllerFindOrder = (
-    id: string,
- ) => {
-      return client<OrderResponseDto>(
-      {url: `/orders/${id}`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get current user order items
- */
-const orderItemControllerGetMyItems = (
-    
- ) => {
-      return client<OrderItemListResponseDto>(
-      {url: `/order-items/my-items`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Get current user order items for a specific activity
- */
-const orderItemControllerGetMyActivityItems = (
+  ) => {
+    return client<UserActivitiesResponseDto>({
+      url: `/orders/my-activities`,
+      method: 'GET',
+      params,
+    });
+  };
+
+  /**
+   * @summary Get current user orders for specific activity
+   */
+  const orderControllerGetActivityOrders = (activityId: string) => {
+    return client<OrderListResponseDto>({
+      url: `/orders/activity/${activityId}`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Get order by ID
+   */
+  const orderControllerFindOrder = (id: string) => {
+    return client<OrderResponseDto>({ url: `/orders/${id}`, method: 'GET' });
+  };
+
+  /**
+   * @summary Get current user order items
+   */
+  const orderItemControllerGetMyItems = () => {
+    return client<OrderItemListResponseDto>({
+      url: `/order-items/my-items`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Get current user order items for a specific activity
+   */
+  const orderItemControllerGetMyActivityItems = (
     params: OrderItemControllerGetMyActivityItemsParams,
- ) => {
-      return client<OrderItemActivityItemsResponseDto>(
-      {url: `/order-items/my-activity-items`, method: 'GET',
-        params
-    },
-      );
-    }
-  
-/**
- * @summary Transfer order item to another user
- */
-const orderItemControllerTransferOrderItem = (
+  ) => {
+    return client<OrderItemActivityItemsResponseDto>({
+      url: `/order-items/my-activity-items`,
+      method: 'GET',
+      params,
+    });
+  };
+
+  /**
+   * @summary Transfer order item to another user
+   */
+  const orderItemControllerTransferOrderItem = (
     orderItemId: string,
     transferOrderItemRequestDto: TransferOrderItemRequestDto,
- ) => {
-      return client<TransferOrderItemResponseDto>(
-      {url: `/order-items/${orderItemId}/transfer`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: transferOrderItemRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Get order item transfer history
- */
-const orderItemControllerGetOrderItemTransfers = (
-    orderItemId: string,
- ) => {
-      return client<OrderItemTransferLogListResponseDto>(
-      {url: `/order-items/${orderItemId}/transfers`, method: 'GET'
-    },
-      );
-    }
-  
-/**
- * @summary Create a new review (auth required)
- */
-const reviewControllerCreate = (
+  ) => {
+    return client<TransferOrderItemResponseDto>({
+      url: `/order-items/${orderItemId}/transfer`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: transferOrderItemRequestDto,
+    });
+  };
+
+  /**
+   * @summary Get order item transfer history
+   */
+  const orderItemControllerGetOrderItemTransfers = (orderItemId: string) => {
+    return client<OrderItemTransferLogListResponseDto>({
+      url: `/order-items/${orderItemId}/transfers`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Create a new review (auth required)
+   */
+  const reviewControllerCreate = (
     createReviewRequestDto: CreateReviewRequestDto,
- ) => {
-      return client<ReviewResponseDto>(
-      {url: `/reviews`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createReviewRequestDto
-    },
-      );
-    }
-  
-/**
- * @summary Get reviews (optionally filtered by activityId)
- */
-const reviewControllerFind = (
-    params?: ReviewControllerFindParams,
- ) => {
-      return client<ReviewListResponseDto>(
-      {url: `/reviews`, method: 'GET',
-        params
-    },
-      );
-    }
-  
-/**
- * @summary Get review by ID
- */
-const reviewControllerFindById = (
-    id: string,
- ) => {
-      return client<ReviewResponseDto>(
-      {url: `/reviews/${id}`, method: 'GET'
-    },
-      );
-    }
-  
-const reviewsAdminControllerSendReviewNotificationsNow = (
-    
- ) => {
-      return client<void>(
-      {url: `/api/reviews-admin/send-review-notifications`, method: 'POST'
-    },
-      );
-    }
-  
-/**
- * @summary Get dashboard KPIs for current organizer
- */
-const dashboardAdminControllerGetKpis = (
-    
- ) => {
-      return client<DashboardKpisResponseDto>(
-      {url: `/dashboard-admin/kpis`, method: 'GET'
-    },
-      );
-    }
-  
-return {appControllerGetStatus,appControllerSubscribeToWaitlist,profileControllerCreate,profileControllerGetMyProfile,profileControllerUpdateMyProfile,profileControllerDeleteUser,profileAdminControllerCreateOrganizer,profileAdminControllerCreateAdmin,profileAdminControllerGetMyProfile,profileAdminControllerGetProfileByUserId,profileAdminControllerUpdateProfile,userControllerSearch,authControllerHandleAuthCallback,authControllerEmailSignIn,authControllerGetUser,mPOAuthControllerGenerateMPLink,mPOAuthControllerGetPaymentSettings,mPOAuthControllerHandleCallback,mPOAuthControllerRefreshTokens,mPOAuthControllerRevokeMPAccount,organizationControllerCreate,organizationControllerFindAll,organizationControllerFindOne,organizationControllerUpdate,organizationControllerFindMyOrganization,uploadsControllerUploadImage,categoryAdminControllerCreateCategory,categoryAdminControllerFindAllCategories,categoryAdminControllerFindCategory,categoryAdminControllerUpdateCategory,categoryAdminControllerDeleteCategory,categoryControllerFindAllCategories,activityTypeAdminControllerCreateActivityType,activityTypeAdminControllerFindAllActivityTypes,activityTypeAdminControllerFindActivityType,activityTypeAdminControllerUpdateActivityType,activityTypeAdminControllerDeleteActivityType,activityTypeControllerFindAllActivityTypes,activityControllerFindActivities,activityControllerFindUpcomingActivities,activityControllerFindActivitiesByCategory,activityControllerFindActivityServiceChargeById,activityControllerFindActivityById,activityAdminControllerFindActivitiesByOrganizer,activityAdminControllerCreateActivity,activityAdminControllerGetActivityDetails,activityAdminControllerGetActivityParticipants,activityAdminControllerResolveMapUrl,activityAdminControllerUpdateActivity,activityAdminControllerDeleteActivity,scheduleAdminControllerCreateSchedule,scheduleAdminControllerGetSchedulesByActivityId,scheduleAdminControllerGetScheduleById,scheduleAdminControllerUpdateSchedule,scheduleAdminControllerDeleteSchedule,scheduleAdminControllerUpdateScheduleSlot,scheduleAdminControllerDeleteScheduleSlot,sellableAdminControllerCreateSellable,sellableAdminControllerFindAllSellables,sellableAdminControllerFindSellableById,sellableAdminControllerUpdateSellable,sellableAdminControllerDeleteSellable,orderAdminControllerCreateOrder,orderAdminControllerFindAllOrders,orderAdminControllerFindOrdersByUserId,orderAdminControllerFindOrder,orderAdminControllerUpdateOrder,orderAdminControllerDeleteOrder,orderAdminControllerGetBankTransferReceiptUrlForOrganizer,orderAdminControllerApproveBankTransfer,orderAdminControllerScanOrderItem,orderControllerCreateOrder,orderControllerUploadBankTransferReceipt,orderControllerGetBankTransferReceiptUrl,orderControllerClaimFreeTicket,orderControllerGetClaimFreeTicketStatus,orderControllerGetMyActivities,orderControllerGetActivityOrders,orderControllerFindOrder,orderItemControllerGetMyItems,orderItemControllerGetMyActivityItems,orderItemControllerTransferOrderItem,orderItemControllerGetOrderItemTransfers,reviewControllerCreate,reviewControllerFind,reviewControllerFindById,reviewsAdminControllerSendReviewNotificationsNow,dashboardAdminControllerGetKpis}};
-export type AppControllerGetStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>>
-export type AppControllerSubscribeToWaitlistResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerSubscribeToWaitlist']>>>
-export type ProfileControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>>
-export type ProfileControllerGetMyProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerGetMyProfile']>>>
-export type ProfileControllerUpdateMyProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerUpdateMyProfile']>>>
-export type ProfileControllerDeleteUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerDeleteUser']>>>
-export type ProfileAdminControllerCreateOrganizerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerCreateOrganizer']>>>
-export type ProfileAdminControllerCreateAdminResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerCreateAdmin']>>>
-export type ProfileAdminControllerGetMyProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerGetMyProfile']>>>
-export type ProfileAdminControllerGetProfileByUserIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerGetProfileByUserId']>>>
-export type ProfileAdminControllerUpdateProfileResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileAdminControllerUpdateProfile']>>>
-export type UserControllerSearchResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['userControllerSearch']>>>
-export type AuthControllerHandleAuthCallbackResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerHandleAuthCallback']>>>
-export type AuthControllerEmailSignInResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerEmailSignIn']>>>
-export type AuthControllerGetUserResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerGetUser']>>>
-export type MPOAuthControllerGenerateMPLinkResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['mPOAuthControllerGenerateMPLink']>>>
-export type MPOAuthControllerGetPaymentSettingsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['mPOAuthControllerGetPaymentSettings']>>>
-export type MPOAuthControllerHandleCallbackResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['mPOAuthControllerHandleCallback']>>>
-export type MPOAuthControllerRefreshTokensResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['mPOAuthControllerRefreshTokens']>>>
-export type MPOAuthControllerRevokeMPAccountResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['mPOAuthControllerRevokeMPAccount']>>>
-export type OrganizationControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerCreate']>>>
-export type OrganizationControllerFindAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerFindAll']>>>
-export type OrganizationControllerFindOneResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerFindOne']>>>
-export type OrganizationControllerUpdateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerUpdate']>>>
-export type OrganizationControllerFindMyOrganizationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerFindMyOrganization']>>>
-export type UploadsControllerUploadImageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['uploadsControllerUploadImage']>>>
-export type CategoryAdminControllerCreateCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryAdminControllerCreateCategory']>>>
-export type CategoryAdminControllerFindAllCategoriesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryAdminControllerFindAllCategories']>>>
-export type CategoryAdminControllerFindCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryAdminControllerFindCategory']>>>
-export type CategoryAdminControllerUpdateCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryAdminControllerUpdateCategory']>>>
-export type CategoryAdminControllerDeleteCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryAdminControllerDeleteCategory']>>>
-export type CategoryControllerFindAllCategoriesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['categoryControllerFindAllCategories']>>>
-export type ActivityTypeAdminControllerCreateActivityTypeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityTypeAdminControllerCreateActivityType']>>>
-export type ActivityTypeAdminControllerFindAllActivityTypesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityTypeAdminControllerFindAllActivityTypes']>>>
-export type ActivityTypeAdminControllerFindActivityTypeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityTypeAdminControllerFindActivityType']>>>
-export type ActivityTypeAdminControllerUpdateActivityTypeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityTypeAdminControllerUpdateActivityType']>>>
-export type ActivityTypeAdminControllerDeleteActivityTypeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityTypeAdminControllerDeleteActivityType']>>>
-export type ActivityTypeControllerFindAllActivityTypesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityTypeControllerFindAllActivityTypes']>>>
-export type ActivityControllerFindActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivities']>>>
-export type ActivityControllerFindUpcomingActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindUpcomingActivities']>>>
-export type ActivityControllerFindActivitiesByCategoryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivitiesByCategory']>>>
-export type ActivityControllerFindActivityServiceChargeByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivityServiceChargeById']>>>
-export type ActivityControllerFindActivityByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityControllerFindActivityById']>>>
-export type ActivityAdminControllerFindActivitiesByOrganizerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerFindActivitiesByOrganizer']>>>
-export type ActivityAdminControllerCreateActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerCreateActivity']>>>
-export type ActivityAdminControllerGetActivityDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerGetActivityDetails']>>>
-export type ActivityAdminControllerGetActivityParticipantsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerGetActivityParticipants']>>>
-export type ActivityAdminControllerResolveMapUrlResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerResolveMapUrl']>>>
-export type ActivityAdminControllerUpdateActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerUpdateActivity']>>>
-export type ActivityAdminControllerDeleteActivityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['activityAdminControllerDeleteActivity']>>>
-export type ScheduleAdminControllerCreateScheduleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleAdminControllerCreateSchedule']>>>
-export type ScheduleAdminControllerGetSchedulesByActivityIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleAdminControllerGetSchedulesByActivityId']>>>
-export type ScheduleAdminControllerGetScheduleByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleAdminControllerGetScheduleById']>>>
-export type ScheduleAdminControllerUpdateScheduleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleAdminControllerUpdateSchedule']>>>
-export type ScheduleAdminControllerDeleteScheduleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleAdminControllerDeleteSchedule']>>>
-export type ScheduleAdminControllerUpdateScheduleSlotResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleAdminControllerUpdateScheduleSlot']>>>
-export type ScheduleAdminControllerDeleteScheduleSlotResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['scheduleAdminControllerDeleteScheduleSlot']>>>
-export type SellableAdminControllerCreateSellableResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerCreateSellable']>>>
-export type SellableAdminControllerFindAllSellablesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerFindAllSellables']>>>
-export type SellableAdminControllerFindSellableByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerFindSellableById']>>>
-export type SellableAdminControllerUpdateSellableResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerUpdateSellable']>>>
-export type SellableAdminControllerDeleteSellableResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['sellableAdminControllerDeleteSellable']>>>
-export type OrderAdminControllerCreateOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerCreateOrder']>>>
-export type OrderAdminControllerFindAllOrdersResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerFindAllOrders']>>>
-export type OrderAdminControllerFindOrdersByUserIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerFindOrdersByUserId']>>>
-export type OrderAdminControllerFindOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerFindOrder']>>>
-export type OrderAdminControllerUpdateOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerUpdateOrder']>>>
-export type OrderAdminControllerDeleteOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerDeleteOrder']>>>
-export type OrderAdminControllerGetBankTransferReceiptUrlForOrganizerResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerGetBankTransferReceiptUrlForOrganizer']>>>
-export type OrderAdminControllerApproveBankTransferResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerApproveBankTransfer']>>>
-export type OrderAdminControllerScanOrderItemResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerScanOrderItem']>>>
-export type OrderControllerCreateOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerCreateOrder']>>>
-export type OrderControllerUploadBankTransferReceiptResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerUploadBankTransferReceipt']>>>
-export type OrderControllerGetBankTransferReceiptUrlResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerGetBankTransferReceiptUrl']>>>
-export type OrderControllerClaimFreeTicketResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerClaimFreeTicket']>>>
-export type OrderControllerGetClaimFreeTicketStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerGetClaimFreeTicketStatus']>>>
-export type OrderControllerGetMyActivitiesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerGetMyActivities']>>>
-export type OrderControllerGetActivityOrdersResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerGetActivityOrders']>>>
-export type OrderControllerFindOrderResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderControllerFindOrder']>>>
-export type OrderItemControllerGetMyItemsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderItemControllerGetMyItems']>>>
-export type OrderItemControllerGetMyActivityItemsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderItemControllerGetMyActivityItems']>>>
-export type OrderItemControllerTransferOrderItemResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderItemControllerTransferOrderItem']>>>
-export type OrderItemControllerGetOrderItemTransfersResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['orderItemControllerGetOrderItemTransfers']>>>
-export type ReviewControllerCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerCreate']>>>
-export type ReviewControllerFindResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerFind']>>>
-export type ReviewControllerFindByIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerFindById']>>>
-export type ReviewsAdminControllerSendReviewNotificationsNowResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewsAdminControllerSendReviewNotificationsNow']>>>
-export type DashboardAdminControllerGetKpisResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getPulseAPI>['dashboardAdminControllerGetKpis']>>>
+  ) => {
+    return client<ReviewResponseDto>({
+      url: `/reviews`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createReviewRequestDto,
+    });
+  };
+
+  /**
+   * @summary Get reviews (optionally filtered by activityId)
+   */
+  const reviewControllerFind = (params?: ReviewControllerFindParams) => {
+    return client<ReviewListResponseDto>({
+      url: `/reviews`,
+      method: 'GET',
+      params,
+    });
+  };
+
+  /**
+   * @summary Get review by ID
+   */
+  const reviewControllerFindById = (id: string) => {
+    return client<ReviewResponseDto>({ url: `/reviews/${id}`, method: 'GET' });
+  };
+
+  const reviewsAdminControllerSendReviewNotificationsNow = () => {
+    return client<void>({
+      url: `/api/reviews-admin/send-review-notifications`,
+      method: 'POST',
+    });
+  };
+
+  /**
+   * @summary Get dashboard KPIs for current organizer
+   */
+  const dashboardAdminControllerGetKpis = () => {
+    return client<DashboardKpisResponseDto>({
+      url: `/dashboard-admin/kpis`,
+      method: 'GET',
+    });
+  };
+
+  return {
+    appControllerGetStatus,
+    appControllerSubscribeToWaitlist,
+    profileControllerCreate,
+    profileControllerGetMyProfile,
+    profileControllerUpdateMyProfile,
+    profileControllerDeleteUser,
+    profileAdminControllerCreateOrganizer,
+    profileAdminControllerCreateAdmin,
+    profileAdminControllerGetMyProfile,
+    profileAdminControllerGetProfileByUserId,
+    profileAdminControllerUpdateProfile,
+    userControllerSearch,
+    authControllerHandleAuthCallback,
+    authControllerEmailSignIn,
+    authControllerGetUser,
+    authControllerStartImpersonation,
+    mPOAuthControllerGenerateMPLink,
+    mPOAuthControllerGetPaymentSettings,
+    mPOAuthControllerHandleCallback,
+    mPOAuthControllerRefreshTokens,
+    mPOAuthControllerRevokeMPAccount,
+    organizationControllerCreate,
+    organizationControllerFindAll,
+    organizationControllerFindOne,
+    organizationControllerUpdate,
+    organizationControllerFindMyOrganization,
+    uploadsControllerUploadImage,
+    categoryAdminControllerCreateCategory,
+    categoryAdminControllerFindAllCategories,
+    categoryAdminControllerFindCategory,
+    categoryAdminControllerUpdateCategory,
+    categoryAdminControllerDeleteCategory,
+    categoryControllerFindAllCategories,
+    activityTypeAdminControllerCreateActivityType,
+    activityTypeAdminControllerFindAllActivityTypes,
+    activityTypeAdminControllerFindActivityType,
+    activityTypeAdminControllerUpdateActivityType,
+    activityTypeAdminControllerDeleteActivityType,
+    activityTypeControllerFindAllActivityTypes,
+    activityControllerFindActivities,
+    activityControllerFindUpcomingActivities,
+    activityControllerFindActivitiesByCategory,
+    activityControllerFindActivityServiceChargeById,
+    activityControllerFindActivityById,
+    activityAdminControllerFindActivitiesByOrganizer,
+    activityAdminControllerCreateActivity,
+    activityAdminControllerGetActivityDetails,
+    activityAdminControllerGetActivityParticipants,
+    activityAdminControllerResolveMapUrl,
+    activityAdminControllerUpdateActivity,
+    activityAdminControllerDeleteActivity,
+    scheduleAdminControllerCreateSchedule,
+    scheduleAdminControllerGetSchedulesByActivityId,
+    scheduleAdminControllerGetScheduleById,
+    scheduleAdminControllerUpdateSchedule,
+    scheduleAdminControllerDeleteSchedule,
+    scheduleAdminControllerUpdateScheduleSlot,
+    scheduleAdminControllerDeleteScheduleSlot,
+    sellableAdminControllerCreateSellable,
+    sellableAdminControllerFindAllSellables,
+    sellableAdminControllerFindSellableById,
+    sellableAdminControllerUpdateSellable,
+    sellableAdminControllerDeleteSellable,
+    orderAdminControllerCreateOrder,
+    orderAdminControllerFindAllOrders,
+    orderAdminControllerFindOrdersByUserId,
+    orderAdminControllerFindOrder,
+    orderAdminControllerUpdateOrder,
+    orderAdminControllerDeleteOrder,
+    orderAdminControllerGetBankTransferReceiptUrlForOrganizer,
+    orderAdminControllerApproveBankTransfer,
+    orderAdminControllerScanOrderItem,
+    orderControllerCreateOrder,
+    orderControllerUploadBankTransferReceipt,
+    orderControllerGetBankTransferReceiptUrl,
+    orderControllerClaimFreeTicket,
+    orderControllerGetClaimFreeTicketStatus,
+    orderControllerGetMyActivities,
+    orderControllerGetActivityOrders,
+    orderControllerFindOrder,
+    orderItemControllerGetMyItems,
+    orderItemControllerGetMyActivityItems,
+    orderItemControllerTransferOrderItem,
+    orderItemControllerGetOrderItemTransfers,
+    reviewControllerCreate,
+    reviewControllerFind,
+    reviewControllerFindById,
+    reviewsAdminControllerSendReviewNotificationsNow,
+    dashboardAdminControllerGetKpis,
+  };
+};
+export type AppControllerGetStatusResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getPulseAPI>['appControllerGetStatus']>>
+>;
+export type AppControllerSubscribeToWaitlistResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['appControllerSubscribeToWaitlist']
+    >
+  >
+>;
+export type ProfileControllerCreateResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getPulseAPI>['profileControllerCreate']>>
+>;
+export type ProfileControllerGetMyProfileResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['profileControllerGetMyProfile']>
+  >
+>;
+export type ProfileControllerUpdateMyProfileResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['profileControllerUpdateMyProfile']
+    >
+  >
+>;
+export type ProfileControllerDeleteUserResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['profileControllerDeleteUser']>
+  >
+>;
+export type ProfileAdminControllerCreateOrganizerResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['profileAdminControllerCreateOrganizer']
+    >
+  >
+>;
+export type ProfileAdminControllerCreateAdminResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['profileAdminControllerCreateAdmin']
+    >
+  >
+>;
+export type ProfileAdminControllerGetMyProfileResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['profileAdminControllerGetMyProfile']
+    >
+  >
+>;
+export type ProfileAdminControllerGetProfileByUserIdResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['profileAdminControllerGetProfileByUserId']
+    >
+  >
+>;
+export type ProfileAdminControllerUpdateProfileResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['profileAdminControllerUpdateProfile']
+    >
+  >
+>;
+export type UserControllerSearchResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getPulseAPI>['userControllerSearch']>>
+>;
+export type AuthControllerHandleAuthCallbackResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['authControllerHandleAuthCallback']
+    >
+  >
+>;
+export type AuthControllerEmailSignInResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['authControllerEmailSignIn']>
+  >
+>;
+export type AuthControllerGetUserResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getPulseAPI>['authControllerGetUser']>>
+>;
+export type AuthControllerStartImpersonationResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['authControllerStartImpersonation']
+    >
+  >
+>;
+export type MPOAuthControllerGenerateMPLinkResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['mPOAuthControllerGenerateMPLink']
+    >
+  >
+>;
+export type MPOAuthControllerGetPaymentSettingsResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['mPOAuthControllerGetPaymentSettings']
+    >
+  >
+>;
+export type MPOAuthControllerHandleCallbackResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['mPOAuthControllerHandleCallback']
+    >
+  >
+>;
+export type MPOAuthControllerRefreshTokensResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['mPOAuthControllerRefreshTokens']>
+  >
+>;
+export type MPOAuthControllerRevokeMPAccountResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['mPOAuthControllerRevokeMPAccount']
+    >
+  >
+>;
+export type OrganizationControllerCreateResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerCreate']>
+  >
+>;
+export type OrganizationControllerFindAllResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerFindAll']>
+  >
+>;
+export type OrganizationControllerFindOneResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerFindOne']>
+  >
+>;
+export type OrganizationControllerUpdateResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerUpdate']>
+  >
+>;
+export type OrganizationControllerFindMyOrganizationResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['organizationControllerFindMyOrganization']
+    >
+  >
+>;
+export type UploadsControllerUploadImageResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['uploadsControllerUploadImage']>
+  >
+>;
+export type CategoryAdminControllerCreateCategoryResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['categoryAdminControllerCreateCategory']
+    >
+  >
+>;
+export type CategoryAdminControllerFindAllCategoriesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['categoryAdminControllerFindAllCategories']
+    >
+  >
+>;
+export type CategoryAdminControllerFindCategoryResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['categoryAdminControllerFindCategory']
+    >
+  >
+>;
+export type CategoryAdminControllerUpdateCategoryResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['categoryAdminControllerUpdateCategory']
+    >
+  >
+>;
+export type CategoryAdminControllerDeleteCategoryResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['categoryAdminControllerDeleteCategory']
+    >
+  >
+>;
+export type CategoryControllerFindAllCategoriesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['categoryControllerFindAllCategories']
+    >
+  >
+>;
+export type ActivityTypeAdminControllerCreateActivityTypeResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['activityTypeAdminControllerCreateActivityType']
+    >
+  >
+>;
+export type ActivityTypeAdminControllerFindAllActivityTypesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['activityTypeAdminControllerFindAllActivityTypes']
+    >
+  >
+>;
+export type ActivityTypeAdminControllerFindActivityTypeResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['activityTypeAdminControllerFindActivityType']
+    >
+  >
+>;
+export type ActivityTypeAdminControllerUpdateActivityTypeResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['activityTypeAdminControllerUpdateActivityType']
+    >
+  >
+>;
+export type ActivityTypeAdminControllerDeleteActivityTypeResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['activityTypeAdminControllerDeleteActivityType']
+    >
+  >
+>;
+export type ActivityTypeControllerFindAllActivityTypesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['activityTypeControllerFindAllActivityTypes']
+    >
+  >
+>;
+export type ActivityControllerFindActivitiesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['activityControllerFindActivities']
+    >
+  >
+>;
+export type ActivityControllerFindUpcomingActivitiesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['activityControllerFindUpcomingActivities']
+    >
+  >
+>;
+export type ActivityControllerFindActivitiesByCategoryResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['activityControllerFindActivitiesByCategory']
+    >
+  >
+>;
+export type ActivityControllerFindActivityServiceChargeByIdResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['activityControllerFindActivityServiceChargeById']
+    >
+  >
+>;
+export type ActivityControllerFindActivityByIdResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['activityControllerFindActivityById']
+    >
+  >
+>;
+export type ActivityAdminControllerFindActivitiesByOrganizerResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        ReturnType<
+          typeof getPulseAPI
+        >['activityAdminControllerFindActivitiesByOrganizer']
+      >
+    >
+  >;
+export type ActivityAdminControllerCreateActivityResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['activityAdminControllerCreateActivity']
+    >
+  >
+>;
+export type ActivityAdminControllerGetActivityDetailsResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['activityAdminControllerGetActivityDetails']
+    >
+  >
+>;
+export type ActivityAdminControllerGetActivityParticipantsResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['activityAdminControllerGetActivityParticipants']
+    >
+  >
+>;
+export type ActivityAdminControllerResolveMapUrlResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['activityAdminControllerResolveMapUrl']
+    >
+  >
+>;
+export type ActivityAdminControllerUpdateActivityResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['activityAdminControllerUpdateActivity']
+    >
+  >
+>;
+export type ActivityAdminControllerDeleteActivityResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['activityAdminControllerDeleteActivity']
+    >
+  >
+>;
+export type ScheduleAdminControllerCreateScheduleResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['scheduleAdminControllerCreateSchedule']
+    >
+  >
+>;
+export type ScheduleAdminControllerGetSchedulesByActivityIdResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['scheduleAdminControllerGetSchedulesByActivityId']
+    >
+  >
+>;
+export type ScheduleAdminControllerGetScheduleByIdResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['scheduleAdminControllerGetScheduleById']
+    >
+  >
+>;
+export type ScheduleAdminControllerUpdateScheduleResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['scheduleAdminControllerUpdateSchedule']
+    >
+  >
+>;
+export type ScheduleAdminControllerDeleteScheduleResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['scheduleAdminControllerDeleteSchedule']
+    >
+  >
+>;
+export type ScheduleAdminControllerUpdateScheduleSlotResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['scheduleAdminControllerUpdateScheduleSlot']
+    >
+  >
+>;
+export type ScheduleAdminControllerDeleteScheduleSlotResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['scheduleAdminControllerDeleteScheduleSlot']
+    >
+  >
+>;
+export type SellableAdminControllerCreateSellableResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['sellableAdminControllerCreateSellable']
+    >
+  >
+>;
+export type SellableAdminControllerFindAllSellablesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['sellableAdminControllerFindAllSellables']
+    >
+  >
+>;
+export type SellableAdminControllerFindSellableByIdResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['sellableAdminControllerFindSellableById']
+    >
+  >
+>;
+export type SellableAdminControllerUpdateSellableResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['sellableAdminControllerUpdateSellable']
+    >
+  >
+>;
+export type SellableAdminControllerDeleteSellableResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['sellableAdminControllerDeleteSellable']
+    >
+  >
+>;
+export type OrderAdminControllerCreateOrderResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderAdminControllerCreateOrder']
+    >
+  >
+>;
+export type OrderAdminControllerFindAllOrdersResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderAdminControllerFindAllOrders']
+    >
+  >
+>;
+export type OrderAdminControllerFindOrdersByUserIdResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderAdminControllerFindOrdersByUserId']
+    >
+  >
+>;
+export type OrderAdminControllerFindOrderResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['orderAdminControllerFindOrder']>
+  >
+>;
+export type OrderAdminControllerUpdateOrderResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderAdminControllerUpdateOrder']
+    >
+  >
+>;
+export type OrderAdminControllerDeleteOrderResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderAdminControllerDeleteOrder']
+    >
+  >
+>;
+export type OrderAdminControllerGetBankTransferReceiptUrlForOrganizerResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        ReturnType<
+          typeof getPulseAPI
+        >['orderAdminControllerGetBankTransferReceiptUrlForOrganizer']
+      >
+    >
+  >;
+export type OrderAdminControllerApproveBankTransferResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderAdminControllerApproveBankTransfer']
+    >
+  >
+>;
+export type OrderAdminControllerScanOrderItemResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderAdminControllerScanOrderItem']
+    >
+  >
+>;
+export type OrderControllerCreateOrderResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['orderControllerCreateOrder']>
+  >
+>;
+export type OrderControllerUploadBankTransferReceiptResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderControllerUploadBankTransferReceipt']
+    >
+  >
+>;
+export type OrderControllerGetBankTransferReceiptUrlResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderControllerGetBankTransferReceiptUrl']
+    >
+  >
+>;
+export type OrderControllerClaimFreeTicketResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['orderControllerClaimFreeTicket']>
+  >
+>;
+export type OrderControllerGetClaimFreeTicketStatusResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderControllerGetClaimFreeTicketStatus']
+    >
+  >
+>;
+export type OrderControllerGetMyActivitiesResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['orderControllerGetMyActivities']>
+  >
+>;
+export type OrderControllerGetActivityOrdersResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderControllerGetActivityOrders']
+    >
+  >
+>;
+export type OrderControllerFindOrderResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['orderControllerFindOrder']>
+  >
+>;
+export type OrderItemControllerGetMyItemsResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['orderItemControllerGetMyItems']>
+  >
+>;
+export type OrderItemControllerGetMyActivityItemsResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderItemControllerGetMyActivityItems']
+    >
+  >
+>;
+export type OrderItemControllerTransferOrderItemResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderItemControllerTransferOrderItem']
+    >
+  >
+>;
+export type OrderItemControllerGetOrderItemTransfersResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderItemControllerGetOrderItemTransfers']
+    >
+  >
+>;
+export type ReviewControllerCreateResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerCreate']>>
+>;
+export type ReviewControllerFindResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerFind']>>
+>;
+export type ReviewControllerFindByIdResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerFindById']>
+  >
+>;
+export type ReviewsAdminControllerSendReviewNotificationsNowResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        ReturnType<
+          typeof getPulseAPI
+        >['reviewsAdminControllerSendReviewNotificationsNow']
+      >
+    >
+  >;
+export type DashboardAdminControllerGetKpisResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['dashboardAdminControllerGetKpis']
+    >
+  >
+>;

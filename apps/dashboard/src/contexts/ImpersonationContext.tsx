@@ -6,6 +6,7 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './AuthContext';
 
 type ImpersonationStorage = {
@@ -43,6 +44,7 @@ export function ImpersonationProvider({
   children: React.ReactNode;
 }) {
   const { session } = useAuth();
+  const queryClient = useQueryClient();
   const [impersonatedOrganizerId, setImpersonatedOrganizerId] = useState<
     string | null
   >(null);
@@ -145,15 +147,17 @@ export function ImpersonationProvider({
       setImpersonatedOrganizerId(organizerId);
       setImpersonatedOrganizationName(organizationName);
       persist(payload.token, payload.expiresAt, organizerId, organizationName);
+      await queryClient.invalidateQueries();
     },
-    [persist, session?.access_token],
+    [persist, queryClient, session?.access_token],
   );
 
   const stopImpersonation = useCallback(() => {
     setImpersonatedOrganizerId(null);
     setImpersonatedOrganizationName(null);
     persist(null, null, null, null);
-  }, [persist]);
+    void queryClient.invalidateQueries();
+  }, [persist, queryClient]);
 
   const value = useMemo(
     () => ({
