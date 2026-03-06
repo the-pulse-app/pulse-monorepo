@@ -4,6 +4,10 @@ export interface RequestUser {
   id: string;
   email: string;
   appUserId: string;
+  actorUserId: string;
+  effectiveUserId: string;
+  effectiveOrganizerId: string | null;
+  isImpersonating: boolean;
 
   // Custom claims from JWT hook
   userRoles: UserProfileType[];

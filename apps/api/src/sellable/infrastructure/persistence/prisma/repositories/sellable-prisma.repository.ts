@@ -78,9 +78,7 @@ export class SellablePrismaRepository implements SellableRepositoryInterface {
     });
   }
 
-  async findWithOrderItems(
-    id: string,
-  ): Promise<{
+  async findWithOrderItems(id: string): Promise<{
     sellable: Sellable;
     hasSoldItems: boolean;
     hasOrderItems: boolean;

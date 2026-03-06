@@ -74,7 +74,8 @@ export class CreateOrganizationDto {
   description?: string;
 
   @ApiProperty({
-    description: 'Whether bank transfer payments are enabled for this organizer',
+    description:
+      'Whether bank transfer payments are enabled for this organizer',
     example: false,
     required: false,
   })
@@ -84,8 +85,7 @@ export class CreateOrganizationDto {
 
   @ApiProperty({
     description: 'Markdown instructions for bank transfers',
-    example:
-      '**Alias:** pulse.organizer\n\nEnviar comprobante luego del pago.',
+    example: '**Alias:** pulse.organizer\n\nEnviar comprobante luego del pago.',
     required: false,
   })
   @IsString()

@@ -15,6 +15,7 @@
 - Always infer target app(s) from changed files and request context.
 - Keep changes app-scoped unless a cross-app contract is intentionally updated.
 - If API contract changes, verify `packages/api-client` impact.
+- In any app or surface that consumes the Pulse API, call backend endpoints through `packages/api-client`; do not add ad hoc `fetch`/`axios` calls to Pulse API routes unless there is no generated client surface yet.
 - Prefer incremental changes that preserve existing public behavior.
 
 ## Quality Baseline

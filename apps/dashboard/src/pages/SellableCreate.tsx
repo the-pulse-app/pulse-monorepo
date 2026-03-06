@@ -1,14 +1,27 @@
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
-import { SellableForm } from '@/components/forms/SellableForm';
+import { useQueryClient } from '@tanstack/react-query';
+import { getActivityAdminControllerGetActivityDetailsQueryKey } from '@pulse/api-client/react';
+import {
+  SellableForm,
+  type EditableSellable,
+} from '@/components/forms/SellableForm';
 
 export function SellableCreate() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const params = useParams({
     from: '/activities/$activityId/sellables/create',
   });
   const search = useSearch({
     from: '/activities/$activityId/sellables/create',
   });
+  const activityDetails = queryClient.getQueryData<{
+    sellables?: EditableSellable[];
+  }>(getActivityAdminControllerGetActivityDetailsQueryKey(params.activityId));
+  const initialSellable =
+    activityDetails?.sellables?.find?.(
+      (sellable: { id: string }) => sellable.id === search.sellableId,
+    ) ?? undefined;
 
   const handleSuccess = () => {
     // Navigate back to activity details
@@ -56,6 +69,7 @@ export function SellableCreate() {
         <SellableForm
           activityId={params.activityId}
           sellableId={search.sellableId}
+          initialSellable={initialSellable}
           onSuccess={handleSuccess}
           onCancel={handleCancel}
         />

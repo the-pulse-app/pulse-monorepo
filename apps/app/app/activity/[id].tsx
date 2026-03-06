@@ -695,6 +695,15 @@ export default function ActivityId() {
       sellable.visible !== false &&
       (sellable.availableAmount ?? 0) > 0,
   );
+  const startingAccessPrice = (activityData.sellables || [])
+    .filter(
+      (sellable) =>
+        sellable.type === 'access' &&
+        !sellable.isClaimableFree &&
+        sellable.visible !== false,
+    )
+    .map((sellable) => sellable.price)
+    .sort((a, b) => a - b)[0];
   const hasAvailableScheduleSlots = (activityData.schedules || []).some(
     (schedule) =>
       (schedule.slots || []).some(
@@ -888,11 +897,7 @@ export default function ActivityId() {
 
           <InfoBox
             icon="ticket-outline"
-            primaryLabel={`Desde ${
-              activityData.sellables && activityData.sellables.length > 0
-                ? `$${activityData.sellables[0].price}`
-                : 'N/A'
-            }`}
+            primaryLabel={`Desde ${startingAccessPrice !== undefined ? `$${startingAccessPrice}` : 'N/A'}`}
             secondaryLabel=""
           />
         </View>

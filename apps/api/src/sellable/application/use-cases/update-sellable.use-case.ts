@@ -33,12 +33,15 @@ export class UpdateSellableUseCase {
     data: UpdateSellableData,
   ): Promise<UpdateSellableResponse> {
     // Check if sellable exists and get sold items status
-    const { sellable: existingSellable, hasSoldItems, hasOrderItems } =
-      await this.sellableRepository.findWithOrderItems(id);
+    const {
+      sellable: existingSellable,
+      hasSoldItems,
+      hasOrderItems,
+    } = await this.sellableRepository.findWithOrderItems(id);
 
     // Validate type change if provided
     if (data.type) {
-      this.sellableDomainService.validateAccessType(data.type);
+      this.sellableDomainService.validateSupportedType(data.type);
     }
 
     // Validate linkedToSchedules flag change if provided
@@ -96,6 +99,14 @@ export class UpdateSellableUseCase {
       repositoryData.maxQuantity = 1;
       repositoryData.step = 1;
       repositoryData.type = SellableType.access;
+    }
+
+    const nextType = (repositoryData.type ??
+      existingSellable.type) as SellableType;
+    if (nextType === SellableType.merch) {
+      repositoryData.scheduleId = null;
+      repositoryData.linkedToSchedules = false;
+      repositoryData.isClaimableFree = false;
     }
 
     // Validate sellable data
