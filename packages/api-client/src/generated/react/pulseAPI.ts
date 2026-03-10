@@ -68,6 +68,7 @@ import type {
   OrdersAdminListResponseDto,
   OrganizationSerializer,
   ProfileSerializer,
+  ReimburseOrderRequestDto,
   ResolveMapUrlRequestDto,
   ResolveMapUrlResponseDto,
   ReviewControllerFindParams,
@@ -6014,6 +6015,92 @@ export const useOrderAdminControllerApproveBankTransfer = <
 > => {
   const mutationOptions =
     getOrderAdminControllerApproveBankTransferMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary Reimburse a Mercado Pago order
+ */
+export const orderAdminControllerReimburseOrder = (
+  id: string,
+  reimburseOrderRequestDto: ReimburseOrderRequestDto,
+  signal?: AbortSignal,
+) => {
+  return client<OrdersAdminDetailResponseDto>({
+    url: `/orders-admin/${id}/reimburse`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: reimburseOrderRequestDto,
+    signal,
+  });
+};
+
+export const getOrderAdminControllerReimburseOrderMutationOptions = <
+  TError = void,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof orderAdminControllerReimburseOrder>>,
+    TError,
+    { id: string; data: ReimburseOrderRequestDto },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof orderAdminControllerReimburseOrder>>,
+  TError,
+  { id: string; data: ReimburseOrderRequestDto },
+  TContext
+> => {
+  const mutationKey = ['orderAdminControllerReimburseOrder'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof orderAdminControllerReimburseOrder>>,
+    { id: string; data: ReimburseOrderRequestDto }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return orderAdminControllerReimburseOrder(id, data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type OrderAdminControllerReimburseOrderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof orderAdminControllerReimburseOrder>>
+>;
+export type OrderAdminControllerReimburseOrderMutationBody =
+  ReimburseOrderRequestDto;
+export type OrderAdminControllerReimburseOrderMutationError = void;
+
+/**
+ * @summary Reimburse a Mercado Pago order
+ */
+export const useOrderAdminControllerReimburseOrder = <
+  TError = void,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof orderAdminControllerReimburseOrder>>,
+    TError,
+    { id: string; data: ReimburseOrderRequestDto },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof orderAdminControllerReimburseOrder>>,
+  TError,
+  { id: string; data: ReimburseOrderRequestDto },
+  TContext
+> => {
+  const mutationOptions =
+    getOrderAdminControllerReimburseOrderMutationOptions(options);
 
   return useMutation(mutationOptions);
 };

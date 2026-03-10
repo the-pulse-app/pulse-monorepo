@@ -51,7 +51,7 @@ export type OrderListSortBy = 'createdAt' | 'date' | 'total';
 export type OrderListSortDir = 'asc' | 'desc';
 
 export interface FindOrganizerOrdersFilters {
-  organizerId: string;
+  organizerId?: string | null;
   page?: number;
   limit?: number;
   status?: OrderStatus[];
@@ -69,6 +69,7 @@ export interface OrganizerOrdersSummary {
   pendingCount: number;
   cancelledCount: number;
   rejectedCount: number;
+  reimbursedCount: number;
   totalRevenueApprovedCents: number;
 }
 

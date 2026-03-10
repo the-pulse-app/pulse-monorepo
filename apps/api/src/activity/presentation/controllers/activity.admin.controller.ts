@@ -9,6 +9,7 @@ import {
   Param,
   UseGuards,
   Get,
+  NotFoundException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { CreateActivityUseCase } from '@/activity/application/use-cases/create-activity.use-case';
@@ -35,16 +36,20 @@ import {
 import { ActivitySerializer } from '@/activity/presentation/serializers/activity.serializer';
 import { ActivityAdminSerializer } from '@/activity/presentation/serializers/activity-admin.serializer';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
+import { RolesGuard } from '@/auth/guards/roles.guard';
 import { FindActivityUseCase } from '@/activity/application/use-cases/find-activity.use-case';
 import { FindActivityAdminUseCase } from '@/activity/application/use-cases/find-activity-admin.use-case';
 import { ResolveMapUrlUseCase } from '@/activity/application/use-cases/resolve-map-url.use-case';
 import type { RequestUser } from '@/auth/types/request-user.interface';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
-import { resolveEffectiveOrganizerId } from '@/auth/utils/impersonation-context';
+import { AccessContextService } from '@/auth/access-context.service';
+import { Roles } from '@/auth/decorators/roles.decorator';
+import { UserProfileType } from '@prisma/client';
 
 @ApiTags('activities-admin')
 @Controller('activities-admin')
-@UseGuards(SupabaseAuthGuard)
+@UseGuards(SupabaseAuthGuard, RolesGuard)
+@Roles(UserProfileType.admin, UserProfileType.organizer)
 export class ActivityAdminController {
   constructor(
     private readonly createActivityUseCase: CreateActivityUseCase,
@@ -53,6 +58,7 @@ export class ActivityAdminController {
     private readonly findActivityUseCase: FindActivityUseCase,
     private readonly findActivityAdminUseCase: FindActivityAdminUseCase,
     private readonly resolveMapUrlUseCase: ResolveMapUrlUseCase,
+    private readonly accessContextService: AccessContextService,
   ) {}
 
   @Get()
@@ -65,13 +71,16 @@ export class ActivityAdminController {
   async findActivitiesByOrganizer(
     @CurrentUser() user: RequestUser,
   ): Promise<ActivityAdminListResponseDto> {
-    const organizerId = resolveEffectiveOrganizerId(user);
+    const { organizerId, isGlobalAdmin } =
+      this.accessContextService.getAdminAccessContext(user);
 
     const activities = organizerId
       ? await this.findActivityAdminUseCase.findByOrganizerWithAggregations(
           organizerId,
         )
-      : await this.findActivityAdminUseCase.findAllWithAggregations();
+      : isGlobalAdmin
+        ? await this.findActivityAdminUseCase.findAllWithAggregations()
+        : [];
 
     return ActivityAdminSerializer.toAdminListResponseDto(activities);
   }
@@ -94,12 +103,10 @@ export class ActivityAdminController {
   })
   async getActivityDetails(
     @Param('id') id: string,
+    @CurrentUser() user: RequestUser,
   ): Promise<ActivityAdminResponseDto | null> {
-    const activity =
-      await this.findActivityAdminUseCase.findByIdWithAggregations(id);
-    return activity
-      ? ActivityAdminSerializer.toAdminResponseDto(activity)
-      : null;
+    const activity = await this.requireAccessibleActivity(id, user);
+    return ActivityAdminSerializer.toAdminResponseDto(activity);
   }
 
   @Get(':id/participants')
@@ -120,7 +127,9 @@ export class ActivityAdminController {
   })
   async getActivityParticipants(
     @Param('id') id: string,
+    @CurrentUser() user: RequestUser,
   ): Promise<ActivityParticipantsAdminResponseDto | null> {
+    await this.requireAccessibleActivity(id, user);
     const participants =
       await this.findActivityAdminUseCase.findActivityParticipants(id);
 
@@ -164,11 +173,11 @@ export class ActivityAdminController {
     @Body() createActivityDto: CreateActivityRequestDto,
     @CurrentUser() user: RequestUser,
   ): Promise<CreateActivityResponseDto> {
-    const effectiveOrganizerId = resolveEffectiveOrganizerId(user);
-    const organizerId =
-      user.hasAdmin && !user.isImpersonating
-        ? createActivityDto.organizerId
-        : effectiveOrganizerId;
+    const { organizerId: effectiveOrganizerId, isGlobalAdmin } =
+      this.accessContextService.getAdminAccessContext(user);
+    const organizerId = isGlobalAdmin
+      ? createActivityDto.organizerId
+      : effectiveOrganizerId;
 
     const result = await this.createActivityUseCase.execute({
       ...createActivityDto,
@@ -196,7 +205,9 @@ export class ActivityAdminController {
   async updateActivity(
     @Param('id') id: string,
     @Body() updateActivityDto: UpdateActivityRequestDto,
+    @CurrentUser() user: RequestUser,
   ): Promise<UpdateActivityResponseDto> {
+    await this.requireOwnedActivity(id, user);
     const result = await this.updateActivityUseCase.execute(
       id,
       updateActivityDto,
@@ -222,8 +233,53 @@ export class ActivityAdminController {
   })
   async deleteActivity(
     @Param('id') id: string,
+    @CurrentUser() user: RequestUser,
   ): Promise<DeleteActivityResponseDto> {
+    await this.requireOwnedActivity(id, user);
     const result = await this.deleteActivityUseCase.execute(id);
     return ActivitySerializer.toDeleteResponseDto(result);
+  }
+
+  private async requireAccessibleActivity(id: string, user: RequestUser) {
+    const activity =
+      await this.findActivityAdminUseCase.findByIdWithAggregations(id);
+
+    if (!activity) {
+      throw new NotFoundException('Activity not found');
+    }
+
+    const { organizerId, isGlobalAdmin } =
+      this.accessContextService.getAdminAccessContext(user);
+
+    if (isGlobalAdmin) {
+      return activity;
+    }
+
+    if (!organizerId || activity.organizerId !== organizerId) {
+      throw new NotFoundException('Activity not found');
+    }
+
+    return activity;
+  }
+
+  private async requireOwnedActivity(id: string, user: RequestUser) {
+    const { activity } = await this.findActivityUseCase.findById(id);
+
+    if (!activity) {
+      throw new NotFoundException('Activity not found');
+    }
+
+    const { organizerId, isGlobalAdmin } =
+      this.accessContextService.getAdminAccessContext(user);
+
+    if (isGlobalAdmin) {
+      return activity;
+    }
+
+    if (!organizerId || activity.organizerId !== organizerId) {
+      throw new NotFoundException('Activity not found');
+    }
+
+    return activity;
   }
 }

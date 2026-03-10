@@ -4,48 +4,55 @@ import {
   HttpStatus,
   Injectable,
 } from '@nestjs/common';
+import { OrderDomainService } from '@/order/domain/services/order.domain-service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
-import { OrderStatus, PaymentMethod } from '@prisma/client';
 
 @Injectable()
 export class ApproveBankTransferUseCase {
-  constructor(private readonly orderRepository: OrderRepositoryInterface) {}
+  constructor(
+    private readonly orderRepository: OrderRepositoryInterface,
+    private readonly orderDomainService: OrderDomainService,
+  ) {}
 
-  async execute(orderId: string, organizerId: string) {
-    const order = await this.orderRepository.findByIdForOrganizer(
-      orderId,
-      organizerId,
-    );
+  async execute(params: {
+    orderId: string;
+    organizerId?: string | null;
+    isGlobalAdmin?: boolean;
+  }) {
+    const order = await this.findAccessibleOrder(params);
 
     if (!order) {
       throw new HttpException('Order not found', HttpStatus.NOT_FOUND);
     }
 
-    if (order.paymentMethod !== PaymentMethod.bank_transfer) {
-      throw new BadRequestException(
-        'Only bank transfer orders can be approved from this flow',
-      );
-    }
-
-    if (order.status === OrderStatus.approved) {
-      throw new BadRequestException('This bank transfer is already approved');
-    }
-
-    if (order.status !== OrderStatus.pending) {
-      throw new BadRequestException(
-        'Only pending bank transfer orders can be approved',
-      );
-    }
-
-    if (!order.bankTransferReceiptPath) {
-      throw new BadRequestException(
-        'A receipt is required before approving the order',
-      );
+    const validation =
+      this.orderDomainService.validateBankTransferApproval(order);
+    if (!validation.canUpdate) {
+      throw new BadRequestException(validation.reason);
     }
 
     return this.orderRepository.update(order.id, {
-      status: OrderStatus.approved,
+      status: 'approved',
       bankTransferApprovedAt: new Date(),
     });
+  }
+
+  private findAccessibleOrder(params: {
+    orderId: string;
+    organizerId?: string | null;
+    isGlobalAdmin?: boolean;
+  }) {
+    if (params.isGlobalAdmin) {
+      return this.orderRepository.findByIdForAdmin(params.orderId);
+    }
+
+    if (!params.organizerId) {
+      return Promise.resolve(null);
+    }
+
+    return this.orderRepository.findByIdForOrganizer(
+      params.orderId,
+      params.organizerId,
+    );
   }
 }

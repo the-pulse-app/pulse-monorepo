@@ -6,13 +6,16 @@ import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 
 import { GetDashboardKpisUseCase } from '@/dashboard/application/use-cases/get-dashboard-kpis.use-case';
 import { DashboardKpisResponseDto } from '@/dashboard/presentation/dtos/dashboard-kpis-response.dto';
-import { resolveEffectiveOrganizerId } from '@/auth/utils/impersonation-context';
+import { AccessContextService } from '@/auth/access-context.service';
 
 @ApiTags('dashboard-admin')
 @Controller('dashboard-admin')
 @UseGuards(SupabaseAuthGuard)
 export class DashboardAdminController {
-  constructor(private readonly getDashboardKpis: GetDashboardKpisUseCase) {}
+  constructor(
+    private readonly getDashboardKpis: GetDashboardKpisUseCase,
+    private readonly accessContextService: AccessContextService,
+  ) {}
 
   @Get('kpis')
   @ApiOperation({ summary: 'Get dashboard KPIs for current organizer' })
@@ -24,7 +27,8 @@ export class DashboardAdminController {
   async getKpis(
     @CurrentUser() user: RequestUser,
   ): Promise<DashboardKpisResponseDto> {
-    const organizerProfileId = resolveEffectiveOrganizerId(user);
+    const organizerProfileId =
+      this.accessContextService.getEffectiveOrganizerId(user);
     return this.getDashboardKpis.execute({ organizerProfileId });
   }
 }

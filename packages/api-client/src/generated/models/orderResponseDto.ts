@@ -6,9 +6,13 @@
  */
 import type { OrderResponseDtoPaymentMethod } from './orderResponseDtoPaymentMethod';
 import type { OrderResponseDtoPaymentAccountId } from './orderResponseDtoPaymentAccountId';
+import type { OrderResponseDtoMercadoPagoPaymentId } from './orderResponseDtoMercadoPagoPaymentId';
 import type { OrderResponseDtoPaymentUrl } from './orderResponseDtoPaymentUrl';
 import type { OrderResponseDtoBankTransferReceiptUploadedAt } from './orderResponseDtoBankTransferReceiptUploadedAt';
 import type { OrderResponseDtoBankTransferApprovedAt } from './orderResponseDtoBankTransferApprovedAt';
+import type { OrderResponseDtoReimbursedAt } from './orderResponseDtoReimbursedAt';
+import type { OrderResponseDtoReimbursedAmount } from './orderResponseDtoReimbursedAmount';
+import type { OrderResponseDtoReimbursedServiceAmount } from './orderResponseDtoReimbursedServiceAmount';
 import type { OrderItemResponseDto } from './orderItemResponseDto';
 import type { OrderActivitySummaryDto } from './orderActivitySummaryDto';
 
@@ -38,6 +42,11 @@ export interface OrderResponseDto {
    * @nullable
    */
   paymentAccountId?: OrderResponseDtoPaymentAccountId;
+  /**
+   * Mercado Pago payment ID used for refunds and reconciliation
+   * @nullable
+   */
+  mercadoPagoPaymentId?: OrderResponseDtoMercadoPagoPaymentId;
   /** Ambassador ID */
   ambassadorId?: string;
   /**
@@ -57,6 +66,21 @@ export interface OrderResponseDto {
    * @nullable
    */
   bankTransferApprovedAt?: OrderResponseDtoBankTransferApprovedAt;
+  /**
+   * When the order was reimbursed
+   * @nullable
+   */
+  reimbursedAt?: OrderResponseDtoReimbursedAt;
+  /**
+   * Refunded amount in cents
+   * @nullable
+   */
+  reimbursedAmount?: OrderResponseDtoReimbursedAmount;
+  /**
+   * Service amount retained in cents when partially reimbursing
+   * @nullable
+   */
+  reimbursedServiceAmount?: OrderResponseDtoReimbursedServiceAmount;
   /** Creation date */
   createdAt: string;
   /** Update date */

@@ -69,6 +69,7 @@ export class ProcessWebhookPaymentUseCase {
     });
 
     try {
+      const hintedOrder = await this.findOrderFromHints(hints);
       const paymentData = await this.getPaymentData(paymentId, hints);
 
       if (!paymentData) {
@@ -76,6 +77,8 @@ export class ProcessWebhookPaymentUseCase {
         return {
           success: false,
           message: 'Payment data not found',
+          orderId: hintedOrder?.id,
+          orderStatus: hintedOrder?.status,
         };
       }
 
@@ -93,7 +96,8 @@ export class ProcessWebhookPaymentUseCase {
       }
 
       // Find order by external reference or metadata
-      const order = await this.findOrderByReference(paymentData);
+      const order =
+        (await this.findOrderByReference(paymentData)) ?? hintedOrder;
 
       if (!order) {
         this.logger.warn(`Order not found for payment ${paymentId}`);
@@ -104,8 +108,18 @@ export class ProcessWebhookPaymentUseCase {
       }
 
       // Update order status if it has changed
-      if (order.status !== orderStatus) {
-        await this.orderRepository.update(order.id, { status: orderStatus });
+      if (
+        order.status !== orderStatus ||
+        order.mercadoPagoPaymentId !== paymentData.id
+      ) {
+        await this.orderRepository.update(order.id, {
+          status: orderStatus,
+          mercadoPagoPaymentId: paymentData.id,
+          reimbursedAt:
+            orderStatus === OrderStatus.reimbursed
+              ? (order.reimbursedAt ?? new Date())
+              : order.reimbursedAt,
+        });
 
         this.logger.log(`Order ${order.id} status updated to ${orderStatus}`, {
           orderId: order.id,
@@ -149,7 +163,7 @@ export class ProcessWebhookPaymentUseCase {
         return OrderStatus.rejected;
       case 'refunded':
       case 'charged_back':
-        return OrderStatus.cancelled;
+        return OrderStatus.reimbursed;
       default:
         return null;
     }
@@ -287,5 +301,19 @@ export class ProcessWebhookPaymentUseCase {
     }
 
     return null;
+  }
+
+  private async findOrderFromHints(hints?: PaymentLookupHints) {
+    if (!hints?.externalReference) {
+      return null;
+    }
+
+    try {
+      return await this.orderRepository.findByExternalReference(
+        hints.externalReference,
+      );
+    } catch {
+      return null;
+    }
   }
 }

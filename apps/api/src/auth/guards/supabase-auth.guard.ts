@@ -12,7 +12,7 @@ import { GetUserProfilesUseCase } from '@/profile/application/use-cases/get-user
 import { UserProfile } from '@prisma/client';
 import { find } from 'lodash';
 import { ImpersonationService } from '@/auth/impersonation.service';
-import { IMPERSONATION_TOKEN_HEADER } from '@/auth/utils/impersonation-context';
+import { IMPERSONATION_TOKEN_HEADER } from '@/auth/access-context.service';
 
 export const BYPASS_AUTH_KEY = 'bypass_auth';
 export const BypassAuth = (bypass: boolean = true) =>

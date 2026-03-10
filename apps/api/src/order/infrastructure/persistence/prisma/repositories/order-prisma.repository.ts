@@ -196,6 +196,52 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     });
   }
 
+  async findByIdForAdmin(orderId: string): Promise<OrderWithItems | null> {
+    return this.prisma.order.findFirst({
+      where: {
+        id: orderId,
+      },
+      include: {
+        items: {
+          include: {
+            sellable: true,
+            scheduleSlot: true,
+            scanner: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+        activity: {
+          include: {
+            category: true,
+            location: true,
+          },
+        },
+        user: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                email: true,
+              },
+            },
+          },
+        },
+        ambassador: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        payments: true,
+        paymentAccount: true,
+      },
+    });
+  }
+
   async findAll(options: FindOrdersOptions = {}): Promise<OrderWithItems[]> {
     const {
       userId,
@@ -263,11 +309,13 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     const sortBy = filters.sortBy ?? 'createdAt';
     const sortDir = filters.sortDir ?? 'desc';
 
-    const where: Prisma.OrderWhereInput = {
-      activity: {
+    const where: Prisma.OrderWhereInput = {};
+
+    if (filters.organizerId) {
+      where.activity = {
         organizerId: filters.organizerId,
-      },
-    };
+      };
+    }
 
     if (filters.status?.length) {
       where.status = { in: filters.status };
@@ -382,6 +430,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         pendingCount: countsByStatus.get('pending') ?? 0,
         cancelledCount: countsByStatus.get('cancelled') ?? 0,
         rejectedCount: countsByStatus.get('rejected') ?? 0,
+        reimbursedCount: countsByStatus.get('reimbursed') ?? 0,
         totalRevenueApprovedCents: approvedRevenue._sum.total ?? 0,
       },
     };
