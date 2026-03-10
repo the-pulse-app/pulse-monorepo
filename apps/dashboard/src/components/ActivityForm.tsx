@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useForm, Controller } from 'react-hook-form';
+import { format, parse } from 'date-fns';
 import {
   useActivityAdminControllerCreateActivity,
   useActivityAdminControllerResolveMapUrl,
@@ -154,8 +155,12 @@ const serializeScheduleData = (
       startDate: occurrence.startDate.toISOString(),
       endDate: occurrence.endDate.toISOString(),
     })),
-    recurrenceStart: schedule.recurrenceStart?.toISOString(),
-    recurrenceEnd: schedule.recurrenceEnd?.toISOString(),
+    recurrenceStart: schedule.recurrenceStart
+      ? format(schedule.recurrenceStart, 'yyyy-MM-dd')
+      : undefined,
+    recurrenceEnd: schedule.recurrenceEnd
+      ? format(schedule.recurrenceEnd, 'yyyy-MM-dd')
+      : undefined,
     recurrenceConfig: schedule.recurrenceConfig
       ? {
           ...schedule.recurrenceConfig,
@@ -178,10 +183,10 @@ const deserializeScheduleData = (
       endDate: new Date(occurrence.endDate),
     })),
     recurrenceStart: schedule.recurrenceStart
-      ? new Date(schedule.recurrenceStart)
+      ? parse(schedule.recurrenceStart.slice(0, 10), 'yyyy-MM-dd', new Date())
       : undefined,
     recurrenceEnd: schedule.recurrenceEnd
-      ? new Date(schedule.recurrenceEnd)
+      ? parse(schedule.recurrenceEnd.slice(0, 10), 'yyyy-MM-dd', new Date())
       : undefined,
     recurrenceConfig: schedule.recurrenceConfig
       ? {

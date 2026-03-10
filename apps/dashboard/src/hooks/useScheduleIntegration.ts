@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { format, parse } from 'date-fns';
 import {
   useScheduleAdminControllerCreateSchedule,
   useScheduleAdminControllerGetSchedulesByActivityId,
@@ -99,11 +100,19 @@ function convertApiScheduleToScheduleData(
   }
 
   if (apiSchedule.recurrenceStart) {
-    scheduleData.recurrenceStart = new Date(apiSchedule.recurrenceStart);
+    scheduleData.recurrenceStart = parse(
+      String(apiSchedule.recurrenceStart).slice(0, 10),
+      'yyyy-MM-dd',
+      new Date(),
+    );
   }
 
   if (apiSchedule.recurrenceEnd) {
-    scheduleData.recurrenceEnd = new Date(apiSchedule.recurrenceEnd);
+    scheduleData.recurrenceEnd = parse(
+      String(apiSchedule.recurrenceEnd).slice(0, 10),
+      'yyyy-MM-dd',
+      new Date(),
+    );
   }
 
   if (recurrenceConfig) {
@@ -146,8 +155,12 @@ function buildSchedulePayload(data: ScheduleData) {
       maxOccupancy: occ.maxOccupancy || 20,
     })),
     recurrencePattern: data.recurrencePattern,
-    recurrenceStart: data.recurrenceStart?.toISOString(),
-    recurrenceEnd: data.recurrenceEnd?.toISOString(),
+    recurrenceStart: data.recurrenceStart
+      ? format(data.recurrenceStart, 'yyyy-MM-dd')
+      : undefined,
+    recurrenceEnd: data.recurrenceEnd
+      ? format(data.recurrenceEnd, 'yyyy-MM-dd')
+      : undefined,
     recurrenceConfig,
   };
 }
