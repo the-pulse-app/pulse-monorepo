@@ -11,6 +11,7 @@ export abstract class AccountRepositoryInterface {
   abstract create(
     data: Prisma.AccountCreateInput,
   ): Promise<AccountWithRelations>;
+  abstract findById(accountId: string): Promise<AccountWithRelations | null>;
   abstract findByUserId(userId: string): Promise<AccountWithRelations | null>;
   abstract findAnyByExternalUserId(
     externalUserId: string,

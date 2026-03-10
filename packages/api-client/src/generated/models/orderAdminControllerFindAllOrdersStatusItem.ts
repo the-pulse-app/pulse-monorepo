@@ -5,8 +5,8 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type OrderAdminControllerFindAllOrdersStatusItem = typeof OrderAdminControllerFindAllOrdersStatusItem[keyof typeof OrderAdminControllerFindAllOrdersStatusItem];
-
+export type OrderAdminControllerFindAllOrdersStatusItem =
+  (typeof OrderAdminControllerFindAllOrdersStatusItem)[keyof typeof OrderAdminControllerFindAllOrdersStatusItem];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const OrderAdminControllerFindAllOrdersStatusItem = {
@@ -14,4 +14,5 @@ export const OrderAdminControllerFindAllOrdersStatusItem = {
   approved: 'approved',
   cancelled: 'cancelled',
   rejected: 'rejected',
+  reimbursed: 'reimbursed',
 } as const;

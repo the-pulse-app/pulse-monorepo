@@ -58,6 +58,7 @@ import type {
   ProfileControllerUploadMyMedicalCertificateBody,
   ProfileMedicalCertificateUploadResponseDto,
   ProfileSerializer,
+  ReimburseOrderRequestDto,
   ResolveMapUrlRequestDto,
   ResolveMapUrlResponseDto,
   ReviewControllerFindParams,
@@ -927,6 +928,21 @@ export const getPulseAPI = () => {
   };
 
   /**
+   * @summary Reimburse a Mercado Pago order
+   */
+  const orderAdminControllerReimburseOrder = (
+    id: string,
+    reimburseOrderRequestDto: ReimburseOrderRequestDto,
+  ) => {
+    return client<OrdersAdminDetailResponseDto>({
+      url: `/orders-admin/${id}/reimburse`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: reimburseOrderRequestDto,
+    });
+  };
+
+  /**
    * @summary Scan order item QR code
    */
   const orderAdminControllerScanOrderItem = (
@@ -1206,6 +1222,7 @@ export const getPulseAPI = () => {
     orderAdminControllerDeleteOrder,
     orderAdminControllerGetBankTransferReceiptUrlForOrganizer,
     orderAdminControllerApproveBankTransfer,
+    orderAdminControllerReimburseOrder,
     orderAdminControllerScanOrderItem,
     orderControllerCreateOrder,
     orderControllerUploadBankTransferReceipt,
@@ -1725,6 +1742,13 @@ export type OrderAdminControllerApproveBankTransferResult = NonNullable<
   Awaited<
     ReturnType<
       ReturnType<typeof getPulseAPI>['orderAdminControllerApproveBankTransfer']
+    >
+  >
+>;
+export type OrderAdminControllerReimburseOrderResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderAdminControllerReimburseOrder']
     >
   >
 >;

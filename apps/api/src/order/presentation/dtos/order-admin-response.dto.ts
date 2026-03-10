@@ -75,6 +75,18 @@ export class OrdersAdminRowDto {
   @ApiProperty()
   total: number;
 
+  @ApiProperty({ enum: PaymentAccountType })
+  paymentAccountType: PaymentAccountType;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  reimbursedAt: Date | null;
+
+  @ApiProperty({ nullable: true })
+  reimbursedAmount: number | null;
+
+  @ApiProperty({ nullable: true })
+  reimbursedServiceAmount: number | null;
+
   @ApiProperty()
   itemsCount: number;
 
@@ -114,6 +126,9 @@ export class OrdersAdminSummaryDto {
 
   @ApiProperty()
   rejectedCount: number;
+
+  @ApiProperty()
+  reimbursedCount: number;
 
   @ApiProperty()
   totalRevenueApprovedCents: number;
@@ -255,6 +270,9 @@ export class OrdersAdminDetailResponseDto {
   paymentAccountId: string | null;
 
   @ApiProperty({ type: String, nullable: true })
+  mercadoPagoPaymentId: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
   paymentUrl: string | null;
 
   @ApiProperty()
@@ -265,6 +283,15 @@ export class OrdersAdminDetailResponseDto {
 
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   bankTransferApprovedAt: Date | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  reimbursedAt: Date | null;
+
+  @ApiProperty({ nullable: true })
+  reimbursedAmount: number | null;
+
+  @ApiProperty({ nullable: true })
+  reimbursedServiceAmount: number | null;
 
   @ApiProperty({ type: () => OrdersAdminUserDto })
   user: OrdersAdminUserDto;

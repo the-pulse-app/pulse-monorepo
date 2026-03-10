@@ -16,6 +16,7 @@ import { ClaimFreeTicketUseCase } from '@/order/application/use-cases/claim-free
 import { UploadBankTransferReceiptUseCase } from '@/order/application/use-cases/upload-bank-transfer-receipt.use-case';
 import { GetBankTransferReceiptUrlUseCase } from '@/order/application/use-cases/get-bank-transfer-receipt-url.use-case';
 import { ApproveBankTransferUseCase } from '@/order/application/use-cases/approve-bank-transfer.use-case';
+import { ReimburseOrderUseCase } from '@/order/application/use-cases/reimburse-order.use-case';
 import { OrderDomainService } from '@/order/domain/services/order.domain-service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import { OrderPrismaRepository } from '@/order/infrastructure/persistence/prisma/repositories/order-prisma.repository';
@@ -59,6 +60,7 @@ import { UploadsModule } from '@/uploads/uploads.module';
     UploadBankTransferReceiptUseCase,
     GetBankTransferReceiptUrlUseCase,
     ApproveBankTransferUseCase,
+    ReimburseOrderUseCase,
     // Domain Services
     OrderDomainService,
     SellableDomainService,
@@ -87,6 +89,7 @@ import { UploadsModule } from '@/uploads/uploads.module';
     UploadBankTransferReceiptUseCase,
     GetBankTransferReceiptUrlUseCase,
     ApproveBankTransferUseCase,
+    ReimburseOrderUseCase,
   ],
 })
 export class OrderModule {}

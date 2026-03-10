@@ -11,5 +11,6 @@ export interface OrdersAdminSummaryDto {
   pendingCount: number;
   cancelledCount: number;
   rejectedCount: number;
+  reimbursedCount: number;
   totalRevenueApprovedCents: number;
 }

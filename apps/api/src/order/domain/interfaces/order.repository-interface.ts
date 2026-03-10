@@ -21,6 +21,7 @@ export abstract class OrderRepositoryInterface {
     orderId: string,
     organizerId: string,
   ): Promise<OrderWithItems | null>;
+  abstract findByIdForAdmin(orderId: string): Promise<OrderWithItems | null>;
   abstract findAll(options?: FindOrdersOptions): Promise<OrderWithItems[]>;
   abstract findByOrganizerPaginated(
     filters: FindOrganizerOrdersFilters,

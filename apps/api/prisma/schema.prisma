@@ -25,6 +25,7 @@ enum OrderStatus {
   approved
   cancelled
   rejected
+  reimbursed
 }
 
 enum UserProfileStatus {
@@ -193,9 +194,13 @@ model Order {
   paymentMethod PaymentMethod @default(mercadopago) @map("payment_method")
   paymentAccountType PaymentAccountType @default(platform) @map("payment_account_type")
   paymentAccountId   String? @map("payment_account_id") @db.Uuid
+  mercadoPagoPaymentId String? @map("mercado_pago_payment_id")
   bankTransferReceiptPath String? @map("bank_transfer_receipt_path")
   bankTransferReceiptUploadedAt DateTime? @map("bank_transfer_receipt_uploaded_at")
   bankTransferApprovedAt DateTime? @map("bank_transfer_approved_at")
+  reimbursedAt DateTime? @map("reimbursed_at")
+  reimbursedAmount Int? @map("reimbursed_amount")
+  reimbursedServiceAmount Int? @map("reimbursed_service_amount")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @default(now()) @updatedAt
 

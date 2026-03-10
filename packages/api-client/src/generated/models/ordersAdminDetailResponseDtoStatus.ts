@@ -5,8 +5,8 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type OrdersAdminDetailResponseDtoStatus = typeof OrdersAdminDetailResponseDtoStatus[keyof typeof OrdersAdminDetailResponseDtoStatus];
-
+export type OrdersAdminDetailResponseDtoStatus =
+  (typeof OrdersAdminDetailResponseDtoStatus)[keyof typeof OrdersAdminDetailResponseDtoStatus];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const OrdersAdminDetailResponseDtoStatus = {
@@ -14,4 +14,5 @@ export const OrdersAdminDetailResponseDtoStatus = {
   approved: 'approved',
   cancelled: 'cancelled',
   rejected: 'rejected',
+  reimbursed: 'reimbursed',
 } as const;

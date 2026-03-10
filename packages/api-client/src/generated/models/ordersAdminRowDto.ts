@@ -6,6 +6,9 @@
  */
 import type { OrdersAdminRowDtoStatus } from './ordersAdminRowDtoStatus';
 import type { OrdersAdminRowDtoPaymentMethod } from './ordersAdminRowDtoPaymentMethod';
+import type { OrdersAdminRowDtoPaymentAccountType } from './ordersAdminRowDtoPaymentAccountType';
+import type { OrdersAdminRowDtoReimbursedAmount } from './ordersAdminRowDtoReimbursedAmount';
+import type { OrdersAdminRowDtoReimbursedServiceAmount } from './ordersAdminRowDtoReimbursedServiceAmount';
 import type { OrdersAdminUserDto } from './ordersAdminUserDto';
 import type { OrdersAdminActivityDto } from './ordersAdminActivityDto';
 
@@ -20,6 +23,13 @@ export interface OrdersAdminRowDto {
   subtotal: number;
   service: number;
   total: number;
+  paymentAccountType: OrdersAdminRowDtoPaymentAccountType;
+  /** @nullable */
+  reimbursedAt: string | null;
+  /** @nullable */
+  reimbursedAmount: OrdersAdminRowDtoReimbursedAmount;
+  /** @nullable */
+  reimbursedServiceAmount: OrdersAdminRowDtoReimbursedServiceAmount;
   itemsCount: number;
   user: OrdersAdminUserDto;
   activity: OrdersAdminActivityDto;

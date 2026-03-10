@@ -42,6 +42,31 @@ export class GetBankTransferReceiptUrlUseCase {
     return this.createSignedUrl(order);
   }
 
+  async executeAccessible(params: {
+    orderId: string;
+    organizerId?: string | null;
+    isGlobalAdmin?: boolean;
+  }) {
+    const order = params.isGlobalAdmin
+      ? await this.orderRepository.findByIdForAdmin(params.orderId)
+      : params.organizerId
+        ? await this.orderRepository.findByIdForOrganizer(
+            params.orderId,
+            params.organizerId,
+          )
+        : null;
+
+    if (!order) {
+      throw new HttpException('Order not found', HttpStatus.NOT_FOUND);
+    }
+
+    return this.createSignedUrl(order);
+  }
+
+  async executeForAdmin(orderId: string) {
+    return this.executeAccessible({ orderId, isGlobalAdmin: true });
+  }
+
   private async createSignedUrl(order: {
     paymentMethod: PaymentMethod;
     bankTransferReceiptPath: string | null;

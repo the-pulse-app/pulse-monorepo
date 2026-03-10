@@ -11,7 +11,10 @@ import {
   PaymentResult,
   OrderPaymentPayload,
 } from '../../domain/types/payment.types';
-import type { AccountRepositoryInterface } from '../../../accounts/domain/interfaces/account.repository-interface';
+import type {
+  AccountRepositoryInterface,
+  AccountWithRelations,
+} from '../../../accounts/domain/interfaces/account.repository-interface';
 import { ServiceChargeService } from '@/service-charge/application/services/service-charge.service';
 
 interface EnhancedPaymentPayload extends PaymentPayload {
@@ -58,7 +61,7 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
    */
   private async createMarketplacePayment(
     payload: OrderPaymentPayload,
-    account: any,
+    account: AccountWithRelations,
     activityOwnerId: string,
     organizationId?: string,
   ): Promise<PaymentResult> {
@@ -79,15 +82,24 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
     const notificationUrl =
       payload.notificationUrl || `${apiUrl}/orders/webhooks/mercadopago`;
     const backUrlBase = `${apiUrl}/orders/payment`;
-    const successUrl =
+    const successUrl = this.appendMarketplaceContext(
       this.configService.get<string>('MERCADOPAGO_SUCCESS_URL') ||
-      `${backUrlBase}/success`;
-    const failureUrl =
+        `${backUrlBase}/success`,
+      externalReference,
+      organizationId,
+    );
+    const failureUrl = this.appendMarketplaceContext(
       this.configService.get<string>('MERCADOPAGO_FAILURE_URL') ||
-      `${backUrlBase}/failure`;
-    const pendingUrl =
+        `${backUrlBase}/failure`,
+      externalReference,
+      organizationId,
+    );
+    const pendingUrl = this.appendMarketplaceContext(
       this.configService.get<string>('MERCADOPAGO_PENDING_URL') ||
-      `${backUrlBase}/pending`;
+        `${backUrlBase}/pending`,
+      externalReference,
+      organizationId,
+    );
 
     const subtotal = this.calculateSubtotalFromItems(payload.items);
     const chargeCalculation =
@@ -276,7 +288,9 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
     };
   }
 
-  private async getUserAccount(userId?: string): Promise<any> {
+  private async getUserAccount(
+    userId?: string,
+  ): Promise<AccountWithRelations | null> {
     if (!userId) return null;
     return this.accountsRepository.findByUserId(userId);
   }
@@ -308,5 +322,18 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
         )
         .toFixed(2),
     );
+  }
+
+  private appendMarketplaceContext(
+    url: string,
+    externalReference: string,
+    organizationId?: string,
+  ): string {
+    const enrichedUrl = new URL(url);
+    enrichedUrl.searchParams.set('external_reference', externalReference);
+    if (organizationId) {
+      enrichedUrl.searchParams.set('organization_id', organizationId);
+    }
+    return enrichedUrl.toString();
   }
 }

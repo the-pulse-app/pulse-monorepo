@@ -37,6 +37,31 @@ export class FindOrderUseCase {
     return order;
   }
 
+  async executeAccessible(params: {
+    orderId: string;
+    organizerId?: string | null;
+    isGlobalAdmin?: boolean;
+  }): Promise<OrderWithItems> {
+    const order = params.isGlobalAdmin
+      ? await this.orderRepository.findByIdForAdmin(params.orderId)
+      : params.organizerId
+        ? await this.orderRepository.findByIdForOrganizer(
+            params.orderId,
+            params.organizerId,
+          )
+        : null;
+
+    if (!order) {
+      throw new HttpException('Order not found', HttpStatus.NOT_FOUND);
+    }
+
+    return order;
+  }
+
+  async executeForAdmin(orderId: string): Promise<OrderWithItems> {
+    return this.executeAccessible({ orderId, isGlobalAdmin: true });
+  }
+
   async findAll(options?: FindOrdersOptions): Promise<OrderWithItems[]> {
     return this.orderRepository.findAll(options);
   }

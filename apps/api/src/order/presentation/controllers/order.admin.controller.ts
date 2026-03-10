@@ -26,6 +26,7 @@ import { DeleteOrderUseCase } from '@/order/application/use-cases/delete-order.u
 import { ScanOrderItemUseCase } from '@/order/application/use-cases/scan-order-item.use-case';
 import { ApproveBankTransferUseCase } from '@/order/application/use-cases/approve-bank-transfer.use-case';
 import { GetBankTransferReceiptUrlUseCase } from '@/order/application/use-cases/get-bank-transfer-receipt-url.use-case';
+import { ReimburseOrderUseCase } from '@/order/application/use-cases/reimburse-order.use-case';
 import {
   CreateOrderRequestDto,
   CreateOrderResponseDto,
@@ -40,6 +41,7 @@ import {
   OrdersAdminListResponseDto,
 } from '@/order/presentation/dtos/order-admin-response.dto';
 import { BankTransferSignedUrlResponseDto } from '@/order/presentation/dtos/bank-transfer.dto';
+import { ReimburseOrderRequestDto } from '@/order/presentation/dtos/reimburse-order.dto';
 import { ScanOrderItemRequestDto } from '@/order/presentation/dtos/scan-order-item-request.dto';
 import {
   ScanOrderItemSuccessResponseDto,
@@ -52,7 +54,7 @@ import { Roles } from '@/auth/decorators/roles.decorator';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator';
 import { OrderStatus, UserProfileType } from '@prisma/client';
 import type { RequestUser } from '@/auth/types/request-user.interface';
-import { resolveEffectiveOrganizerId } from '@/auth/utils/impersonation-context';
+import { AccessContextService } from '@/auth/access-context.service';
 
 @ApiTags('Admin - Orders')
 @Controller('orders-admin')
@@ -67,6 +69,8 @@ export class OrderAdminController {
     private readonly scanOrderItemUseCase: ScanOrderItemUseCase,
     private readonly approveBankTransferUseCase: ApproveBankTransferUseCase,
     private readonly getBankTransferReceiptUrlUseCase: GetBankTransferReceiptUrlUseCase,
+    private readonly reimburseOrderUseCase: ReimburseOrderUseCase,
+    private readonly accessContextService: AccessContextService,
   ) {}
 
   @Post()
@@ -158,28 +162,32 @@ export class OrderAdminController {
     @Query('sortBy') sortBy?: 'createdAt' | 'date' | 'total',
     @Query('sortDir') sortDir?: 'asc' | 'desc',
   ): Promise<OrdersAdminListResponseDto> {
-    const organizerId = resolveEffectiveOrganizerId(currentUser);
+    const accessContext =
+      this.accessContextService.getAdminAccessContext(currentUser);
     const parsedPage = page ? Number(page) : 1;
     const parsedLimit = limit ? Number(limit) : 20;
 
-    if (!organizerId) {
-      return {
-        data: [],
-        meta: {
-          page: parsedPage,
-          limit: parsedLimit,
-          total: 0,
-          totalPages: 0,
-        },
-        summary: {
-          totalOrders: 0,
-          approvedCount: 0,
-          pendingCount: 0,
-          cancelledCount: 0,
-          rejectedCount: 0,
-          totalRevenueApprovedCents: 0,
-        },
-      };
+    if (!accessContext.organizerId) {
+      if (!accessContext.isGlobalAdmin) {
+        return {
+          data: [],
+          meta: {
+            page: parsedPage,
+            limit: parsedLimit,
+            total: 0,
+            totalPages: 0,
+          },
+          summary: {
+            totalOrders: 0,
+            approvedCount: 0,
+            pendingCount: 0,
+            cancelledCount: 0,
+            rejectedCount: 0,
+            reimbursedCount: 0,
+            totalRevenueApprovedCents: 0,
+          },
+        };
+      }
     }
 
     const rawStatus = Array.isArray(status)
@@ -188,11 +196,15 @@ export class OrderAdminController {
         ? status.split(',')
         : [];
     const statusValues = rawStatus.filter((value): value is OrderStatus =>
-      ['pending', 'approved', 'cancelled', 'rejected'].includes(value),
+      ['pending', 'approved', 'cancelled', 'rejected', 'reimbursed'].includes(
+        value,
+      ),
     );
 
     const orders = await this.findOrderUseCase.findByOrganizerPaginated({
-      organizerId,
+      organizerId: accessContext.isGlobalAdmin
+        ? null
+        : accessContext.organizerId,
       page: parsedPage,
       limit: parsedLimit,
       status: statusValues.length ? statusValues : undefined,
@@ -243,16 +255,10 @@ export class OrderAdminController {
     @Param('id') id: string,
     @CurrentUser() currentUser: RequestUser,
   ): Promise<OrdersAdminDetailResponseDto> {
-    const organizerId = resolveEffectiveOrganizerId(currentUser);
-
-    if (!organizerId) {
-      throw new NotFoundException('Order not found');
-    }
-
-    const order = await this.findOrderUseCase.executeForOrganizer(
-      id,
-      organizerId,
-    );
+    const order = await this.findOrderUseCase.executeAccessible({
+      orderId: id,
+      ...this.accessContextService.getAdminAccessContext(currentUser),
+    });
     return OrderSerializer.toAdminDetailResponseDto(order);
   }
 
@@ -269,16 +275,10 @@ export class OrderAdminController {
     @Param('id') id: string,
     @CurrentUser() currentUser: RequestUser,
   ): Promise<BankTransferSignedUrlResponseDto> {
-    const organizerId = resolveEffectiveOrganizerId(currentUser);
-
-    if (!organizerId) {
-      throw new NotFoundException('Order not found');
-    }
-
-    return this.getBankTransferReceiptUrlUseCase.executeForOrganizer(
-      id,
-      organizerId,
-    );
+    return this.getBankTransferReceiptUrlUseCase.executeAccessible({
+      orderId: id,
+      ...this.accessContextService.getAdminAccessContext(currentUser),
+    });
   }
 
   @Post(':id/approve-bank-transfer')
@@ -292,21 +292,41 @@ export class OrderAdminController {
     @Param('id') id: string,
     @CurrentUser() currentUser: RequestUser,
   ): Promise<UpdateOrderResponseDto> {
-    const organizerId = resolveEffectiveOrganizerId(currentUser);
-
-    if (!organizerId) {
-      throw new NotFoundException('Order not found');
-    }
-
-    const order = await this.approveBankTransferUseCase.execute(
-      id,
-      organizerId,
-    );
+    const order = await this.approveBankTransferUseCase.execute({
+      orderId: id,
+      ...this.accessContextService.getAdminAccessContext(currentUser),
+    });
 
     return OrderSerializer.toUpdateResponseDto({
       message: 'Bank transfer approved successfully',
       order,
     });
+  }
+
+  @Post(':id/reimburse')
+  @ApiOperation({ summary: 'Reimburse a Mercado Pago order' })
+  @ApiResponse({
+    status: 200,
+    description: 'Order reimbursed successfully',
+    type: OrdersAdminDetailResponseDto,
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Order cannot be reimbursed with current payment metadata',
+  })
+  async reimburseOrder(
+    @Param('id') id: string,
+    @Body() body: ReimburseOrderRequestDto,
+    @CurrentUser() currentUser: RequestUser,
+  ): Promise<OrdersAdminDetailResponseDto> {
+    const order = await this.reimburseOrderUseCase.execute({
+      orderId: id,
+      ...this.accessContextService.getAdminAccessContext(currentUser),
+      keepServiceCharge: body.keepServiceCharge,
+    });
+
+    const fullOrder = await this.findOrderUseCase.executeForAdmin(order.id);
+    return OrderSerializer.toAdminDetailResponseDto(fullOrder);
   }
 
   @Put(':id')
@@ -374,7 +394,8 @@ export class OrderAdminController {
     @Body() scanData: ScanOrderItemRequestDto,
     @CurrentUser() currentUser: RequestUser,
   ): Promise<ScanOrderItemSuccessResponseDto> {
-    const organizerId = resolveEffectiveOrganizerId(currentUser);
+    const { organizerId } =
+      this.accessContextService.getAdminAccessContext(currentUser);
 
     if (!organizerId) {
       throw new NotFoundException('Order not found');

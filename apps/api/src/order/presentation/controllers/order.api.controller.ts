@@ -64,6 +64,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
 interface MercadoPagoWebhookPayload {
   type?: string;
   action?: string;
+  user_id?: string | number;
   data?: {
     id?: string;
   };
@@ -117,6 +118,11 @@ export class OrderController {
           webhookData.data.id,
           webhookData.action ?? webhookData.type ?? '',
           webhookData.type ?? 'payment',
+          {
+            externalUserId: webhookData.user_id
+              ? String(webhookData.user_id)
+              : undefined,
+          },
         );
 
         if (!result.success) {
@@ -155,9 +161,11 @@ export class OrderController {
     @Param('status') status: 'success' | 'failure' | 'pending',
     @Query('payment_id') paymentId?: string,
     @Query('collection_id') collectionId?: string,
+    @Query('external_reference') externalReference?: string,
+    @Query('organization_id') organizationId?: string,
     @Query('type') type?: string,
     @Res({ passthrough: true }) res?: Response,
-  ): Promise<{ status: string; message: string }> {
+  ): Promise<{ status: string; message: string } | void> {
     if (!['success', 'failure', 'pending'].includes(status)) {
       throw new BadRequestException('Invalid payment status');
     }
@@ -168,6 +176,8 @@ export class OrderController {
       status,
       paymentId,
       collectionId,
+      externalReference,
+      organizationId,
       type,
     });
 
@@ -181,6 +191,10 @@ export class OrderController {
       resolvedPaymentId,
       status,
       type ?? 'payment',
+      {
+        externalReference,
+        organizationId,
+      },
     );
 
     const appUrl = this.configService.getOrThrow<string>('APP_URL');
@@ -192,6 +206,7 @@ export class OrderController {
         redirectUrl.searchParams.set('orderId', result.orderId);
       }
       res.redirect(302, redirectUrl.toString());
+      return;
     }
 
     return {

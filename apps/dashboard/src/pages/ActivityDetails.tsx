@@ -54,6 +54,7 @@ import {
   useActivityAdminControllerGetActivityParticipants,
   useActivityAdminControllerDeleteActivity,
   useOrderAdminControllerFindAllOrders,
+  useOrderAdminControllerFindOrder,
   useActivityAdminControllerUpdateActivity,
   useUploadsControllerUploadImage,
   getActivityAdminControllerGetActivityDetailsQueryKey,
@@ -61,7 +62,10 @@ import {
 import { SellableForm } from '@/components/forms/SellableForm';
 import type { EditableSellable } from '@/components/forms/SellableForm';
 import { SellableCard } from '@/components/SellableCard';
-import { ScheduleBuilder } from '@/components/ScheduleBuilder';
+import {
+  ScheduleBuilder,
+  type ScheduleData,
+} from '@/components/ScheduleBuilder';
 import { ScheduleDisplay } from '@/components/ScheduleDisplay';
 import { ScheduleButton } from '@/components/ScheduleButton';
 import { ReviewsBox } from '@/components/ui/ReviewsBox';
@@ -79,10 +83,12 @@ import {
   getImageUploadErrorMessage,
   normalizeImageForUpload,
 } from '@/lib/image-upload';
+import { ReimburseOrderDialog } from '@/components/orders/ReimburseOrderDialog';
 
 type ActivityOrderRow = {
   id: string;
   status: string;
+  paymentMethod: string;
   date: string;
   createdAt: string;
   updatedAt: string;
@@ -92,6 +98,9 @@ type ActivityOrderRow = {
   total: number;
   itemsCount: number;
   paymentAccountType?: string;
+  reimbursedAt?: string | null;
+  reimbursedAmount?: number | null;
+  reimbursedServiceAmount?: number | null;
   user?: {
     id?: string;
     name?: string | null;
@@ -155,6 +164,12 @@ export function ActivityDetails() {
 
   const { data: participantsData, isPending: participantsLoading } =
     useActivityAdminControllerGetActivityParticipants(params.activityId);
+  const { data: selectedOrderDetail } = useOrderAdminControllerFindOrder(
+    selectedOrder?.id || '',
+    {
+      query: { enabled: Boolean(selectedOrder?.id) },
+    },
+  );
 
   const deleteActivityMutation = useActivityAdminControllerDeleteActivity({
     mutation: {
@@ -164,9 +179,9 @@ export function ActivityDetails() {
         });
         navigate({ to: '/activities' });
       },
-      onError: (error: any) => {
+      onError: (error: unknown) => {
         const message =
-          error?.response?.data?.message ||
+          getErrorMessage(error) ||
           'No se pudo eliminar la actividad. Inténtalo de nuevo.';
         toast.error('Error al eliminar la actividad', {
           description: Array.isArray(message) ? message.join(', ') : message,
@@ -179,8 +194,13 @@ export function ActivityDetails() {
   const uploadImageMutation = useUploadsControllerUploadImage();
 
   // Mock form interface for schedule integration (ActivityDetails doesn't have a form)
-  const mockSetValue = () => {}; // No-op since we don't have a form to update
-  const mockWatch = (field: string) => {
+  const mockSetValue: (
+    field: 'startDate' | 'endDate',
+    value: Date,
+  ) => void = () => {}; // No-op since we don't have a form to update
+  const mockWatch = (
+    field: 'startDate' | 'endDate',
+  ): ScheduleData[keyof Pick<ScheduleData, 'startDate' | 'endDate'>] => {
     if (field === 'startDate')
       return activityData?.startDate
         ? new Date(activityData.startDate)
@@ -209,8 +229,8 @@ export function ActivityDetails() {
     slotActionState,
   } = useScheduleIntegration({
     activityId: params.activityId,
-    setValue: mockSetValue as any,
-    watch: mockWatch as any,
+    setValue: mockSetValue,
+    watch: mockWatch,
   });
 
   // Show loading state
@@ -784,7 +804,7 @@ export function ActivityDetails() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {ordersData.data.map((order: any) => (
+                          {ordersData.data.map((order: ActivityOrderRow) => (
                             <TableRow
                               key={order.id}
                               className="cursor-pointer"
@@ -838,12 +858,16 @@ export function ActivityDetails() {
                                   className={
                                     order.status === 'approved'
                                       ? 'bg-green-100 text-green-800'
-                                      : ''
+                                      : order.status === 'reimbursed'
+                                        ? 'bg-blue-100 text-blue-800'
+                                        : ''
                                   }
                                 >
                                   {order.status === 'approved'
                                     ? 'Aprobado'
-                                    : order.status}
+                                    : order.status === 'reimbursed'
+                                      ? 'Reembolsado'
+                                      : order.status}
                                 </Badge>
                               </TableCell>
                             </TableRow>
@@ -1051,7 +1075,7 @@ export function ActivityDetails() {
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {activityData.sellables?.map((sellable: any) => (
+                    {activityData.sellables?.map((sellable) => (
                       <SellableCard
                         key={sellable.id}
                         sellable={sellable}
@@ -1415,12 +1439,16 @@ export function ActivityDetails() {
                       className={
                         selectedOrder.status === 'approved'
                           ? 'bg-green-100 text-green-800'
-                          : ''
+                          : selectedOrder.status === 'reimbursed'
+                            ? 'bg-blue-100 text-blue-800'
+                            : ''
                       }
                     >
                       {selectedOrder.status === 'approved'
                         ? 'Aprobado'
-                        : selectedOrder.status}
+                        : selectedOrder.status === 'reimbursed'
+                          ? 'Reembolsado'
+                          : selectedOrder.status}
                     </Badge>
                   </div>
                   <div className="flex justify-between">
@@ -1435,6 +1463,20 @@ export function ActivityDetails() {
                       ${Number(selectedOrder.total).toLocaleString('es-AR')}
                     </span>
                   </div>
+                  <div className="flex justify-between">
+                    <span>Método</span>
+                    <span>{selectedOrder.paymentMethod}</span>
+                  </div>
+                  {selectedOrder.reimbursedAt ? (
+                    <div className="flex justify-between">
+                      <span>Reembolsado</span>
+                      <span>
+                        {new Date(selectedOrder.reimbursedAt).toLocaleString(
+                          'es-AR',
+                        )}
+                      </span>
+                    </div>
+                  ) : null}
                 </CardContent>
               </Card>
 
@@ -1512,8 +1554,52 @@ export function ActivityDetails() {
                       ${Number(selectedOrder.total).toLocaleString('es-AR')}
                     </span>
                   </div>
+                  <div className="flex justify-between">
+                    <span>Cuenta de cobro</span>
+                    <span>{selectedOrder.paymentAccountType ?? '—'}</span>
+                  </div>
+                  {selectedOrder.reimbursedAmount ? (
+                    <div className="flex justify-between">
+                      <span>Monto reembolsado</span>
+                      <span>
+                        $
+                        {Number(selectedOrder.reimbursedAmount).toLocaleString(
+                          'es-AR',
+                        )}
+                      </span>
+                    </div>
+                  ) : null}
+                  {selectedOrder.reimbursedServiceAmount ? (
+                    <div className="flex justify-between">
+                      <span>Servicio retenido</span>
+                      <span>
+                        $
+                        {Number(
+                          selectedOrder.reimbursedServiceAmount,
+                        ).toLocaleString('es-AR')}
+                      </span>
+                    </div>
+                  ) : null}
                 </CardContent>
               </Card>
+
+              {(selectedOrderDetail ?? selectedOrder).paymentMethod ===
+              'mercadopago' ? (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">Acciones</CardTitle>
+                  </CardHeader>
+                  <CardContent className="text-sm">
+                    <ReimburseOrderDialog
+                      order={selectedOrderDetail ?? selectedOrder}
+                      orderQueryId={selectedOrder.id}
+                      onSuccess={() => setSelectedOrder(null)}
+                      triggerVariant="destructive"
+                      triggerLabel="Reembolsar con Mercado Pago"
+                    />
+                  </CardContent>
+                </Card>
+              ) : null}
 
               <Card>
                 <CardHeader>
@@ -1539,6 +1625,32 @@ interface ScheduleSlotsTableProps {
   onToggleActive: (slotId: string, isActive: boolean) => Promise<void> | void;
   onDeleteSlot: (slotId: string) => Promise<void> | void;
   actionState: { togglingId: string | null; deletingId: string | null };
+}
+
+function getErrorMessage(error: unknown): string | string[] | null {
+  if (!error || typeof error !== 'object') {
+    return null;
+  }
+
+  const candidate = error as {
+    message?: unknown;
+    response?: {
+      data?: {
+        message?: unknown;
+      };
+    };
+  };
+
+  const responseMessage = candidate.response?.data?.message;
+  if (typeof responseMessage === 'string' || Array.isArray(responseMessage)) {
+    return responseMessage;
+  }
+
+  if (typeof candidate.message === 'string') {
+    return candidate.message;
+  }
+
+  return null;
 }
 
 function ScheduleSlotsTable({

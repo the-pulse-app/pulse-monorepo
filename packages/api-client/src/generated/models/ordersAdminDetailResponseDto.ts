@@ -7,6 +7,8 @@
 import type { OrdersAdminDetailResponseDtoStatus } from './ordersAdminDetailResponseDtoStatus';
 import type { OrdersAdminDetailResponseDtoPaymentMethod } from './ordersAdminDetailResponseDtoPaymentMethod';
 import type { OrdersAdminDetailResponseDtoPaymentAccountType } from './ordersAdminDetailResponseDtoPaymentAccountType';
+import type { OrdersAdminDetailResponseDtoReimbursedAmount } from './ordersAdminDetailResponseDtoReimbursedAmount';
+import type { OrdersAdminDetailResponseDtoReimbursedServiceAmount } from './ordersAdminDetailResponseDtoReimbursedServiceAmount';
 import type { OrdersAdminUserDto } from './ordersAdminUserDto';
 import type { OrdersAdminActivityDto } from './ordersAdminActivityDto';
 import type { OrdersAdminDetailResponseDtoAmbassador } from './ordersAdminDetailResponseDtoAmbassador';
@@ -28,12 +30,20 @@ export interface OrdersAdminDetailResponseDto {
   /** @nullable */
   paymentAccountId: string | null;
   /** @nullable */
+  mercadoPagoPaymentId: string | null;
+  /** @nullable */
   paymentUrl: string | null;
   hasBankTransferReceipt: boolean;
   /** @nullable */
   bankTransferReceiptUploadedAt: string | null;
   /** @nullable */
   bankTransferApprovedAt: string | null;
+  /** @nullable */
+  reimbursedAt: string | null;
+  /** @nullable */
+  reimbursedAmount: OrdersAdminDetailResponseDtoReimbursedAmount;
+  /** @nullable */
+  reimbursedServiceAmount: OrdersAdminDetailResponseDtoReimbursedServiceAmount;
   user: OrdersAdminUserDto;
   activity: OrdersAdminActivityDto;
   /** @nullable */

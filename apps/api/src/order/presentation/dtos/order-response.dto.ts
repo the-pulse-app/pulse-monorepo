@@ -264,6 +264,13 @@ export class OrderResponseDto {
   paymentAccountId?: string | null;
 
   @ApiProperty({
+    description: 'Mercado Pago payment ID used for refunds and reconciliation',
+    required: false,
+    nullable: true,
+  })
+  mercadoPagoPaymentId?: string | null;
+
+  @ApiProperty({
     description: 'Ambassador ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
     required: false,
@@ -297,6 +304,27 @@ export class OrderResponseDto {
     nullable: true,
   })
   bankTransferApprovedAt?: Date | null;
+
+  @ApiProperty({
+    description: 'When the order was reimbursed',
+    required: false,
+    nullable: true,
+  })
+  reimbursedAt?: Date | null;
+
+  @ApiProperty({
+    description: 'Refunded amount in cents',
+    required: false,
+    nullable: true,
+  })
+  reimbursedAmount?: number | null;
+
+  @ApiProperty({
+    description: 'Service amount retained in cents when partially reimbursing',
+    required: false,
+    nullable: true,
+  })
+  reimbursedServiceAmount?: number | null;
 
   @ApiProperty({
     description: 'Creation date',

@@ -13,6 +13,7 @@ import { AccountPrismaRepository } from '../accounts/infrastructure/persistence/
 import { ProfilePrismaRepository } from '@/profile/infrastructure/persistence/prisma/repositories/profile-prisma.repository';
 import { OrganizationPrismaRepository } from '@/organization/infrastructure/persistence/prisma/repositories/organization-prisma.repository';
 import { ImpersonationService } from './impersonation.service';
+import { AccessContextService } from './access-context.service';
 
 @Module({
   providers: [
@@ -23,6 +24,7 @@ import { ImpersonationService } from './impersonation.service';
     Reflector,
     MPOAuthService,
     ImpersonationService,
+    AccessContextService,
     {
       provide: 'AccountRepositoryInterface',
       useClass: AccountPrismaRepository,
@@ -44,6 +46,7 @@ import { ImpersonationService } from './impersonation.service';
     RolesGuard,
     MPOAuthService,
     ImpersonationService,
+    AccessContextService,
     'AccountRepositoryInterface',
   ],
 })
