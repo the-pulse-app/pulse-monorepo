@@ -9,6 +9,7 @@ import {
   getProfileControllerGetMyProfileQueryKey,
   profileControllerGetMyProfile,
 } from '@pulse/api-client/react';
+import type { ProfileSerializer } from '@pulse/api-client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AuthPromptSheet from '../components/auth/AuthPromptSheet';
@@ -55,7 +56,7 @@ const getPostAuthRedirect = async (redirect?: string) => {
 
   const attemptFetchProfile = async () => {
     try {
-       await profileControllerGetMyProfile();
+      await profileControllerGetMyProfile();
       return { error: null };
     } catch (error: any) {
       return { error };
@@ -79,7 +80,7 @@ const getPostAuthRedirect = async (redirect?: string) => {
 interface AuthContextType {
   session: Session | null;
   user: User | null;
-  userProfile: any | null;
+  userProfile: ProfileSerializer | null;
   loading: boolean;
   profileLoading: boolean;
   showAuthPrompt: () => void;
@@ -275,8 +276,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return { error: new Error(message) };
       }
 
-      const { code, accessToken, refreshToken, error: oauthError } =
-        extractOAuthParamsFromUrl(callbackUrl);
+      const {
+        code,
+        accessToken,
+        refreshToken,
+        error: oauthError,
+      } = extractOAuthParamsFromUrl(callbackUrl);
 
       if (oauthError) {
         return { error: new Error(oauthError) };
@@ -321,8 +326,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       return { error: sessionError ?? null };
     } catch (error: any) {
-      const message =
-        error?.message ?? 'No se pudo iniciar sesión con Google.';
+      const message = error?.message ?? 'No se pudo iniciar sesión con Google.';
       return { error };
     }
   };
@@ -340,7 +344,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       // Sign out from Supabase (this will clear session and trigger auth state change)
       await supabase.auth.signOut();
-
     } catch (error) {
       // Still attempt to sign out from Supabase even if cache clearing fails
       await supabase.auth.signOut();
@@ -363,7 +366,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value = {
     session,
     user,
-    userProfile,
+    userProfile: userProfile ?? null,
     loading,
     profileLoading,
     showAuthPrompt,

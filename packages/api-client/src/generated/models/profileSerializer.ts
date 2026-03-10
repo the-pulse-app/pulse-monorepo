@@ -5,7 +5,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { ProfileSerializerType } from './profileSerializerType';
-import type { ProfileSerializerAvatar } from './profileSerializerAvatar';
+import type { ProfileSerializerDocumentType } from './profileSerializerDocumentType';
+import type { ProfileSerializerGender } from './profileSerializerGender';
+import type { ProfileSerializerEmergencyContactStatus } from './profileSerializerEmergencyContactStatus';
+import type { ProfileSerializerMedicalCertificateStatus } from './profileSerializerMedicalCertificateStatus';
 
 export interface ProfileSerializer {
   /** The unique identifier of the profile */
@@ -17,10 +20,84 @@ export interface ProfileSerializer {
   /** The name of the profile owner */
   name: string;
   /**
+   * First name of the profile owner
+   * @nullable
+   */
+  firstName?: string | null;
+  /**
+   * Last name of the profile owner
+   * @nullable
+   */
+  lastName?: string | null;
+  /**
    * Avatar URL for the profile
    * @nullable
    */
-  avatar?: ProfileSerializerAvatar;
+  avatar?: string | null;
+  /**
+   * Document type for onboarding profiles
+   * @nullable
+   */
+  documentType?: ProfileSerializerDocumentType;
+  /**
+   * Document number for onboarding profiles
+   * @nullable
+   */
+  documentNumber?: string | null;
+  /**
+   * Birth date in YYYY-MM-DD format
+   * @nullable
+   */
+  birthDate?: string | null;
+  /**
+   * Gender for onboarding profiles
+   * @nullable
+   */
+  gender?: ProfileSerializerGender;
+  /**
+   * Emergency contact full name
+   * @nullable
+   */
+  emergencyContactName?: string | null;
+  /**
+   * Emergency contact relationship
+   * @nullable
+   */
+  emergencyContactRelationship?: string | null;
+  /**
+   * Emergency contact phone number
+   * @nullable
+   */
+  emergencyContactPhone?: string | null;
+  /** Whether the emergency contact step is pending or completed */
+  emergencyContactStatus: ProfileSerializerEmergencyContactStatus;
+  /** Whether the medical certificate step is pending or completed */
+  medicalCertificateStatus: ProfileSerializerMedicalCertificateStatus;
+  /**
+   * Stored path for the uploaded medical certificate
+   * @nullable
+   */
+  medicalCertificatePath?: string | null;
+  /**
+   * Public URL for the uploaded medical certificate
+   * @nullable
+   */
+  medicalCertificateUrl?: string | null;
+  /**
+   * When the medical certificate was uploaded
+   * @nullable
+   */
+  medicalCertificateUploadedAt?: string | null;
+  /**
+   * Original filename for the uploaded medical certificate
+   * @nullable
+   */
+  medicalCertificateOriginalName?: string | null;
+  /**
+   * MIME type for the uploaded medical certificate
+   * @nullable
+   */
+  medicalCertificateMimeType?: string | null;
   /** When the profile was created */
   createdAt: string;
   /** When the profile was last updated */

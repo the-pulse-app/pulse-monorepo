@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Controller,
   Post,
   Body,
@@ -7,6 +8,8 @@ import {
   Get,
   Delete,
   Put,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -14,6 +17,7 @@ import {
   ApiResponse,
   ApiBearerAuth,
   ApiBody,
+  ApiConsumes,
 } from '@nestjs/swagger';
 import { CreateProfileUseCase } from '@/profile/application/use-cases/create-profile.use-case';
 import { CreateProfileDto } from '@/profile/presentation/dtos/create-profile.dto';
@@ -25,6 +29,29 @@ import { DeleteUserUseCase } from '@/profile/application/use-cases/delete-user.u
 import { UpdateProfileDto } from '@/profile/presentation/dtos/update-profile.dto';
 import { UpdateProfileUseCase } from '@/profile/application/use-cases/update-profile.use-case';
 import { UserProfileType } from '@prisma/client';
+import { FileInterceptor } from '@nestjs/platform-express';
+import * as multer from 'multer';
+import { UploadMedicalCertificateUseCase } from '@/profile/application/use-cases/upload-medical-certificate.use-case';
+import { ProfileMedicalCertificateUploadResponseDto } from '@/profile/presentation/dtos/profile-medical-certificate-upload-response.dto';
+
+const storage = multer.memoryStorage();
+const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
+
+function medicalCertificateFileFilter(
+  _req: Request,
+  file: Express.Multer.File,
+  cb: multer.FileFilterCallback,
+) {
+  if (!/^application\/pdf$|^image\/(png|jpeg|jpg|webp)$/i.test(file.mimetype)) {
+    return cb(
+      new BadRequestException(
+        'Only PDF, PNG, JPG, JPEG, or WebP files are allowed',
+      ),
+    );
+  }
+
+  cb(null, true);
+}
 
 @ApiTags('Profiles')
 @ApiBearerAuth()
@@ -36,6 +63,7 @@ export class ProfileController {
     private readonly findProfileUseCase: FindProfileUseCase,
     private readonly deleteUserUseCase: DeleteUserUseCase,
     private readonly updateProfileUseCase: UpdateProfileUseCase,
+    private readonly uploadMedicalCertificateUseCase: UploadMedicalCertificateUseCase,
   ) {}
 
   @Post()
@@ -127,7 +155,74 @@ export class ProfileController {
 
     return this.updateProfileUseCase.execute(profile.id, {
       name: updateProfileDto.name,
+      firstName: updateProfileDto.firstName,
+      lastName: updateProfileDto.lastName,
       avatar: updateProfileDto.avatar,
+      documentType: updateProfileDto.documentType,
+      documentNumber: updateProfileDto.documentNumber,
+      birthDate: updateProfileDto.birthDate,
+      gender: updateProfileDto.gender,
+      emergencyContactName: updateProfileDto.emergencyContactName,
+      emergencyContactRelationship:
+        updateProfileDto.emergencyContactRelationship,
+      emergencyContactPhone: updateProfileDto.emergencyContactPhone,
+      emergencyContactStatus: updateProfileDto.emergencyContactStatus,
+      medicalCertificateStatus: updateProfileDto.medicalCertificateStatus,
+      medicalCertificatePath: updateProfileDto.medicalCertificatePath,
+      medicalCertificateUrl: updateProfileDto.medicalCertificateUrl,
+      medicalCertificateUploadedAt:
+        updateProfileDto.medicalCertificateUploadedAt,
+      medicalCertificateOriginalName:
+        updateProfileDto.medicalCertificateOriginalName,
+      medicalCertificateMimeType: updateProfileDto.medicalCertificateMimeType,
+    });
+  }
+
+  @Post('medical-certificate')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage,
+      limits: { fileSize: MAX_DOCUMENT_BYTES },
+      fileFilter: medicalCertificateFileFilter,
+    }),
+  )
+  @ApiOperation({
+    summary: 'Upload medical certificate for the current profile',
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+      required: ['file'],
+    },
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Medical certificate uploaded successfully',
+    type: ProfileMedicalCertificateUploadResponseDto,
+  })
+  async uploadMyMedicalCertificate(
+    @UploadedFile() file: Express.Multer.File,
+    @Req() req: Request & { user: RequestUser },
+  ) {
+    if (!file) {
+      throw new BadRequestException('file is required');
+    }
+
+    const profile = await this.findProfileUseCase.execute(req.user.id, [
+      UserProfileType.customer,
+      UserProfileType.ambassador,
+    ]);
+
+    return this.uploadMedicalCertificateUseCase.execute({
+      profileId: profile.id,
+      file,
     });
   }
 

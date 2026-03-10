@@ -5,14 +5,50 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { CreateProfileDtoType } from './createProfileDtoType';
+import type { CreateProfileDtoDocumentType } from './createProfileDtoDocumentType';
+import type { CreateProfileDtoGender } from './createProfileDtoGender';
+import type { CreateProfileDtoEmergencyContactStatus } from './createProfileDtoEmergencyContactStatus';
+import type { CreateProfileDtoMedicalCertificateStatus } from './createProfileDtoMedicalCertificateStatus';
 
 export interface CreateProfileDto {
   /** The type of profile to create. For admin routes, this will be overridden. */
   type: CreateProfileDtoType;
   /** The name of the profile owner */
   name: string;
+  /** First name of the profile owner */
+  firstName?: string;
+  /** Last name of the profile owner */
+  lastName?: string;
   /** Avatar URL for the profile (Unsplash placeholder) */
   avatar?: string;
+  /** Document type for onboarding profiles */
+  documentType?: CreateProfileDtoDocumentType;
+  /** Document number for onboarding profiles */
+  documentNumber?: string;
+  /** Birth date in YYYY-MM-DD format */
+  birthDate?: string;
+  /** Gender for onboarding profiles */
+  gender?: CreateProfileDtoGender;
+  /** Emergency contact full name */
+  emergencyContactName?: string;
+  /** Emergency contact relationship */
+  emergencyContactRelationship?: string;
+  /** Emergency contact phone number */
+  emergencyContactPhone?: string;
+  /** Whether the emergency contact step is pending or completed */
+  emergencyContactStatus?: CreateProfileDtoEmergencyContactStatus;
+  /** Whether the medical certificate step is pending or completed */
+  medicalCertificateStatus?: CreateProfileDtoMedicalCertificateStatus;
+  /** Stored path for the uploaded medical certificate */
+  medicalCertificatePath?: string;
+  /** Public URL for the uploaded medical certificate */
+  medicalCertificateUrl?: string;
+  /** When the medical certificate was uploaded */
+  medicalCertificateUploadedAt?: string;
+  /** Original filename for the uploaded medical certificate */
+  medicalCertificateOriginalName?: string;
+  /** MIME type for the uploaded medical certificate */
+  medicalCertificateMimeType?: string;
   /** The ID of the auth user to create the profile for. Only used in admin routes. */
   userId?: string;
 }
