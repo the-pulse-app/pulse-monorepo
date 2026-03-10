@@ -55,6 +55,8 @@ import type {
   OrdersAdminDetailResponseDto,
   OrdersAdminListResponseDto,
   OrganizationSerializer,
+  ProfileControllerUploadMyMedicalCertificateBody,
+  ProfileMedicalCertificateUploadResponseDto,
   ProfileSerializer,
   ResolveMapUrlRequestDto,
   ResolveMapUrlResponseDto,
@@ -153,6 +155,26 @@ export const getPulseAPI = () => {
    */
   const profileControllerDeleteUser = () => {
     return client<void>({ url: `/profiles`, method: 'DELETE' });
+  };
+
+  /**
+   * @summary Upload medical certificate for the current profile
+   */
+  const profileControllerUploadMyMedicalCertificate = (
+    profileControllerUploadMyMedicalCertificateBody: ProfileControllerUploadMyMedicalCertificateBody,
+  ) => {
+    const formData = new FormData();
+    formData.append(
+      `file`,
+      profileControllerUploadMyMedicalCertificateBody.file,
+    );
+
+    return client<ProfileMedicalCertificateUploadResponseDto>({
+      url: `/profiles/medical-certificate`,
+      method: 'POST',
+      headers: { 'Content-Type': 'multipart/form-data' },
+      data: formData,
+    });
   };
 
   /**
@@ -313,6 +335,25 @@ export const getPulseAPI = () => {
   };
 
   /**
+   * @summary Upload an image file
+   */
+  const uploadsControllerUploadImage = (
+    uploadsControllerUploadImageBody: UploadsControllerUploadImageBody,
+  ) => {
+    const formData = new FormData();
+    if (uploadsControllerUploadImageBody.file !== undefined) {
+      formData.append(`file`, uploadsControllerUploadImageBody.file);
+    }
+
+    return client<UploadsControllerUploadImage200>({
+      url: `/uploads/image`,
+      method: 'POST',
+      headers: { 'Content-Type': 'multipart/form-data' },
+      data: formData,
+    });
+  };
+
+  /**
    * @summary Create a new organization
    */
   const organizationControllerCreate = (
@@ -368,25 +409,6 @@ export const getPulseAPI = () => {
     return client<OrganizationSerializer>({
       url: `/organizations-admin/my/organization`,
       method: 'GET',
-    });
-  };
-
-  /**
-   * @summary Upload an image file
-   */
-  const uploadsControllerUploadImage = (
-    uploadsControllerUploadImageBody: UploadsControllerUploadImageBody,
-  ) => {
-    const formData = new FormData();
-    if (uploadsControllerUploadImageBody.file !== undefined) {
-      formData.append(`file`, uploadsControllerUploadImageBody.file);
-    }
-
-    return client<UploadsControllerUploadImage200>({
-      url: `/uploads/image`,
-      method: 'POST',
-      headers: { 'Content-Type': 'multipart/form-data' },
-      data: formData,
     });
   };
 
@@ -1118,6 +1140,7 @@ export const getPulseAPI = () => {
     profileControllerGetMyProfile,
     profileControllerUpdateMyProfile,
     profileControllerDeleteUser,
+    profileControllerUploadMyMedicalCertificate,
     profileAdminControllerCreateOrganizer,
     profileAdminControllerCreateAdmin,
     profileAdminControllerGetMyProfile,
@@ -1133,12 +1156,12 @@ export const getPulseAPI = () => {
     mPOAuthControllerHandleCallback,
     mPOAuthControllerRefreshTokens,
     mPOAuthControllerRevokeMPAccount,
+    uploadsControllerUploadImage,
     organizationControllerCreate,
     organizationControllerFindAll,
     organizationControllerFindOne,
     organizationControllerUpdate,
     organizationControllerFindMyOrganization,
-    uploadsControllerUploadImage,
     categoryAdminControllerCreateCategory,
     categoryAdminControllerFindAllCategories,
     categoryAdminControllerFindCategory,
@@ -1231,6 +1254,15 @@ export type ProfileControllerUpdateMyProfileResult = NonNullable<
 export type ProfileControllerDeleteUserResult = NonNullable<
   Awaited<
     ReturnType<ReturnType<typeof getPulseAPI>['profileControllerDeleteUser']>
+  >
+>;
+export type ProfileControllerUploadMyMedicalCertificateResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['profileControllerUploadMyMedicalCertificate']
+    >
   >
 >;
 export type ProfileAdminControllerCreateOrganizerResult = NonNullable<
@@ -1326,6 +1358,11 @@ export type MPOAuthControllerRevokeMPAccountResult = NonNullable<
     >
   >
 >;
+export type UploadsControllerUploadImageResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['uploadsControllerUploadImage']>
+  >
+>;
 export type OrganizationControllerCreateResult = NonNullable<
   Awaited<
     ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerCreate']>
@@ -1351,11 +1388,6 @@ export type OrganizationControllerFindMyOrganizationResult = NonNullable<
     ReturnType<
       ReturnType<typeof getPulseAPI>['organizationControllerFindMyOrganization']
     >
-  >
->;
-export type UploadsControllerUploadImageResult = NonNullable<
-  Awaited<
-    ReturnType<ReturnType<typeof getPulseAPI>['uploadsControllerUploadImage']>
   >
 >;
 export type CategoryAdminControllerCreateCategoryResult = NonNullable<

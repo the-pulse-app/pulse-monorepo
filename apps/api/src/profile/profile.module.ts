@@ -15,6 +15,8 @@ import { SupabaseService } from '@/supabase/supabase.service';
 import { UserController } from './presentation/controllers/user.api.controller';
 import { SearchUserByEmailUseCase } from './application/use-cases/search-user-by-email.use-case';
 import { ImpersonationService } from '@/auth/impersonation.service';
+import { UploadsModule } from '@/uploads/uploads.module';
+import { UploadMedicalCertificateUseCase } from './application/use-cases/upload-medical-certificate.use-case';
 
 @Module({})
 export class ProfileModule {
@@ -22,7 +24,7 @@ export class ProfileModule {
     return {
       module: ProfileModule,
       global: true,
-      imports: [PrismaModule, AuthModule],
+      imports: [PrismaModule, AuthModule, UploadsModule],
       controllers: [ProfileController, ProfileAdminController, UserController],
       providers: [
         CreateProfileUseCase,
@@ -42,6 +44,7 @@ export class ProfileModule {
         SupabaseService,
         ImpersonationService,
         SearchUserByEmailUseCase,
+        UploadMedicalCertificateUseCase,
       ],
       exports: [
         FindProfileUseCase,

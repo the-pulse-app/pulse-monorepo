@@ -1,5 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { UserProfile, UserProfileType } from '@prisma/client';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  UserProfile,
+  UserProfileType,
+  DocumentType,
+  GenderType,
+  ProfileCompletionStatus,
+} from '@prisma/client';
 
 export class ProfileSerializer implements Partial<UserProfile> {
   @ApiProperty({
@@ -27,13 +33,132 @@ export class ProfileSerializer implements Partial<UserProfile> {
   })
   name: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
+    type: String,
+    description: 'First name of the profile owner',
+    example: 'John',
+    nullable: true,
+  })
+  firstName?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    description: 'Last name of the profile owner',
+    example: 'Doe',
+    nullable: true,
+  })
+  lastName?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
     description: 'Avatar URL for the profile',
     example: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e',
-    required: false,
     nullable: true,
   })
   avatar?: string | null;
+
+  @ApiPropertyOptional({
+    enum: DocumentType,
+    description: 'Document type for onboarding profiles',
+    nullable: true,
+  })
+  documentType?: DocumentType | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    description: 'Document number for onboarding profiles',
+    example: '40495663',
+    nullable: true,
+  })
+  documentNumber?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    description: 'Birth date in YYYY-MM-DD format',
+    example: '1997-12-18',
+    nullable: true,
+  })
+  birthDate?: Date | null;
+
+  @ApiPropertyOptional({
+    enum: GenderType,
+    description: 'Gender for onboarding profiles',
+    nullable: true,
+  })
+  gender?: GenderType | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    description: 'Emergency contact full name',
+    example: 'Jane Doe',
+    nullable: true,
+  })
+  emergencyContactName?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    description: 'Emergency contact relationship',
+    example: 'Hermana',
+    nullable: true,
+  })
+  emergencyContactRelationship?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    description: 'Emergency contact phone number',
+    example: '+5491123456789',
+    nullable: true,
+  })
+  emergencyContactPhone?: string | null;
+
+  @ApiProperty({
+    enum: ProfileCompletionStatus,
+    description: 'Whether the emergency contact step is pending or completed',
+  })
+  emergencyContactStatus: ProfileCompletionStatus;
+
+  @ApiProperty({
+    enum: ProfileCompletionStatus,
+    description: 'Whether the medical certificate step is pending or completed',
+  })
+  medicalCertificateStatus: ProfileCompletionStatus;
+
+  @ApiPropertyOptional({
+    type: String,
+    description: 'Stored path for the uploaded medical certificate',
+    nullable: true,
+  })
+  medicalCertificatePath?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    description: 'Public URL for the uploaded medical certificate',
+    nullable: true,
+  })
+  medicalCertificateUrl?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
+    description: 'When the medical certificate was uploaded',
+    nullable: true,
+  })
+  medicalCertificateUploadedAt?: Date | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    description: 'Original filename for the uploaded medical certificate',
+    nullable: true,
+  })
+  medicalCertificateOriginalName?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    description: 'MIME type for the uploaded medical certificate',
+    nullable: true,
+  })
+  medicalCertificateMimeType?: string | null;
 
   @ApiProperty({
     description: 'When the profile was created',

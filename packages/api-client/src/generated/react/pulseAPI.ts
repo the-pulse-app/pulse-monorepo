@@ -67,6 +67,8 @@ import type {
   OrdersAdminDetailResponseDto,
   OrdersAdminListResponseDto,
   OrganizationSerializer,
+  ProfileControllerUploadMyMedicalCertificateBody,
+  ProfileMedicalCertificateUploadResponseDto,
   ProfileSerializer,
   ResolveMapUrlRequestDto,
   ResolveMapUrlResponseDto,
@@ -553,6 +555,95 @@ export const useProfileControllerDeleteUser = <
 > => {
   const mutationOptions =
     getProfileControllerDeleteUserMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary Upload medical certificate for the current profile
+ */
+export const profileControllerUploadMyMedicalCertificate = (
+  profileControllerUploadMyMedicalCertificateBody: ProfileControllerUploadMyMedicalCertificateBody,
+  signal?: AbortSignal,
+) => {
+  const formData = new FormData();
+  formData.append(`file`, profileControllerUploadMyMedicalCertificateBody.file);
+
+  return client<ProfileMedicalCertificateUploadResponseDto>({
+    url: `/profiles/medical-certificate`,
+    method: 'POST',
+    headers: { 'Content-Type': 'multipart/form-data' },
+    data: formData,
+    signal,
+  });
+};
+
+export const getProfileControllerUploadMyMedicalCertificateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof profileControllerUploadMyMedicalCertificate>>,
+    TError,
+    { data: ProfileControllerUploadMyMedicalCertificateBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof profileControllerUploadMyMedicalCertificate>>,
+  TError,
+  { data: ProfileControllerUploadMyMedicalCertificateBody },
+  TContext
+> => {
+  const mutationKey = ['profileControllerUploadMyMedicalCertificate'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof profileControllerUploadMyMedicalCertificate>>,
+    { data: ProfileControllerUploadMyMedicalCertificateBody }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return profileControllerUploadMyMedicalCertificate(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ProfileControllerUploadMyMedicalCertificateMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof profileControllerUploadMyMedicalCertificate>>
+  >;
+export type ProfileControllerUploadMyMedicalCertificateMutationBody =
+  ProfileControllerUploadMyMedicalCertificateBody;
+export type ProfileControllerUploadMyMedicalCertificateMutationError = unknown;
+
+/**
+ * @summary Upload medical certificate for the current profile
+ */
+export const useProfileControllerUploadMyMedicalCertificate = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof profileControllerUploadMyMedicalCertificate>>,
+    TError,
+    { data: ProfileControllerUploadMyMedicalCertificateBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof profileControllerUploadMyMedicalCertificate>>,
+  TError,
+  { data: ProfileControllerUploadMyMedicalCertificateBody },
+  TContext
+> => {
+  const mutationOptions =
+    getProfileControllerUploadMyMedicalCertificateMutationOptions(options);
 
   return useMutation(mutationOptions);
 };
@@ -1738,6 +1829,96 @@ export const useMPOAuthControllerRevokeMPAccount = <
 };
 
 /**
+ * @summary Upload an image file
+ */
+export const uploadsControllerUploadImage = (
+  uploadsControllerUploadImageBody: UploadsControllerUploadImageBody,
+  signal?: AbortSignal,
+) => {
+  const formData = new FormData();
+  if (uploadsControllerUploadImageBody.file !== undefined) {
+    formData.append(`file`, uploadsControllerUploadImageBody.file);
+  }
+
+  return client<UploadsControllerUploadImage200>({
+    url: `/uploads/image`,
+    method: 'POST',
+    headers: { 'Content-Type': 'multipart/form-data' },
+    data: formData,
+    signal,
+  });
+};
+
+export const getUploadsControllerUploadImageMutationOptions = <
+  TError = void,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof uploadsControllerUploadImage>>,
+    TError,
+    { data: UploadsControllerUploadImageBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof uploadsControllerUploadImage>>,
+  TError,
+  { data: UploadsControllerUploadImageBody },
+  TContext
+> => {
+  const mutationKey = ['uploadsControllerUploadImage'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof uploadsControllerUploadImage>>,
+    { data: UploadsControllerUploadImageBody }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return uploadsControllerUploadImage(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UploadsControllerUploadImageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof uploadsControllerUploadImage>>
+>;
+export type UploadsControllerUploadImageMutationBody =
+  UploadsControllerUploadImageBody;
+export type UploadsControllerUploadImageMutationError = void;
+
+/**
+ * @summary Upload an image file
+ */
+export const useUploadsControllerUploadImage = <
+  TError = void,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof uploadsControllerUploadImage>>,
+    TError,
+    { data: UploadsControllerUploadImageBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof uploadsControllerUploadImage>>,
+  TError,
+  { data: UploadsControllerUploadImageBody },
+  TContext
+> => {
+  const mutationOptions =
+    getUploadsControllerUploadImageMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
  * @summary Create a new organization
  */
 export const organizationControllerCreate = (
@@ -2137,96 +2318,6 @@ export function useOrganizationControllerFindMyOrganization<
 
   return query;
 }
-
-/**
- * @summary Upload an image file
- */
-export const uploadsControllerUploadImage = (
-  uploadsControllerUploadImageBody: UploadsControllerUploadImageBody,
-  signal?: AbortSignal,
-) => {
-  const formData = new FormData();
-  if (uploadsControllerUploadImageBody.file !== undefined) {
-    formData.append(`file`, uploadsControllerUploadImageBody.file);
-  }
-
-  return client<UploadsControllerUploadImage200>({
-    url: `/uploads/image`,
-    method: 'POST',
-    headers: { 'Content-Type': 'multipart/form-data' },
-    data: formData,
-    signal,
-  });
-};
-
-export const getUploadsControllerUploadImageMutationOptions = <
-  TError = void,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof uploadsControllerUploadImage>>,
-    TError,
-    { data: UploadsControllerUploadImageBody },
-    TContext
-  >;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof uploadsControllerUploadImage>>,
-  TError,
-  { data: UploadsControllerUploadImageBody },
-  TContext
-> => {
-  const mutationKey = ['uploadsControllerUploadImage'];
-  const { mutation: mutationOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey } };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof uploadsControllerUploadImage>>,
-    { data: UploadsControllerUploadImageBody }
-  > = (props) => {
-    const { data } = props ?? {};
-
-    return uploadsControllerUploadImage(data);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type UploadsControllerUploadImageMutationResult = NonNullable<
-  Awaited<ReturnType<typeof uploadsControllerUploadImage>>
->;
-export type UploadsControllerUploadImageMutationBody =
-  UploadsControllerUploadImageBody;
-export type UploadsControllerUploadImageMutationError = void;
-
-/**
- * @summary Upload an image file
- */
-export const useUploadsControllerUploadImage = <
-  TError = void,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof uploadsControllerUploadImage>>,
-    TError,
-    { data: UploadsControllerUploadImageBody },
-    TContext
-  >;
-}): UseMutationResult<
-  Awaited<ReturnType<typeof uploadsControllerUploadImage>>,
-  TError,
-  { data: UploadsControllerUploadImageBody },
-  TContext
-> => {
-  const mutationOptions =
-    getUploadsControllerUploadImageMutationOptions(options);
-
-  return useMutation(mutationOptions);
-};
 
 /**
  * @summary Create a new category

@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
 import { UpdateProfileDto } from '@/profile/presentation/dtos/update-profile.dto';
 import { UserProfile } from '@prisma/client';
+import { buildProfileUpdateData } from '@/profile/application/profile-persistence.utils';
 
 @Injectable()
 export class UpdateProfileUseCase {
@@ -19,12 +20,9 @@ export class UpdateProfileUseCase {
     }
 
     // Update the profile
-    return this.profileRepository.update(profileId, {
-      ...(data.type && { type: data.type }),
-      ...(data.name && { name: data.name }),
-      ...(data.avatar !== undefined && { avatar: data.avatar }),
-      ...(data.status && { status: data.status }),
-      updatedAt: new Date(),
-    });
+    return this.profileRepository.update(
+      profileId,
+      buildProfileUpdateData(existingProfile, data),
+    );
   }
 }

@@ -5,6 +5,10 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { UpdateProfileDtoType } from './updateProfileDtoType';
+import type { UpdateProfileDtoDocumentType } from './updateProfileDtoDocumentType';
+import type { UpdateProfileDtoGender } from './updateProfileDtoGender';
+import type { UpdateProfileDtoEmergencyContactStatus } from './updateProfileDtoEmergencyContactStatus';
+import type { UpdateProfileDtoMedicalCertificateStatus } from './updateProfileDtoMedicalCertificateStatus';
 import type { UpdateProfileDtoStatus } from './updateProfileDtoStatus';
 
 export interface UpdateProfileDto {
@@ -12,8 +16,40 @@ export interface UpdateProfileDto {
   type?: UpdateProfileDtoType;
   /** The name of the profile owner */
   name?: string;
+  /** First name of the profile owner */
+  firstName?: string;
+  /** Last name of the profile owner */
+  lastName?: string;
   /** Avatar URL for the profile (Unsplash placeholder) */
   avatar?: string;
+  /** Document type for onboarding profiles */
+  documentType?: UpdateProfileDtoDocumentType;
+  /** Document number for onboarding profiles */
+  documentNumber?: string;
+  /** Birth date in YYYY-MM-DD format */
+  birthDate?: string;
+  /** Gender for onboarding profiles */
+  gender?: UpdateProfileDtoGender;
+  /** Emergency contact full name */
+  emergencyContactName?: string;
+  /** Emergency contact relationship */
+  emergencyContactRelationship?: string;
+  /** Emergency contact phone number */
+  emergencyContactPhone?: string;
+  /** Whether the emergency contact step is pending or completed */
+  emergencyContactStatus?: UpdateProfileDtoEmergencyContactStatus;
+  /** Whether the medical certificate step is pending or completed */
+  medicalCertificateStatus?: UpdateProfileDtoMedicalCertificateStatus;
+  /** Stored path for the uploaded medical certificate */
+  medicalCertificatePath?: string;
+  /** Public URL for the uploaded medical certificate */
+  medicalCertificateUrl?: string;
+  /** When the medical certificate was uploaded */
+  medicalCertificateUploadedAt?: string;
+  /** Original filename for the uploaded medical certificate */
+  medicalCertificateOriginalName?: string;
+  /** MIME type for the uploaded medical certificate */
+  medicalCertificateMimeType?: string;
   /** The status of the profile */
   status?: UpdateProfileDtoStatus;
 }

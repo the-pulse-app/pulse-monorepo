@@ -34,6 +34,23 @@ enum UserProfileStatus {
   deleted
 }
 
+enum DocumentType {
+  dni
+  passport
+  other
+}
+
+enum GenderType {
+  male
+  female
+  other
+}
+
+enum ProfileCompletionStatus {
+  pending
+  completed
+}
+
 enum ActivityStatus {
   draft
   active
@@ -90,8 +107,23 @@ model UserProfile {
   type      UserProfileType   @default(customer)
   avatar    String?
   name      String?
+  firstName String?           @map("first_name")
+  lastName  String?           @map("last_name")
   dni       String?
+  documentType   DocumentType?            @map("document_type")
+  documentNumber String?                  @map("document_number")
   birthDate DateTime?         @map("birth_date") @db.Date
+  gender    GenderType?       @map("gender")
+  emergencyContactName         String?                  @map("emergency_contact_name")
+  emergencyContactRelationship String?                  @map("emergency_contact_relationship")
+  emergencyContactPhone        String?                  @map("emergency_contact_phone")
+  emergencyContactStatus       ProfileCompletionStatus  @default(pending) @map("emergency_contact_status")
+  medicalCertificateStatus     ProfileCompletionStatus  @default(pending) @map("medical_certificate_status")
+  medicalCertificatePath       String?                  @map("medical_certificate_path")
+  medicalCertificateUrl        String?                  @map("medical_certificate_url")
+  medicalCertificateUploadedAt DateTime?                @map("medical_certificate_uploaded_at")
+  medicalCertificateOriginalName String?                @map("medical_certificate_original_name")
+  medicalCertificateMimeType     String?                @map("medical_certificate_mime_type")
   createdAt DateTime          @default(now()) @map("created_at")
   updatedAt DateTime          @default(now()) @updatedAt @map("updated_at")
 
