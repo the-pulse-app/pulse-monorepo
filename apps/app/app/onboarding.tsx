@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Modal,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -27,7 +29,7 @@ import {
   getProfileControllerGetMyProfileQueryKey,
   useProfileControllerCreate,
   useProfileControllerUpdateMyProfile,
-  useProfileControllerUploadMyMedicalCertificate,
+  useUploadsControllerUploadDocument,
   useUploadsControllerUploadImage,
 } from '@pulse/api-client/react';
 import { useAuth } from '../contexts/AuthContext';
@@ -88,6 +90,11 @@ interface OnboardingFormData {
   emergencyContactPhone: string;
 }
 
+interface SelectOption<T extends string> {
+  value: T;
+  label: string;
+}
+
 const profileTypes = [
   {
     value: 'customer' as const,
@@ -110,6 +117,21 @@ const genderOptions = [
   { value: CreateProfileDtoGender.female, label: 'Mujer' },
   { value: CreateProfileDtoGender.other, label: 'Otro' },
 ];
+
+const monthOptions = [
+  { value: '01', label: 'Enero' },
+  { value: '02', label: 'Febrero' },
+  { value: '03', label: 'Marzo' },
+  { value: '04', label: 'Abril' },
+  { value: '05', label: 'Mayo' },
+  { value: '06', label: 'Junio' },
+  { value: '07', label: 'Julio' },
+  { value: '08', label: 'Agosto' },
+  { value: '09', label: 'Septiembre' },
+  { value: '10', label: 'Octubre' },
+  { value: '11', label: 'Noviembre' },
+  { value: '12', label: 'Diciembre' },
+] as const satisfies readonly SelectOption<string>[];
 
 const readString = (value: unknown) => (typeof value === 'string' ? value : '');
 const readProfileType = (
@@ -172,6 +194,22 @@ const formatBirthDate = (
   birthMonth: string,
   birthDay: string,
 ) => `${birthYear}-${birthMonth.padStart(2, '0')}-${birthDay.padStart(2, '0')}`;
+
+const getDaysInMonth = (year: string, month: string) => {
+  const normalizedYear = Number(year || new Date().getFullYear());
+  const normalizedMonth = Number(month);
+
+  if (!normalizedMonth || normalizedMonth < 1 || normalizedMonth > 12) {
+    return 31;
+  }
+
+  return new Date(normalizedYear, normalizedMonth, 0).getDate();
+};
+
+const getOptionLabel = <T extends string>(
+  options: readonly SelectOption<T>[],
+  value?: T | null,
+) => options.find((option) => option.value === value)?.label ?? '';
 
 const isValidBirthDate = (
   birthYear: string,
@@ -254,6 +292,118 @@ const createUploadFile = async (asset: UploadableAsset): Promise<Blob> => {
   } as unknown as Blob;
 };
 
+function SelectField<T extends string>({
+  label,
+  value,
+  placeholder,
+  options,
+  error,
+  disabled = false,
+  onSelect,
+}: {
+  label: string;
+  value?: T | null;
+  placeholder: string;
+  options: readonly SelectOption<T>[];
+  error?: string;
+  disabled?: boolean;
+  onSelect: (value: T) => void;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const selectedLabel = getOptionLabel(options, value);
+
+  return (
+    <View style={styles.selectFieldContainer}>
+      <Text variant="body2" color="inverse" style={styles.selectLabel}>
+        {label}
+      </Text>
+      <TouchableOpacity
+        style={[
+          styles.selectTrigger,
+          error && styles.selectTriggerError,
+          disabled && styles.buttonDisabled,
+        ]}
+        onPress={() => setIsOpen(true)}
+        disabled={disabled}
+      >
+        <Text variant="body1" color={selectedLabel ? 'inverse' : 'muted'}>
+          {selectedLabel || placeholder}
+        </Text>
+        <Ionicons
+          name={isOpen ? 'chevron-up' : 'chevron-down'}
+          size={18}
+          color={colors.neutral[400]}
+        />
+      </TouchableOpacity>
+      {error ? (
+        <Text variant="caption" color="error" style={styles.selectError}>
+          {error}
+        </Text>
+      ) : null}
+
+      <Modal
+        visible={isOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsOpen(false)}
+      >
+        <Pressable style={styles.modalOverlay} onPress={() => setIsOpen(false)}>
+          <Pressable
+            style={styles.modalCard}
+            onPress={(event) => event.stopPropagation()}
+          >
+            <View style={styles.modalHeader}>
+              <Text variant="h2" color="inverse">
+                {label}
+              </Text>
+              <TouchableOpacity onPress={() => setIsOpen(false)}>
+                <Ionicons name="close" size={20} color={colors.neutral[300]} />
+              </TouchableOpacity>
+            </View>
+            <ScrollView
+              style={styles.modalOptionsScroll}
+              contentContainerStyle={styles.modalOptionsContent}
+              showsVerticalScrollIndicator={false}
+            >
+              {options.map((option) => {
+                const isSelected = option.value === value;
+
+                return (
+                  <TouchableOpacity
+                    key={option.value}
+                    style={[
+                      styles.modalOption,
+                      isSelected && styles.modalOptionSelected,
+                    ]}
+                    onPress={() => {
+                      onSelect(option.value);
+                      setIsOpen(false);
+                    }}
+                  >
+                    <Text
+                      variant="body1"
+                      color={isSelected ? 'primary' : 'inverse'}
+                    >
+                      {option.label}
+                    </Text>
+                    {isSelected ? (
+                      <Ionicons
+                        name="checkmark"
+                        size={18}
+                        color={colors.primary[500]}
+                      />
+                    ) : null}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </View>
+  );
+}
+
 export default function Onboarding({
   isEditMode = false,
   existingProfile = null,
@@ -319,20 +469,38 @@ export default function Onboarding({
   const createProfileMutation = useProfileControllerCreate();
   const updateProfileMutation = useProfileControllerUpdateMyProfile();
   const uploadImageMutation = useUploadsControllerUploadImage();
-  const uploadMedicalCertificateMutation =
-    useProfileControllerUploadMyMedicalCertificate();
+  const uploadDocumentMutation = useUploadsControllerUploadDocument();
 
   const fullName = useMemo(
     () => getFullName(formData.firstName, formData.lastName),
     [formData.firstName, formData.lastName],
   );
+  const isGoogleAuthUser = user?.app_metadata?.provider === 'google';
+  const shouldShowEmailFields = !isGoogleAuthUser;
+  const currentYear = new Date().getFullYear();
+  const birthYearOptions = useMemo(
+    () =>
+      Array.from({ length: 100 }, (_, index) => {
+        const year = String(currentYear - index);
+        return { value: year, label: year };
+      }),
+    [currentYear],
+  );
+  const birthDayOptions = useMemo(() => {
+    const totalDays = getDaysInMonth(formData.birthYear, formData.birthMonth);
+
+    return Array.from({ length: totalDays }, (_, index) => {
+      const day = String(index + 1).padStart(2, '0');
+      return { value: day, label: day };
+    });
+  }, [formData.birthMonth, formData.birthYear]);
   const isMutating =
     isSubmitting ||
     createProfileMutation.isPending ||
     updateProfileMutation.isPending ||
     isUploadingAvatar ||
     isUploadingCertificate ||
-    uploadMedicalCertificateMutation.isPending;
+    uploadDocumentMutation.isPending;
 
   useEffect(() => {
     if (!user?.email) {
@@ -359,6 +527,40 @@ export default function Onboarding({
     setFormData((prev) => ({ ...prev, [key]: value }));
     if (errors[key as keyof FormErrors]) {
       setErrors((prev) => ({ ...prev, [key]: undefined }));
+    }
+  };
+
+  const handleBirthMonthChange = (value: string) => {
+    const maxDay = getDaysInMonth(formData.birthYear, value);
+    const nextDay =
+      formData.birthDay && Number(formData.birthDay) > maxDay
+        ? String(maxDay).padStart(2, '0')
+        : formData.birthDay;
+
+    setFormData((prev) => ({
+      ...prev,
+      birthMonth: value,
+      birthDay: nextDay,
+    }));
+    if (errors.birthDate) {
+      setErrors((prev) => ({ ...prev, birthDate: undefined }));
+    }
+  };
+
+  const handleBirthYearChange = (value: string) => {
+    const maxDay = getDaysInMonth(value, formData.birthMonth);
+    const nextDay =
+      formData.birthDay && Number(formData.birthDay) > maxDay
+        ? String(maxDay).padStart(2, '0')
+        : formData.birthDay;
+
+    setFormData((prev) => ({
+      ...prev,
+      birthYear: value,
+      birthDay: nextDay,
+    }));
+    if (errors.birthDate) {
+      setErrors((prev) => ({ ...prev, birthDate: undefined }));
     }
   };
 
@@ -526,13 +728,15 @@ export default function Onboarding({
     }
 
     if (step === 1) {
-      if (!formData.email.trim()) {
-        nextErrors.confirmEmail = 'El email es requerido';
-      } else if (
-        formData.email.trim().toLowerCase() !==
-        formData.confirmEmail.trim().toLowerCase()
-      ) {
-        nextErrors.confirmEmail = 'Los emails no coinciden';
+      if (shouldShowEmailFields) {
+        if (!formData.email.trim()) {
+          nextErrors.confirmEmail = 'El email es requerido';
+        } else if (
+          formData.email.trim().toLowerCase() !==
+          formData.confirmEmail.trim().toLowerCase()
+        ) {
+          nextErrors.confirmEmail = 'Los emails no coinciden';
+        }
       }
 
       if (!formData.documentType) {
@@ -598,38 +802,78 @@ export default function Onboarding({
 
     setIsSubmitting(true);
 
-    const basePayload: CreateProfileDto = {
-      name: fullName,
-      firstName: formData.firstName.trim(),
-      lastName: formData.lastName.trim(),
-      type: formData.type,
-      avatar: formData.avatar || undefined,
-      documentType: formData.documentType,
-      documentNumber: formData.documentNumber.trim(),
-      birthDate: formatBirthDate(
-        formData.birthYear,
-        formData.birthMonth,
-        formData.birthDay,
-      ),
-      gender: formData.gender || undefined,
-      emergencyContactName: formData.emergencyContactName.trim() || undefined,
-      emergencyContactRelationship:
-        formData.emergencyContactRelationship.trim() || undefined,
-      emergencyContactPhone: formData.emergencyContactPhone.trim() || undefined,
-      emergencyContactStatus: hasEmergencyContactData(formData)
-        ? 'completed'
-        : 'pending',
-      medicalCertificateStatus: pendingCertificateAsset
-        ? 'pending'
-        : existingProfile?.medicalCertificateStatus || 'pending',
-      medicalCertificatePath: undefined,
-      medicalCertificateUrl: undefined,
-      medicalCertificateOriginalName: undefined,
-      medicalCertificateMimeType: undefined,
-      medicalCertificateUploadedAt: undefined,
-    };
+    let uploadedMedicalCertificateUrl: string | undefined;
+    let uploadedMedicalCertificateOriginalName: string | undefined;
+    let uploadedMedicalCertificateMimeType: string | undefined;
+    let uploadedMedicalCertificateUploadedAt: string | undefined;
 
     try {
+      if (pendingCertificateAsset) {
+        setIsUploadingCertificate(true);
+        const uploadFile = await createUploadFile(pendingCertificateAsset);
+        const uploadResult = await uploadDocumentMutation.mutateAsync({
+          data: { file: uploadFile },
+        });
+
+        uploadedMedicalCertificateUrl =
+          uploadResult.publicUrl || uploadResult.path || undefined;
+        uploadedMedicalCertificateOriginalName =
+          pendingCertificateAsset.name || undefined;
+        uploadedMedicalCertificateMimeType =
+          pendingCertificateAsset.mimeType || undefined;
+        uploadedMedicalCertificateUploadedAt = new Date().toISOString();
+      }
+
+      const basePayload: CreateProfileDto = {
+        name: fullName,
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        type: formData.type,
+        avatar: formData.avatar || undefined,
+        documentType: formData.documentType,
+        documentNumber: formData.documentNumber.trim(),
+        birthDate: formatBirthDate(
+          formData.birthYear,
+          formData.birthMonth,
+          formData.birthDay,
+        ),
+        gender: formData.gender || undefined,
+        emergencyContactName: formData.emergencyContactName.trim() || undefined,
+        emergencyContactRelationship:
+          formData.emergencyContactRelationship.trim() || undefined,
+        emergencyContactPhone:
+          formData.emergencyContactPhone.trim() || undefined,
+        emergencyContactStatus: hasEmergencyContactData(formData)
+          ? 'completed'
+          : 'pending',
+        medicalCertificateStatus:
+          uploadedMedicalCertificateUrl ||
+          existingProfile?.medicalCertificateUrl ||
+          existingProfile?.medicalCertificatePath
+            ? 'completed'
+            : existingProfile?.medicalCertificateStatus || 'pending',
+        medicalCertificatePath:
+          uploadedMedicalCertificateUrl ||
+          readString(existingProfile?.medicalCertificatePath) ||
+          undefined,
+        medicalCertificateUrl:
+          uploadedMedicalCertificateUrl ||
+          readString(existingProfile?.medicalCertificateUrl) ||
+          undefined,
+        medicalCertificateOriginalName:
+          uploadedMedicalCertificateOriginalName ||
+          readString(existingProfile?.medicalCertificateOriginalName) ||
+          undefined,
+        medicalCertificateMimeType:
+          uploadedMedicalCertificateMimeType ||
+          readString(existingProfile?.medicalCertificateMimeType) ||
+          undefined,
+        medicalCertificateUploadedAt:
+          uploadedMedicalCertificateUploadedAt ||
+          readString(existingProfile?.medicalCertificateUploadedAt) ||
+          undefined,
+      };
+
       let profile: ProfileSerializer;
 
       if (isEditMode) {
@@ -643,17 +887,6 @@ export default function Onboarding({
       }
 
       persistProfileInCache(profile);
-
-      if (pendingCertificateAsset) {
-        setIsUploadingCertificate(true);
-        const uploadFile = await createUploadFile(pendingCertificateAsset);
-        const certificateResponse =
-          await uploadMedicalCertificateMutation.mutateAsync({
-            data: { file: uploadFile },
-          });
-        profile = certificateResponse.profile;
-        persistProfileInCache(profile);
-      }
 
       if (isEditMode) {
         onClose?.();
@@ -854,53 +1087,37 @@ export default function Onboarding({
           Datos de inscripción
         </Text>
 
-        <TextInput
-          label="Email"
-          value={formData.email}
-          editable={false}
-          autoCapitalize="none"
-          keyboardType="email-address"
-        />
-        <TextInput
-          label="Repetir email"
-          value={formData.confirmEmail}
-          onChangeText={(text) => updateFormField('confirmEmail', text)}
-          error={errors.confirmEmail}
-          autoCapitalize="none"
-          autoCorrect={false}
-          keyboardType="email-address"
-          editable={!isMutating}
-        />
-
-        <Text variant="body2" color="inverse" style={styles.inlineLabel}>
-          Documento de identidad
-        </Text>
-        <View style={styles.chipRow}>
-          {documentTypeOptions.map((option) => (
-            <TouchableOpacity
-              key={option.value}
-              style={[
-                styles.chip,
-                formData.documentType === option.value && styles.chipSelected,
-              ]}
-              onPress={() => updateFormField('documentType', option.value)}
-            >
-              <Text
-                variant="body2"
-                color={
-                  formData.documentType === option.value ? 'primary' : 'muted'
-                }
-              >
-                {option.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-        {errors.documentType ? (
-          <Text variant="caption" color="error" style={styles.errorText}>
-            {errors.documentType}
-          </Text>
+        {shouldShowEmailFields ? (
+          <>
+            <TextInput
+              label="Email"
+              value={formData.email}
+              editable={false}
+              autoCapitalize="none"
+              keyboardType="email-address"
+            />
+            <TextInput
+              label="Repetir email"
+              value={formData.confirmEmail}
+              onChangeText={(text) => updateFormField('confirmEmail', text)}
+              error={errors.confirmEmail}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+              editable={!isMutating}
+            />
+          </>
         ) : null}
+
+        <SelectField
+          label="Documento de identidad"
+          value={formData.documentType}
+          placeholder="Selecciona un tipo"
+          options={documentTypeOptions}
+          error={errors.documentType}
+          disabled={isMutating}
+          onSelect={(value) => updateFormField('documentType', value)}
+        />
 
         <TextInput
           label="Número de documento"
@@ -914,47 +1131,35 @@ export default function Onboarding({
         <Text variant="body2" color="inverse" style={styles.inlineLabel}>
           Fecha de nacimiento
         </Text>
-        <View style={styles.inlineInputs}>
-          <View style={styles.inlineInput}>
-            <TextInput
+        <View style={styles.birthDateRow}>
+          <View style={styles.birthDateColumn}>
+            <SelectField
               label="Día"
               value={formData.birthDay}
-              onChangeText={(text) =>
-                updateFormField(
-                  'birthDay',
-                  text.replace(/[^0-9]/g, '').slice(0, 2),
-                )
-              }
-              keyboardType="numeric"
-              editable={!isMutating}
+              placeholder="Día"
+              options={birthDayOptions}
+              disabled={isMutating}
+              onSelect={(value) => updateFormField('birthDay', value)}
             />
           </View>
-          <View style={styles.inlineInput}>
-            <TextInput
+          <View style={styles.birthDateColumnWide}>
+            <SelectField
               label="Mes"
               value={formData.birthMonth}
-              onChangeText={(text) =>
-                updateFormField(
-                  'birthMonth',
-                  text.replace(/[^0-9]/g, '').slice(0, 2),
-                )
-              }
-              keyboardType="numeric"
-              editable={!isMutating}
+              placeholder="Mes"
+              options={monthOptions}
+              disabled={isMutating}
+              onSelect={handleBirthMonthChange}
             />
           </View>
-          <View style={styles.inlineInput}>
-            <TextInput
+          <View style={styles.birthDateColumn}>
+            <SelectField
               label="Año"
               value={formData.birthYear}
-              onChangeText={(text) =>
-                updateFormField(
-                  'birthYear',
-                  text.replace(/[^0-9]/g, '').slice(0, 4),
-                )
-              }
-              keyboardType="numeric"
-              editable={!isMutating}
+              placeholder="Año"
+              options={birthYearOptions}
+              disabled={isMutating}
+              onSelect={handleBirthYearChange}
             />
           </View>
         </View>
@@ -964,33 +1169,15 @@ export default function Onboarding({
           </Text>
         ) : null}
 
-        <Text variant="body2" color="inverse" style={styles.inlineLabel}>
-          Género
-        </Text>
-        <View style={styles.chipRow}>
-          {genderOptions.map((option) => (
-            <TouchableOpacity
-              key={option.value}
-              style={[
-                styles.chip,
-                formData.gender === option.value && styles.chipSelected,
-              ]}
-              onPress={() => updateFormField('gender', option.value)}
-            >
-              <Text
-                variant="body2"
-                color={formData.gender === option.value ? 'primary' : 'muted'}
-              >
-                {option.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-        {errors.gender ? (
-          <Text variant="caption" color="error" style={styles.errorText}>
-            {errors.gender}
-          </Text>
-        ) : null}
+        <SelectField
+          label="Género"
+          value={formData.gender}
+          placeholder="Selecciona una opción"
+          options={genderOptions}
+          error={errors.gender}
+          disabled={isMutating}
+          onSelect={(value) => updateFormField('gender', value)}
+        />
       </View>
     </>
   );
@@ -1322,34 +1509,85 @@ const styles = StyleSheet.create({
   inlineLabel: {
     marginBottom: spacing[2],
   },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing[2],
+  selectFieldContainer: {
     marginBottom: spacing[4],
   },
-  chip: {
-    paddingVertical: spacing[2],
-    paddingHorizontal: spacing[4],
-    borderRadius: 999,
+  selectLabel: {
+    marginBottom: spacing[1],
+  },
+  selectTrigger: {
+    minHeight: 52,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.neutral[700],
     backgroundColor: colors.neutral[800],
+    paddingHorizontal: spacing[4],
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing[2],
   },
-  chipSelected: {
-    borderColor: colors.primary[500],
-    backgroundColor: colors.primary[500],
+  selectTriggerError: {
+    borderColor: colors.error[500],
   },
-  inlineInputs: {
+  selectError: {
+    marginTop: spacing[1],
+  },
+  birthDateRow: {
     flexDirection: 'row',
     gap: spacing[3],
   },
-  inlineInput: {
+  birthDateColumn: {
     flex: 1,
+  },
+  birthDateColumnWide: {
+    flex: 1.4,
   },
   errorText: {
     marginTop: -spacing[2],
     marginBottom: spacing[4],
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    justifyContent: 'center',
+    padding: spacing[5],
+  },
+  modalCard: {
+    maxHeight: '70%',
+    borderRadius: 20,
+    backgroundColor: colors.neutral[900],
+    borderWidth: 1,
+    borderColor: colors.neutral[800],
+    padding: spacing[4],
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing[3],
+    marginBottom: spacing[3],
+  },
+  modalOptionsScroll: {
+    flexGrow: 0,
+  },
+  modalOptionsContent: {
+    gap: spacing[2],
+  },
+  modalOption: {
+    minHeight: 48,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.neutral[800],
+    backgroundColor: colors.neutral[800],
+    paddingHorizontal: spacing[4],
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  modalOptionSelected: {
+    borderColor: colors.primary[500],
+    backgroundColor: colors.neutral[800],
   },
   uploadCard: {
     flexDirection: 'row',
