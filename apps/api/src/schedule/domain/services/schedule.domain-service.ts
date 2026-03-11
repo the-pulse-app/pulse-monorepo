@@ -7,9 +7,6 @@ import {
   addWeeks,
   addMonths,
   startOfWeek,
-  setHours,
-  setMinutes,
-  setSeconds,
   format,
 } from 'date-fns';
 import {
@@ -25,6 +22,8 @@ import {
 import { Schedule } from '../entities/schedule.entity';
 import { ScheduleSlot } from '../entities/schedule-slot.entity';
 import { OrderItemDto } from '@/order/presentation/dtos/create-order.dto';
+
+const SCHEDULE_TIMEZONE_OFFSET = '-03:00';
 
 @Injectable()
 export class ScheduleDomainService {
@@ -329,13 +328,15 @@ export class ScheduleDomainService {
     let slotCount = 0;
 
     while (!isAfter(currentDate, end) && slotCount < maxSlots) {
-      const slotStart = setSeconds(
-        setMinutes(setHours(currentDate, startHour), startMinute),
-        0,
+      const slotStart = this.buildRecurringSlotDate(
+        currentDate,
+        startHour,
+        startMinute,
       );
-      const slotEnd = setSeconds(
-        setMinutes(setHours(currentDate, endHour), endMinute),
-        0,
+      const slotEnd = this.buildRecurringSlotDate(
+        currentDate,
+        endHour,
+        endMinute,
       );
 
       if (!isAfter(slotStart, end)) {
@@ -382,7 +383,7 @@ export class ScheduleDomainService {
       .split(':')
       .map(Number);
 
-    let currentDate = startOfWeek(start, { weekStartsOn: 0 }); // Start from Sunday
+    let currentDate = startOfWeek(start, { weekStartsOn: 0 });
     let slotCount = 0;
 
     while (!isAfter(currentDate, end) && slotCount < maxSlots) {
@@ -391,13 +392,15 @@ export class ScheduleDomainService {
         const slotDate = addDays(currentDate, dayOffset);
 
         if (!isBefore(slotDate, start) && !isAfter(slotDate, end)) {
-          const slotStart = setSeconds(
-            setMinutes(setHours(slotDate, startHour), startMinute),
-            0,
+          const slotStart = this.buildRecurringSlotDate(
+            slotDate,
+            startHour,
+            startMinute,
           );
-          const slotEnd = setSeconds(
-            setMinutes(setHours(slotDate, endHour), endMinute),
-            0,
+          const slotEnd = this.buildRecurringSlotDate(
+            slotDate,
+            endHour,
+            endMinute,
           );
 
           slots.push({
@@ -411,7 +414,6 @@ export class ScheduleDomainService {
         }
       }
 
-      // Move to next week
       currentDate = addWeeks(currentDate, 1);
     }
 
@@ -440,13 +442,15 @@ export class ScheduleDomainService {
         const [startHour, startMinute] = range.startTime.split(':').map(Number);
         const [endHour, endMinute] = range.endTime.split(':').map(Number);
 
-        const slotStart = setSeconds(
-          setMinutes(setHours(slotDate, startHour), startMinute),
-          0,
+        const slotStart = this.buildRecurringSlotDate(
+          slotDate,
+          startHour,
+          startMinute,
         );
-        const slotEnd = setSeconds(
-          setMinutes(setHours(slotDate, endHour), endMinute),
-          0,
+        const slotEnd = this.buildRecurringSlotDate(
+          slotDate,
+          endHour,
+          endMinute,
         );
 
         slots.push({
@@ -567,23 +571,20 @@ export class ScheduleDomainService {
       let slotDate: Date | null = null;
 
       if (config.dayOfMonth) {
-        // Specific day of month
         slotDate = new Date(
           currentDate.getFullYear(),
           currentDate.getMonth(),
           config.dayOfMonth,
         );
 
-        // Handle months with fewer days
         if (slotDate.getMonth() !== currentDate.getMonth()) {
           slotDate = new Date(
             currentDate.getFullYear(),
             currentDate.getMonth() + 1,
             0,
-          ); // Last day of month
+          );
         }
       } else if (config.weekOfMonth && config.dayOfWeek !== undefined) {
-        // Specific weekday of month (e.g., 2nd Tuesday)
         slotDate = this.getNthWeekdayOfMonth(
           currentDate.getFullYear(),
           currentDate.getMonth(),
@@ -593,13 +594,15 @@ export class ScheduleDomainService {
       }
 
       if (slotDate && !isBefore(slotDate, start) && !isAfter(slotDate, end)) {
-        const slotStart = setSeconds(
-          setMinutes(setHours(slotDate, startHour), startMinute),
-          0,
+        const slotStart = this.buildRecurringSlotDate(
+          slotDate,
+          startHour,
+          startMinute,
         );
-        const slotEnd = setSeconds(
-          setMinutes(setHours(slotDate, endHour), endMinute),
-          0,
+        const slotEnd = this.buildRecurringSlotDate(
+          slotDate,
+          endHour,
+          endMinute,
         );
 
         slots.push({
@@ -610,7 +613,6 @@ export class ScheduleDomainService {
         slotCount++;
       }
 
-      // Move to next month
       currentDate = addMonths(currentDate, 1);
     }
 
@@ -629,24 +631,37 @@ export class ScheduleDomainService {
     let targetDate: Date;
 
     if (weekOfMonth === -1) {
-      // Last occurrence of the weekday in the month
       const lastDay = new Date(year, month + 1, 0);
       const lastWeekday = lastDay.getDay();
       const daysBack = (lastWeekday - dayOfWeek + 7) % 7;
       targetDate = new Date(year, month, lastDay.getDate() - daysBack);
     } else {
-      // Nth occurrence of the weekday
       const daysFromFirst = (dayOfWeek - firstWeekday + 7) % 7;
       const targetDay = 1 + daysFromFirst + (weekOfMonth - 1) * 7;
       targetDate = new Date(year, month, targetDay);
 
-      // Check if the date is still in the same month
       if (targetDate.getMonth() !== month) {
         return null;
       }
     }
 
     return targetDate;
+  }
+
+  private buildRecurringSlotDate(
+    slotDate: Date,
+    hour: number,
+    minute: number,
+  ): Date {
+    const year = slotDate.getUTCFullYear();
+    const month = String(slotDate.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(slotDate.getUTCDate()).padStart(2, '0');
+    const hourString = String(hour).padStart(2, '0');
+    const minuteString = String(minute).padStart(2, '0');
+
+    return new Date(
+      `${year}-${month}-${day}T${hourString}:${minuteString}:00${SCHEDULE_TIMEZONE_OFFSET}`,
+    );
   }
 
   private isOverlapping(

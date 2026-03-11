@@ -1,7 +1,7 @@
 import { Link, useLocation } from '@tanstack/react-router';
 import { useProfileAdminControllerGetMyProfile } from '@pulse/api-client/react';
 import { useState, useEffect } from 'react';
-import type { ComponentType, ReactNode } from 'react';
+import type { ComponentType, CSSProperties, ReactNode } from 'react';
 import {
   Home,
   Sparkles,
@@ -120,19 +120,32 @@ function SidebarNavItem({
 
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild isActive={isActive} tooltip={title}>
+      <SidebarMenuButton
+        asChild
+        isActive={isActive}
+        tooltip={title}
+        className="px-4 py-5 text-[0.95rem] font-medium tracking-normal transition-colors text-muted-foreground hover:rounded-xl hover:bg-muted hover:text-foreground data-[active=true]:rounded-xl data-[active=true]:bg-[#2a3b08] data-[active=true]:px-5 data-[active=true]:py-5 data-[active=true]:text-primary [&>a]:flex [&>a]:w-full [&>a]:items-center [&>a]:gap-3 [&>svg]:size-[0.95rem]"
+      >
         <Link
           to={url}
           onClick={() => {
             closeSidebar();
           }}
         >
-          <Icon className="size-4" />
+          <Icon className="size-5" />
           <span>{title}</span>
         </Link>
       </SidebarMenuButton>
     </SidebarMenuItem>
   );
+}
+
+function isPathActive(currentPath: string, itemPath: string) {
+  if (itemPath === '/') {
+    return currentPath === '/';
+  }
+
+  return currentPath === itemPath || currentPath.startsWith(`${itemPath}/`);
 }
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -168,14 +181,23 @@ export function Layout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <SidebarProvider defaultOpen={false}>
-      <Sidebar className="z-50">
+    <SidebarProvider
+      defaultOpen={false}
+      style={{ '--sidebar-width': '15.75rem' } as CSSProperties}
+    >
+      <Sidebar className="z-50 bg-[hsl(0_0%_7%)]">
         <SidebarHeader className="border-b border-sidebar-border">
-          <div className="flex items-center gap-2 px-2 py-2">
-            <img src="/pulse-logo.svg" className="h-6 w-auto object-contain" />
+          <div className="px-6 py-8">
+            <div className="flex items-center">
+              <img
+                src="https://landing.thepulseapp.com.ar/logo.svg"
+                className="h-[1.4rem] w-auto object-contain"
+                alt="Pulse"
+              />
+            </div>
           </div>
         </SidebarHeader>
-        <SidebarContent className="p-2">
+        <SidebarContent className="px-4 py-4">
           <SidebarMenu>
             {allNavigation.map((item) => (
               <SidebarNavItem
@@ -183,17 +205,21 @@ export function Layout({ children }: { children: ReactNode }) {
                 title={item.title}
                 url={item.url}
                 icon={item.icon}
-                isActive={location.pathname === item.url}
+                isActive={isPathActive(location.pathname, item.url)}
               />
             ))}
           </SidebarMenu>
         </SidebarContent>
 
-        <SidebarFooter>
+        <SidebarFooter className="p-0">
           {/* User Profile */}
-          <SidebarMenu>
+          <SidebarMenu className="gap-0">
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Perfil" size="lg">
+              <SidebarMenuButton
+                tooltip="Perfil"
+                size="lg"
+                className="rounded-none border-t border-sidebar-border px-4 py-4 text-foreground hover:bg-sidebar-accent/40"
+              >
                 <Avatar className="size-8">
                   <AvatarImage src="" />
                   <AvatarFallback>
@@ -201,11 +227,10 @@ export function Layout({ children }: { children: ReactNode }) {
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  {/* <span className="truncate font-medium">
-                    {user?.userType?.charAt(0).toUpperCase() +
-                      user?.userType?.slice(1) || 'User'}
-                  </span> */}
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span className="truncate text-xs font-bold text-foreground">
+                    {user?.email?.split('@')[0] || 'Usuario'}
+                  </span>
+                  <span className="truncate text-[10px] text-muted-foreground">
                     {user?.email}
                   </span>
                 </div>
@@ -222,9 +247,9 @@ export function Layout({ children }: { children: ReactNode }) {
 
                   await signOut();
                 }}
-                className="text-muted-foreground hover:text-foreground hover:bg-muted"
+                className="rounded-none border-t border-sidebar-border px-4 py-4 text-xs text-muted-foreground hover:bg-sidebar-accent/40 hover:text-foreground"
               >
-                <LogOut className="size-4" />
+                <LogOut className="size-3" />
                 <span>Cerrar sesión</span>
               </SidebarMenuButton>
             </SidebarMenuItem>

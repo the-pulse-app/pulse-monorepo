@@ -22,15 +22,33 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Calendar, ChevronDown, Search } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 
-const ORDER_STATUSES = ['approved', 'pending', 'cancelled', 'rejected'] as const;
+const ORDER_STATUSES = [
+  'approved',
+  'pending',
+  'cancelled',
+  'rejected',
+] as const;
 
 type OrderRowView = {
   id: string;
@@ -43,7 +61,11 @@ type OrderRowView = {
   total: number;
   itemsCount: number;
   paymentAccountType?: string;
-  user?: { name?: string | null; email?: string | null; avatar?: string | null };
+  user?: {
+    name?: string | null;
+    email?: string | null;
+    avatar?: string | null;
+  };
   activity?: {
     title?: string | null;
     categoryName?: string | null;
@@ -51,6 +73,36 @@ type OrderRowView = {
     locationName?: string | null;
   };
 };
+
+function getOrderStatusMeta(status: string) {
+  switch (status) {
+    case 'approved':
+      return {
+        label: 'Aprobado',
+        className: 'bg-green-100 text-green-800',
+      };
+    case 'pending':
+      return {
+        label: 'Pendiente',
+        className: 'bg-yellow-100 text-yellow-800',
+      };
+    case 'cancelled':
+      return {
+        label: 'Cancelado',
+        className: 'bg-slate-200 text-slate-800',
+      };
+    case 'rejected':
+      return {
+        label: 'Rechazado',
+        className: 'bg-red-100 text-red-800',
+      };
+    default:
+      return {
+        label: status,
+        className: 'bg-slate-200 text-slate-800',
+      };
+  }
+}
 
 export function Orders() {
   const navigate = useNavigate();
@@ -132,8 +184,8 @@ export function Orders() {
     });
   const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
   const [receiptLoading, setReceiptLoading] = useState(false);
-  const approveBankTransferMutation = useOrderAdminControllerApproveBankTransfer(
-    {
+  const approveBankTransferMutation =
+    useOrderAdminControllerApproveBankTransfer({
       mutation: {
         onSuccess: async () => {
           await Promise.all([
@@ -148,21 +200,12 @@ export function Orders() {
           ]);
         },
       },
-    },
-  );
+    });
   const meta = ordersData?.meta;
 
   const getStatusBadge = (status: string) => {
-    if (status === 'approved') {
-      return <Badge className="bg-green-100 text-green-800">Aprobado</Badge>;
-    }
-    if (status === 'pending') {
-      return <Badge className="bg-yellow-100 text-yellow-800">Pendiente</Badge>;
-    }
-    if (status === 'cancelled') {
-      return <Badge variant="secondary">Cancelado</Badge>;
-    }
-    return <Badge variant="destructive">Rechazado</Badge>;
+    const meta = getOrderStatusMeta(status);
+    return <Badge className={meta.className}>{meta.label}</Badge>;
   };
 
   const getInitials = (name?: string | null) => {
@@ -198,7 +241,11 @@ export function Orders() {
       return;
     }
     setReceiptUrl(null);
-  }, [fetchReceiptUrl, selectedOrder?.hasBankTransferReceipt, selectedOrder?.paymentMethod]);
+  }, [
+    fetchReceiptUrl,
+    selectedOrder?.hasBankTransferReceipt,
+    selectedOrder?.paymentMethod,
+  ]);
 
   return (
     <div className="space-y-6 p-4">
@@ -382,7 +429,9 @@ export function Orders() {
                     variant="outline"
                     disabled={(meta?.page ?? 1) <= 1}
                     onClick={() =>
-                      setRouteSearch({ page: Math.max((meta?.page ?? 1) - 1, 1) })
+                      setRouteSearch({
+                        page: Math.max((meta?.page ?? 1) - 1, 1),
+                      })
                     }
                   >
                     Anterior
@@ -391,7 +440,12 @@ export function Orders() {
                     variant="outline"
                     disabled={(meta?.page ?? 1) >= (meta?.totalPages ?? 1)}
                     onClick={() =>
-                      setRouteSearch({ page: Math.min((meta?.page ?? 1) + 1, meta?.totalPages ?? 1) })
+                      setRouteSearch({
+                        page: Math.min(
+                          (meta?.page ?? 1) + 1,
+                          meta?.totalPages ?? 1,
+                        ),
+                      })
                     }
                   >
                     Siguiente
@@ -434,11 +488,15 @@ export function Orders() {
                   </div>
                   <div className="flex justify-between">
                     <span>Fecha</span>
-                    <span>{new Date(selectedOrder.date).toLocaleString('es-AR')}</span>
+                    <span>
+                      {new Date(selectedOrder.date).toLocaleString('es-AR')}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Total</span>
-                    <span>${Number(selectedOrder.total).toLocaleString('es-AR')}</span>
+                    <span>
+                      ${Number(selectedOrder.total).toLocaleString('es-AR')}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Método</span>
@@ -466,7 +524,9 @@ export function Orders() {
                 <CardContent className="space-y-1 text-sm">
                   <p>{selectedOrder.activity?.title || 'Sin título'}</p>
                   <p className="text-muted-foreground">
-                    {String(selectedOrder.activity?.categoryName ?? 'Sin categoría')}
+                    {String(
+                      selectedOrder.activity?.categoryName ?? 'Sin categoría',
+                    )}
                   </p>
                   <p className="text-muted-foreground">
                     {String(
@@ -485,15 +545,27 @@ export function Orders() {
                 <CardContent className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span>Subtotal</span>
-                    <span>${Number(selectedOrder.subtotal ?? 0).toLocaleString('es-AR')}</span>
+                    <span>
+                      $
+                      {Number(selectedOrder.subtotal ?? 0).toLocaleString(
+                        'es-AR',
+                      )}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Servicio</span>
-                    <span>${Number(selectedOrder.service ?? 0).toLocaleString('es-AR')}</span>
+                    <span>
+                      $
+                      {Number(selectedOrder.service ?? 0).toLocaleString(
+                        'es-AR',
+                      )}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Total</span>
-                    <span>${Number(selectedOrder.total).toLocaleString('es-AR')}</span>
+                    <span>
+                      ${Number(selectedOrder.total).toLocaleString('es-AR')}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Cuenta de cobro</span>

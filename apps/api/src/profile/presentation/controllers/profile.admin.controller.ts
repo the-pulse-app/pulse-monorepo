@@ -102,10 +102,16 @@ export class ProfileAdminController {
     if (!createProfileDto.userId) {
       throw new BadRequestException('User ID is required');
     }
-    return this.createProfileUseCase.execute(createProfileDto.userId, {
-      ...createProfileDto,
-      type: 'admin',
-    });
+    return this.createProfileUseCase.execute(
+      createProfileDto.userId,
+      {
+        ...createProfileDto,
+        type: 'admin',
+      },
+      {
+        allowManagedMedicalCertificateFields: true,
+      },
+    );
   }
 
   @Get()
@@ -199,7 +205,9 @@ export class ProfileAdminController {
     const user = req.user;
 
     if (user.hasAdmin) {
-      return this.updateProfileUseCase.execute(profileId, updateProfileDto);
+      return this.updateProfileUseCase.execute(profileId, updateProfileDto, {
+        allowManagedMedicalCertificateFields: true,
+      });
     }
 
     return this.updateProfileUseCase.execute(

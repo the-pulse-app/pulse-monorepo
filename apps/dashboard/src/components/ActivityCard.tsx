@@ -1,6 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   DropdownMenu,
@@ -20,6 +19,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Badge } from './ui/badge';
 
 interface ActivityData {
   id: string;
@@ -56,10 +56,59 @@ interface ActivityCardProps {
   variant?: 'vertical' | 'horizontal';
 }
 
+function getStatusLabel(status?: string) {
+  if (!status) return 'Sin estado';
+
+  const normalizedStatus = status.toLowerCase();
+
+  if (normalizedStatus === 'active' || normalizedStatus === 'published') {
+    return 'Activa';
+  }
+
+  if (normalizedStatus === 'draft') {
+    return 'Borrador';
+  }
+
+  if (normalizedStatus === 'paused') {
+    return 'Pausada';
+  }
+
+  if (normalizedStatus === 'cancelled') {
+    return 'Cancelada';
+  }
+
+  return status;
+}
+
+function getStatusTagClassName(status?: string) {
+  const normalizedStatus = status?.toLowerCase();
+
+  if (
+    normalizedStatus === 'active' ||
+    normalizedStatus === 'published' ||
+    normalizedStatus === 'activa'
+  ) {
+    return 'bg-primary/12 text-primary';
+  }
+
+  if (normalizedStatus === 'draft' || normalizedStatus === 'borrador') {
+    return 'bg-white/8 text-slate-200';
+  }
+
+  if (normalizedStatus === 'paused' || normalizedStatus === 'pausada') {
+    return 'bg-amber-500/12 text-amber-300';
+  }
+
+  if (normalizedStatus === 'cancelled' || normalizedStatus === 'cancelada') {
+    return 'bg-red-500/12 text-red-300';
+  }
+
+  return 'bg-white/8 text-slate-200';
+}
+
 export function ActivityCard({
   activity,
   onViewDetails,
-  onManage,
   onShare,
   onDelete,
   onClick,
@@ -76,30 +125,48 @@ export function ActivityCard({
   }
 
   return (
-    <Card key={activity.id} className="overflow-hidden" onClick={onClick}>
+    <Card
+      key={activity.id}
+      className={cn(
+        'group relative overflow-hidden border-border/80 bg-[hsl(0_0%_9%)] transition-all duration-300',
+        'hover:border-border hover:bg-[hsl(0_0%_10%)]',
+        "before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border/60 before:content-['']",
+      )}
+      onClick={onClick || (() => onViewDetails?.(activity.id))}
+    >
       <CardContent className="p-0">
         {/* Image with overlay */}
-        <div className="relative h-48 bg-muted">
+        <div className="relative h-40 overflow-hidden bg-muted">
           <img
             src={activity.banner}
             alt={activity.title}
-            className="w-full h-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          <div className="absolute top-3 left-3">
-            <Badge variant="secondary">
-              {typeof activity.category === 'string'
-                ? activity.category
-                : activity.category?.name || 'Sin categoría'}
-            </Badge>
-          </div>
-          {hasMenuActions && (
-            <div className="absolute top-3 right-3">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+          <div className="absolute left-3 right-3 top-3 flex items-start justify-between gap-2">
+            <div className="flex flex-wrap gap-2">
+              <span className="rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-sm">
+                {typeof activity.category === 'string'
+                  ? activity.category
+                  : activity.category?.name || 'Sin categoría'}
+              </span>
+              <span
+                className={cn(
+                  'rounded-full px-2.5 py-1 text-[10px] font-semibold backdrop-blur-sm',
+                  getStatusTagClassName(activity.status),
+                )}
+              >
+                {getStatusLabel(activity.status)}
+              </span>
+            </div>
+
+            {hasMenuActions ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-8 w-8 p-0"
+                    className="h-8 w-8 rounded-full bg-black/45 p-0 text-white hover:bg-black/65 hover:text-white"
                     onClick={(event) => event.stopPropagation()}
                   >
                     <MoreHorizontal className="h-4 w-4" />
@@ -131,8 +198,8 @@ export function ActivityCard({
                   )}
                 </DropdownMenuContent>
               </DropdownMenu>
-            </div>
-          )}
+            ) : null}
+          </div>
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4">
             <h3 className="text-white font-semibold text-lg leading-tight">
               {activity.title}
@@ -141,88 +208,53 @@ export function ActivityCard({
         </div>
 
         {/* Card Content */}
-        <div className="p-4 space-y-3">
-          {/* Status and Price */}
-          <div className="flex items-center justify-between">
-            <Badge
-              variant={
-                activity.status === 'active' || activity.status === 'Activa'
-                  ? 'default'
-                  : 'secondary'
-              }
-            >
-              {activity.status === 'active' ? 'Activo' : activity.status}
-            </Badge>
-            <span className="text-xl font-bold">
-              {activity.price ||
-                (activity.summary?.totalRevenue
-                  ? `$${activity.summary.totalRevenue.toLocaleString('es-AR')}`
-                  : '$0')}
-            </span>
-          </div>
-
-          {/* Location */}
-          <div className="flex items-center text-muted-foreground">
-            <MapPin className="h-4 w-4 mr-2" />
-            <span className="text-sm">
-              {activity.location?.name ||
-                activity.location?.address ||
-                'Sin ubicación'}
-            </span>
-          </div>
-
-          {/* Date */}
-          <div className="flex items-center text-muted-foreground">
-            <CalendarIcon className="h-4 w-4 mr-2" />
-            <span className="text-sm">
-              {activity.date ||
-                (activity.startDate
-                  ? new Date(activity.startDate).toLocaleDateString('es-AR', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })
-                  : 'Sin fecha')}
-            </span>
-          </div>
-
-          {/* Participants */}
-          <div className="flex items-center text-muted-foreground">
-            <Users className="h-4 w-4 mr-2" />
-            <span className="text-sm">
-              {activity.participants || activity.summary?.participantCount || 0}{' '}
-              participantes
-            </span>
-          </div>
-
-          {/* Action Buttons */}
-          {(onViewDetails || onManage) && (
-            <div className="flex gap-3 pt-2">
-              {onViewDetails && (
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onViewDetails(activity.id);
-                  }}
-                >
-                  Ver Detalles
-                </Button>
-              )}
-              {onManage && (
-                <Button
-                  className="flex-1"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onManage(activity.id);
-                  }}
-                >
-                  Gestionar
-                </Button>
-              )}
+        <div className="space-y-3 p-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                Ingresos
+              </p>
+              <span className="text-lg font-semibold text-foreground">
+                {activity.price ||
+                  (activity.summary?.totalRevenue
+                    ? `$${activity.summary.totalRevenue.toLocaleString('es-AR')}`
+                    : '$0')}
+              </span>
             </div>
-          )}
+            <div className="text-right">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                Participantes
+              </p>
+              <span className="text-base font-semibold text-foreground">
+                {activity.participants ||
+                  activity.summary?.participantCount ||
+                  0}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">
+                {activity.location?.name ||
+                  activity.location?.address ||
+                  'Sin ubicación'}
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <CalendarIcon className="h-3.5 w-3.5" />
+              <span>
+                {activity.date ||
+                  (activity.startDate
+                    ? new Date(activity.startDate).toLocaleDateString('es-AR', {
+                        day: 'numeric',
+                        month: 'short',
+                      })
+                    : 'Sin fecha')}
+              </span>
+            </div>
+          </div>
         </div>
       </CardContent>
     </Card>
@@ -475,15 +507,16 @@ export function ActivityCardSkeleton({
   }
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="overflow-hidden border-border/80 bg-[hsl(0_0%_9%)]">
       <CardContent className="p-0">
         {/* Image skeleton */}
-        <div className="relative h-48 bg-muted">
+        <div className="relative h-40 bg-muted">
           <Skeleton className="w-full h-full" />
-          <div className="absolute top-3 left-3">
+          <div className="absolute left-3 top-3 flex gap-2">
             <Skeleton className="h-6 w-20 rounded-full" />
+            <Skeleton className="h-6 w-16 rounded-full" />
           </div>
-          <div className="absolute top-3 right-3">
+          <div className="absolute right-3 top-3">
             <Skeleton className="h-8 w-8 rounded" />
           </div>
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4">
@@ -492,41 +525,25 @@ export function ActivityCardSkeleton({
         </div>
 
         {/* Card Content skeleton */}
-        <div className="p-4 space-y-3">
-          {/* Status and Price skeleton */}
+        <div className="space-y-3 p-4">
           <div className="flex items-center justify-between">
-            <Skeleton className="h-6 w-16 rounded-full" />
-            <Skeleton className="h-6 w-12" />
+            <div>
+              <Skeleton className="mb-2 h-3 w-16" />
+              <Skeleton className="h-6 w-24" />
+            </div>
+            <div className="text-right">
+              <Skeleton className="mb-2 h-3 w-20" />
+              <Skeleton className="h-5 w-10" />
+            </div>
           </div>
 
-          {/* Location skeleton */}
           <div className="flex items-center space-x-2">
             <Skeleton className="h-4 w-4" />
             <Skeleton className="h-4 w-32" />
           </div>
-
-          {/* Date skeleton */}
           <div className="flex items-center space-x-2">
             <Skeleton className="h-4 w-4" />
             <Skeleton className="h-4 w-24" />
-          </div>
-
-          {/* Participants skeleton */}
-          <div className="flex items-center space-x-2">
-            <Skeleton className="h-4 w-4" />
-            <Skeleton className="h-4 w-28" />
-          </div>
-
-          {/* Rating skeleton */}
-          <div className="flex items-center space-x-2">
-            <Skeleton className="h-4 w-4" />
-            <Skeleton className="h-4 w-20" />
-          </div>
-
-          {/* Action Buttons skeleton */}
-          <div className="flex gap-3 pt-2">
-            <Skeleton className="h-10 flex-1" />
-            <Skeleton className="h-10 flex-1" />
           </div>
         </div>
       </CardContent>

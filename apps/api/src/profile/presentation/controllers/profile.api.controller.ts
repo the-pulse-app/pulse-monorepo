@@ -94,8 +94,20 @@ export class ProfileController {
   async create(@Body() createProfileDto: CreateProfileDto, @Req() req) {
     const user = req.user as RequestUser;
     return this.createProfileUseCase.execute(user.id, {
-      ...createProfileDto,
       type: 'customer',
+      name: createProfileDto.name,
+      firstName: createProfileDto.firstName,
+      lastName: createProfileDto.lastName,
+      avatar: createProfileDto.avatar,
+      documentType: createProfileDto.documentType,
+      documentNumber: createProfileDto.documentNumber,
+      birthDate: createProfileDto.birthDate,
+      gender: createProfileDto.gender,
+      emergencyContactName: createProfileDto.emergencyContactName,
+      emergencyContactRelationship:
+        createProfileDto.emergencyContactRelationship,
+      emergencyContactPhone: createProfileDto.emergencyContactPhone,
+      emergencyContactStatus: createProfileDto.emergencyContactStatus,
     });
   }
 
@@ -167,14 +179,6 @@ export class ProfileController {
         updateProfileDto.emergencyContactRelationship,
       emergencyContactPhone: updateProfileDto.emergencyContactPhone,
       emergencyContactStatus: updateProfileDto.emergencyContactStatus,
-      medicalCertificateStatus: updateProfileDto.medicalCertificateStatus,
-      medicalCertificatePath: updateProfileDto.medicalCertificatePath,
-      medicalCertificateUrl: updateProfileDto.medicalCertificateUrl,
-      medicalCertificateUploadedAt:
-        updateProfileDto.medicalCertificateUploadedAt,
-      medicalCertificateOriginalName:
-        updateProfileDto.medicalCertificateOriginalName,
-      medicalCertificateMimeType: updateProfileDto.medicalCertificateMimeType,
     });
   }
 

@@ -31,11 +31,37 @@ import {
   useActivityAdminControllerDeleteActivity,
 } from '@pulse/api-client/react';
 
+type EditableActivity = {
+  id: string;
+  title?: string;
+  category?: string;
+  description?: string;
+  banner?: string;
+  date?: string;
+  location?: string | { name?: string; address?: string };
+  status?: string;
+  badge?: string;
+  summary?: {
+    approvedOrdersCount?: number;
+    participantCount?: number;
+    totalRevenue?: number;
+  };
+};
+
+type MutationErrorLike = {
+  response?: {
+    data?: {
+      message?: string | string[];
+    };
+  };
+};
+
 export function Activities() {
   const navigate = useNavigate();
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [editingActivity, setEditingActivity] = useState<any>(null);
+  const [editingActivity, setEditingActivity] =
+    useState<EditableActivity | null>(null);
   const [isMobile, setIsMobile] = useState(false);
 
   // Get organizer activities
@@ -54,9 +80,10 @@ export function Activities() {
         });
         await refetchActivities();
       },
-      onError: (error: any) => {
+      onError: (error: unknown) => {
+        const mutationError = error as MutationErrorLike;
         const message =
-          error?.response?.data?.message ||
+          mutationError?.response?.data?.message ||
           'No se pudo eliminar la actividad. Inténtalo de nuevo.';
         toast.error('Error al eliminar la actividad', {
           description: Array.isArray(message) ? message.join(', ') : message,
@@ -76,20 +103,17 @@ export function Activities() {
     return () => window.removeEventListener('resize', checkIfMobile);
   }, []);
 
+  type OrganizerActivity = NonNullable<
+    NonNullable<typeof activitiesData>['activities']
+  >[number];
+
   // Map API data to UI format
   const mappedActivities =
-    activitiesData?.activities?.map((activity: any) => ({
+    activitiesData?.activities?.map((activity: OrganizerActivity) => ({
       id: activity.id,
       title: activity.title,
       category: activity.category?.name || 'Sin categoría',
-      status:
-        activity.status === 'published'
-          ? 'Activa'
-          : activity.status === 'draft'
-            ? 'Borrador'
-            : activity.status === 'cancelled'
-              ? 'Cancelada'
-              : 'Completada',
+      status: activity.status,
       price: `$${(activity.summary?.totalRevenue || 0).toLocaleString('es-AR')}`,
       location: activity.location || 'Sin ubicación',
       date: new Date(activity.startDate).toLocaleDateString('es-ES', {
