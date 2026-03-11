@@ -92,18 +92,18 @@ function getStatusTagClassName(status?: string) {
   }
 
   if (normalizedStatus === 'draft' || normalizedStatus === 'borrador') {
-    return 'bg-white/8 text-slate-200';
+    return 'bg-slate-200 text-slate-800 dark:bg-white/8 dark:text-slate-200';
   }
 
   if (normalizedStatus === 'paused' || normalizedStatus === 'pausada') {
-    return 'bg-amber-500/12 text-amber-300';
+    return 'bg-amber-100 text-amber-800 dark:bg-amber-500/12 dark:text-amber-300';
   }
 
   if (normalizedStatus === 'cancelled' || normalizedStatus === 'cancelada') {
-    return 'bg-red-500/12 text-red-300';
+    return 'bg-red-100 text-red-800 dark:bg-red-500/12 dark:text-red-300';
   }
 
-  return 'bg-white/8 text-slate-200';
+  return 'bg-slate-200 text-slate-800 dark:bg-white/8 dark:text-slate-200';
 }
 
 export function ActivityCard({
@@ -128,8 +128,8 @@ export function ActivityCard({
     <Card
       key={activity.id}
       className={cn(
-        'group relative overflow-hidden border-border/80 bg-[hsl(0_0%_9%)] transition-all duration-300',
-        'hover:border-border hover:bg-[hsl(0_0%_10%)]',
+        'group relative overflow-hidden border-border/80 bg-card transition-all duration-300 dark:bg-[hsl(0_0%_9%)]',
+        'hover:border-border hover:bg-accent/20 dark:hover:bg-[hsl(0_0%_10%)]',
         "before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-border/60 before:content-['']",
       )}
       onClick={onClick || (() => onViewDetails?.(activity.id))}
@@ -507,7 +507,7 @@ export function ActivityCardSkeleton({
   }
 
   return (
-    <Card className="overflow-hidden border-border/80 bg-[hsl(0_0%_9%)]">
+    <Card className="overflow-hidden border-border/80 bg-card dark:bg-[hsl(0_0%_9%)]">
       <CardContent className="p-0">
         {/* Image skeleton */}
         <div className="relative h-40 bg-muted">

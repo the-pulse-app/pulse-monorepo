@@ -107,6 +107,39 @@ type ActivityOrderRow = {
   };
 };
 
+function getActivityStatusLabel(status?: string | null) {
+  const normalizedStatus = status?.toLowerCase();
+
+  if (normalizedStatus === 'active') return 'Activa';
+  if (normalizedStatus === 'draft') return 'Borrador';
+  if (normalizedStatus === 'paused') return 'Pausada';
+  if (normalizedStatus === 'cancelled') return 'Cancelada';
+
+  return status || 'Sin estado';
+}
+
+function getActivityStatusBadgeClassName(status?: string | null) {
+  const normalizedStatus = status?.toLowerCase();
+
+  if (normalizedStatus === 'active') {
+    return 'bg-primary/12 text-primary border-primary/20';
+  }
+
+  if (normalizedStatus === 'draft') {
+    return 'bg-slate-200 text-slate-800 border-slate-300 dark:bg-white/8 dark:text-slate-200 dark:border-white/10';
+  }
+
+  if (normalizedStatus === 'paused') {
+    return 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/12 dark:text-amber-300 dark:border-amber-500/20';
+  }
+
+  if (normalizedStatus === 'cancelled') {
+    return 'bg-red-100 text-red-800 border-red-200 dark:bg-red-500/12 dark:text-red-300 dark:border-red-500/20';
+  }
+
+  return 'bg-slate-200 text-slate-800 border-slate-300 dark:bg-white/8 dark:text-slate-200 dark:border-white/10';
+}
+
 export function ActivityDetails() {
   const params = useParams({ from: '/activities/$activityId' });
   const navigate = useNavigate();
@@ -576,9 +609,11 @@ export function ActivityDetails() {
                   </div>
                   <Badge
                     variant="secondary"
-                    className="bg-orange-500/90 text-white border-orange-400/50 text-sm px-3 py-1"
+                    className={getActivityStatusBadgeClassName(
+                      activityData.status,
+                    )}
                   >
-                    {activityData.status}
+                    {getActivityStatusLabel(activityData.status)}
                   </Badge>
                 </div>
 
@@ -637,9 +672,11 @@ export function ActivityDetails() {
                   </div>
                   <Badge
                     variant="secondary"
-                    className="bg-orange-100 text-orange-800 text-sm px-3 py-1"
+                    className={getActivityStatusBadgeClassName(
+                      activityData.status,
+                    )}
                   >
-                    {activityData.status}
+                    {getActivityStatusLabel(activityData.status)}
                   </Badge>
                 </div>
 
