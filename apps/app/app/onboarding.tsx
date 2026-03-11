@@ -475,8 +475,7 @@ export default function Onboarding({
     () => getFullName(formData.firstName, formData.lastName),
     [formData.firstName, formData.lastName],
   );
-  const isGoogleAuthUser = user?.app_metadata?.provider === 'google';
-  const shouldShowEmailFields = !isGoogleAuthUser;
+  const shouldShowEmailFields = false;
   const currentYear = new Date().getFullYear();
   const birthYearOptions = useMemo(
     () =>
