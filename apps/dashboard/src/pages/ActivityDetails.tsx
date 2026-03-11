@@ -1354,6 +1354,7 @@ export function ActivityDetails() {
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <SellableForm
             activityId={params.activityId}
+            surface="plain"
             onSuccess={() => {
               setIsCreateSellableOpen(false);
               // Optionally refetch activity data to update the UI
@@ -1374,6 +1375,7 @@ export function ActivityDetails() {
             <SellableForm
               activityId={params.activityId}
               sellableId={editingSellableId}
+              surface="plain"
               initialSellable={
                 activityData.sellables?.find(
                   (sellable: { id: string }) =>

@@ -9,7 +9,6 @@ import {
   useUploadsControllerUploadImage,
 } from '@pulse/api-client/react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Form,
   FormControl,
@@ -58,9 +57,7 @@ const sellableFormSchema = z
       .url('La imagen debe ser una URL válida')
       .optional()
       .or(z.literal('')),
-    price: z
-      .number()
-      .min(0, 'El precio no puede ser negativo'),
+    price: z.number().min(0, 'El precio no puede ser negativo'),
     quantity: z
       .number()
       .int('La cantidad debe ser un número entero')
@@ -127,6 +124,7 @@ interface SellableFormProps {
   initialSellable?: EditableSellable;
   onSuccess?: () => void;
   onCancel: () => void;
+  surface?: 'card' | 'plain';
 }
 
 export function SellableForm({
@@ -135,6 +133,7 @@ export function SellableForm({
   initialSellable,
   onSuccess,
   onCancel,
+  surface = 'card',
 }: SellableFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedFile, setSelectedFile] = useState<FileWithPreview | null>(
@@ -383,32 +382,41 @@ export function SellableForm({
     createSellableMutation.isPending ||
     updateSellableMutation.isPending ||
     uploadImageMutation.isPending;
+  const showCardSurface = surface === 'card';
 
   return (
-    <Card className="w-full max-w-2xl mx-auto">
-      <CardHeader>
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-            {isMerch ? (
-              <ShoppingBag className="h-5 w-5 text-primary" />
-            ) : (
-              <Ticket className="h-5 w-5 text-primary" />
-            )}
-          </div>
-          <div>
-            <CardTitle className="text-xl">
-              {isEditing ? 'Editar Item' : 'Crear Item'}
-            </CardTitle>
-            <p className="text-sm text-muted-foreground">
-              {isEditing
-                ? 'Modifica los detalles del item de la actividad'
-                : 'Añade un nuevo item para esta actividad'}
-            </p>
+    <div
+      className={
+        showCardSurface
+          ? 'w-full max-w-2xl mx-auto rounded-xl border bg-card text-card-foreground shadow'
+          : 'w-full'
+      }
+    >
+      {showCardSurface && (
+        <div className="flex flex-col space-y-1.5 p-6">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              {isMerch ? (
+                <ShoppingBag className="h-5 w-5 text-primary" />
+              ) : (
+                <Ticket className="h-5 w-5 text-primary" />
+              )}
+            </div>
+            <div>
+              <h2 className="text-xl font-semibold tracking-tight">
+                {isEditing ? 'Editar Item' : 'Crear Item'}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {isEditing
+                  ? 'Modifica los detalles del item de la actividad'
+                  : 'Añade un nuevo item para esta actividad'}
+              </p>
+            </div>
           </div>
         </div>
-      </CardHeader>
+      )}
 
-      <CardContent className="space-y-6">
+      <div className={showCardSurface ? 'space-y-6 p-6 pt-0' : 'space-y-6'}>
         {uploadError && (
           <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4">
             <p className="text-sm text-destructive">{uploadError}</p>
@@ -901,7 +909,7 @@ export function SellableForm({
             aspect={1}
           />
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
