@@ -106,6 +106,8 @@ import type {
   UpdateScheduleSlotResponseDto,
   UpdateSellableRequestDto,
   UpdateSellableResponseDto,
+  UploadsControllerUploadDocument200,
+  UploadsControllerUploadDocumentBody,
   UploadsControllerUploadImage200,
   UploadsControllerUploadImageBody,
   UserActivitiesResponseDto,
@@ -1914,6 +1916,96 @@ export const useUploadsControllerUploadImage = <
 > => {
   const mutationOptions =
     getUploadsControllerUploadImageMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary Upload a document file
+ */
+export const uploadsControllerUploadDocument = (
+  uploadsControllerUploadDocumentBody: UploadsControllerUploadDocumentBody,
+  signal?: AbortSignal,
+) => {
+  const formData = new FormData();
+  if (uploadsControllerUploadDocumentBody.file !== undefined) {
+    formData.append(`file`, uploadsControllerUploadDocumentBody.file);
+  }
+
+  return client<UploadsControllerUploadDocument200>({
+    url: `/uploads/document`,
+    method: 'POST',
+    headers: { 'Content-Type': 'multipart/form-data' },
+    data: formData,
+    signal,
+  });
+};
+
+export const getUploadsControllerUploadDocumentMutationOptions = <
+  TError = void,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof uploadsControllerUploadDocument>>,
+    TError,
+    { data: UploadsControllerUploadDocumentBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof uploadsControllerUploadDocument>>,
+  TError,
+  { data: UploadsControllerUploadDocumentBody },
+  TContext
+> => {
+  const mutationKey = ['uploadsControllerUploadDocument'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof uploadsControllerUploadDocument>>,
+    { data: UploadsControllerUploadDocumentBody }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return uploadsControllerUploadDocument(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UploadsControllerUploadDocumentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof uploadsControllerUploadDocument>>
+>;
+export type UploadsControllerUploadDocumentMutationBody =
+  UploadsControllerUploadDocumentBody;
+export type UploadsControllerUploadDocumentMutationError = void;
+
+/**
+ * @summary Upload a document file
+ */
+export const useUploadsControllerUploadDocument = <
+  TError = void,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof uploadsControllerUploadDocument>>,
+    TError,
+    { data: UploadsControllerUploadDocumentBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof uploadsControllerUploadDocument>>,
+  TError,
+  { data: UploadsControllerUploadDocumentBody },
+  TContext
+> => {
+  const mutationOptions =
+    getUploadsControllerUploadDocumentMutationOptions(options);
 
   return useMutation(mutationOptions);
 };

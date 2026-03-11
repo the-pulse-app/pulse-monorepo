@@ -12,8 +12,15 @@ const ONBOARDING_PROFILE_TYPES = new Set<UserProfileType>([
   UserProfileType.ambassador,
 ]);
 
-export function buildProfileCreateData(data: CreateProfileDto) {
-  const normalized = normalizeProfileData(data);
+export interface ProfilePersistenceOptions {
+  allowManagedMedicalCertificateFields?: boolean;
+}
+
+export function buildProfileCreateData(
+  data: CreateProfileDto,
+  options: ProfilePersistenceOptions = {},
+) {
+  const normalized = normalizeProfileData(data, undefined, options);
   const type = data.type;
 
   if (ONBOARDING_PROFILE_TYPES.has(type)) {
@@ -36,8 +43,9 @@ export function buildProfileCreateData(data: CreateProfileDto) {
 export function buildProfileUpdateData(
   existingProfile: UserProfile,
   data: UpdateProfileDto,
+  options: ProfilePersistenceOptions = {},
 ) {
-  const normalized = normalizeProfileData(data, existingProfile);
+  const normalized = normalizeProfileData(data, existingProfile, options);
 
   return {
     ...normalized,
@@ -98,6 +106,7 @@ type NormalizedProfileData = {
 function normalizeProfileData(
   data: Partial<CreateProfileDto | UpdateProfileDto>,
   existingProfile?: UserProfile,
+  options: ProfilePersistenceOptions = {},
 ): NormalizedProfileData {
   const normalizedFirstName = normalizeString(data.firstName);
   const normalizedLastName = normalizeString(data.lastName);
@@ -137,29 +146,31 @@ function normalizeProfileData(
     ...(data.emergencyContactStatus !== undefined && {
       emergencyContactStatus: data.emergencyContactStatus,
     }),
-    ...(data.medicalCertificateStatus !== undefined && {
-      medicalCertificateStatus: data.medicalCertificateStatus,
-    }),
-    ...(data.medicalCertificatePath !== undefined && {
-      medicalCertificatePath: normalizeString(data.medicalCertificatePath),
-    }),
-    ...(data.medicalCertificateUrl !== undefined && {
-      medicalCertificateUrl: normalizeString(data.medicalCertificateUrl),
-    }),
-    ...(data.medicalCertificateUploadedAt !== undefined && {
-      medicalCertificateUploadedAt: data.medicalCertificateUploadedAt
-        ? new Date(data.medicalCertificateUploadedAt)
-        : null,
-    }),
-    ...(data.medicalCertificateOriginalName !== undefined && {
-      medicalCertificateOriginalName: normalizeString(
-        data.medicalCertificateOriginalName,
-      ),
-    }),
-    ...(data.medicalCertificateMimeType !== undefined && {
-      medicalCertificateMimeType: normalizeString(
-        data.medicalCertificateMimeType,
-      ),
+    ...(options.allowManagedMedicalCertificateFields && {
+      ...(data.medicalCertificateStatus !== undefined && {
+        medicalCertificateStatus: data.medicalCertificateStatus,
+      }),
+      ...(data.medicalCertificatePath !== undefined && {
+        medicalCertificatePath: normalizeString(data.medicalCertificatePath),
+      }),
+      ...(data.medicalCertificateUrl !== undefined && {
+        medicalCertificateUrl: normalizeString(data.medicalCertificateUrl),
+      }),
+      ...(data.medicalCertificateUploadedAt !== undefined && {
+        medicalCertificateUploadedAt: data.medicalCertificateUploadedAt
+          ? new Date(data.medicalCertificateUploadedAt)
+          : null,
+      }),
+      ...(data.medicalCertificateOriginalName !== undefined && {
+        medicalCertificateOriginalName: normalizeString(
+          data.medicalCertificateOriginalName,
+        ),
+      }),
+      ...(data.medicalCertificateMimeType !== undefined && {
+        medicalCertificateMimeType: normalizeString(
+          data.medicalCertificateMimeType,
+        ),
+      }),
     }),
   };
 }

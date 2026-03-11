@@ -332,6 +332,8 @@ export * from './updateSellableRequestDto';
 export * from './updateSellableRequestDtoType';
 export * from './updateSellableResponseDto';
 export * from './updateSellableResponseDtoSellable';
+export * from './uploadsControllerUploadDocument200';
+export * from './uploadsControllerUploadDocumentBody';
 export * from './uploadsControllerUploadImage200';
 export * from './uploadsControllerUploadImageBody';
 export * from './userActivitiesResponseDto';

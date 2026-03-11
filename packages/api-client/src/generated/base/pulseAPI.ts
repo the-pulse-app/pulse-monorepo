@@ -93,6 +93,8 @@ import type {
   UpdateScheduleSlotResponseDto,
   UpdateSellableRequestDto,
   UpdateSellableResponseDto,
+  UploadsControllerUploadDocument200,
+  UploadsControllerUploadDocumentBody,
   UploadsControllerUploadImage200,
   UploadsControllerUploadImageBody,
   UserActivitiesResponseDto,
@@ -347,6 +349,25 @@ export const getPulseAPI = () => {
 
     return client<UploadsControllerUploadImage200>({
       url: `/uploads/image`,
+      method: 'POST',
+      headers: { 'Content-Type': 'multipart/form-data' },
+      data: formData,
+    });
+  };
+
+  /**
+   * @summary Upload a document file
+   */
+  const uploadsControllerUploadDocument = (
+    uploadsControllerUploadDocumentBody: UploadsControllerUploadDocumentBody,
+  ) => {
+    const formData = new FormData();
+    if (uploadsControllerUploadDocumentBody.file !== undefined) {
+      formData.append(`file`, uploadsControllerUploadDocumentBody.file);
+    }
+
+    return client<UploadsControllerUploadDocument200>({
+      url: `/uploads/document`,
       method: 'POST',
       headers: { 'Content-Type': 'multipart/form-data' },
       data: formData,
@@ -1157,6 +1178,7 @@ export const getPulseAPI = () => {
     mPOAuthControllerRefreshTokens,
     mPOAuthControllerRevokeMPAccount,
     uploadsControllerUploadImage,
+    uploadsControllerUploadDocument,
     organizationControllerCreate,
     organizationControllerFindAll,
     organizationControllerFindOne,
@@ -1361,6 +1383,13 @@ export type MPOAuthControllerRevokeMPAccountResult = NonNullable<
 export type UploadsControllerUploadImageResult = NonNullable<
   Awaited<
     ReturnType<ReturnType<typeof getPulseAPI>['uploadsControllerUploadImage']>
+  >
+>;
+export type UploadsControllerUploadDocumentResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['uploadsControllerUploadDocument']
+    >
   >
 >;
 export type OrganizationControllerCreateResult = NonNullable<

@@ -12,6 +12,16 @@ export class AccountPrismaRepository extends AccountRepositoryInterface {
     super();
   }
 
+  async findById(accountId: string): Promise<AccountWithRelations | null> {
+    return this.prisma.account.findUnique({
+      where: { id: accountId },
+      include: {
+        user: true,
+        organization: true,
+      },
+    });
+  }
+
   async create(data: Prisma.AccountCreateInput): Promise<AccountWithRelations> {
     return this.prisma.account.create({
       data,
