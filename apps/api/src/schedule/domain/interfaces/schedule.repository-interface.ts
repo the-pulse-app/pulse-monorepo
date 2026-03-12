@@ -17,15 +17,16 @@ export interface ScheduleCreateData {
 }
 
 export interface ScheduleUpdateData {
+  type?: ScheduleType;
   name?: string;
   description?: string;
-  occurrences?: any; // JSON data
-  recurrencePattern?: RecurrencePattern;
-  recurrenceStart?: Date;
-  recurrenceEnd?: Date;
-  recurrenceConfig?: any; // JSON data
-  startDate?: Date;
-  endDate?: Date;
+  occurrences?: any | null; // JSON data
+  recurrencePattern?: RecurrencePattern | null;
+  recurrenceStart?: Date | null;
+  recurrenceEnd?: Date | null;
+  recurrenceConfig?: any | null; // JSON data
+  startDate?: Date | null;
+  endDate?: Date | null;
 }
 
 export interface ScheduleSlotUpdateData {

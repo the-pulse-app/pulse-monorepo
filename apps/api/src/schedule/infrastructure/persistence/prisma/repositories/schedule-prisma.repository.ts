@@ -61,6 +61,7 @@ export class SchedulePrismaRepository implements ScheduleRepositoryInterface {
     const schedule = await this.prisma.schedule.update({
       where: { id },
       data: {
+        type: data.type,
         name: data.name,
         description: data.description,
         occurrences: data.occurrences,

@@ -191,7 +191,7 @@ export function ScheduleBuilder({
   const errorSummary = collectErrorMessages(errors);
 
   const onSubmit = (data: ScheduleData) => {
-    if (data.recurrencePattern === 'weekly') {
+    if (scheduleType === 'recurring' && data.recurrencePattern === 'weekly') {
       const validationError = validateWeeklyRanges(data);
       if (validationError) {
         setError('recurrenceConfig.weeklyTimeRanges', {
@@ -203,7 +203,32 @@ export function ScheduleBuilder({
     }
 
     clearErrors('recurrenceConfig.weeklyTimeRanges');
-    onSave({ ...data, type: scheduleType });
+    const recurrenceConfig = data.recurrenceConfig
+      ? {
+          ...data.recurrenceConfig,
+          maxOccurrences: undefined,
+        }
+      : undefined;
+
+    const sanitizedData: ScheduleData =
+      scheduleType === 'multiple'
+        ? {
+            type: 'multiple',
+            name: data.name,
+            description: data.description,
+            occurrences: data.occurrences,
+          }
+        : {
+            type: 'recurring',
+            name: data.name,
+            description: data.description,
+            recurrencePattern: data.recurrencePattern,
+            recurrenceStart: data.recurrenceStart,
+            recurrenceEnd: data.recurrenceEnd,
+            recurrenceConfig,
+          };
+
+    onSave(sanitizedData);
   };
 
   const onInvalid = (formErrors: FieldErrors<ScheduleData>) => {
@@ -951,27 +976,6 @@ export function ScheduleBuilder({
                   </div>
                 </div>
               )}
-
-              {/* Max Occurrences */}
-              <div className="space-y-2">
-                <Label>Máximo de Ocurrencias (opcional)</Label>
-                <Controller
-                  name="recurrenceConfig.maxOccurrences"
-                  control={control}
-                  render={({ field }) => (
-                    <Input
-                      {...field}
-                      type="number"
-                      min="1"
-                      placeholder="Sin límite"
-                      disabled={isSubmitting}
-                      onChange={(e) =>
-                        field.onChange(parseInt(e.target.value) || undefined)
-                      }
-                    />
-                  )}
-                />
-              </div>
             </TabsContent>
           </Tabs>
 

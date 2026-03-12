@@ -45,6 +45,7 @@ interface UseScheduleIntegrationProps {
   activityId?: string;
   setValue: (field: 'startDate' | 'endDate', value: Date) => void;
   watch: (field: 'startDate' | 'endDate') => unknown;
+  persistOnSave?: boolean;
 }
 
 function convertApiScheduleToScheduleData(
@@ -118,6 +119,23 @@ function convertApiScheduleToScheduleData(
 }
 
 function buildSchedulePayload(data: ScheduleData) {
+  if (data.type === 'multiple') {
+    return {
+      type: 'multiple' as const,
+      name: data.name,
+      description: data.description,
+      occurrences: data.occurrences?.map((occ) => ({
+        startDate: occ.startDate.toISOString(),
+        endDate: occ.endDate.toISOString(),
+        maxOccupancy: occ.maxOccupancy || 20,
+      })),
+      recurrencePattern: undefined,
+      recurrenceStart: undefined,
+      recurrenceEnd: undefined,
+      recurrenceConfig: undefined,
+    };
+  }
+
   const recurrenceConfig = data.recurrenceConfig
     ? {
         ...data.recurrenceConfig,
@@ -137,14 +155,10 @@ function buildSchedulePayload(data: ScheduleData) {
     : undefined;
 
   return {
-    type: data.type,
+    type: 'recurring' as const,
     name: data.name,
     description: data.description,
-    occurrences: data.occurrences?.map((occ) => ({
-      startDate: occ.startDate.toISOString(),
-      endDate: occ.endDate.toISOString(),
-      maxOccupancy: occ.maxOccupancy || 20,
-    })),
+    occurrences: undefined,
     recurrencePattern: data.recurrencePattern,
     recurrenceStart: data.recurrenceStart?.toISOString(),
     recurrenceEnd: data.recurrenceEnd?.toISOString(),
@@ -156,10 +170,12 @@ export function useScheduleIntegration({
   activityId,
   setValue,
   watch,
+  persistOnSave = false,
 }: UseScheduleIntegrationProps) {
   const [scheduleData, setScheduleData] = useState<ScheduleData | null>(null);
   const [scheduleSlots, setScheduleSlots] = useState<ScheduleSlotSummary[]>([]);
   const [showScheduleBuilder, setShowScheduleBuilder] = useState(false);
+  const [isRegeneratingSlots, setIsRegeneratingSlots] = useState(false);
   const [slotActionState, setSlotActionState] = useState<{
     togglingId: string | null;
     deletingId: string | null;
@@ -232,21 +248,6 @@ export function useScheduleIntegration({
     return { scheduleStartDate, scheduleEndDate };
   };
 
-  const handleScheduleSave = async (data: ScheduleData) => {
-    setScheduleData(data);
-    setShowScheduleBuilder(false);
-
-    const { scheduleStartDate, scheduleEndDate } =
-      calculateScheduleDateRange(data);
-
-    if (scheduleStartDate) {
-      setValue('startDate', scheduleStartDate);
-    }
-    if (scheduleEndDate) {
-      setValue('endDate', scheduleEndDate);
-    }
-  };
-
   const handleScheduleRemove = async () => {
     if (scheduleData && activityId && existingSchedules?.schedules?.[0]?.id) {
       try {
@@ -316,6 +317,41 @@ export function useScheduleIntegration({
     }
 
     await refetchSchedules();
+  };
+
+  const handleScheduleSave = async (data: ScheduleData) => {
+    const previousScheduleData = scheduleData;
+    const previousScheduleSlots = scheduleSlots;
+
+    setScheduleData(data);
+    setShowScheduleBuilder(false);
+
+    const { scheduleStartDate, scheduleEndDate } =
+      calculateScheduleDateRange(data);
+
+    if (scheduleStartDate) {
+      setValue('startDate', scheduleStartDate);
+    }
+    if (scheduleEndDate) {
+      setValue('endDate', scheduleEndDate);
+    }
+
+    if (!persistOnSave || !activityId) {
+      return;
+    }
+
+    setIsRegeneratingSlots(true);
+    setScheduleSlots([]);
+
+    try {
+      await persistScheduleForActivity(activityId, data);
+    } catch (error) {
+      setScheduleData(previousScheduleData);
+      setScheduleSlots(previousScheduleSlots);
+      console.error('Error saving schedule:', error);
+    } finally {
+      setIsRegeneratingSlots(false);
+    }
   };
 
   const handleSlotToggle = async (
@@ -408,6 +444,7 @@ export function useScheduleIntegration({
     isCreatingSchedule: createScheduleMutation.isPending,
     isUpdatingSchedule: updateScheduleMutation.isPending,
     isDeletingSchedule: deleteScheduleMutation.isPending,
+    isRegeneratingSlots,
     handleSlotToggle,
     handleSlotDelete,
     slotActionState,

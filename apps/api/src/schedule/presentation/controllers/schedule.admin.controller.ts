@@ -150,6 +150,7 @@ export class ScheduleAdminController {
     @Body() updateScheduleDto: UpdateScheduleRequestDto,
   ): Promise<UpdateScheduleResponseDto> {
     const response = await this.updateScheduleUseCase.execute(id, {
+      type: updateScheduleDto.type,
       name: updateScheduleDto.name,
       description: updateScheduleDto.description,
       occurrences: updateScheduleDto.occurrences,
