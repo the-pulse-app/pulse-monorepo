@@ -116,18 +116,18 @@ export default function MoveLanding() {
       className="h-screen overflow-y-auto snap-y snap-mandatory scroll-smooth bg-black text-white"
     >
       <div className="relative z-10">
-        <header className="sticky top-0 z-30 px-6 pt-6 sm:px-8 lg:px-12">
-          <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-            <div className="flex items-center gap-3">
-              <img src="/logo.svg" alt="Pulse" className="h-6 w-auto" />
-              <span className="text-2xl font-semibold tracking-[-0.03em] text-white">
+        <header className="sticky top-0 z-30 px-4 pt-4 sm:px-6 sm:pt-6 lg:px-12">
+          <div className="mx-auto flex max-w-7xl items-center justify-between px-2 py-3 sm:px-5 sm:py-4">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <img src="/logo.svg" alt="Pulse" className="h-5 w-auto sm:h-6" />
+              <span className="text-xl font-semibold tracking-[-0.03em] text-white sm:text-2xl">
                 MOVE
               </span>
             </div>
 
             <button
               onClick={openModal}
-              className="inline-flex items-center gap-2 rounded-full bg-[#d5ff2c] px-4 py-2 text-sm font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#d5ff2c] px-4 py-2 text-sm font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69] sm:px-5 sm:py-2.5"
             >
               Agendar reunión
               <ArrowRight className="h-4 w-4" />
@@ -136,7 +136,7 @@ export default function MoveLanding() {
         </header>
 
         <main>
-          <section className="relative snap-start overflow-hidden px-6 pt-16 sm:px-8 lg:px-12 lg:pt-64">
+          <section className="relative snap-start overflow-hidden px-4 pt-20 sm:px-6 sm:pt-24 lg:px-12 lg:pt-36">
             <div className="pointer-events-none absolute inset-0">
               <div className="absolute inset-0">
                 <ColorBends
@@ -158,9 +158,9 @@ export default function MoveLanding() {
               <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/45 to-black" />
             </div>
 
-            <div className="relative z-10 mx-auto flex min-h-[calc(100vh-8rem)] max-w-7xl flex-col">
-              <div className="mx-auto max-w-5xl text-left">
-                <h1 className="text-5xl font-black tracking-[-0.05em] sm:text-6xl lg:text-7xl">
+            <div className="relative z-10 mx-auto flex min-h-[calc(100svh-6rem)] max-w-7xl flex-col">
+              <div className="mx-auto w-full max-w-5xl text-left">
+                <h1 className="max-w-5xl text-4xl font-black tracking-[-0.05em] sm:text-5xl lg:text-7xl">
                   <span className="bg-[linear-gradient(90deg,#CDDC2A_0%,#FFFFFF_100%)] bg-clip-text text-transparent">
                     Invertí en movimiento.
                   </span>
@@ -169,15 +169,15 @@ export default function MoveLanding() {
                     Eficiencia y cero desperdicio.
                   </span>
                 </h1>
-                <p className="mt-10 max-w-3xl text-lg leading-8 text-white/80 sm:text-xl">
+                <p className="mt-8 max-w-3xl text-base leading-8 text-white/80 sm:mt-10 sm:text-lg lg:text-xl">
                   Dejá de pagar por beneficios que tus empleados no usan. Pulse
                   MOVE es la primera plataforma donde el 100% de tu presupuesto
                   se transforma en salud activa o vuelve a tu empresa.
                 </p>
-                <div className="mt-10">
+                <div className="mt-8 sm:mt-10">
                   <button
                     onClick={openModal}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#d5ff2c] px-6 py-3 text-base font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69]"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#d5ff2c] px-5 py-3 text-sm font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69] sm:px-6 sm:text-base"
                   >
                     Reservar llamada de validación
                     <ArrowRight className="h-4 w-4" />
@@ -185,22 +185,24 @@ export default function MoveLanding() {
                 </div>
               </div>
 
-              <div className="-mt-14 flex flex-1 items-end justify-center overflow-hidden">
-                <div
-                  className="relative h-[42vh] w-full max-w-[1500px] overflow-hidden transition-transform duration-150 ease-out sm:h-[46vh] lg:h-[52vh]"
-                  style={{
-                    opacity: 1 - heroScrollProgress * 0.82,
-                    transform: `translateY(-${heroScrollProgress * 120}px) scale(0.78)`,
-                    transformOrigin: 'top center',
-                  }}
-                >
-                  <img
-                    src={heroImageSrc}
-                    alt="Vista Pool del dashboard de Pulse MOVE"
-                    className="w-full rounded-[2rem] border border-white/10 object-top shadow-[0_30px_120px_rgba(0,0,0,0.6)]"
-                    onError={() => setHeroImageSrc('/mockup.png')}
-                  />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent via-black/68 to-black" />
+              <div className="mt-8 flex flex-1 items-end justify-center overflow-hidden sm:mt-10 lg:mt-4">
+                <div className="w-full max-w-[1600px] scale-[0.94] sm:scale-[0.9] lg:scale-[0.82] xl:scale-[0.78]">
+                  <div
+                    className="relative h-[26vh] w-full overflow-hidden transition-transform duration-150 ease-out sm:h-[30vh] md:h-[34vh] lg:h-[42vh] xl:h-[52vh]"
+                    style={{
+                      opacity: 1 - heroScrollProgress * 0.82,
+                      transform: `translateY(-${heroScrollProgress * 120}px)`,
+                      transformOrigin: 'top center',
+                    }}
+                  >
+                    <img
+                      src={heroImageSrc}
+                      alt="Vista Pool del dashboard de Pulse MOVE"
+                      className="w-full rounded-[1.5rem] border border-white/10 object-top shadow-[0_30px_120px_rgba(0,0,0,0.6)] sm:rounded-[2rem]"
+                      onError={() => setHeroImageSrc('/mockup.png')}
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent via-black/68 to-black sm:h-32 lg:h-44" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -208,18 +210,18 @@ export default function MoveLanding() {
 
           <section
             id="product-proof"
-            className="snap-start px-6 py-18 sm:px-8 lg:px-12 lg:py-24"
+            className="snap-start px-4 py-18 sm:px-6 lg:px-12 lg:py-24"
           >
             <div className="mx-auto max-w-7xl">
-              <div className="grid items-center gap-12 lg:grid-cols-[0.78fr_1.22fr]">
+              <div className="grid items-center gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:gap-12">
                 <div className="max-w-2xl">
                   <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#d5ff2c]">
                     Del crédito a la entrega
                   </p>
-                  <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-5xl">
+                  <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-4xl lg:text-5xl">
                     Asigná créditos y verificá que lleguen.
                   </h2>
-                  <p className="mt-6 text-lg leading-8 text-white/70">
+                  <p className="mt-6 text-base leading-8 text-white/70 sm:text-lg">
                     Pulse MOVE permite distribuir créditos desde RRHH y seguir
                     su impacto hasta el wallet del colaborador. La operación
                     sigue siendo simple, pero la trazabilidad también.
@@ -229,8 +231,8 @@ export default function MoveLanding() {
                   </p>
                 </div>
 
-                <div className="relative">
-                  <div className="rounded-xl p-4 shadow-[0_24px_80px_rgba(0,0,0,0.45)]">
+                <div className="relative mx-auto w-full max-w-4xl lg:max-w-none">
+                  <div className="w-[82%] rounded-xl p-2 shadow-[0_24px_80px_rgba(0,0,0,0.45)] sm:w-[76%] sm:p-4 lg:w-[70%] xl:w-[66%]">
                     <img
                       src={creditManagementSrc}
                       alt="Vista de gestión y envío de créditos en Pulse MOVE"
@@ -239,7 +241,7 @@ export default function MoveLanding() {
                     />
                   </div>
 
-                  <div className="absolute -bottom-8 right-0 w-[42%] min-w-[220px] max-w-[360px] rounded-[1.7rem] border border-white/10 bg-[#111111] p-3 shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
+                  <div className="relative z-10 ml-auto -mt-14 mr-3 w-[43%] max-w-[180px] rounded-[1.2rem] border border-white/10 bg-[#111111] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.55)] sm:-mt-20 sm:mr-5 sm:max-w-[230px] sm:p-3 lg:absolute lg:bottom-[-2.5rem] lg:right-[1.5rem] lg:mt-0 lg:mr-0 lg:w-[30%] lg:max-w-[280px] xl:right-[2rem] xl:w-[28%] xl:max-w-[300px]">
                     <img
                       src={walletSupportSrc}
                       alt="Wallet del colaborador con saldo y movimientos"
