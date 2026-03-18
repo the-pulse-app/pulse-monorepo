@@ -3,7 +3,6 @@ import { HeroSection } from './components/HeroSection';
 import { MissionSection } from './components/MissionSection';
 import { CategoriesSection } from './components/CategoriesSection';
 import { BenefitsSection } from './components/BenefitsSection';
-import { TrustUsSection } from './components/TrustUsSection';
 import { CommunitySection } from './components/CommunitySection';
 import { Footer } from './components/Footer';
 import { Modal } from './components/Modal';

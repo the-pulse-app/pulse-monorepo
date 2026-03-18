@@ -36,6 +36,7 @@ interface MissionSectionProps {
 }
 
 export function MissionSection({ onCtaClick }: MissionSectionProps) {
+  void onCtaClick;
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
