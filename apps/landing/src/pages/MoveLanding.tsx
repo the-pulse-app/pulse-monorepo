@@ -16,21 +16,21 @@ const workflows = [
     step: '01',
     eyebrow: 'La empresa carga créditos',
     subtitle:
-      'Créditos mensuales no remunerativos (Art. 103 bis LCT). Sin cargas sociales.',
+      'Créditos mensuales de bienestar laboral no remunerativos bajo Art. 103 bis LCT.',
     icon: Landmark,
   },
   {
     step: '02',
-    eyebrow: 'El empleado elige su aventura',
+    eyebrow: 'El equipo elige actividades activas',
     subtitle:
-      'Kitesurf, Trekking, Escalada, Funcional... +200 experiencias activas.',
+      'Trail, trekking, surf, funcional y más de 200 experiencias de bienestar corporativo.',
     icon: HandCoins,
   },
   {
     step: '03',
-    eyebrow: 'Los créditos nunca se pierden',
+    eyebrow: 'Lo que no se usa, no se pierde',
     subtitle:
-      'Lo no utilizado se acumula en un Fondo de Team Building para eventos grupales o premios internos.',
+      'Se acumula para eventos grupales o se reintegra a tu empresa.',
     icon: Users,
   },
 ];
@@ -39,24 +39,30 @@ const faqs = [
   {
     question: '¿Qué pasa con los créditos que un empleado no usa?',
     answer:
-      'A diferencia de los vouchers tradicionales, los créditos no utilizados nunca se pierden. Se acumulan automáticamente en un Fondo de Team Building que la empresa puede usar para eventos grupales, premios internos o redistribuir entre otros empleados.',
+      'Lo que no se usa en el mes vuelve al pool. Tu empresa siempre gana: podés reasignarlo para team building, premios internos o reintegrarlo según el plan acordado.',
   },
   {
     question: '¿Cómo se encuadra legalmente el beneficio?',
     answer:
-      'Pulse MOVE se encuadra bajo el Art. 103 bis de la Ley de Contrato de Trabajo (LCT). Esto significa que es un beneficio no remunerativo: 0% de cargas sociales para la empresa, 100% deducible de Ganancias, y no tributa para el empleado.',
+      'Pulse MOVE se encuadra bajo el Art. 103 bis de la Ley de Contrato de Trabajo (LCT). Es un beneficio no remunerativo: 0% de cargas sociales para la empresa, 100% deducible de Ganancias y sin impacto salarial para el colaborador.',
   },
   {
     question: '¿Qué tipo de experiencias pueden elegir los empleados?',
     answer:
-      'Los empleados acceden a más de 200 experiencias activas: kitesurf, trekking, escalada, funcional, surf, paracaidismo, mountain bike y mucho más. Todas enfocadas en salud activa y bienestar real, no consumo pasivo.',
+      'Tu equipo accede a más de 200 opciones de bienestar laboral: trekking, escalada, surf, funcional, mountain bike y más. Es wellness para empresas en Argentina con foco en uso real, no en vouchers que vencen.',
   },
   {
     question: '¿Cómo se implementa en mi empresa?',
     answer:
-      'La implementación es simple y rápida. Agendás una charla de validación con nuestro equipo, definimos el plan y cantidad de empleados, y en menos de una semana tu equipo ya puede empezar a usar sus créditos. Incluimos onboarding completo y soporte dedicado.',
+      'El alta es simple: definimos cupos, activamos usuarios y acompañamos el onboarding. Setup en 48hs, sin integración de sistemas y con soporte para RRHH.',
+  },
+  {
+    question: '¿Cuánto cuesta Pulse MOVE?',
+    answer:
+      'El precio depende del tamaño de tu equipo y el presupuesto mensual que quieran destinar. Agendá una demo y te enviamos una propuesta en 24hs.',
   },
 ];
+
 
 const historyRows = [
   {
@@ -143,6 +149,32 @@ export default function MoveLanding() {
     return () => window.clearInterval(interval);
   }, []);
 
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    const title =
+      'Pulse MOVE | Beneficios de bienestar corporativo activo en Argentina';
+    const description =
+      'Créditos de bienestar para empresas. Tus empleados eligen su aventura — trail, surf, trekking y más. 0% cargas sociales. 100% deducible. Art. 103 bis LCT.';
+
+    document.title = title;
+
+    let metaDescription = document.querySelector('meta[name="description"]');
+    if (!metaDescription) {
+      metaDescription = document.createElement('meta');
+      metaDescription.setAttribute('name', 'description');
+      document.head.appendChild(metaDescription);
+    }
+
+    const previousDescription = metaDescription.getAttribute('content') ?? '';
+    metaDescription.setAttribute('content', description);
+
+    return () => {
+      document.title = previousTitle;
+      metaDescription?.setAttribute('content', previousDescription);
+    };
+  }, []);
+
   useEffect(() => {
     const container = scrollContainerRef.current;
     if (!container) return;
@@ -180,13 +212,19 @@ export default function MoveLanding() {
               </span>
             </div>
 
-            <button
-              onClick={openTypeform}
-              className="inline-flex items-center gap-2 rounded-full bg-[#d5ff2c] px-4 py-2 text-sm font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69] sm:px-5 sm:py-2.5"
-            >
-              Agendar reunión
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-2 sm:gap-3 lg:gap-5">
+              <a href="#workflows" className="hidden text-sm text-white/85 transition hover:text-white md:inline">Cómo funciona</a>
+              <a href="#beneficios" className="hidden text-sm text-white/85 transition hover:text-white md:inline">Beneficios</a>
+              <a href="#faq" className="hidden text-sm text-white/85 transition hover:text-white md:inline">FAQ</a>
+              <a href="#contacto" className="hidden text-sm text-white/85 transition hover:text-white md:inline">Contacto</a>
+              <button
+                onClick={openTypeform}
+                className="inline-flex items-center gap-2 rounded-full bg-[#d5ff2c] px-4 py-2 text-sm font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69] sm:px-5 sm:py-2.5"
+              >
+                Hablemos sobre tu empresa
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </header>
 
@@ -217,24 +255,23 @@ export default function MoveLanding() {
               <div className="mx-auto w-full max-w-5xl text-left">
                 <h1 className="max-w-5xl text-4xl font-black tracking-[-0.05em] sm:text-5xl lg:text-7xl">
                   <span className="bg-[linear-gradient(90deg,#CDDC2A_0%,#FFFFFF_100%)] bg-clip-text text-transparent">
-                    Invertí en movimiento.
+                    Tu equipo merece un beneficio
                   </span>
                   <br />
-                  <span className="text-white">
-                    Eficiencia y cero desperdicio.
-                  </span>
+                  <span className="text-white">que realmente usen.</span>
                 </h1>
                 <p className="mt-8 max-w-3xl text-base leading-8 text-white/80 sm:mt-10 sm:text-lg lg:text-xl">
-                  Dejá de pagar por beneficios que tus empleados no usan. Pulse
-                  MOVE es la primera plataforma donde el 100% de tu presupuesto
-                  se transforma en salud activa o vuelve a tu empresa.
+                  El beneficio de bienestar corporativo donde el 100% del presupuesto se usa — o vuelve a tu empresa. Ideal para RRHH que busca beneficios corporativos con impacto real en Argentina.
+                </p>
+                <p className="mt-4 max-w-3xl text-sm leading-7 text-white/65 sm:text-base">
+                  Diseñado para empresas de +20 colaboradores que quieren mejorar su propuesta de bienestar laboral sin sumar complejidad administrativa.
                 </p>
                 <div className="mt-8 sm:mt-10">
                   <button
                     onClick={openTypeform}
                     className="inline-flex items-center justify-center gap-2 rounded-full bg-[#d5ff2c] px-5 py-3 text-sm font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69] sm:px-6 sm:text-base"
                   >
-                    Reservar llamada de validación
+                    Quiero una demo gratuita
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
@@ -256,7 +293,7 @@ export default function MoveLanding() {
                   >
                     <motion.img
                       src={heroImageSrc}
-                      alt="Vista Pool del dashboard de Pulse MOVE"
+                      alt="Dashboard Pulse MOVE — panel de RRHH para gestión de créditos de bienestar corporativo"
                       className="w-full rounded-[1.5rem] border border-white/10 object-top shadow-[0_30px_120px_rgba(0,0,0,0.6)] sm:rounded-[2rem]"
                       onError={() => setHeroImageSrc('/mockup.png')}
                       animate={{ y: [0, -10, 0] }}
@@ -271,7 +308,7 @@ export default function MoveLanding() {
           </section>
 
           <section
-            id="product-proof"
+            id="beneficios"
             className="snap-start px-4 py-18 sm:px-6 lg:px-12 lg:py-24"
           >
             <div className="mx-auto max-w-7xl">
@@ -485,12 +522,10 @@ export default function MoveLanding() {
                     Créditos recuperables
                   </p>
                   <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-4xl lg:text-5xl">
-                    Lo que no se consume no se desperdicia.
+                    Lo que no se usa en el mes vuelve al pool.
                   </h2>
                   <p className="mt-6 text-base leading-8 text-white/70 sm:text-lg">
-                    MOVE devuelve al pool los créditos vencidos y también te
-                    permite recuperarlos de forma individual cuando hace falta.
-                    El presupuesto rota, no se evapora.
+                    Lo que no se usa en el mes vuelve al pool. Tu empresa siempre gana: podés reasignar créditos para team building, beneficios no remunerativos o reintegrarlos según política interna.
                   </p>
                 </div>
               </div>
@@ -548,14 +583,13 @@ export default function MoveLanding() {
               <div className="relative z-10 mx-auto max-w-7xl">
                 <div className="mx-auto max-w-4xl text-center">
                   <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#d5ff2c]">
-                    Ciclo MOVE
+                    En 3 pasos
                   </p>
                   <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-5xl">
                     ¿Cómo funciona?
                   </h2>
                   <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/68">
-                    Tres pasos simples: cargás créditos, los distribuís y tu
-                    equipo los usa.
+                    Cómo funciona Pulse MOVE: cargás créditos, el equipo elige experiencias y lo no utilizado se reasigna o reintegra.
                   </p>
                 </div>
 
@@ -700,25 +734,24 @@ export default function MoveLanding() {
               </div>
             </section>
 
-            <section className="snap-start px-6 pb-20 pt-6 sm:px-8 lg:px-12 lg:pb-24">
+            <section id="contacto" className="snap-start px-6 pb-20 pt-6 sm:px-8 lg:px-12 lg:pb-24">
               <div className="mx-auto max-w-4xl text-center">
                 <h2 className="text-3xl font-black tracking-[-0.04em] text-white sm:text-5xl">
-                  Sumá a tu empresa a la
+                  Implementá bienestar corporativo
                   <br />
-                  <span className="text-[#d5ff2c]">
-                    cultura del movimiento.
-                  </span>
+                  <span className="text-[#d5ff2c]">con impacto real.</span>
                 </h2>
                 <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-white/68">
-                  Hablemos sobre cómo Pulse MOVE puede transformar los
-                  beneficios de tu equipo en una inversión real en salud activa.
+                  Setup en 48hs · Sin integración de sistemas · Primer mes sin costo.
+                  Hablemos sobre cómo Pulse MOVE puede transformar tu estrategia
+                  de bienestar laboral en resultados medibles para RRHH.
                 </p>
                 <div className="mt-10">
                   <button
                     onClick={openTypeform}
                     className="inline-flex items-center gap-2 rounded-full bg-[#d5ff2c] px-8 py-4 text-lg font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69]"
                   >
-                    Quiero Pulse MOVE en mi equipo
+                    Quiero una demo gratuita
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
