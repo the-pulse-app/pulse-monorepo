@@ -5,11 +5,11 @@ import {
   Landmark,
   Users,
 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { getPulseAPI } from '@pulse/api-client';
 import ColorBends from '../components/ColorBends';
 import { Footer } from '../components/Footer';
-import { Modal } from '../components/Modal';
+import RippleGrid from '../components/RippleGrid';
 
 const workflows = [
   {
@@ -58,9 +58,63 @@ const faqs = [
   },
 ];
 
+const historyRows = [
+  {
+    label: 'Retorno automático por expiración',
+    detail: 'Micaela Perez · 8 créditos',
+    amount: '+8 créditos',
+    date: '20 Mar 2026',
+    kind: 'Retorno',
+    status: 'Procesado',
+    tone: 'return',
+  },
+  {
+    label: 'Retorno automático por cancelación',
+    detail: 'Running Club Costanera · 6 créditos',
+    amount: '+6 créditos',
+    date: '18 Mar 2026',
+    kind: 'Retorno',
+    status: 'Procesado',
+    tone: 'return',
+  },
+  {
+    label: 'Carga de créditos mensual',
+    detail: 'Banco Galicia · lote marzo',
+    amount: '+160 créditos',
+    date: '15 Mar 2026',
+    kind: 'Carga',
+    status: 'Completado',
+    tone: 'neutral',
+  },
+  {
+    label: 'Asignación a colaboradores',
+    detail: '23 empleados impactados',
+    amount: '-45 créditos',
+    date: '14 Mar 2026',
+    kind: 'Asignación',
+    status: 'Completado',
+    tone: 'muted',
+  },
+  {
+    label: 'Canje confirmado',
+    detail: 'Cabalgata Flow · 3 créditos',
+    amount: '-3 créditos',
+    date: '13 Mar 2026',
+    kind: 'Canje',
+    status: 'Completado',
+    tone: 'muted',
+  },
+];
+
 export default function MoveLanding() {
+  const typeformUrl = 'https://ibx8pyh4kul.typeform.com/to/MBiDA4V2';
+  const driftTransition = {
+    duration: 7.5,
+    repeat: Infinity,
+    repeatType: 'reverse' as const,
+    ease: 'easeInOut' as const,
+  };
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState(-1);
   const [activeWorkflowIndex, setActiveWorkflowIndex] = useState(0);
   const [heroScrollProgress, setHeroScrollProgress] = useState(0);
@@ -70,6 +124,15 @@ export default function MoveLanding() {
   );
   const [walletSupportSrc, setWalletSupportSrc] = useState(
     '/move/app-wallet-mock.png',
+  );
+  const [activitiesSrc, setActivitiesSrc] = useState(
+    '/move/move-activities.png',
+  );
+  const [sendActivitySrc, setSendActivitySrc] = useState(
+    '/move/send-activity-mock.png',
+  );
+  const [appActivitySrc, setAppActivitySrc] = useState(
+    '/move/app-activity-mock.png',
   );
 
   useEffect(() => {
@@ -98,16 +161,8 @@ export default function MoveLanding() {
     return () => container.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const openModal = () => {
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-  };
-
-  const handleLeadSubmit = async (email: string) => {
-    await getPulseAPI().appControllerSubscribeToWaitlist({ email });
+  const openTypeform = () => {
+    window.open(typeformUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -126,7 +181,7 @@ export default function MoveLanding() {
             </div>
 
             <button
-              onClick={openModal}
+              onClick={openTypeform}
               className="inline-flex items-center gap-2 rounded-full bg-[#d5ff2c] px-4 py-2 text-sm font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69] sm:px-5 sm:py-2.5"
             >
               Agendar reunión
@@ -176,7 +231,7 @@ export default function MoveLanding() {
                 </p>
                 <div className="mt-8 sm:mt-10">
                   <button
-                    onClick={openModal}
+                    onClick={openTypeform}
                     className="inline-flex items-center justify-center gap-2 rounded-full bg-[#d5ff2c] px-5 py-3 text-sm font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69] sm:px-6 sm:text-base"
                   >
                     Reservar llamada de validación
@@ -187,22 +242,29 @@ export default function MoveLanding() {
 
               <div className="mt-8 flex flex-1 items-end justify-center overflow-hidden sm:mt-10 lg:mt-4">
                 <div className="w-full max-w-[1600px] scale-[0.94] sm:scale-[0.9] lg:scale-[0.82] xl:scale-[0.78]">
-                  <div
+                  <motion.div
                     className="relative h-[26vh] w-full overflow-hidden transition-transform duration-150 ease-out sm:h-[30vh] md:h-[34vh] lg:h-[42vh] xl:h-[52vh]"
+                    initial={{ opacity: 0, y: 28 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.35 }}
+                    transition={{ duration: 0.7, ease: 'easeOut' }}
                     style={{
                       opacity: 1 - heroScrollProgress * 0.82,
                       transform: `translateY(-${heroScrollProgress * 120}px)`,
                       transformOrigin: 'top center',
                     }}
                   >
-                    <img
+                    <motion.img
                       src={heroImageSrc}
                       alt="Vista Pool del dashboard de Pulse MOVE"
                       className="w-full rounded-[1.5rem] border border-white/10 object-top shadow-[0_30px_120px_rgba(0,0,0,0.6)] sm:rounded-[2rem]"
                       onError={() => setHeroImageSrc('/mockup.png')}
+                      animate={{ y: [0, -10, 0] }}
+                      transition={driftTransition}
+                      whileHover={{ scale: 1.01 }}
                     />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent via-black/68 to-black sm:h-32 lg:h-44" />
-                  </div>
+                  </motion.div>
                 </div>
               </div>
             </div>
@@ -222,294 +284,451 @@ export default function MoveLanding() {
                     Asigná créditos y verificá que lleguen.
                   </h2>
                   <p className="mt-6 text-base leading-8 text-white/70 sm:text-lg">
-                    Pulse MOVE permite distribuir créditos desde RRHH y seguir
-                    su impacto hasta el wallet del colaborador. La operación
-                    sigue siendo simple, pero la trazabilidad también.
-                  </p>
-                  <p className="mt-6 text-base font-medium text-white/48">
-                    Gestión para la empresa. Claridad para el empleado.
+                    Distribuís créditos desde RRHH y el colaborador los recibe
+                    directo en su wallet. La empresa mantiene el control y el
+                    empleado ve el saldo listo para usar.
                   </p>
                 </div>
 
-                <div className="relative mx-auto w-full max-w-4xl lg:max-w-none">
-                  <div className="w-[82%] rounded-xl p-2 shadow-[0_24px_80px_rgba(0,0,0,0.45)] sm:w-[76%] sm:p-4 lg:w-[70%] xl:w-[66%]">
-                    <img
+                <div className="relative mx-auto w-full max-w-4xl pb-16 sm:pb-22 lg:max-w-none lg:pb-0">
+                  <motion.div
+                    className="w-[82%] rounded-xl p-2 shadow-[0_24px_80px_rgba(0,0,0,0.45)] sm:w-[76%] sm:p-4 lg:w-[68%] xl:w-[64%]"
+                    initial={{ opacity: 0, y: 26 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.35 }}
+                    transition={{ duration: 0.65, ease: 'easeOut' }}
+                    whileHover={{ scale: 1.01 }}
+                    animate={{ y: [0, -8, 0] }}
+                  >
+                    <motion.img
                       src={creditManagementSrc}
                       alt="Vista de gestión y envío de créditos en Pulse MOVE"
                       className="w-full"
                       onError={() => setCreditManagementSrc('/mockup.png')}
+                      transition={driftTransition}
                     />
-                  </div>
+                  </motion.div>
 
-                  <div className="relative z-10 ml-auto -mt-14 mr-3 w-[43%] max-w-[180px] rounded-[1.2rem] border border-white/10 bg-[#111111] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.55)] sm:-mt-20 sm:mr-5 sm:max-w-[230px] sm:p-3 lg:absolute lg:bottom-[-2.5rem] lg:right-[1.5rem] lg:mt-0 lg:mr-0 lg:w-[30%] lg:max-w-[280px] xl:right-[2rem] xl:w-[28%] xl:max-w-[300px]">
+                  <motion.div
+                    className="absolute bottom-0 right-2 z-10 w-[47%] max-w-[175px] rounded-[1.2rem] border border-white/10 bg-[#111111] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.55)] sm:bottom-0 sm:right-4 sm:max-w-[230px] sm:p-3 lg:bottom-[-1.5rem] lg:right-[5.5rem] lg:w-[31%] lg:max-w-[290px] xl:bottom-[-1.25rem] xl:right-[6rem] xl:w-[29%] xl:max-w-[310px]"
+                    initial={{ opacity: 0, y: 34 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.35 }}
+                    transition={{ duration: 0.7, ease: 'easeOut', delay: 0.08 }}
+                    whileHover={{ scale: 1.01 }}
+                    animate={{ y: [0, -12, 0] }}
+                  >
                     <img
                       src={walletSupportSrc}
                       alt="Wallet del colaborador con saldo y movimientos"
                       className="w-full rounded-[1.2rem]"
                       onError={() => setWalletSupportSrc('/mockup-2.png')}
                     />
-                  </div>
+                  </motion.div>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* <section className="snap-start px-6 py-18 sm:px-8 lg:px-12 lg:py-24">
-            <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.85fr_1.15fr]">
-              <div className="rounded-[2rem] border border-white/10 bg-black p-8">
-                <h2 className="text-3xl font-black tracking-[-0.04em] text-white sm:text-4xl">
-                  Mejor control que un voucher genérico, con una operación más
-                  clara para RRHH.
-                </h2>
-                <p className="mt-5 text-base leading-8 text-white/78">
-                  El contraste de la página no depende de claims futuristas.
-                  Está escrito sobre tres cosas verificables en el ticket:
-                  control de distribución, visibilidad operativa y encuadre
-                  legal del beneficio.
-                </p>
-
-                <div className="mt-8 grid gap-4 sm:grid-cols-3">
-                  {trustMetrics.map((metric) => (
-                    <div
-                      key={metric.label}
-                      className="rounded-[1.4rem] border border-white/10 bg-black p-4"
-                    >
-                      <p className="text-3xl font-black text-[#d5ff2c]">
-                        {metric.value}
-                      </p>
-                      <p className="mt-2 text-sm leading-6 text-white/70">
-                        {metric.label}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="rounded-[2rem] border border-white/10 bg-black p-6">
-                <div className="grid gap-4">
-                  {comparisonRows.map((row) => (
-                    <div
-                      key={row.legacy}
-                      className="grid gap-4 rounded-[1.4rem] border border-white/8 bg-black p-5 md:grid-cols-2"
-                    >
-                      <div>
-                        <p className="text-xs uppercase tracking-[0.22em] text-white/40">
-                          Vouchers tradicionales
-                        </p>
-                        <p className="mt-3 text-sm leading-7 text-white/62">
-                          {row.legacy}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-xs uppercase tracking-[0.22em] text-[#d5ff2c]">
-                          Pulse MOVE
-                        </p>
-                        <p className="mt-3 text-sm leading-7 text-white/88">
-                          {row.move}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+          <section className="snap-start flex min-h-[calc(100svh-6rem)] items-center overflow-hidden px-6 pb-22 pt-22 sm:px-8 sm:pb-24 sm:pt-24 lg:px-12 lg:pb-28 lg:pt-28">
+            <div className="mx-auto w-full max-w-7xl">
+              <div className="grid items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-12">
+                <div className="max-w-2xl">
+                  <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#d5ff2c]">
+                    Actividades asignadas
+                  </p>
+                  <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-4xl lg:text-5xl">
+                    Le mandás la actividad y Pulse resuelve la inscripción.
+                  </h2>
+                  <p className="mt-6 text-base leading-8 text-white/70 sm:text-lg">
+                    No tenés que esperar a que cada persona vea qué hacer. Desde
+                    RRHH elegís la experiencia, la asignás y Pulse se ocupa de
+                    registrar al colaborador para que llegue directo a la
+                    actividad.
+                  </p>
                 </div>
 
-                <div className="mt-6 rounded-[1.5rem] border border-white/10 bg-black p-5">
-                  <div className="flex items-start gap-4">
-                    <div className="rounded-2xl bg-[#d5ff2c]/12 p-3 text-[#d5ff2c]">
-                      <ShieldCheck className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-black">
-                        Encadre legal y rollout sin dramatismo
-                      </h3>
-                      <p className="mt-2 text-sm leading-7 text-white/64">
-                        La sección de confianza mantiene el marco del Art. 103
-                        bis, implementación rápida, soporte de onboarding y una
-                        promesa prudente sobre reporting. Si aparecen logos o
-                        referencias reales después, este bloque ya tiene lugar
-                        para incorporarlos sin rediseño.
-                      </p>
-                    </div>
+                <div className="relative mx-auto mt-2 w-full max-w-5xl pb-12 sm:mt-4 sm:pb-24 lg:mt-0 lg:pb-8">
+                  <div className="hidden opacity-38 lg:block lg:opacity-30">
+                    <motion.img
+                      src={activitiesSrc}
+                      alt="Tab de actividades de Pulse MOVE"
+                      className="w-full rounded-[1.8rem] border border-white/8 shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
+                      onError={() => setActivitiesSrc('/mockup.png')}
+                      initial={{ opacity: 0, y: 22 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.3 }}
+                      transition={{ duration: 0.7, ease: 'easeOut' }}
+                      animate={{ y: [0, -8, 0] }}
+                    />
                   </div>
+
+                  <motion.div
+                    className="relative z-10 w-[82%] max-w-[19rem] sm:w-[72%] sm:max-w-[21rem] lg:absolute lg:left-[6%] lg:top-[20%] lg:w-[44%] lg:max-w-[24rem] xl:max-w-[26rem]"
+                    initial={{ opacity: 0, y: 28 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.35 }}
+                    transition={{ duration: 0.65, ease: 'easeOut' }}
+                    whileHover={{ scale: 1.01 }}
+                    animate={{ y: [0, -10, 0] }}
+                  >
+                    <img
+                      src={sendActivitySrc}
+                      alt="Flujo de envío de actividad en Pulse MOVE"
+                      className="w-full rounded-[1.4rem] border border-white/10 shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
+                      onError={() => setSendActivitySrc('/mockup.png')}
+                    />
+                  </motion.div>
+
+                  <motion.div
+                    className="absolute bottom-0 right-0 z-10 w-[43%] max-w-[9.75rem] sm:right-2 sm:max-w-[12rem] lg:bottom-[-8em] lg:right-[5%] lg:w-[27%] lg:max-w-[15rem] xl:max-w-[16rem]"
+                    initial={{ opacity: 0, y: 38 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.35 }}
+                    transition={{ duration: 0.7, ease: 'easeOut', delay: 0.1 }}
+                    whileHover={{ scale: 1.01 }}
+                    animate={{ y: [0, -12, 0] }}
+                  >
+                    <img
+                      src={appActivitySrc}
+                      alt="Vista mobile de actividad en la app de Pulse MOVE"
+                      className="w-full rounded-[1.4rem] border border-white/10 shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
+                      onError={() => setAppActivitySrc('/mockup-2.png')}
+                    />
+                  </motion.div>
                 </div>
               </div>
             </div>
-          </section> */}
+          </section>
 
-          <section
-            id="workflows"
-            className="snap-start px-6 py-18 sm:px-8 lg:px-12 lg:py-24"
-          >
-            <div className="mx-auto max-w-7xl">
-              <div className="mx-auto max-w-4xl text-center">
-                <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#d5ff2c]">
-                  Ciclo MOVE
-                </p>
-                <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-5xl">
-                  ¿Cómo funciona?
-                </h2>
-                <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/68">
-                  Tres pasos simples: cargás créditos, los distribuís y tu
-                  equipo los usa.
-                </p>
-              </div>
-
-              <div className="mt-14">
-                <div className="mx-auto max-w-6xl">
-                  <div className="grid gap-4 md:grid-cols-3 md:items-start">
-                    {workflows.map((workflow, index) => {
-                      const isActive = activeWorkflowIndex === index;
-                      const Icon = workflow.icon;
-
-                      return (
-                        <div
-                          key={workflow.step}
-                          className={`rounded-[1.8rem] px-4 py-6 text-center transition-all duration-500 ${
-                            isActive
-                              ? '-translate-y-3 bg-[#141414]'
-                              : 'translate-y-0 bg-transparent'
-                          }`}
-                        >
-                          <div
-                            className={`mx-auto flex h-15 w-15 items-center justify-center rounded-full border transition-all duration-500 sm:h-18 sm:w-18 ${
-                              isActive
-                                ? 'border-[#d5ff2c] bg-[#d5ff2c] text-black shadow-[0_0_30px_rgba(213,255,44,0.24)]'
-                                : 'border-white/12 bg-[#171717] text-white'
-                            }`}
-                          >
-                            <Icon className="h-6 w-6" />
-                          </div>
-                          <p className="mt-4 text-sm font-bold uppercase tracking-[0.22em] text-[#d5ff2c]">
-                            {workflow.step}
-                          </p>
-                          <h3
-                            className={`mt-4 text-2xl font-black transition-colors duration-500 ${
-                              isActive ? 'text-[#d5ff2c]' : 'text-white'
-                            }`}
-                          >
-                            {workflow.eyebrow}
-                          </h3>
-                          <p
-                            className={`mt-4 text-base leading-7 transition-colors duration-500 ${
-                              isActive ? 'text-white' : 'text-white/72'
-                            }`}
-                          >
-                            {workflow.subtitle}
-                          </p>
+          <section className="snap-start flex min-h-[calc(100svh-6rem)] items-center overflow-hidden px-6 pb-18 pt-26 sm:px-8 sm:pb-20 sm:pt-28 lg:px-12 lg:pb-24 lg:pt-32">
+            <div className="mx-auto w-full max-w-7xl">
+              <div className="grid items-start gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
+                <div className="order-2 space-y-2.5 pt-2 sm:pt-4 lg:order-1 lg:pt-6">
+                  {historyRows.slice(0, 2).map((row, index) => (
+                    <motion.div
+                      key={`${row.label}-${index}`}
+                      initial={{ opacity: 0, y: 40 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: false, amount: 0.45 }}
+                      transition={{
+                        duration: 0.55,
+                        ease: 'easeOut',
+                        delay: index * 0.12,
+                      }}
+                      className="flex items-start justify-between gap-4 rounded-[1.1rem] border border-[#d5ff2c]/18 bg-[linear-gradient(135deg,rgba(213,255,44,0.1),rgba(21,26,8,0.82))] px-4 py-3.5"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-full bg-[#d5ff2c]/14 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-[#d5ff2c]">
+                            {row.kind}
+                          </span>
+                          <span className="text-[10px] uppercase tracking-[0.16em] text-white/34">
+                            {row.date}
+                          </span>
                         </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+                        <p className="mt-2 text-[15px] font-bold text-[#d5ff2c] sm:text-base">
+                          {row.label}
+                        </p>
+                        <p className="mt-1 text-[13px] leading-5 text-white/58 sm:text-sm sm:leading-6">
+                          {row.detail}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[15px] font-bold text-[#d5ff2c] sm:text-base">
+                          {row.amount}
+                        </p>
+                        <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-white/40">
+                          {row.status}
+                        </p>
+                      </div>
+                    </motion.div>
+                  ))}
 
-          <section
-            id="faq"
-            className="snap-start px-6 py-18 sm:px-8 lg:px-12 lg:py-24"
-          >
-            <div className="mx-auto max-w-5xl">
-              <div className="text-center">
-                <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-5xl">
-                  Todo lo que necesitás{' '}
-                  <span className="text-[#d5ff2c]">saber</span>
-                </h2>
-              </div>
-
-              <div className="mx-auto mt-12 max-w-4xl space-y-4">
-                {faqs.map((faq, index) => {
-                  const isOpen = openFaqIndex === index;
-
-                  return (
+                  {historyRows.slice(2).map((row, index) => (
                     <div
-                      key={faq.question}
-                      className={`group overflow-hidden rounded-[1.6rem] border border-white/12 px-6 py-1 transition-all duration-300 ${
-                        isOpen ? 'bg-[#1d1d1d]' : 'bg-[#171717]'
+                      key={`${row.label}-${index + 2}`}
+                      className={`mx-auto flex w-[92%] items-center justify-between gap-3 rounded-[0.9rem] border border-white/8 bg-[#151515] px-3.5 py-2.5 sm:w-[88%] lg:w-[84%] ${
+                        index === 2 ? 'hidden sm:flex' : ''
                       }`}
                     >
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setOpenFaqIndex((current) =>
-                            current === index ? -1 : index,
-                          )
-                        }
-                        className={`flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left text-lg font-medium transition-colors ${
-                          isOpen ? 'text-[#d5ff2c]' : 'text-white'
-                        }`}
-                      >
-                        <span>{faq.question}</span>
-                        <ChevronDown
-                          className={`h-5 w-5 shrink-0 transition-all duration-300 ${
-                            isOpen
-                              ? 'rotate-180 text-[#d5ff2c]'
-                              : 'text-white/70'
-                          }`}
-                        />
-                      </button>
-                      <div
-                        className={`grid transition-all duration-300 ease-out ${
-                          isOpen
-                            ? 'grid-rows-[1fr] opacity-100'
-                            : 'grid-rows-[0fr] opacity-70'
-                        }`}
-                      >
-                        <div className="overflow-hidden">
-                          <p
-                            className={`max-w-3xl text-sm leading-8 text-white/72 transition-all duration-300 ${
-                              isOpen
-                                ? 'pb-5 translate-y-0'
-                                : 'pb-0 -translate-y-2'
-                            }`}
-                          >
-                            {faq.answer}
-                          </p>
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-full border border-white/10 px-1.5 py-1 text-[9px] uppercase tracking-[0.16em] text-white/42">
+                            {row.kind}
+                          </span>
+                          <span className="text-[10px] uppercase tracking-[0.16em] text-white/30">
+                            {row.date}
+                          </span>
                         </div>
+                        <p className="mt-1.5 text-[13px] font-semibold text-white">
+                          {row.label}
+                        </p>
+                        <p className="mt-0.5 text-[12px] text-white/48">
+                          {row.detail}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[13px] font-semibold text-white/78">
+                          {row.amount}
+                        </p>
+                        <p className="mt-0.5 text-[10px] uppercase tracking-[0.16em] text-white/34">
+                          {row.status}
+                        </p>
                       </div>
                     </div>
-                  );
-                })}
+                  ))}
+                </div>
+
+                <div className="order-1 max-w-2xl lg:order-2 lg:pt-4">
+                  <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#d5ff2c]">
+                    Créditos recuperables
+                  </p>
+                  <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-4xl lg:text-5xl">
+                    Lo que no se consume no se desperdicia.
+                  </h2>
+                  <p className="mt-6 text-base leading-8 text-white/70 sm:text-lg">
+                    MOVE devuelve al pool los créditos vencidos y también te
+                    permite recuperarlos de forma individual cuando hace falta.
+                    El presupuesto rota, no se evapora.
+                  </p>
+                </div>
               </div>
             </div>
           </section>
 
-          <section className="snap-start px-6 pb-20 pt-6 sm:px-8 lg:px-12 lg:pb-24">
-            <div className="mx-auto max-w-4xl text-center">
-              <h2 className="text-3xl font-black tracking-[-0.04em] text-white sm:text-5xl">
-                Sumá a tu empresa a la
-                <br />
-                <span className="text-[#d5ff2c]">cultura del movimiento.</span>
-              </h2>
-              <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-white/68">
-                Hablemos sobre cómo Pulse MOVE puede transformar los beneficios
-                de tu equipo en una inversión real en salud activa.
-              </p>
-              <div className="mt-10">
-                <button
-                  onClick={openModal}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#d5ff2c] px-8 py-4 text-lg font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69]"
-                >
-                  Quiero Pulse MOVE en mi equipo
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+          <div className="relative bg-[#080808]">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-24">
+              <div className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent)]" />
+              <div className="absolute inset-0">
+                <RippleGrid
+                  enableRainbow={false}
+                  gridColor="#4d4d4d"
+                  rippleIntensity={0.01}
+                  gridSize={11}
+                  gridThickness={41}
+                  fadeDistance={1.7}
+                  vignetteStrength={5}
+                  glowIntensity={0.05}
+                  opacity={1}
+                  gridRotation={35}
+                  mouseInteraction={false}
+                  mouseInteractionRadius={0.7}
+                  className="h-full w-full opacity-12"
+                />
               </div>
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#080808] to-[#080808]" />
             </div>
-          </section>
+
+            <section
+              id="workflows"
+              className="relative snap-start overflow-hidden px-6 py-22 sm:px-8 lg:px-12 lg:py-26"
+            >
+              <div className="pointer-events-none absolute inset-0">
+                <div className="absolute inset-0">
+                  <RippleGrid
+                    enableRainbow={false}
+                    gridColor="#4d4d4d"
+                    rippleIntensity={0.01}
+                    gridSize={11}
+                    gridThickness={41}
+                    fadeDistance={1.7}
+                    vignetteStrength={5}
+                    glowIntensity={0.05}
+                    opacity={1}
+                    gridRotation={35}
+                    mouseInteraction={false}
+                    mouseInteractionRadius={0.7}
+                    className="h-full w-full opacity-28"
+                  />
+                </div>
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.08),rgba(0,0,0,0.72)_62%,rgba(8,8,8,0.94)_100%)]" />
+              </div>
+
+              <div className="relative z-10 mx-auto max-w-7xl">
+                <div className="mx-auto max-w-4xl text-center">
+                  <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#d5ff2c]">
+                    Ciclo MOVE
+                  </p>
+                  <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-5xl">
+                    ¿Cómo funciona?
+                  </h2>
+                  <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/68">
+                    Tres pasos simples: cargás créditos, los distribuís y tu
+                    equipo los usa.
+                  </p>
+                </div>
+
+                <div className="mt-14">
+                  <div className="mx-auto max-w-6xl">
+                    <div className="grid gap-4 md:grid-cols-3 md:items-start">
+                      {workflows.map((workflow, index) => {
+                        const isActive = activeWorkflowIndex === index;
+                        const Icon = workflow.icon;
+
+                        return (
+                          <div
+                            key={workflow.step}
+                            className={`rounded-[1.8rem] px-4 py-6 text-center transition-all duration-500 ${
+                              isActive
+                                ? '-translate-y-3 bg-[#141414]'
+                                : 'translate-y-0 bg-transparent'
+                            }`}
+                          >
+                            <div
+                              className={`mx-auto flex h-15 w-15 items-center justify-center rounded-full border transition-all duration-500 sm:h-18 sm:w-18 ${
+                                isActive
+                                  ? 'border-[#d5ff2c] bg-[#d5ff2c] text-black shadow-[0_0_30px_rgba(213,255,44,0.24)]'
+                                  : 'border-white/12 bg-[#171717] text-white'
+                              }`}
+                            >
+                              <Icon className="h-6 w-6" />
+                            </div>
+                            <p className="mt-4 text-sm font-bold uppercase tracking-[0.22em] text-[#d5ff2c]">
+                              {workflow.step}
+                            </p>
+                            <h3
+                              className={`mt-4 text-2xl font-black transition-colors duration-500 ${
+                                isActive ? 'text-[#d5ff2c]' : 'text-white'
+                              }`}
+                            >
+                              {workflow.eyebrow}
+                            </h3>
+                            <p
+                              className={`mt-4 text-base leading-7 transition-colors duration-500 ${
+                                isActive ? 'text-white' : 'text-white/72'
+                              }`}
+                            >
+                              {workflow.subtitle}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section
+              id="faq"
+              className="relative snap-start overflow-hidden bg-[#080808] px-6 py-18 sm:px-8 lg:px-12 lg:py-24"
+            >
+              <div className="pointer-events-none absolute inset-0">
+                <div className="absolute inset-0">
+                  <RippleGrid
+                    enableRainbow={false}
+                    gridColor="#4d4d4d"
+                    rippleIntensity={0.01}
+                    gridSize={11}
+                    gridThickness={41}
+                    fadeDistance={1.7}
+                    vignetteStrength={5}
+                    glowIntensity={0.05}
+                    opacity={1}
+                    gridRotation={35}
+                    mouseInteraction={false}
+                    mouseInteractionRadius={0.7}
+                    className="h-full w-full opacity-18"
+                  />
+                </div>
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(8,8,8,0.2),rgba(8,8,8,0.78)_62%,rgba(8,8,8,0.96)_100%)]" />
+              </div>
+
+              <div className="relative z-10 mx-auto max-w-5xl">
+                <div className="text-center">
+                  <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-5xl">
+                    Todo lo que necesitás{' '}
+                    <span className="text-[#d5ff2c]">saber</span>
+                  </h2>
+                </div>
+
+                <div className="mx-auto mt-12 max-w-4xl space-y-4">
+                  {faqs.map((faq, index) => {
+                    const isOpen = openFaqIndex === index;
+
+                    return (
+                      <div
+                        key={faq.question}
+                        className={`group overflow-hidden rounded-[1.6rem] border border-white/12 px-6 py-1 transition-all duration-300 ${
+                          isOpen ? 'bg-[#1d1d1d]' : 'bg-[#171717]'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenFaqIndex((current) =>
+                              current === index ? -1 : index,
+                            )
+                          }
+                          className={`flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left text-lg font-medium transition-colors ${
+                            isOpen ? 'text-[#d5ff2c]' : 'text-white'
+                          }`}
+                        >
+                          <span>{faq.question}</span>
+                          <ChevronDown
+                            className={`h-5 w-5 shrink-0 transition-all duration-300 ${
+                              isOpen
+                                ? 'rotate-180 text-[#d5ff2c]'
+                                : 'text-white/70'
+                            }`}
+                          />
+                        </button>
+                        <div
+                          className={`grid transition-all duration-300 ease-out ${
+                            isOpen
+                              ? 'grid-rows-[1fr] opacity-100'
+                              : 'grid-rows-[0fr] opacity-70'
+                          }`}
+                        >
+                          <div className="overflow-hidden">
+                            <p
+                              className={`max-w-3xl text-sm leading-8 text-white/72 transition-all duration-300 ${
+                                isOpen
+                                  ? 'pb-5 translate-y-0'
+                                  : 'pb-0 -translate-y-2'
+                              }`}
+                            >
+                              {faq.answer}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+
+            <section className="snap-start px-6 pb-20 pt-6 sm:px-8 lg:px-12 lg:pb-24">
+              <div className="mx-auto max-w-4xl text-center">
+                <h2 className="text-3xl font-black tracking-[-0.04em] text-white sm:text-5xl">
+                  Sumá a tu empresa a la
+                  <br />
+                  <span className="text-[#d5ff2c]">
+                    cultura del movimiento.
+                  </span>
+                </h2>
+                <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-white/68">
+                  Hablemos sobre cómo Pulse MOVE puede transformar los
+                  beneficios de tu equipo en una inversión real en salud activa.
+                </p>
+                <div className="mt-10">
+                  <button
+                    onClick={openTypeform}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#d5ff2c] px-8 py-4 text-lg font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69]"
+                  >
+                    Quiero Pulse MOVE en mi equipo
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
         </main>
 
         <Footer />
       </div>
-
-      <Modal
-        isOpen={isModalOpen}
-        onClose={closeModal}
-        title="Agendar validación con Pulse MOVE"
-        description="Dejanos tu email y coordinamos una conversación para revisar encaje, operación y próximos pasos."
-        submitLabel="Solicitar contacto"
-        successTitle="Solicitud enviada"
-        successMessage="Te vamos a contactar para coordinar una llamada de validación."
-        onSubmit={handleLeadSubmit}
-      />
     </div>
   );
 }
