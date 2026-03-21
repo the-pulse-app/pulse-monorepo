@@ -47,6 +47,7 @@ import {
   QrCode,
   MessageCircle,
   ImagePlus,
+  Loader2,
   X,
 } from 'lucide-react';
 import {
@@ -236,7 +237,9 @@ export function ActivityDetails() {
     getScheduleBuilderInitialData,
     isScheduleActive,
     isCreatingSchedule,
+    isUpdatingSchedule,
     isDeletingSchedule,
+    isRegeneratingSlots,
     handleSlotToggle,
     handleSlotDelete,
     slotActionState,
@@ -244,6 +247,7 @@ export function ActivityDetails() {
     activityId: params.activityId,
     setValue: mockSetValue as any,
     watch: mockWatch as any,
+    persistOnSave: true,
   });
 
   // Show loading state
@@ -1070,12 +1074,17 @@ export function ActivityDetails() {
                     onToggleActive={handleSlotToggle}
                     onDeleteSlot={handleSlotDelete}
                     actionState={slotActionState}
+                    isLoading={isRegeneratingSlots}
                   />
 
                   <ScheduleButton
                     hasSchedule={isScheduleActive}
                     onClick={() => setShowScheduleBuilder(true)}
-                    disabled={isCreatingSchedule}
+                    disabled={
+                      isCreatingSchedule ||
+                      isUpdatingSchedule ||
+                      isRegeneratingSlots
+                    }
                   />
                 </CardContent>
               </Card>
@@ -1354,6 +1363,7 @@ export function ActivityDetails() {
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <SellableForm
             activityId={params.activityId}
+            surface="plain"
             onSuccess={() => {
               setIsCreateSellableOpen(false);
               // Optionally refetch activity data to update the UI
@@ -1374,6 +1384,7 @@ export function ActivityDetails() {
             <SellableForm
               activityId={params.activityId}
               sellableId={editingSellableId}
+              surface="plain"
               initialSellable={
                 activityData.sellables?.find(
                   (sellable: { id: string }) =>
@@ -1403,7 +1414,9 @@ export function ActivityDetails() {
               initialData={getScheduleBuilderInitialData()}
               onSave={handleScheduleSave}
               onCancel={() => setShowScheduleBuilder(false)}
-              isSubmitting={isCreatingSchedule}
+              isSubmitting={
+                isCreatingSchedule || isUpdatingSchedule || isRegeneratingSlots
+              }
             />
           </div>
         </div>
@@ -1576,6 +1589,7 @@ interface ScheduleSlotsTableProps {
   onToggleActive: (slotId: string, isActive: boolean) => Promise<void> | void;
   onDeleteSlot: (slotId: string) => Promise<void> | void;
   actionState: { togglingId: string | null; deletingId: string | null };
+  isLoading?: boolean;
 }
 
 function ScheduleSlotsTable({
@@ -1583,6 +1597,7 @@ function ScheduleSlotsTable({
   onToggleActive,
   onDeleteSlot,
   actionState,
+  isLoading = false,
 }: ScheduleSlotsTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 5;
@@ -1591,6 +1606,20 @@ function ScheduleSlotsTable({
   useEffect(() => {
     setCurrentPage((prevPage) => Math.min(prevPage, totalPages));
   }, [totalPages]);
+
+  if (isLoading) {
+    return (
+      <div className="border rounded-lg bg-muted/40">
+        <div className="px-4 py-2 border-b">
+          <h4 className="text-sm font-medium">Slots generados</h4>
+        </div>
+        <div className="flex min-h-32 items-center justify-center gap-2 px-4 py-6 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Regenerando slots...
+        </div>
+      </div>
+    );
+  }
 
   if (!slots || slots.length === 0) {
     return (

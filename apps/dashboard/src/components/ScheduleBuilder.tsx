@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { useForm, Controller, useFieldArray } from 'react-hook-form';
+import {
+  useForm,
+  Controller,
+  useFieldArray,
+  type FieldErrors,
+} from 'react-hook-form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -125,9 +130,68 @@ export function ScheduleBuilder({
     typeof errors.recurrenceConfig?.weeklyTimeRanges?.message === 'string'
       ? errors.recurrenceConfig.weeklyTimeRanges.message
       : undefined;
+  const recurrencePatternErrorMessage =
+    typeof errors.recurrencePattern?.message === 'string'
+      ? errors.recurrencePattern.message
+      : undefined;
+  const recurrenceStartErrorMessage =
+    typeof errors.recurrenceStart?.message === 'string'
+      ? errors.recurrenceStart.message
+      : undefined;
+  const recurrenceEndErrorMessage =
+    typeof errors.recurrenceEnd?.message === 'string'
+      ? errors.recurrenceEnd.message
+      : undefined;
+  const recurrenceStartTimeErrorMessage =
+    typeof errors.recurrenceConfig?.startTime?.message === 'string'
+      ? errors.recurrenceConfig.startTime.message
+      : undefined;
+  const recurrenceEndTimeErrorMessage =
+    typeof errors.recurrenceConfig?.endTime?.message === 'string'
+      ? errors.recurrenceConfig.endTime.message
+      : undefined;
+  const recurrenceDayOfMonthErrorMessage =
+    typeof errors.recurrenceConfig?.dayOfMonth?.message === 'string'
+      ? errors.recurrenceConfig.dayOfMonth.message
+      : undefined;
+
+  const collectErrorMessages = (
+    currentErrors: FieldErrors<ScheduleData>,
+  ): string[] => {
+    const messages = new Set<string>();
+
+    const walk = (value: unknown) => {
+      if (!value) {
+        return;
+      }
+
+      if (Array.isArray(value)) {
+        value.forEach(walk);
+        return;
+      }
+
+      if (typeof value !== 'object') {
+        return;
+      }
+
+      if (
+        'message' in value &&
+        typeof (value as { message?: unknown }).message === 'string'
+      ) {
+        messages.add((value as { message: string }).message);
+      }
+
+      Object.values(value).forEach(walk);
+    };
+
+    walk(currentErrors);
+    return Array.from(messages);
+  };
+
+  const errorSummary = collectErrorMessages(errors);
 
   const onSubmit = (data: ScheduleData) => {
-    if (data.recurrencePattern === 'weekly') {
+    if (scheduleType === 'recurring' && data.recurrencePattern === 'weekly') {
       const validationError = validateWeeklyRanges(data);
       if (validationError) {
         setError('recurrenceConfig.weeklyTimeRanges', {
@@ -139,7 +203,40 @@ export function ScheduleBuilder({
     }
 
     clearErrors('recurrenceConfig.weeklyTimeRanges');
-    onSave({ ...data, type: scheduleType });
+    const recurrenceConfig = data.recurrenceConfig
+      ? {
+          ...data.recurrenceConfig,
+          maxOccurrences: undefined,
+        }
+      : undefined;
+
+    const sanitizedData: ScheduleData =
+      scheduleType === 'multiple'
+        ? {
+            type: 'multiple',
+            name: data.name,
+            description: data.description,
+            occurrences: data.occurrences,
+          }
+        : {
+            type: 'recurring',
+            name: data.name,
+            description: data.description,
+            recurrencePattern: data.recurrencePattern,
+            recurrenceStart: data.recurrenceStart,
+            recurrenceEnd: data.recurrenceEnd,
+            recurrenceConfig,
+          };
+
+    onSave(sanitizedData);
+  };
+
+  const onInvalid = (formErrors: FieldErrors<ScheduleData>) => {
+    console.warn('ScheduleBuilder validation blocked submit', {
+      scheduleType,
+      recurrencePattern: watchedRecurrencePattern,
+      errors: formErrors,
+    });
   };
 
   const addOccurrence = () => {
@@ -218,7 +315,22 @@ export function ScheduleBuilder({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <form
+          onSubmit={handleSubmit(onSubmit, onInvalid)}
+          className="space-y-6"
+        >
+          {errorSummary.length > 0 && (
+            <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <p className="font-medium">
+                Revisa la configuracion antes de guardar.
+              </p>
+              <ul className="mt-1 list-disc pl-5">
+                {errorSummary.map((message) => (
+                  <li key={message}>{message}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           {/* Schedule Type Selection */}
           <Tabs
             value={scheduleType}
@@ -537,6 +649,11 @@ export function ScheduleBuilder({
                       </Select>
                     )}
                   />
+                  {recurrencePatternErrorMessage && (
+                    <p className="text-sm text-red-500">
+                      {recurrencePatternErrorMessage}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -557,6 +674,11 @@ export function ScheduleBuilder({
                       />
                     )}
                   />
+                  {recurrenceStartErrorMessage && (
+                    <p className="text-sm text-red-500">
+                      {recurrenceStartErrorMessage}
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -574,6 +696,11 @@ export function ScheduleBuilder({
                       />
                     )}
                   />
+                  {recurrenceEndErrorMessage && (
+                    <p className="text-sm text-red-500">
+                      {recurrenceEndErrorMessage}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -590,6 +717,11 @@ export function ScheduleBuilder({
                         <Input {...field} type="time" disabled={isSubmitting} />
                       )}
                     />
+                    {recurrenceStartTimeErrorMessage && (
+                      <p className="text-sm text-red-500">
+                        {recurrenceStartTimeErrorMessage}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
@@ -602,6 +734,11 @@ export function ScheduleBuilder({
                         <Input {...field} type="time" disabled={isSubmitting} />
                       )}
                     />
+                    {recurrenceEndTimeErrorMessage && (
+                      <p className="text-sm text-red-500">
+                        {recurrenceEndTimeErrorMessage}
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
@@ -800,6 +937,21 @@ export function ScheduleBuilder({
                     <Controller
                       name="recurrenceConfig.dayOfMonth"
                       control={control}
+                      rules={{
+                        validate: (value) => {
+                          if (
+                            watchedRecurrencePattern !== 'monthly' ||
+                            value === undefined
+                          ) {
+                            return 'El dia del mes es requerido';
+                          }
+
+                          return (
+                            (value >= 1 && value <= 31) ||
+                            'El dia del mes debe estar entre 1 y 31'
+                          );
+                        },
+                      }}
                       render={({ field }) => (
                         <Input
                           {...field}
@@ -816,30 +968,14 @@ export function ScheduleBuilder({
                         />
                       )}
                     />
+                    {recurrenceDayOfMonthErrorMessage && (
+                      <p className="text-sm text-red-500">
+                        {recurrenceDayOfMonthErrorMessage}
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
-
-              {/* Max Occurrences */}
-              <div className="space-y-2">
-                <Label>Máximo de Ocurrencias (opcional)</Label>
-                <Controller
-                  name="recurrenceConfig.maxOccurrences"
-                  control={control}
-                  render={({ field }) => (
-                    <Input
-                      {...field}
-                      type="number"
-                      min="1"
-                      placeholder="Sin límite"
-                      disabled={isSubmitting}
-                      onChange={(e) =>
-                        field.onChange(parseInt(e.target.value) || undefined)
-                      }
-                    />
-                  )}
-                />
-              </div>
             </TabsContent>
           </Tabs>
 

@@ -5,6 +5,10 @@ interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
+  description?: string;
+  submitLabel?: string;
+  successTitle?: string;
+  successMessage?: string;
   children?: React.ReactNode;
   onSubmit?: (email: string) => void;
   isLoading?: boolean;
@@ -15,6 +19,10 @@ export function Modal({
   isOpen,
   onClose,
   title,
+  description,
+  submitLabel,
+  successTitle,
+  successMessage,
   children,
   onSubmit,
   isLoading,
@@ -92,8 +100,8 @@ export function Modal({
                       fontFamily: "'Inter', sans-serif",
                     }}
                   >
-                    Únete a la lista de espera y sé el primero en experimentar
-                    Pulse.
+                    {description ||
+                      'Únete a la lista de espera y sé el primero en experimentar Pulse.'}
                   </p>
 
                   {/* Email Form */}
@@ -143,7 +151,9 @@ export function Modal({
                           : 'none',
                       }}
                     >
-                      {isLoading ? 'ENVIANDO...' : 'UNIRSE A LA LISTA'}
+                      {isLoading
+                        ? 'ENVIANDO...'
+                        : submitLabel || 'UNIRSE A LA LISTA'}
                     </button>
 
                     {error && (
@@ -166,7 +176,7 @@ export function Modal({
                       fontFamily: "'Montserrat', 'Futura PT', sans-serif",
                     }}
                   >
-                    ¡Listo!
+                    {successTitle || '¡Listo!'}
                   </h3>
                   <p
                     className="text-white/90"
@@ -174,7 +184,8 @@ export function Modal({
                       fontFamily: "'Inter', sans-serif",
                     }}
                   >
-                    Te notificaremos cuando Pulse esté disponible.
+                    {successMessage ||
+                      'Te notificaremos cuando Pulse esté disponible.'}
                   </p>
                 </div>
               )}

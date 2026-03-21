@@ -125,6 +125,18 @@ function getDisplayText(value: unknown, separator = '\n'): string {
   return getStringList(value).join(separator);
 }
 
+function getMercadoPagoRate(
+  serviceCharge: ActivityServiceChargeResponseDto | undefined,
+): number {
+  if (!serviceCharge) {
+    return 0;
+  }
+
+  return serviceCharge.hasLinkedMercadoPagoAccount
+    ? serviceCharge.marketplaceRate
+    : serviceCharge.platformRate;
+}
+
 function SkeletonBox({
   width,
   height,
@@ -704,6 +716,13 @@ export default function ActivityId() {
     )
     .map((sellable) => sellable.price)
     .sort((a, b) => a - b)[0];
+  const startingAccessPriceWithService =
+    startingAccessPrice !== undefined
+      ? Math.round(
+          startingAccessPrice *
+            (1 + getMercadoPagoRate(mercadoPagoServiceCharge)),
+        )
+      : undefined;
   const hasAvailableScheduleSlots = (activityData.schedules || []).some(
     (schedule) =>
       (schedule.slots || []).some(
@@ -897,7 +916,7 @@ export default function ActivityId() {
 
           <InfoBox
             icon="ticket-outline"
-            primaryLabel={`Desde ${startingAccessPrice !== undefined ? `$${startingAccessPrice}` : 'N/A'}`}
+            primaryLabel={`Desde ${startingAccessPriceWithService !== undefined ? `$${startingAccessPriceWithService}` : 'N/A'}`}
             secondaryLabel=""
           />
         </View>

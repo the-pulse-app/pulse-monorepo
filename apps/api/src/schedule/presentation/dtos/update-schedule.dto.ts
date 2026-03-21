@@ -12,9 +12,21 @@ import {
   ScheduleOccurrenceDto,
   RecurrenceConfigDto,
 } from './create-schedule.dto';
-import { RecurrencePattern } from '@prisma/client';
+import { RecurrencePattern, ScheduleType } from '@prisma/client';
 
 export class UpdateScheduleRequestDto {
+  @ApiProperty({
+    description: 'Schedule type',
+    example: 'multiple',
+    enum: ScheduleType,
+    required: false,
+  })
+  @IsOptional()
+  @IsEnum(ScheduleType, {
+    message: 'Type must be one of: multiple, recurring',
+  })
+  type?: ScheduleType;
+
   @ApiProperty({
     description: 'Schedule name',
     example: 'Morning Sessions',

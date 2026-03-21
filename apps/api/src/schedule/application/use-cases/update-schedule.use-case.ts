@@ -15,6 +15,7 @@ import { UpdateScheduleResponse } from '../types/schedule.types';
 import { parseISO } from 'date-fns';
 
 export interface UpdateScheduleData {
+  type?: ScheduleType;
   name?: string;
   description?: string;
 
@@ -84,16 +85,27 @@ export class UpdateScheduleUseCase {
         }
       : undefined;
 
+    const updatedType = data.type ?? existingSchedule.type;
     const updatedOccurrences =
-      parsedOccurrences ?? existingSchedule.occurrences;
+      updatedType === ScheduleType.multiple ? parsedOccurrences : undefined;
+    const updatedRecurrencePattern =
+      updatedType === ScheduleType.recurring
+        ? data.recurrencePattern
+        : undefined;
     const updatedRecurrenceStart =
-      parsedRecurrenceStart ?? existingSchedule.recurrenceStart;
+      updatedType === ScheduleType.recurring
+        ? parsedRecurrenceStart
+        : undefined;
     const updatedRecurrenceEnd =
-      parsedRecurrenceEnd ?? existingSchedule.recurrenceEnd;
+      updatedType === ScheduleType.recurring ? parsedRecurrenceEnd : undefined;
+    const updatedRecurrenceConfig =
+      updatedType === ScheduleType.recurring
+        ? parsedRecurrenceConfig
+        : undefined;
 
     const { startDate: calculatedStartDate, endDate: calculatedEndDate } =
       this.calculateScheduleRange(
-        existingSchedule.type,
+        updatedType,
         updatedOccurrences,
         updatedRecurrenceStart,
         updatedRecurrenceEnd,
@@ -101,12 +113,12 @@ export class UpdateScheduleUseCase {
 
     // Validate updated schedule data
     const validation = this.scheduleDomainService.validateScheduleData(
-      existingSchedule.type,
-      parsedOccurrences ?? existingSchedule.occurrences,
-      data.recurrencePattern ?? existingSchedule.recurrencePattern,
-      parsedRecurrenceStart ?? existingSchedule.recurrenceStart,
-      parsedRecurrenceEnd ?? existingSchedule.recurrenceEnd,
-      parsedRecurrenceConfig ?? existingSchedule.recurrenceConfig,
+      updatedType,
+      updatedOccurrences,
+      updatedRecurrencePattern,
+      updatedRecurrenceStart,
+      updatedRecurrenceEnd,
+      updatedRecurrenceConfig,
     );
 
     if (!validation.isValid) {
@@ -117,19 +129,28 @@ export class UpdateScheduleUseCase {
 
     // Update the schedule
     const updatedSchedule = await this.scheduleRepository.update(scheduleId, {
+      type: updatedType,
       name: data.name,
       description: data.description,
-      occurrences: parsedOccurrences,
-      recurrencePattern: data.recurrencePattern,
-      recurrenceStart: parsedRecurrenceStart,
-      recurrenceEnd: parsedRecurrenceEnd,
-      recurrenceConfig: parsedRecurrenceConfig,
-      startDate: calculatedStartDate,
-      endDate: calculatedEndDate,
+      occurrences:
+        updatedType === ScheduleType.multiple ? updatedOccurrences : null,
+      recurrencePattern:
+        updatedType === ScheduleType.recurring
+          ? updatedRecurrencePattern
+          : null,
+      recurrenceStart:
+        updatedType === ScheduleType.recurring ? updatedRecurrenceStart : null,
+      recurrenceEnd:
+        updatedType === ScheduleType.recurring ? updatedRecurrenceEnd : null,
+      recurrenceConfig:
+        updatedType === ScheduleType.recurring ? updatedRecurrenceConfig : null,
+      startDate: calculatedStartDate ?? null,
+      endDate: calculatedEndDate ?? null,
     });
 
     // Regenerate schedule slots if timing data changed
     const timingChanged =
+      data.type !== undefined ||
       data.occurrences !== undefined ||
       data.recurrencePattern !== undefined ||
       data.recurrenceStart !== undefined ||
