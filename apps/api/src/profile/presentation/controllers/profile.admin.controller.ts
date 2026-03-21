@@ -166,6 +166,7 @@ export class ProfileAdminController {
       UserProfileType.customer,
       UserProfileType.ambassador,
       UserProfileType.organizer,
+      UserProfileType.employer,
       UserProfileType.admin,
     ]);
   }
