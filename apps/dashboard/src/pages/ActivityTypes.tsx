@@ -7,6 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { PageHeader } from '@/components/PageHeader';
 import { Plus, Search, Expand, Edit, Trash2, Type } from 'lucide-react';
 import { ActivityTypeForm } from '@/components/ActivityTypeForm';
 import {
@@ -15,12 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -53,20 +49,22 @@ export function ActivityTypes() {
     refetch: refetchActivityTypes,
   } = useActivityTypeControllerFindAllActivityTypes();
 
-  const deleteActivityTypeMutation = useActivityTypeAdminControllerDeleteActivityType({
-    mutation: {
-      onSuccess: () => {
-        toast.success('Tipo de actividad eliminado', {
-          description: 'El tipo de actividad ha sido eliminado exitosamente.',
-        });
+  const deleteActivityTypeMutation =
+    useActivityTypeAdminControllerDeleteActivityType({
+      mutation: {
+        onSuccess: () => {
+          toast.success('Tipo de actividad eliminado', {
+            description: 'El tipo de actividad ha sido eliminado exitosamente.',
+          });
+        },
+        onError: (error) => {
+          toast.error('Error al eliminar el tipo de actividad', {
+            description:
+              'Ha ocurrido un error al eliminar el tipo de actividad. Inténtalo de nuevo.',
+          });
+        },
       },
-      onError: (error) => {
-        toast.error('Error al eliminar el tipo de actividad', {
-          description: 'Ha ocurrido un error al eliminar el tipo de actividad. Inténtalo de nuevo.',
-        });
-      },
-    },
-  });
+    });
 
   useEffect(() => {
     const checkIfMobile = () => {
@@ -83,7 +81,8 @@ export function ActivityTypes() {
   useEffect(() => {
     if (activityTypesError) {
       toast.error('Error al cargar los tipos de actividad', {
-        description: 'Ha ocurrido un error al cargar los tipos de actividad. Verifica tu conexión.',
+        description:
+          'Ha ocurrido un error al cargar los tipos de actividad. Verifica tu conexión.',
       });
     }
   }, [activityTypesError]);
@@ -142,53 +141,49 @@ export function ActivityTypes() {
     }
   };
 
-
   return (
     <div className="space-y-6 p-4">
-      {/* Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Tipos de Actividad</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Gestiona los tipos de actividades
-          </p>
-        </div>
-        {isMobile ? (
-          <Button onClick={handleCreateClick}>
-            <Plus className="h-4 w-4 mr-2" />
-            Crear Tipo
-          </Button>
-        ) : (
-          <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
-            <PopoverTrigger asChild>
-              <Button onClick={handleCreateClick}>
-                <Plus className="h-4 w-4 mr-2" />
-                Crear Tipo
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              className="w-[95vw] max-w-[600px] p-0 max-h-[80vh] overflow-y-auto"
-              side="top"
-              align="end"
-            >
-              <div className="relative">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="absolute top-2 right-2 z-10"
-                  onClick={handleExpandClick}
-                >
-                  <Expand className="h-4 w-4" />
+      <PageHeader
+        title="Tipos de Actividad"
+        description="Gestiona los tipos de actividades."
+        actions={
+          isMobile ? (
+            <Button onClick={handleCreateClick}>
+              <Plus className="mr-2 h-4 w-4" />
+              Crear Tipo
+            </Button>
+          ) : (
+            <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
+              <PopoverTrigger asChild>
+                <Button onClick={handleCreateClick}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Crear Tipo
                 </Button>
-                <ActivityTypeForm
-                  onSubmit={handleFormSubmit}
-                  onCancel={handleFormCancel}
-                />
-              </div>
-            </PopoverContent>
-          </Popover>
-        )}
-      </div>
+              </PopoverTrigger>
+              <PopoverContent
+                className="max-h-[80vh] w-[95vw] max-w-[600px] overflow-y-auto p-0"
+                side="top"
+                align="end"
+              >
+                <div className="relative">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-2 top-2 z-10"
+                    onClick={handleExpandClick}
+                  >
+                    <Expand className="h-4 w-4" />
+                  </Button>
+                  <ActivityTypeForm
+                    onSubmit={handleFormSubmit}
+                    onCancel={handleFormCancel}
+                  />
+                </div>
+              </PopoverContent>
+            </Popover>
+          )
+        }
+      />
 
       {/* Search */}
       <div className="flex gap-3">

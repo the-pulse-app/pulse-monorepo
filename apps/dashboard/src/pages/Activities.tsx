@@ -14,6 +14,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { PageHeader } from '@/components/PageHeader';
 import { Plus, Search, Expand } from 'lucide-react';
 import { ActivityForm } from '@/components/ActivityForm';
 import { ActivityCard, ActivityCardSkeleton } from '@/components/ActivityCard';
@@ -202,50 +203,47 @@ export function Activities() {
 
   return (
     <div className="space-y-6 p-4">
-      {/* Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Actividades</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Gestiona tus actividades
-          </p>
-        </div>
-        {isMobile ? (
-          <Button onClick={handleCreateClick}>
-            <Plus className="h-4 w-4 mr-2" />
-            Crear Actividad
-          </Button>
-        ) : (
-          <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
-            <PopoverTrigger asChild>
-              <Button onClick={handleCreateClick}>
-                <Plus className="h-4 w-4 mr-2" />
-                Crear Actividad
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              className="w-[95vw] max-w-[600px] p-0 max-h-[80vh] overflow-y-auto"
-              side="top"
-              align="end"
-            >
-              <div className="relative">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="absolute top-2 right-2 z-10"
-                  onClick={handleExpandClick}
-                >
-                  <Expand className="h-4 w-4" />
+      <PageHeader
+        title="Actividades"
+        description="Gestiona tus actividades."
+        actions={
+          isMobile ? (
+            <Button onClick={handleCreateClick}>
+              <Plus className="mr-2 h-4 w-4" />
+              Crear Actividad
+            </Button>
+          ) : (
+            <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
+              <PopoverTrigger asChild>
+                <Button onClick={handleCreateClick}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Crear Actividad
                 </Button>
-                <ActivityForm
-                  onSubmit={handleFormSubmit}
-                  onCancel={handleFormCancel}
-                />
-              </div>
-            </PopoverContent>
-          </Popover>
-        )}
-      </div>
+              </PopoverTrigger>
+              <PopoverContent
+                className="max-h-[80vh] w-[95vw] max-w-[600px] overflow-y-auto p-0"
+                side="top"
+                align="end"
+              >
+                <div className="relative">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-2 top-2 z-10"
+                    onClick={handleExpandClick}
+                  >
+                    <Expand className="h-4 w-4" />
+                  </Button>
+                  <ActivityForm
+                    onSubmit={handleFormSubmit}
+                    onCancel={handleFormCancel}
+                  />
+                </div>
+              </PopoverContent>
+            </Popover>
+          )
+        }
+      />
       {/* Search and Filter */}
       <div className="flex gap-3">
         <div className="relative flex-1">
