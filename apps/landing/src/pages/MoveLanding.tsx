@@ -38,7 +38,7 @@ const faqs = [
   {
     question: '¿Qué pasa con los créditos que un empleado no usa?',
     answer:
-      'Lo que no se usa en el mes vuelve al pool. Tu empresa siempre gana: podés reasignarlo para team building, premios internos o reintegrarlo según el plan acordado.',
+      'Lo que no se usa en el periodo vuelve al pool. Tu empresa siempre gana: podés reasignarlo para team building, premios internos o reintegrarlo según el plan acordado.',
   },
   {
     question: '¿Cómo se encuadra legalmente el beneficio?',
@@ -544,10 +544,10 @@ export default function MoveLanding() {
                     Créditos recuperables
                   </p>
                   <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-4xl lg:text-5xl">
-                    Lo que no se usa en el mes vuelve al pool.
+                    Lo que no se usa en el periodo vuelve al pool.
                   </h2>
                   <p className="mt-6 text-base leading-8 text-white/70 sm:text-lg">
-                    Lo que no se usa en el mes vuelve al pool. Tu empresa
+                    Lo que no se usa en el periodo vuelve al pool. Tu empresa
                     siempre gana: podés reasignar créditos para team building,
                     beneficios no remunerativos o reintegrarlos según política
                     interna.
@@ -771,10 +771,9 @@ export default function MoveLanding() {
                   <span className="text-[#d5ff2c]">con impacto real.</span>
                 </h2>
                 <p className="mx-auto mt-5 max-w-2xl text-[0.95rem] leading-8 text-white/68 sm:mt-6 sm:text-lg">
-                  Setup en 48hs · Sin integración de sistemas · Primer mes sin
-                  costo. Hablemos sobre cómo Pulse MOVE puede transformar tu
-                  estrategia de bienestar laboral en resultados medibles para
-                  RRHH.
+                  Setup en 48hs · Sin integración de sistemas · Hablemos sobre
+                  cómo Pulse MOVE puede transformar tu estrategia de bienestar
+                  laboral en resultados medibles para RRHH.
                 </p>
                 <div className="mt-8 sm:mt-10">
                   <button
