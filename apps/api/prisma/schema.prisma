@@ -16,6 +16,7 @@ enum UserProfileType {
   customer
   ambassador
   organizer
+  employer
   collaborator
   admin
 }
@@ -86,6 +87,14 @@ enum PaymentMethod {
   bank_transfer
 }
 
+enum LedgerEntryType {
+  funding
+  grant
+  redemption
+  expiration_return
+  manual_adjustment
+}
+
 model AuthUser {
   id               String    @id @db.Uuid
   email            String    @unique
@@ -103,6 +112,8 @@ model AuthUser {
 model UserProfile {
   id        String            @id @default(uuid()) @db.Uuid
   userId    String            @map("user_id") @db.Uuid
+  ledgerId  String?           @unique @map("ledger_id") @db.Uuid
+  companyId String?           @map("company_id") @db.Uuid
   status    UserProfileStatus @default(pending)
   type      UserProfileType   @default(customer)
   avatar    String?
@@ -146,9 +157,55 @@ model UserProfile {
   orderItemTransfersTo   OrderItemTransferLog[] @relation("OrderItemTransferTo")
   accounts         Account[]
   reviews          Review[]
+  company          Company?     @relation("CompanyProfiles", fields: [companyId], references: [id], onDelete: SetNull)
+  ledgerEntries    LedgerEntry[]
 
   @@index([mpOauthState])
+  @@index([ledgerId])
+  @@index([companyId])
   @@map("user_profiles")
+}
+
+model Company {
+  id                         String            @id @default(uuid()) @db.Uuid
+  name                       String
+  legalName                  String?           @map("legal_name")
+  taxId                      String?           @map("tax_id")
+  industry                   String?
+  employeeCount              Int?              @map("employee_count")
+  status                     UserProfileStatus @default(pending)
+  creditExpirationDaysDefault Int              @default(60) @map("credit_expiration_days_default")
+  lowBalanceThresholdPercent Int               @default(20) @map("low_balance_threshold_percent")
+  createdAt                  DateTime          @default(now()) @map("created_at")
+  updatedAt                  DateTime          @default(now()) @updatedAt @map("updated_at")
+
+  profiles          UserProfile[]               @relation("CompanyProfiles")
+  ledgerEntries       LedgerEntry[]
+
+  @@index([taxId])
+  @@map("companies")
+}
+
+model LedgerEntry {
+  id            String          @id @default(uuid()) @db.Uuid
+  ledgerId      String          @map("ledger_id") @db.Uuid
+  companyId     String?         @map("company_id") @db.Uuid
+  profileId     String?         @map("profile_id") @db.Uuid
+  type          LedgerEntryType
+  amount        Int
+  referenceType String?         @map("reference_type")
+  referenceId   String?         @map("reference_id")
+  metadata      Json?
+  createdAt     DateTime        @default(now()) @map("created_at")
+
+  company Company?     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  profile UserProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+
+  @@index([ledgerId])
+  @@index([companyId])
+  @@index([profileId])
+  @@index([referenceType, referenceId])
+  @@map("ledger_entries")
 }
 
 model Organization {
