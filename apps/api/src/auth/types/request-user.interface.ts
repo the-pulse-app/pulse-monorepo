@@ -17,6 +17,7 @@ export interface RequestUser {
   hasAdmin: boolean;
   hasCustomer: boolean;
   hasAmbassador: boolean;
+  hasEmployer: boolean;
 
   // Original Supabase metadata
   userMetadata: any;

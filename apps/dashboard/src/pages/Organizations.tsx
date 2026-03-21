@@ -1,6 +1,7 @@
 import { useOrganizationControllerFindAll } from '@pulse/api-client/react';
 import { useProfileAdminControllerGetMyProfile } from '@pulse/api-client/react';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/PageHeader';
 import {
   Table,
   TableBody,
@@ -57,8 +58,10 @@ export function Organizations() {
   if (profilePending) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">Organizaciones</h1>
-        <p className="text-sm text-muted-foreground">Validando permisos...</p>
+        <PageHeader
+          title="Organizaciones"
+          description="Validando permisos..."
+        />
       </div>
     );
   }
@@ -66,11 +69,10 @@ export function Organizations() {
   if (profileData?.type !== 'admin') {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">Organizaciones</h1>
-        <p className="text-sm text-red-500">
-          Tu usuario no tiene perfil admin. La impersonación requiere un perfil
-          `admin` activo en backend.
-        </p>
+        <PageHeader
+          title="Organizaciones"
+          description="Tu usuario no tiene perfil admin. La impersonación requiere un perfil admin activo en backend."
+        />
       </div>
     );
   }
@@ -78,10 +80,10 @@ export function Organizations() {
   if (error) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">Organizaciones</h1>
-        <p className="text-sm text-red-500">
-          No se pudieron cargar las organizaciones.
-        </p>
+        <PageHeader
+          title="Organizaciones"
+          description="No se pudieron cargar las organizaciones."
+        />
         <Button onClick={() => refetch()}>Reintentar</Button>
       </div>
     );
@@ -89,12 +91,10 @@ export function Organizations() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold">Organizaciones</h1>
-        <p className="text-sm text-muted-foreground">
-          Selecciona una organización para impersonar su contexto.
-        </p>
-      </div>
+      <PageHeader
+        title="Organizaciones"
+        description="Selecciona una organización para impersonar su contexto."
+      />
 
       <div className="rounded-md border">
         <Table>

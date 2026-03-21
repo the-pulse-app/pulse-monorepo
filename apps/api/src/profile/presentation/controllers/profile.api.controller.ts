@@ -71,7 +71,7 @@ export class ProfileController {
   @ApiBody({
     type: CreateProfileDto,
     description:
-      'Profile creation data. Type must be customer, ambassador, organizer, or owner (not admin).',
+      'Profile creation data. Public profile creation always creates a customer profile.',
   })
   @ApiResponse({
     status: 201,

@@ -10,6 +10,7 @@ import {
 } from '@pulse/api-client/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { PageHeader } from '@/components/PageHeader';
 import { ImageCropper, type FileWithPreview } from '@/components/ui/image-crop';
 import {
   Collapsible,
@@ -509,14 +510,10 @@ export function Settings() {
 
   return (
     <div className="space-y-8 lg:mx-70">
-      <div className="space-y-2">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-          Configuración
-        </h1>
-        <p className="text-gray-600 dark:text-gray-300">
-          Actualiza tu perfil, organización y configuración de pagos.
-        </p>
-      </div>
+      <PageHeader
+        title="Configuración"
+        description="Actualiza tu perfil, organización y configuración de pagos."
+      />
 
       {/* Tu Perfil - Collapsible */}
       <Collapsible

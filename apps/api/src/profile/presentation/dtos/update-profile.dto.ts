@@ -10,15 +10,12 @@ import {
 
 export class UpdateProfileDto {
   @ApiProperty({
-    enum: ['customer', 'ambassador', 'organizer', 'owner', 'admin'],
+    enum: UserProfileType,
     description: 'The type of profile',
     example: 'customer',
     required: false,
   })
-  @IsEnum(['customer', 'ambassador', 'organizer', 'owner', 'admin'] as const, {
-    message:
-      'Type must be either customer, ambassador, organizer, owner, or admin',
-  })
+  @IsEnum(UserProfileType)
   @IsOptional()
   type?: UserProfileType;
 
@@ -171,14 +168,12 @@ export class UpdateProfileDto {
   medicalCertificateMimeType?: string;
 
   @ApiProperty({
-    enum: ['active', 'inactive', 'pending', 'suspended'],
+    enum: UserProfileStatus,
     description: 'The status of the profile',
     example: 'active',
     required: false,
   })
-  @IsEnum(['active', 'inactive', 'pending', 'suspended'] as const, {
-    message: 'Status must be either active, inactive, pending, or suspended',
-  })
+  @IsEnum(UserProfileStatus)
   @IsOptional()
   status?: UserProfileStatus;
 }

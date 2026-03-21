@@ -20,6 +20,14 @@ export class ProfileSerializer implements Partial<UserProfile> {
   })
   userId: string;
 
+  @ApiPropertyOptional({
+    type: String,
+    description: 'Stable logical ledger ID for Pulse MOVE accounting',
+    example: 'b614ba10-f2f0-4d87-9a4c-2071c86c5d0f',
+    nullable: true,
+  })
+  ledgerId?: string | null;
+
   @ApiProperty({
     enum: UserProfileType,
     description: 'The type of profile',

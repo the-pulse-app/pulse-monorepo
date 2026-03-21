@@ -7,6 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { PageHeader } from '@/components/PageHeader';
 import { Plus, Search, Expand, Edit, Trash2, Tag } from 'lucide-react';
 import { CategoryForm } from '@/components/CategoryForm';
 import {
@@ -134,50 +135,47 @@ export function Categories() {
 
   return (
     <div className="space-y-6 p-4">
-      {/* Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Categorías</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Gestiona las categorías de actividades
-          </p>
-        </div>
-        {isMobile ? (
-          <Button onClick={handleCreateClick}>
-            <Plus className="h-4 w-4 mr-2" />
-            Crear Categoría
-          </Button>
-        ) : (
-          <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
-            <PopoverTrigger asChild>
-              <Button onClick={handleCreateClick}>
-                <Plus className="h-4 w-4 mr-2" />
-                Crear Categoría
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              className="w-[95vw] max-w-[600px] p-0 max-h-[80vh] overflow-y-auto"
-              side="top"
-              align="end"
-            >
-              <div className="relative">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="absolute top-2 right-2 z-10"
-                  onClick={handleExpandClick}
-                >
-                  <Expand className="h-4 w-4" />
+      <PageHeader
+        title="Categorías"
+        description="Gestiona las categorías de actividades."
+        actions={
+          isMobile ? (
+            <Button onClick={handleCreateClick}>
+              <Plus className="mr-2 h-4 w-4" />
+              Crear Categoría
+            </Button>
+          ) : (
+            <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
+              <PopoverTrigger asChild>
+                <Button onClick={handleCreateClick}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Crear Categoría
                 </Button>
-                <CategoryForm
-                  onSubmit={handleFormSubmit}
-                  onCancel={handleFormCancel}
-                />
-              </div>
-            </PopoverContent>
-          </Popover>
-        )}
-      </div>
+              </PopoverTrigger>
+              <PopoverContent
+                className="max-h-[80vh] w-[95vw] max-w-[600px] overflow-y-auto p-0"
+                side="top"
+                align="end"
+              >
+                <div className="relative">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-2 top-2 z-10"
+                    onClick={handleExpandClick}
+                  >
+                    <Expand className="h-4 w-4" />
+                  </Button>
+                  <CategoryForm
+                    onSubmit={handleFormSubmit}
+                    onCancel={handleFormCancel}
+                  />
+                </div>
+              </PopoverContent>
+            </Popover>
+          )
+        }
+      />
 
       {/* Search */}
       <div className="flex gap-3">

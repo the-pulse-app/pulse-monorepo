@@ -7,6 +7,8 @@ import {
   Sparkles,
   Receipt,
   Settings,
+  Gauge,
+  Users,
   Moon,
   Sun,
   LogOut,
@@ -28,13 +30,21 @@ import {
   SidebarTrigger,
   SidebarFooter,
   SidebarHeader,
+  SidebarGroup,
+  SidebarGroupLabel,
   useSidebar,
 } from './ui/sidebar';
 import { Button } from './ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Toaster } from './ui/sonner';
 
-const navigation = [
+type NavigationItem = {
+  title: string;
+  url: string;
+  icon: ComponentType<{ className?: string }>;
+};
+
+const navigation: NavigationItem[] = [
   {
     title: 'Panel',
     url: '/',
@@ -87,7 +97,7 @@ const navigation = [
   },
 ];
 
-const adminNavigation = [
+const adminNavigation: NavigationItem[] = [
   {
     title: 'Organizaciones',
     url: '/organizations',
@@ -102,6 +112,29 @@ const adminNavigation = [
     title: 'Tipos de Actividad',
     url: '/activity-types',
     icon: Type,
+  },
+];
+
+const moveNavigation: NavigationItem[] = [
+  {
+    title: 'Dashboard',
+    url: '/move',
+    icon: Gauge,
+  },
+  {
+    title: 'Créditos',
+    url: '/credits',
+    icon: Receipt,
+  },
+  {
+    title: 'Experiencias',
+    url: '/experiences',
+    icon: Sparkles,
+  },
+  {
+    title: 'Empleados',
+    url: '/employees',
+    icon: Users,
   },
 ];
 
@@ -161,9 +194,6 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const isAdmin = profileData?.type === 'admin';
 
-  // Combine navigation items based on admin status
-  const allNavigation = [...navigation, ...(isAdmin ? adminNavigation : [])];
-
   useEffect(() => {
     // Check for saved theme preference or default to dark
     const savedTheme = localStorage.getItem('theme');
@@ -198,17 +228,57 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </SidebarHeader>
         <SidebarContent className="px-4 py-4">
-          <SidebarMenu>
-            {allNavigation.map((item) => (
-              <SidebarNavItem
-                key={item.title}
-                title={item.title}
-                url={item.url}
-                icon={item.icon}
-                isActive={isPathActive(location.pathname, item.url)}
-              />
-            ))}
-          </SidebarMenu>
+          <SidebarGroup className="p-0">
+            <SidebarMenu>
+              {navigation.map((item) => (
+                <SidebarNavItem
+                  key={item.title}
+                  title={item.title}
+                  url={item.url}
+                  icon={item.icon}
+                  isActive={isPathActive(location.pathname, item.url)}
+                />
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+
+          {isAdmin ? (
+            <>
+              <SidebarGroup className="p-0 pt-4">
+                <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">
+                  MOVE
+                </SidebarGroupLabel>
+                <SidebarMenu>
+                  {moveNavigation.map((item) => (
+                    <SidebarNavItem
+                      key={item.title}
+                      title={item.title}
+                      url={item.url}
+                      icon={item.icon}
+                      isActive={isPathActive(location.pathname, item.url)}
+                    />
+                  ))}
+                </SidebarMenu>
+              </SidebarGroup>
+
+              <SidebarGroup className="p-0 pt-4">
+                <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">
+                  Administración
+                </SidebarGroupLabel>
+                <SidebarMenu>
+                  {adminNavigation.map((item) => (
+                    <SidebarNavItem
+                      key={item.title}
+                      title={item.title}
+                      url={item.url}
+                      icon={item.icon}
+                      isActive={isPathActive(location.pathname, item.url)}
+                    />
+                  ))}
+                </SidebarMenu>
+              </SidebarGroup>
+            </>
+          ) : null}
         </SidebarContent>
 
         <SidebarFooter className="p-0">

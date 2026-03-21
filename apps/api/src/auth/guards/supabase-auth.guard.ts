@@ -140,12 +140,14 @@ export class SupabaseAuthGuard implements CanActivate {
       hasAdmin: activeProfiles.some((p) => p.type === 'admin'),
       hasCustomer: activeProfiles.some((p) => p.type === 'customer'),
       hasAmbassador: activeProfiles.some((p) => p.type === 'ambassador'),
+      hasEmployer: activeProfiles.some((p) => p.type === 'employer'),
       profiles: {
         organizer: find(activeProfiles, { type: 'organizer' }) ?? null,
         collaborator: find(activeProfiles, { type: 'collaborator' }) ?? null,
         admin: find(activeProfiles, { type: 'admin' }) ?? null,
         customer: find(activeProfiles, { type: 'customer' }) ?? null,
         ambassador: find(activeProfiles, { type: 'ambassador' }) ?? null,
+        employer: find(activeProfiles, { type: 'employer' }) ?? null,
       },
     };
   }
