@@ -1,13 +1,13 @@
 import type { LucideIcon } from 'lucide-react';
 import { BarChart3, Eye, History, Users } from 'lucide-react';
 
-import cabalgataImg from '../../../lovable-move/src/assets/activities/cabalgata.jpg';
-import ciclismoImg from '../../../lovable-move/src/assets/activities/ciclismo.jpg';
-import kiteImg from '../../../lovable-move/src/assets/activities/kite.jpg';
-import paracaidismoImg from '../../../lovable-move/src/assets/activities/paracaidismo.jpg';
-import runningImg from '../../../lovable-move/src/assets/activities/running.jpg';
-import surfImg from '../../../lovable-move/src/assets/activities/surf.jpg';
-import trekkingImg from '../../../lovable-move/src/assets/activities/trekking.jpg';
+import cabalgataImg from '@/assets/activities/cabalgata.jpg';
+import ciclismoImg from '@/assets/activities/ciclismo.jpg';
+import kiteImg from '@/assets/activities/kite.jpg';
+import paracaidismoImg from '@/assets/activities/paracaidismo.jpg';
+import runningImg from '@/assets/activities/running.jpg';
+import surfImg from '@/assets/activities/surf.jpg';
+import trekkingImg from '@/assets/activities/trekking.jpg';
 
 export type MoveSectionId =
   | 'dashboard'
