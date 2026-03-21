@@ -5,8 +5,12 @@ export function Footer() {
     <footer className="border-t border-gray-800 bg-black py-10">
       <div className="mx-auto grid max-w-7xl gap-8 px-6 md:grid-cols-[1.35fr_1fr_1fr]">
         <div>
-          <div className="flex items-center gap-2">
-            <img src="/logo2.png" alt="Pulse logo" className="h-8 w-auto" />
+          <div className="flex flex-wrap items-center gap-2">
+            <img
+              src="/logo2.png"
+              alt="Pulse logo"
+              className="h-5 w-auto sm:h-8"
+            />
             <span className="text-sm font-semibold text-white">Pulse MOVE</span>
           </div>
           <p className="mt-4 max-w-md text-sm leading-6 text-gray-400">
@@ -24,16 +28,28 @@ export function Footer() {
             Secciones
           </p>
           <nav className="mt-4 flex flex-col gap-2">
-            <a href="#workflows" className="text-sm text-gray-400 transition-colors hover:text-white">
+            <a
+              href="#workflows"
+              className="text-sm text-gray-400 transition-colors hover:text-white"
+            >
               Cómo funciona
             </a>
-            <a href="#beneficios" className="text-sm text-gray-400 transition-colors hover:text-white">
+            <a
+              href="#beneficios"
+              className="text-sm text-gray-400 transition-colors hover:text-white"
+            >
               Beneficios
             </a>
-            <a href="#faq" className="text-sm text-gray-400 transition-colors hover:text-white">
+            <a
+              href="#faq"
+              className="text-sm text-gray-400 transition-colors hover:text-white"
+            >
               FAQ
             </a>
-            <a href="#contacto" className="text-sm text-gray-400 transition-colors hover:text-white">
+            <a
+              href="#contacto"
+              className="text-sm text-gray-400 transition-colors hover:text-white"
+            >
               Contacto
             </a>
           </nav>

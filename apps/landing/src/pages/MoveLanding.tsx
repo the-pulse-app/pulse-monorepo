@@ -29,8 +29,7 @@ const workflows = [
   {
     step: '03',
     eyebrow: 'Lo que no se usa, no se pierde',
-    subtitle:
-      'Se acumula para eventos grupales o se reintegra a tu empresa.',
+    subtitle: 'Se acumula para eventos grupales o se reintegra a tu empresa.',
     icon: Users,
   },
 ];
@@ -62,7 +61,6 @@ const faqs = [
       'El precio depende del tamaño de tu equipo y el presupuesto mensual que quieran destinar. Agendá una demo y te enviamos una propuesta en 24hs.',
   },
 ];
-
 
 const historyRows = [
   {
@@ -149,7 +147,6 @@ export default function MoveLanding() {
     return () => window.clearInterval(interval);
   }, []);
 
-
   useEffect(() => {
     const previousTitle = document.title;
     const title =
@@ -213,13 +210,33 @@ export default function MoveLanding() {
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3 lg:gap-5">
-              <a href="#workflows" className="hidden text-sm text-white/85 transition hover:text-white md:inline">Cómo funciona</a>
-              <a href="#beneficios" className="hidden text-sm text-white/85 transition hover:text-white md:inline">Beneficios</a>
-              <a href="#faq" className="hidden text-sm text-white/85 transition hover:text-white md:inline">FAQ</a>
-              <a href="#contacto" className="hidden text-sm text-white/85 transition hover:text-white md:inline">Contacto</a>
+              <a
+                href="#workflows"
+                className="hidden text-sm text-white/85 transition hover:text-white md:inline"
+              >
+                Cómo funciona
+              </a>
+              <a
+                href="#beneficios"
+                className="hidden text-sm text-white/85 transition hover:text-white md:inline"
+              >
+                Beneficios
+              </a>
+              <a
+                href="#faq"
+                className="hidden text-sm text-white/85 transition hover:text-white md:inline"
+              >
+                FAQ
+              </a>
+              <a
+                href="#contacto"
+                className="hidden text-sm text-white/85 transition hover:text-white md:inline"
+              >
+                Contacto
+              </a>
               <button
                 onClick={openTypeform}
-                className="inline-flex items-center gap-2 rounded-full bg-[#d5ff2c] px-4 py-2 text-sm font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69] sm:px-5 sm:py-2.5"
+                className="hidden items-center gap-2 rounded-full bg-[#d5ff2c] px-5 py-2.5 text-sm font-semibold leading-tight text-black transition hover:scale-[1.02] hover:bg-[#e2ff69] sm:inline-flex"
               >
                 Hablemos sobre tu empresa
                 <ArrowRight className="h-4 w-4" />
@@ -251,25 +268,30 @@ export default function MoveLanding() {
               <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/45 to-black" />
             </div>
 
-            <div className="relative z-10 mx-auto flex min-h-[calc(100svh-6rem)] max-w-7xl flex-col">
+            <div className="relative z-10 mx-auto flex min-h-[calc(100svh-8.5rem)] max-w-7xl flex-col sm:min-h-[calc(100svh-6rem)]">
               <div className="mx-auto w-full max-w-5xl text-left">
-                <h1 className="max-w-5xl text-4xl font-black tracking-[-0.05em] sm:text-5xl lg:text-7xl">
+                <h1 className="max-w-5xl text-[2.65rem] font-black leading-[0.92] tracking-[-0.065em] sm:text-5xl sm:leading-[0.98] sm:tracking-[-0.05em] lg:text-7xl">
                   <span className="bg-[linear-gradient(90deg,#CDDC2A_0%,#FFFFFF_100%)] bg-clip-text text-transparent">
                     Tu equipo merece un beneficio
                   </span>
                   <br />
                   <span className="text-white">que realmente usen.</span>
                 </h1>
-                <p className="mt-8 max-w-3xl text-base leading-8 text-white/80 sm:mt-10 sm:text-lg lg:text-xl">
-                  El beneficio de bienestar corporativo donde el 100% del presupuesto se usa — o vuelve a tu empresa. Ideal para RRHH que busca beneficios corporativos con impacto real en Argentina.
+                <p className="mt-6 max-w-3xl text-[0.96rem] leading-7 text-white/80 sm:mt-10 sm:text-lg sm:leading-8 lg:text-xl">
+                  El beneficio de bienestar corporativo donde el 100% del
+                  presupuesto se usa — o vuelve a tu empresa. Ideal para RRHH
+                  que busca beneficios corporativos con impacto real en
+                  Argentina.
                 </p>
-                <p className="mt-4 max-w-3xl text-sm leading-7 text-white/65 sm:text-base">
-                  Diseñado para empresas de +20 colaboradores que quieren mejorar su propuesta de bienestar laboral sin sumar complejidad administrativa.
+                <p className="mt-3 max-w-3xl text-[0.92rem] leading-[1.65] text-white/65 sm:mt-4 sm:text-base sm:leading-7">
+                  Diseñado para empresas de +20 colaboradores que quieren
+                  mejorar su propuesta de bienestar laboral sin sumar
+                  complejidad administrativa.
                 </p>
-                <div className="mt-8 sm:mt-10">
+                <div className="mt-6 sm:mt-10">
                   <button
                     onClick={openTypeform}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#d5ff2c] px-5 py-3 text-sm font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69] sm:px-6 sm:text-base"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#d5ff2c] px-4 py-2.5 text-[0.86rem] font-semibold leading-tight text-black transition hover:scale-[1.02] hover:bg-[#e2ff69] sm:gap-2 sm:px-6 sm:py-3 sm:text-base"
                   >
                     Quiero una demo gratuita
                     <ArrowRight className="h-4 w-4" />
@@ -525,7 +547,10 @@ export default function MoveLanding() {
                     Lo que no se usa en el mes vuelve al pool.
                   </h2>
                   <p className="mt-6 text-base leading-8 text-white/70 sm:text-lg">
-                    Lo que no se usa en el mes vuelve al pool. Tu empresa siempre gana: podés reasignar créditos para team building, beneficios no remunerativos o reintegrarlos según política interna.
+                    Lo que no se usa en el mes vuelve al pool. Tu empresa
+                    siempre gana: podés reasignar créditos para team building,
+                    beneficios no remunerativos o reintegrarlos según política
+                    interna.
                   </p>
                 </div>
               </div>
@@ -589,7 +614,8 @@ export default function MoveLanding() {
                     ¿Cómo funciona?
                   </h2>
                   <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-white/68">
-                    Cómo funciona Pulse MOVE: cargás créditos, el equipo elige experiencias y lo no utilizado se reasigna o reintegra.
+                    Cómo funciona Pulse MOVE: cargás créditos, el equipo elige
+                    experiencias y lo no utilizado se reasigna o reintegra.
                   </p>
                 </div>
 
@@ -734,22 +760,26 @@ export default function MoveLanding() {
               </div>
             </section>
 
-            <section id="contacto" className="snap-start px-6 pb-20 pt-6 sm:px-8 lg:px-12 lg:pb-24">
+            <section
+              id="contacto"
+              className="snap-start px-6 pb-18 pt-10 sm:px-8 sm:pb-20 sm:pt-6 lg:px-12 lg:pb-24"
+            >
               <div className="mx-auto max-w-4xl text-center">
-                <h2 className="text-3xl font-black tracking-[-0.04em] text-white sm:text-5xl">
+                <h2 className="text-[2.35rem] font-black leading-[0.95] tracking-[-0.05em] text-white sm:text-5xl sm:leading-none sm:tracking-[-0.04em]">
                   Implementá bienestar corporativo
                   <br />
                   <span className="text-[#d5ff2c]">con impacto real.</span>
                 </h2>
-                <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-white/68">
-                  Setup en 48hs · Sin integración de sistemas · Primer mes sin costo.
-                  Hablemos sobre cómo Pulse MOVE puede transformar tu estrategia
-                  de bienestar laboral en resultados medibles para RRHH.
+                <p className="mx-auto mt-5 max-w-2xl text-[0.95rem] leading-8 text-white/68 sm:mt-6 sm:text-lg">
+                  Setup en 48hs · Sin integración de sistemas · Primer mes sin
+                  costo. Hablemos sobre cómo Pulse MOVE puede transformar tu
+                  estrategia de bienestar laboral en resultados medibles para
+                  RRHH.
                 </p>
-                <div className="mt-10">
+                <div className="mt-8 sm:mt-10">
                   <button
                     onClick={openTypeform}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#d5ff2c] px-8 py-4 text-lg font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#d5ff2c] px-6 py-3 text-[0.96rem] font-semibold text-black transition hover:scale-[1.02] hover:bg-[#e2ff69] sm:gap-2 sm:px-8 sm:py-4 sm:text-lg"
                   >
                     Quiero una demo gratuita
                     <ArrowRight className="h-4 w-4" />
