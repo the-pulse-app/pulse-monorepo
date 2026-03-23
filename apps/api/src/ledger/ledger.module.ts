@@ -9,6 +9,7 @@ import { LedgerDomainService } from '@/ledger/domain/services/ledger.domain-serv
 import { AppendLedgerEntryUseCase } from '@/ledger/application/use-cases/append-ledger-entry.use-case';
 import { CreateCompanyFundingEntryUseCase } from '@/ledger/application/use-cases/create-company-funding-entry.use-case';
 import { CreateCustomerLedgerUseCase } from '@/ledger/application/use-cases/create-customer-ledger.use-case';
+import { DistributeCompanyCreditsUseCase } from '@/ledger/application/use-cases/distribute-company-credits.use-case';
 import { GetCompanyBalanceUseCase } from '@/ledger/application/use-cases/get-company-balance.use-case';
 import { GetLedgerBalanceUseCase } from '@/ledger/application/use-cases/get-ledger-balance.use-case';
 import { RecordOrderRedemptionUseCase } from '@/ledger/application/use-cases/record-order-redemption.use-case';
@@ -29,6 +30,7 @@ import { LedgerAdminController } from '@/ledger/presentation/controllers/ledger.
     AppendLedgerEntryUseCase,
     CreateCompanyFundingEntryUseCase,
     CreateCustomerLedgerUseCase,
+    DistributeCompanyCreditsUseCase,
     GetCompanyBalanceUseCase,
     GetLedgerBalanceUseCase,
     RecordOrderRedemptionUseCase,
@@ -44,6 +46,7 @@ import { LedgerAdminController } from '@/ledger/presentation/controllers/ledger.
     AppendLedgerEntryUseCase,
     CreateCompanyFundingEntryUseCase,
     CreateCustomerLedgerUseCase,
+    DistributeCompanyCreditsUseCase,
     GetCompanyBalanceUseCase,
     GetLedgerBalanceUseCase,
     RecordOrderRedemptionUseCase,

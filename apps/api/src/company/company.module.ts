@@ -13,6 +13,7 @@ import { AssignEmployerToCompanyUseCase } from '@/company/application/use-cases/
 import { AssignEmployeeToCompanyUseCase } from '@/company/application/use-cases/assign-employee-to-company.use-case';
 import { UnassignEmployerFromCompanyUseCase } from '@/company/application/use-cases/unassign-employer-from-company.use-case';
 import { UnassignEmployeeFromCompanyUseCase } from '@/company/application/use-cases/unassign-employee-from-company.use-case';
+import { ResolveEmployerCompanyUseCase } from '@/company/application/use-cases/resolve-employer-company.use-case';
 import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
@@ -40,6 +41,7 @@ import { LedgerModule } from '@/ledger/ledger.module';
     AssignEmployeeToCompanyUseCase,
     UnassignEmployerFromCompanyUseCase,
     UnassignEmployeeFromCompanyUseCase,
+    ResolveEmployerCompanyUseCase,
     {
       provide: CompanyRepositoryInterface,
       useClass: CompanyPrismaRepository,
@@ -59,6 +61,7 @@ import { LedgerModule } from '@/ledger/ledger.module';
     AssignEmployeeToCompanyUseCase,
     UnassignEmployerFromCompanyUseCase,
     UnassignEmployeeFromCompanyUseCase,
+    ResolveEmployerCompanyUseCase,
   ],
 })
 export class CompanyModule {}

@@ -8,115 +8,223 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  activityControllerFindUpcomingActivities,
-  getActivityControllerFindUpcomingActivitiesQueryKey,
+  useActivityControllerFindUpcomingActivities,
+  useLedgerControllerGetMyLedger,
+  type LedgerEntryResponseDto,
 } from '@pulse/api-client/react';
+import { useAuth } from '../../contexts/AuthContext';
 import { borderRadius, colors, spacing, Text } from '../../design-system';
+import { ActivityCardSkeleton } from '../../components/cards';
 
-const balance = '24';
-const expiringCredits = '8';
-const expiryDate = '27 de marzo de 2026';
-const issuer = 'Banco Galicia';
+type WalletMovement = {
+  id: string;
+  title: string;
+  subtitle: string;
+  amount: string;
+  tone: 'credit' | 'debit';
+  icon:
+    | 'arrow-down-outline'
+    | 'arrow-up-outline'
+    | 'swap-vertical-outline'
+    | 'add-outline'
+    | 'sparkles-outline'
+    | 'refresh-outline';
+};
 
-const movements = [
-  {
-    title: 'Crédito mensual',
-    subtitle: 'Banco Galicia · 12 mar',
-    amount: '+12 Créditos',
-    tone: 'credit' as const,
-    icon: 'arrow-down-outline',
-  },
-  {
-    title: 'Running Club Costanera',
-    subtitle: 'Canje · 10 mar',
-    amount: '-6 Créditos',
-    tone: 'debit' as const,
-    icon: 'arrow-up-outline',
-  },
-  {
-    title: 'Reintegro por cancelación',
-    subtitle: 'Banco Galicia · 01 mar',
-    amount: '+3 Créditos',
-    tone: 'credit' as const,
-    icon: 'swap-vertical-outline',
-  },
-  {
-    title: 'Escalada indoor Palermo',
-    subtitle: 'Canje parcial · 22 feb',
-    amount: '-5 Créditos',
-    tone: 'debit' as const,
-    icon: 'arrow-up-outline',
-  },
-] as const;
+function formatMovementDate(value: string) {
+  return new Date(value).toLocaleDateString('es-AR', {
+    day: '2-digit',
+    month: 'short',
+  });
+}
 
-const fullMovements = [
-  ...movements,
-  {
-    title: 'Carga trimestral',
-    subtitle: 'Banco Galicia · 18 feb',
-    amount: '+20 Créditos',
-    tone: 'credit' as const,
-    icon: 'add-outline',
-  },
-  {
-    title: 'Senderismo Bariloche',
-    subtitle: 'Canje · 14 feb',
-    amount: '-4 Créditos',
-    tone: 'debit' as const,
-    icon: 'arrow-up-outline',
-  },
-  {
-    title: 'Crédito por desempeño',
-    subtitle: 'Banco Galicia · 08 feb',
-    amount: '+10 Créditos',
-    tone: 'credit' as const,
-    icon: 'sparkles-outline',
-  },
-  {
-    title: 'Surftrip Brasil',
-    subtitle: 'Canje · 02 feb',
-    amount: '-7 Créditos',
-    tone: 'debit' as const,
-    icon: 'arrow-up-outline',
-  },
-  {
-    title: 'Retorno por vencimiento',
-    subtitle: 'Banco Galicia · 31 ene',
-    amount: '+2 Créditos',
-    tone: 'credit' as const,
-    icon: 'refresh-outline',
-  },
-  {
-    title: 'Snowhike',
-    subtitle: 'Canje · 26 ene',
-    amount: '-5 Créditos',
-    tone: 'debit' as const,
-    icon: 'arrow-up-outline',
-  },
-] as const;
+function toWalletMovement(entry: LedgerEntryResponseDto): WalletMovement {
+  switch (entry.type) {
+    case 'grant':
+      return {
+        id: entry.id,
+        title: 'Créditos asignados',
+        subtitle: `Pulse Credits · ${formatMovementDate(entry.createdAt)}`,
+        amount: `+${entry.amount} Créditos`,
+        tone: 'credit',
+        icon: 'arrow-down-outline',
+      };
+    case 'redemption':
+      return {
+        id: entry.id,
+        title: 'Canje de experiencia',
+        subtitle: `Uso de créditos · ${formatMovementDate(entry.createdAt)}`,
+        amount: `-${entry.amount} Créditos`,
+        tone: 'debit',
+        icon: 'arrow-up-outline',
+      };
+    case 'expiration_return':
+      return {
+        id: entry.id,
+        title: 'Retorno por expiración',
+        subtitle: `Ajuste de saldo · ${formatMovementDate(entry.createdAt)}`,
+        amount: `-${entry.amount} Créditos`,
+        tone: 'debit',
+        icon: 'refresh-outline',
+      };
+    case 'manual_adjustment':
+      return {
+        id: entry.id,
+        title: 'Ajuste manual',
+        subtitle: `Pulse Credits · ${formatMovementDate(entry.createdAt)}`,
+        amount: `${entry.amount > 0 ? '+' : ''}${entry.amount} Créditos`,
+        tone: entry.amount >= 0 ? 'credit' : 'debit',
+        icon: 'swap-vertical-outline',
+      };
+    case 'funding':
+    default:
+      return {
+        id: entry.id,
+        title: 'Carga de créditos',
+        subtitle: `Pulse Credits · ${formatMovementDate(entry.createdAt)}`,
+        amount: `+${entry.amount} Créditos`,
+        tone: 'credit',
+        icon: 'add-outline',
+      };
+  }
+}
 
 export default function Wallet() {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { session, userProfile, profileLoading } = useAuth();
   const [showAllMovements, setShowAllMovements] = React.useState(false);
   const topPadding =
     Platform.OS === 'web' ? spacing[6] : insets.top + spacing[4];
   const modalTopPadding =
     Platform.OS === 'web' ? spacing[6] : insets.top + spacing[3];
+  const hasLedger = Boolean(userProfile?.ledgerId);
 
-  const { data: upcomingActivitiesData, isPending: upcomingLoading } = useQuery(
-    {
-      queryKey: getActivityControllerFindUpcomingActivitiesQueryKey(),
-      queryFn: () => activityControllerFindUpcomingActivities(),
-    },
-  );
+  const { data: upcomingActivitiesData, isPending: upcomingLoading } =
+    useActivityControllerFindUpcomingActivities(undefined, {
+      query: {
+        enabled: Boolean(session && hasLedger),
+      },
+    });
+  const { data: ledgerData, isPending: ledgerLoading } =
+    useLedgerControllerGetMyLedger({
+      query: {
+        enabled: Boolean(session && hasLedger),
+      },
+    });
 
   const suggestedActivities =
     upcomingActivitiesData?.activities?.slice(0, 4) ?? [];
+  const movements = React.useMemo(
+    () => (ledgerData?.entries ?? []).slice(0, 4).map(toWalletMovement),
+    [ledgerData?.entries],
+  );
+  const fullMovements = React.useMemo(
+    () => (ledgerData?.entries ?? []).slice(0, 10).map(toWalletMovement),
+    [ledgerData?.entries],
+  );
+  const balance = String(ledgerData?.balance ?? 0);
+  const issuer = userProfile?.name || userProfile?.firstName || 'Pulse Credits';
+
+  const handleActivityPress = (activityId: string) => {
+    router.push(`/activity/${activityId}`);
+  };
+
+  if (session && !profileLoading && !hasLedger) {
+    return (
+      <View style={[styles.container, { paddingTop: topPadding }]}>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.placeholderContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.placeholderCard}>
+            <View style={styles.placeholderIcon}>
+              <Ionicons
+                name="wallet-outline"
+                size={32}
+                color={colors.primary[500]}
+              />
+            </View>
+
+            <Text variant="h2" color="inverse" style={styles.placeholderTitle}>
+              Pulse MOVE
+            </Text>
+
+            <Text
+              variant="body1"
+              color="muted"
+              style={styles.placeholderDescription}
+            >
+              Pulse MOVE es la billetera de créditos que tu empresa puede usar
+              para asignarte saldo y habilitar canjes de experiencias.
+            </Text>
+
+            <View style={styles.placeholderList}>
+              <View style={styles.placeholderListItem}>
+                <Ionicons
+                  name="checkmark-circle-outline"
+                  size={18}
+                  color={colors.primary[500]}
+                />
+                <Text
+                  variant="body2"
+                  color="inverse"
+                  style={styles.placeholderListText}
+                >
+                  Recibí créditos de tu empresa en un solo lugar.
+                </Text>
+              </View>
+              <View style={styles.placeholderListItem}>
+                <Ionicons
+                  name="checkmark-circle-outline"
+                  size={18}
+                  color={colors.primary[500]}
+                />
+                <Text
+                  variant="body2"
+                  color="inverse"
+                  style={styles.placeholderListText}
+                >
+                  SeguÍ tus movimientos y próximos eventos disponibles.
+                </Text>
+              </View>
+              <View style={styles.placeholderListItem}>
+                <Ionicons
+                  name="checkmark-circle-outline"
+                  size={18}
+                  color={colors.primary[500]}
+                />
+                <Text
+                  variant="body2"
+                  color="inverse"
+                  style={styles.placeholderListText}
+                >
+                  Cuando tu empresa te asigne un plan, vas a ver tu saldo acá.
+                </Text>
+              </View>
+            </View>
+
+            <TouchableOpacity
+              style={styles.placeholderButton}
+              activeOpacity={0.85}
+              onPress={() => router.push('/explore')}
+            >
+              <Text variant="body2" color="inverse">
+                Explorar experiencias
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, { paddingTop: topPadding }]}>
@@ -126,18 +234,31 @@ export default function Wallet() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.hero}>
-          <View style={styles.balanceRow}>
-            <Text variant="h0" color="inverse" style={styles.balanceValue}>
-              {balance}
-            </Text>
-            <Text variant="h1" color="inverse" style={styles.balanceUnit}>
-              Créditos
-            </Text>
-          </View>
+          {ledgerLoading ? (
+            <>
+              <View style={styles.balanceRow}>
+                <View style={[styles.balanceSkeletonValue, styles.skeleton]} />
+                <View style={[styles.balanceSkeletonUnit, styles.skeleton]} />
+              </View>
 
-          <Text variant="body2" color="muted" style={styles.expiryLine}>
-            {expiringCredits} Créditos vencen el {expiryDate}
-          </Text>
+              <View style={[styles.expirySkeleton, styles.skeleton]} />
+            </>
+          ) : (
+            <>
+              <View style={styles.balanceRow}>
+                <Text variant="h0" color="inverse" style={styles.balanceValue}>
+                  {balance}
+                </Text>
+                <Text variant="h1" color="inverse" style={styles.balanceUnit}>
+                  Créditos
+                </Text>
+              </View>
+
+              <Text variant="body2" color="muted" style={styles.expiryLine}>
+                {`${ledgerData?.entries?.length ?? 0} movimientos registrados en tu wallet`}
+              </Text>
+            </>
+          )}
 
           <View style={styles.issuerRow}>
             <Ionicons
@@ -163,62 +284,88 @@ export default function Wallet() {
         </View>
 
         <View style={styles.movementFrame}>
-          <View style={styles.movementList}>
-            {movements.map((movement, index) => {
-              const isLastVisible = index === movements.length - 1;
+          {ledgerLoading ? (
+            <View style={styles.loadingRow}>
+              <ActivityIndicator size="small" color={colors.primary[500]} />
+              <Text variant="body2" color="muted">
+                Cargando movimientos...
+              </Text>
+            </View>
+          ) : movements.length ? (
+            <>
+              <View style={styles.movementList}>
+                {movements.map((movement, index) => {
+                  const isLastVisible =
+                    movements.length > 3 && index === movements.length - 1;
 
-              return (
-                <View
-                  key={`${movement.title}-${movement.subtitle}`}
-                  style={[
-                    styles.movementRow,
-                    isLastVisible && styles.movementRowFaded,
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.movementIcon,
-                      movement.tone === 'credit'
-                        ? styles.movementIconCredit
-                        : styles.movementIconDebit,
-                    ]}
-                  >
-                    <Ionicons
-                      name={movement.icon as any}
-                      size={16}
-                      color={
-                        movement.tone === 'credit'
-                          ? colors.success[300]
-                          : colors.primary[500]
-                      }
-                    />
-                  </View>
-
-                  <View style={styles.movementBody}>
-                    <Text variant="body1" color="inverse">
-                      {movement.title}
-                    </Text>
-                    <Text
-                      variant="caption"
-                      color="muted"
-                      style={styles.movementSubtitle}
+                  return (
+                    <View
+                      key={movement.id}
+                      style={[
+                        styles.movementRow,
+                        isLastVisible && styles.movementRowFaded,
+                      ]}
                     >
-                      {movement.subtitle}
-                    </Text>
-                  </View>
+                      <View
+                        style={[
+                          styles.movementIcon,
+                          movement.tone === 'credit'
+                            ? styles.movementIconCredit
+                            : styles.movementIconDebit,
+                        ]}
+                      >
+                        <Ionicons
+                          name={movement.icon}
+                          size={16}
+                          color={
+                            movement.tone === 'credit'
+                              ? colors.success[300]
+                              : colors.primary[500]
+                          }
+                        />
+                      </View>
 
-                  <Text
-                    variant="body1"
-                    color={movement.tone === 'credit' ? 'success' : 'inverse'}
-                    style={styles.movementAmount}
-                  >
-                    {movement.amount}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
-          <View style={styles.fade} pointerEvents="none" />
+                      <View style={styles.movementBody}>
+                        <Text variant="body1" color="inverse">
+                          {movement.title}
+                        </Text>
+                        <Text
+                          variant="caption"
+                          color="muted"
+                          style={styles.movementSubtitle}
+                        >
+                          {movement.subtitle}
+                        </Text>
+                      </View>
+
+                      <Text
+                        variant="body1"
+                        color={
+                          movement.tone === 'credit' ? 'success' : 'inverse'
+                        }
+                        style={styles.movementAmount}
+                      >
+                        {movement.amount}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+              <LinearGradient
+                pointerEvents="none"
+                colors={[
+                  'rgba(10, 10, 10, 0)',
+                  'rgba(10, 10, 10, 0.72)',
+                  'rgba(10, 10, 10, 0.96)',
+                ]}
+                style={styles.fade}
+              />
+            </>
+          ) : (
+            <Text variant="body2" color="muted" style={styles.emptyCopy}>
+              Todavía no tenés movimientos en tu wallet.
+            </Text>
+          )}
         </View>
 
         <View style={styles.sectionHeader}>
@@ -232,79 +379,75 @@ export default function Wallet() {
           </View>
         </View>
 
-        {upcomingLoading ? (
-          <View style={styles.loadingRow}>
-            <ActivityIndicator size="small" color={colors.primary[500]} />
-            <Text variant="body2" color="muted">
-              Cargando actividades...
-            </Text>
-          </View>
-        ) : null}
-
         <View style={styles.activityGrid}>
-          {suggestedActivities.map((activity: any) => {
-            const banner =
-              (typeof activity.banner === 'string'
-                ? activity.banner
-                : activity.banner?.url) ||
-              'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=500&fit=crop';
-            const date = new Date(activity.date ?? activity.startDate);
-            const dayLabel = `${date.getDate()} días`;
-            const location =
-              activity.locationName ||
-              activity.location?.address
-                ?.split(',')
-                .slice(-2)
-                .join(',')
-                .trim() ||
-              'Ubicación por confirmar';
+          {upcomingLoading
+            ? Array.from({ length: 4 }).map((_, index) => (
+                <ActivityCardSkeleton key={index} />
+              ))
+            : suggestedActivities.map((activity: any) => {
+                const banner =
+                  (typeof activity.banner === 'string'
+                    ? activity.banner
+                    : activity.banner?.url) ||
+                  'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=500&fit=crop';
+                const date = new Date(activity.date ?? activity.startDate);
+                const dayLabel = `${date.getDate()} días`;
+                const location =
+                  activity.locationName ||
+                  activity.location?.address
+                    ?.split(',')
+                    .slice(-2)
+                    .join(',')
+                    .trim() ||
+                  'Ubicación por confirmar';
 
-            return (
-              <TouchableOpacity
-                key={activity.id}
-                style={styles.activityCard}
-                activeOpacity={0.85}
-              >
-                <View style={styles.activityImageWrap}>
-                  <Image
-                    source={{ uri: banner }}
-                    style={styles.activityImage}
-                    contentFit="cover"
-                  />
-                  <View style={styles.activityImageOverlay} />
-                  <View style={styles.activityFooter}>
-                    <View style={styles.activityCopy}>
-                      <Text
-                        variant="body1"
-                        color="inverse"
-                        style={styles.activityTitle}
-                        numberOfLines={2}
-                      >
-                        {activity.title}
-                      </Text>
-                      <Text
-                        variant="caption"
-                        color="inverse"
-                        style={styles.activityLocation}
-                      >
-                        {location}
-                      </Text>
-                    </View>
+                return (
+                  <TouchableOpacity
+                    key={activity.id}
+                    style={styles.activityCard}
+                    activeOpacity={0.85}
+                    onPress={() => handleActivityPress(activity.id)}
+                  >
+                    <View style={styles.activityImageWrap}>
+                      <Image
+                        source={{ uri: banner }}
+                        style={styles.activityImage}
+                        contentFit="cover"
+                      />
+                      <View style={styles.activityImageOverlay} />
+                      <View style={styles.activityFooter}>
+                        <View style={styles.activityCopy}>
+                          <Text
+                            variant="body1"
+                            color="inverse"
+                            style={styles.activityTitle}
+                            numberOfLines={2}
+                          >
+                            {activity.title}
+                          </Text>
+                          <Text
+                            variant="caption"
+                            color="inverse"
+                            style={styles.activityLocation}
+                          >
+                            {location}
+                          </Text>
+                        </View>
 
-                    <View style={styles.activityMeta}>
-                      <Text
-                        variant="caption"
-                        color="inverse"
-                        style={styles.activityDays}
-                      >
-                        {dayLabel}
-                      </Text>
+                        <View style={styles.activityMeta}>
+                          <Text
+                            variant="caption"
+                            color="inverse"
+                            style={styles.activityDays}
+                          >
+                            {dayLabel}
+                          </Text>
+                        </View>
+                      </View>
                     </View>
-                  </View>
-                </View>
-              </TouchableOpacity>
-            );
-          })}
+                  </TouchableOpacity>
+                );
+              })}
         </View>
       </ScrollView>
 
@@ -347,52 +490,55 @@ export default function Wallet() {
             contentContainerStyle={styles.modalScrollContent}
             showsVerticalScrollIndicator={false}
           >
-            {fullMovements.slice(0, 10).map((movement) => (
-              <View
-                key={`${movement.title}-${movement.subtitle}`}
-                style={styles.movementRow}
-              >
-                <View
-                  style={[
-                    styles.movementIcon,
-                    movement.tone === 'credit'
-                      ? styles.movementIconCredit
-                      : styles.movementIconDebit,
-                  ]}
-                >
-                  <Ionicons
-                    name={movement.icon as any}
-                    size={16}
-                    color={
+            {fullMovements.length ? (
+              fullMovements.map((movement) => (
+                <View key={movement.id} style={styles.movementRow}>
+                  <View
+                    style={[
+                      styles.movementIcon,
                       movement.tone === 'credit'
-                        ? colors.success[300]
-                        : colors.primary[500]
-                    }
-                  />
-                </View>
-
-                <View style={styles.movementBody}>
-                  <Text variant="body1" color="inverse">
-                    {movement.title}
-                  </Text>
-                  <Text
-                    variant="caption"
-                    color="muted"
-                    style={styles.movementSubtitle}
+                        ? styles.movementIconCredit
+                        : styles.movementIconDebit,
+                    ]}
                   >
-                    {movement.subtitle}
+                    <Ionicons
+                      name={movement.icon}
+                      size={16}
+                      color={
+                        movement.tone === 'credit'
+                          ? colors.success[300]
+                          : colors.primary[500]
+                      }
+                    />
+                  </View>
+
+                  <View style={styles.movementBody}>
+                    <Text variant="body1" color="inverse">
+                      {movement.title}
+                    </Text>
+                    <Text
+                      variant="caption"
+                      color="muted"
+                      style={styles.movementSubtitle}
+                    >
+                      {movement.subtitle}
+                    </Text>
+                  </View>
+
+                  <Text
+                    variant="body1"
+                    color={movement.tone === 'credit' ? 'success' : 'inverse'}
+                    style={styles.movementAmount}
+                  >
+                    {movement.amount}
                   </Text>
                 </View>
-
-                <Text
-                  variant="body1"
-                  color={movement.tone === 'credit' ? 'success' : 'inverse'}
-                  style={styles.movementAmount}
-                >
-                  {movement.amount}
-                </Text>
-              </View>
-            ))}
+              ))
+            ) : (
+              <Text variant="body2" color="muted" style={styles.emptyCopy}>
+                Todavía no hay movimientos para mostrar.
+              </Text>
+            )}
           </ScrollView>
         </View>
       </Modal>
@@ -413,6 +559,56 @@ const styles = StyleSheet.create({
     paddingBottom: 120,
     gap: spacing[5],
   },
+  placeholderContent: {
+    flexGrow: 1,
+    paddingHorizontal: spacing[5],
+    paddingBottom: 120,
+    justifyContent: 'center',
+  },
+  placeholderCard: {
+    borderRadius: borderRadius['3xl'],
+    borderWidth: 1,
+    borderColor: colors.overlay.white.subtle,
+    backgroundColor: colors.overlay.white.subtle,
+    paddingHorizontal: spacing[5],
+    paddingVertical: spacing[6],
+    gap: spacing[4],
+  },
+  placeholderIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: borderRadius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(190, 255, 0, 0.1)',
+  },
+  placeholderTitle: {
+    marginTop: spacing[1],
+  },
+  placeholderDescription: {
+    lineHeight: 22,
+  },
+  placeholderList: {
+    gap: spacing[3],
+  },
+  placeholderListItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing[2],
+  },
+  placeholderListText: {
+    flex: 1,
+    lineHeight: 20,
+  },
+  placeholderButton: {
+    marginTop: spacing[2],
+    minHeight: 48,
+    borderRadius: borderRadius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary[500],
+    paddingHorizontal: spacing[4],
+  },
   hero: {
     backgroundColor: colors.neutral[1000],
     borderBottomWidth: 1,
@@ -429,13 +625,30 @@ const styles = StyleSheet.create({
     lineHeight: 74,
     letterSpacing: -3,
   },
+  balanceSkeletonValue: {
+    width: 128,
+    height: 74,
+    borderRadius: borderRadius.lg,
+  },
   balanceUnit: {
     marginBottom: spacing[1.5],
     letterSpacing: -1.2,
     fontSize: 30,
     lineHeight: 32,
   },
+  balanceSkeletonUnit: {
+    width: 118,
+    height: 32,
+    borderRadius: borderRadius.md,
+    marginBottom: spacing[1.5],
+  },
   expiryLine: {
+    marginTop: spacing[2],
+  },
+  expirySkeleton: {
+    width: '74%',
+    height: 16,
+    borderRadius: borderRadius.sm,
     marginTop: spacing[2],
   },
   issuerRow: {
@@ -456,6 +669,9 @@ const styles = StyleSheet.create({
   sectionCopy: {
     marginTop: spacing[1],
   },
+  emptyCopy: {
+    paddingVertical: spacing[4],
+  },
   movementFrame: {
     position: 'relative',
     borderRadius: borderRadius['2xl'],
@@ -467,7 +683,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing[1],
     paddingBottom: spacing[2],
     backgroundColor: 'transparent',
-    maxHeight: 238,
+    maxHeight: 304,
   },
   movementRow: {
     flexDirection: 'row',
@@ -509,8 +725,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: 34,
-    backgroundColor: 'rgba(10, 10, 10, 0.95)',
+    height: 64,
   },
   modalScreen: {
     flex: 1,
@@ -549,6 +764,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[2],
+  },
+  skeleton: {
+    backgroundColor: colors.overlay.white.subtle,
   },
   activityGrid: {
     flexDirection: 'row',

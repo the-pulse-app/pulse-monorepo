@@ -24,6 +24,7 @@ import type {
   CategoryResponseDto,
   ClaimFreeTicketRequestDto,
   ClaimFreeTicketStatusResponseDto,
+  CompanyCreditDistributionResponseDto,
   CompanyLedgerResponseDto,
   CompanySerializer,
   CreateActivityRequestDto,
@@ -46,6 +47,7 @@ import type {
   DeleteActivityResponseDto,
   DeleteScheduleResponseDto,
   DeleteScheduleSlotResponseDto,
+  DistributeCompanyCreditsDto,
   EmailAuthDto,
   LedgerAdminControllerGetCompanyLedgerParams,
   LedgerBalanceResponseDto,
@@ -1197,6 +1199,20 @@ export const getPulseAPI = () => {
   };
 
   /**
+   * @summary Distribute company credits to employees
+   */
+  const ledgerAdminControllerDistributeCompanyCredits = (
+    distributeCompanyCreditsDto: DistributeCompanyCreditsDto,
+  ) => {
+    return client<CompanyCreditDistributionResponseDto>({
+      url: `/ledger-admin/distributions`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: distributeCompanyCreditsDto,
+    });
+  };
+
+  /**
    * @summary Create a company
    */
   const companyAdminControllerCreate = (createCompanyDto: CreateCompanyDto) => {
@@ -1323,6 +1339,30 @@ export const getPulseAPI = () => {
     return client<ProfileSerializer>({
       url: `/companies-admin/${id}/employees/${profileId}`,
       method: 'DELETE',
+    });
+  };
+
+  /**
+   * @summary List customer profiles assigned to employer company
+   */
+  const companyAdminControllerFindCurrentEmployerEmployees = () => {
+    return client<UserSearchResponseDto[]>({
+      url: `/companies-employer/current/employees`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Assign customer profile to current employer company
+   */
+  const companyAdminControllerAssignCurrentEmployerEmployee = (
+    assignCompanyEmployeeDto: AssignCompanyEmployeeDto,
+  ) => {
+    return client<ProfileSerializer>({
+      url: `/companies-employer/current/employees`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: assignCompanyEmployeeDto,
     });
   };
 
@@ -1469,6 +1509,7 @@ export const getPulseAPI = () => {
     ledgerControllerGetMyLedger,
     ledgerAdminControllerGetCompanyLedger,
     ledgerAdminControllerCreateCompanyFunding,
+    ledgerAdminControllerDistributeCompanyCredits,
     companyAdminControllerCreate,
     companyAdminControllerFindAll,
     companyAdminControllerFindOne,
@@ -1480,6 +1521,8 @@ export const getPulseAPI = () => {
     companyAdminControllerAssignEmployee,
     companyAdminControllerUnassignEmployer,
     companyAdminControllerUnassignEmployee,
+    companyAdminControllerFindCurrentEmployerEmployees,
+    companyAdminControllerAssignCurrentEmployerEmployee,
     reviewControllerCreate,
     reviewControllerFind,
     reviewControllerFindById,
@@ -2124,6 +2167,15 @@ export type LedgerAdminControllerCreateCompanyFundingResult = NonNullable<
     >
   >
 >;
+export type LedgerAdminControllerDistributeCompanyCreditsResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['ledgerAdminControllerDistributeCompanyCredits']
+    >
+  >
+>;
 export type CompanyAdminControllerCreateResult = NonNullable<
   Awaited<
     ReturnType<ReturnType<typeof getPulseAPI>['companyAdminControllerCreate']>
@@ -2191,6 +2243,26 @@ export type CompanyAdminControllerUnassignEmployeeResult = NonNullable<
     >
   >
 >;
+export type CompanyAdminControllerFindCurrentEmployerEmployeesResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        ReturnType<
+          typeof getPulseAPI
+        >['companyAdminControllerFindCurrentEmployerEmployees']
+      >
+    >
+  >;
+export type CompanyAdminControllerAssignCurrentEmployerEmployeeResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        ReturnType<
+          typeof getPulseAPI
+        >['companyAdminControllerAssignCurrentEmployerEmployee']
+      >
+    >
+  >;
 export type ReviewControllerCreateResult = NonNullable<
   Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerCreate']>>
 >;

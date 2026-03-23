@@ -13,12 +13,17 @@ import { RolesGuard } from '@/auth/guards/roles.guard';
 import type { RequestUser } from '@/auth/types/request-user.interface';
 import { GetCompanyBalanceUseCase } from '@/ledger/application/use-cases/get-company-balance.use-case';
 import { CreateCompanyFundingEntryUseCase } from '@/ledger/application/use-cases/create-company-funding-entry.use-case';
-import { ResolveCompanyLedgerScopeUseCase } from '@/ledger/application/use-cases/resolve-company-ledger-scope.use-case';
 import {
   CompanyLedgerResponseDto,
   LedgerEntryResponseDto,
 } from '@/ledger/presentation/dtos/ledger-response.dto';
 import { ManualCompanyFundingRequestDto } from '@/ledger/presentation/dtos/manual-company-funding.dto';
+import { DistributeCompanyCreditsUseCase } from '@/ledger/application/use-cases/distribute-company-credits.use-case';
+import { ResolveCompanyLedgerScopeUseCase } from '@/ledger/application/use-cases/resolve-company-ledger-scope.use-case';
+import {
+  CompanyCreditDistributionResponseDto,
+  DistributeCompanyCreditsDto,
+} from '@/ledger/presentation/dtos/distribute-company-credits.dto';
 
 @ApiTags('Admin - Ledger')
 @ApiBearerAuth()
@@ -30,6 +35,7 @@ export class LedgerAdminController {
     private readonly getCompanyBalanceUseCase: GetCompanyBalanceUseCase,
     private readonly createCompanyFundingEntryUseCase: CreateCompanyFundingEntryUseCase,
     private readonly resolveCompanyLedgerScopeUseCase: ResolveCompanyLedgerScopeUseCase,
+    private readonly distributeCompanyCreditsUseCase: DistributeCompanyCreditsUseCase,
   ) {}
 
   @Get()
@@ -66,6 +72,23 @@ export class LedgerAdminController {
       amount: dto.amount,
       note: dto.note,
       user,
+    });
+  }
+
+  @Post('distributions')
+  @ApiOperation({ summary: 'Distribute company credits to employees' })
+  @ApiResponse({
+    status: 201,
+    type: CompanyCreditDistributionResponseDto,
+  })
+  async distributeCompanyCredits(
+    @CurrentUser() user: RequestUser,
+    @Body() dto: DistributeCompanyCreditsDto,
+  ): Promise<CompanyCreditDistributionResponseDto> {
+    return this.distributeCompanyCreditsUseCase.execute({
+      user,
+      recipients: dto.recipients,
+      message: dto.message,
     });
   }
 }

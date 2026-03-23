@@ -2,7 +2,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import type { EmployeeCredit } from '@/lib/move';
+import type { EmployerEmployeeStatus } from '@/lib/employer-move';
+
+type EmployeeAvatarModel = {
+  name: string;
+  avatar?: string | null;
+};
 
 export function SurfaceCard({
   children,
@@ -27,12 +32,12 @@ export function EmployeeAvatar({
   employee,
   className,
 }: {
-  employee: EmployeeCredit;
+  employee: EmployeeAvatarModel;
   className?: string;
 }) {
   return (
     <Avatar className={cn('h-11 w-11', className)}>
-      <AvatarImage src={employee.avatar} alt={employee.name} />
+      <AvatarImage src={employee.avatar ?? undefined} alt={employee.name} />
       <AvatarFallback className="bg-white/10 text-white">
         {employee.name
           .split(' ')
@@ -49,7 +54,7 @@ export function StatusBadge({
   status,
   className,
 }: {
-  status: EmployeeCredit['status'];
+  status: EmployerEmployeeStatus;
   className?: string;
 }) {
   return (
