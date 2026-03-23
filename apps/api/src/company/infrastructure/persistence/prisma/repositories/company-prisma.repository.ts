@@ -44,7 +44,13 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
   }): Promise<UserProfile> {
     return this.prisma.userProfile.update({
       where: { id: params.profileId },
-      data: { companyId: params.companyId },
+      data: {
+        companyId: params.companyId,
+        type: 'employer',
+      },
+      include: {
+        user: true,
+      },
     });
   }
 
@@ -55,6 +61,9 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
     return this.prisma.userProfile.update({
       where: { id: params.profileId },
       data: { companyId: params.companyId },
+      include: {
+        user: true,
+      },
     });
   }
 
@@ -72,6 +81,21 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
     return this.prisma.userProfile.findMany({
       where: { companyId, type: 'customer' },
       orderBy: { createdAt: 'asc' },
+      include: {
+        user: true,
+      },
+    });
+  }
+
+  async findAssignedProfiles(companyId: string): Promise<UserProfile[]> {
+    return this.prisma.userProfile.findMany({
+      where: {
+        companyId,
+        type: {
+          in: ['customer', 'employer'],
+        },
+      },
+      orderBy: [{ type: 'asc' }, { createdAt: 'asc' }],
       include: {
         user: true,
       },

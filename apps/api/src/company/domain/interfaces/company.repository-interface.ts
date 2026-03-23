@@ -20,5 +20,6 @@ export abstract class CompanyRepositoryInterface {
   }): Promise<UserProfile>;
   abstract findEmployerProfiles(companyId: string): Promise<UserProfile[]>;
   abstract findEmployeeProfiles(companyId: string): Promise<UserProfile[]>;
+  abstract findAssignedProfiles(companyId: string): Promise<UserProfile[]>;
   abstract unassignEmployeeProfile(profileId: string): Promise<UserProfile>;
 }

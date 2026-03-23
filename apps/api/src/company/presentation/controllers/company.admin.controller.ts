@@ -26,6 +26,9 @@ import { FindCompanyUseCase } from '@/company/application/use-cases/find-company
 import { FindAllCompaniesUseCase } from '@/company/application/use-cases/find-all-companies.use-case';
 import { UpdateCompanyUseCase } from '@/company/application/use-cases/update-company.use-case';
 import { DeleteCompanyUseCase } from '@/company/application/use-cases/delete-company.use-case';
+import { FindCompanyEmployersUseCase } from '@/company/application/use-cases/find-company-employers.use-case';
+import { FindCompanyEmployeesUseCase } from '@/company/application/use-cases/find-company-employees.use-case';
+import { AssignEmployerToCompanyUseCase } from '@/company/application/use-cases/assign-employer-to-company.use-case';
 import { AssignEmployeeToCompanyUseCase } from '@/company/application/use-cases/assign-employee-to-company.use-case';
 import { UnassignEmployeeFromCompanyUseCase } from '@/company/application/use-cases/unassign-employee-from-company.use-case';
 import { CreateCompanyDto } from '@/company/presentation/dtos/create-company.dto';
@@ -38,6 +41,8 @@ import { ProfileSerializer } from '@/profile/presentation/serializers/profile.se
 @ApiBearerAuth()
 @Controller('companies-admin')
 @UseGuards(SupabaseAuthGuard, RolesGuard)
+// TODO: Add employer-scoped authorization so non-admin employers can only read
+// and manage resources for their own company.
 @Roles(UserProfileType.admin)
 export class CompanyAdminController {
   constructor(
@@ -46,6 +51,9 @@ export class CompanyAdminController {
     private readonly findAllCompaniesUseCase: FindAllCompaniesUseCase,
     private readonly updateCompanyUseCase: UpdateCompanyUseCase,
     private readonly deleteCompanyUseCase: DeleteCompanyUseCase,
+    private readonly findCompanyEmployersUseCase: FindCompanyEmployersUseCase,
+    private readonly findCompanyEmployeesUseCase: FindCompanyEmployeesUseCase,
+    private readonly assignEmployerToCompanyUseCase: AssignEmployerToCompanyUseCase,
     private readonly assignEmployeeToCompanyUseCase: AssignEmployeeToCompanyUseCase,
     private readonly unassignEmployeeFromCompanyUseCase: UnassignEmployeeFromCompanyUseCase,
   ) {}
@@ -82,6 +90,28 @@ export class CompanyAdminController {
     return this.findCompanyUseCase.execute(id);
   }
 
+  @Get(':id/employers')
+  @ApiOperation({ summary: 'List employer profiles assigned to company' })
+  @ApiParam({ name: 'id', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    type: [ProfileSerializer],
+  })
+  async findEmployers(@Param('id') id: string) {
+    return this.findCompanyEmployersUseCase.execute(id);
+  }
+
+  @Get(':id/employees')
+  @ApiOperation({ summary: 'List customer profiles assigned to company' })
+  @ApiParam({ name: 'id', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    type: [ProfileSerializer],
+  })
+  async findEmployees(@Param('id') id: string) {
+    return this.findCompanyEmployeesUseCase.execute(id);
+  }
+
   @Patch(':id')
   @ApiOperation({ summary: 'Update company by ID' })
   @ApiParam({ name: 'id', example: '123e4567-e89b-12d3-a456-426614174000' })
@@ -100,6 +130,24 @@ export class CompanyAdminController {
   @ApiResponse({ status: HttpStatus.OK })
   async delete(@Param('id') id: string) {
     return this.deleteCompanyUseCase.execute(id);
+  }
+
+  @Post(':id/employers')
+  @ApiOperation({ summary: 'Assign employer profile to company' })
+  @ApiParam({ name: 'id', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiBody({ type: AssignCompanyEmployeeDto })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    type: ProfileSerializer,
+  })
+  async assignEmployer(
+    @Param('id') id: string,
+    @Body() dto: AssignCompanyEmployeeDto,
+  ) {
+    return this.assignEmployerToCompanyUseCase.execute({
+      companyId: id,
+      profileId: dto.profileId,
+    });
   }
 
   @Post(':id/employees')
