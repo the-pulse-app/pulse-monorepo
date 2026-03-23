@@ -158,11 +158,14 @@ export class OrderAdminController {
     @Query('sortBy') sortBy?: 'createdAt' | 'date' | 'total',
     @Query('sortDir') sortDir?: 'asc' | 'desc',
   ): Promise<OrdersAdminListResponseDto> {
-    const organizerId = resolveEffectiveOrganizerId(currentUser);
+    const organizerId =
+      currentUser.hasAdmin && !currentUser.isImpersonating
+        ? undefined
+        : (resolveEffectiveOrganizerId(currentUser) ?? undefined);
     const parsedPage = page ? Number(page) : 1;
     const parsedLimit = limit ? Number(limit) : 20;
 
-    if (!organizerId) {
+    if (!organizerId && !currentUser.hasAdmin) {
       return {
         data: [],
         meta: {

@@ -30,6 +30,8 @@ import { ScheduleModule } from '@/schedule/schedule.module';
 import { ActivityModule } from '@/activity/activity.module';
 import { ServiceChargeModule } from '@/service-charge/service-charge.module';
 import { UploadsModule } from '@/uploads/uploads.module';
+import { LedgerModule } from '@/ledger/ledger.module';
+import { OrderLedgerService } from '@/order/application/services/order-ledger.service';
 @Module({
   imports: [
     PrismaModule,
@@ -40,6 +42,7 @@ import { UploadsModule } from '@/uploads/uploads.module';
     ScheduleModule,
     ServiceChargeModule,
     UploadsModule,
+    LedgerModule,
     forwardRef(() => ActivityModule),
   ],
   controllers: [OrderAdminController, OrderController, OrderItemController],
@@ -59,6 +62,7 @@ import { UploadsModule } from '@/uploads/uploads.module';
     UploadBankTransferReceiptUseCase,
     GetBankTransferReceiptUrlUseCase,
     ApproveBankTransferUseCase,
+    OrderLedgerService,
     // Domain Services
     OrderDomainService,
     SellableDomainService,
@@ -87,6 +91,7 @@ import { UploadsModule } from '@/uploads/uploads.module';
     UploadBankTransferReceiptUseCase,
     GetBankTransferReceiptUrlUseCase,
     ApproveBankTransferUseCase,
+    OrderLedgerService,
   ],
 })
 export class OrderModule {}

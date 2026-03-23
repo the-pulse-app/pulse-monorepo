@@ -51,7 +51,7 @@ export type OrderListSortBy = 'createdAt' | 'date' | 'total';
 export type OrderListSortDir = 'asc' | 'desc';
 
 export interface FindOrganizerOrdersFilters {
-  organizerId: string;
+  organizerId?: string;
   page?: number;
   limit?: number;
   status?: OrderStatus[];

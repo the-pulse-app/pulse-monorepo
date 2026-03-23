@@ -263,11 +263,13 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     const sortBy = filters.sortBy ?? 'createdAt';
     const sortDir = filters.sortDir ?? 'desc';
 
-    const where: Prisma.OrderWhereInput = {
-      activity: {
+    const where: Prisma.OrderWhereInput = {};
+
+    if (filters.organizerId) {
+      where.activity = {
         organizerId: filters.organizerId,
-      },
-    };
+      };
+    }
 
     if (filters.status?.length) {
       where.status = { in: filters.status };
