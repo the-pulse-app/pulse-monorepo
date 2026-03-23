@@ -471,10 +471,6 @@ export default function Onboarding({
   const uploadImageMutation = useUploadsControllerUploadImage();
   const uploadDocumentMutation = useUploadsControllerUploadDocument();
 
-  const fullName = useMemo(
-    () => getFullName(formData.firstName, formData.lastName),
-    [formData.firstName, formData.lastName],
-  );
   const shouldShowEmailFields = false;
   const currentYear = new Date().getFullYear();
   const birthYearOptions = useMemo(
@@ -696,83 +692,77 @@ export default function Onboarding({
     }
   };
 
-  const clearSafetyStep = () => {
-    setFormData((prev) => ({
-      ...prev,
-      emergencyContactName: '',
-      emergencyContactRelationship: '',
-      emergencyContactPhone: '',
-    }));
-    setSelectedCertificate(null);
-    setPendingCertificateAsset(null);
-    setErrors((prev) => ({
-      ...prev,
-      emergencyContactName: undefined,
-      emergencyContactRelationship: undefined,
-      emergencyContactPhone: undefined,
-      medicalCertificate: undefined,
-    }));
-  };
+  const buildClearedSafetyFormData = (
+    currentFormData: OnboardingFormData,
+  ): OnboardingFormData => ({
+    ...currentFormData,
+    emergencyContactName: '',
+    emergencyContactRelationship: '',
+    emergencyContactPhone: '',
+  });
 
-  const validateStep = (step: OnboardingStep) => {
+  const validateStep = (
+    step: OnboardingStep,
+    stepFormData: OnboardingFormData = formData,
+  ) => {
     const nextErrors: FormErrors = {};
 
     if (step === 0) {
-      if (formData.firstName.trim().length < 2) {
+      if (stepFormData.firstName.trim().length < 2) {
         nextErrors.firstName = 'El nombre debe tener al menos 2 caracteres';
       }
-      if (formData.lastName.trim().length < 2) {
+      if (stepFormData.lastName.trim().length < 2) {
         nextErrors.lastName = 'El apellido debe tener al menos 2 caracteres';
       }
     }
 
     if (step === 1) {
       if (shouldShowEmailFields) {
-        if (!formData.email.trim()) {
+        if (!stepFormData.email.trim()) {
           nextErrors.confirmEmail = 'El email es requerido';
         } else if (
-          formData.email.trim().toLowerCase() !==
-          formData.confirmEmail.trim().toLowerCase()
+          stepFormData.email.trim().toLowerCase() !==
+          stepFormData.confirmEmail.trim().toLowerCase()
         ) {
           nextErrors.confirmEmail = 'Los emails no coinciden';
         }
       }
 
-      if (!formData.documentType) {
+      if (!stepFormData.documentType) {
         nextErrors.documentType = 'Selecciona un tipo de documento';
       }
 
-      if (formData.documentNumber.trim().length < 5) {
+      if (stepFormData.documentNumber.trim().length < 5) {
         nextErrors.documentNumber = 'Ingresa un número de documento válido';
       }
 
       if (
         !isValidBirthDate(
-          formData.birthYear,
-          formData.birthMonth,
-          formData.birthDay,
+          stepFormData.birthYear,
+          stepFormData.birthMonth,
+          stepFormData.birthDay,
         )
       ) {
         nextErrors.birthDate = 'Ingresa una fecha de nacimiento válida';
       }
 
-      if (!formData.gender) {
+      if (!stepFormData.gender) {
         nextErrors.gender = 'Selecciona un género';
       }
     }
 
     if (step === 2) {
-      const emergencyStarted = hasEmergencyContactData(formData);
+      const emergencyStarted = hasEmergencyContactData(stepFormData);
 
       if (emergencyStarted) {
-        if (formData.emergencyContactName.trim().length < 2) {
+        if (stepFormData.emergencyContactName.trim().length < 2) {
           nextErrors.emergencyContactName =
             'Ingresa el nombre del contacto de emergencia';
         }
-        if (formData.emergencyContactRelationship.trim().length < 2) {
+        if (stepFormData.emergencyContactRelationship.trim().length < 2) {
           nextErrors.emergencyContactRelationship = 'Indica el vínculo';
         }
-        if (formData.emergencyContactPhone.trim().length < 6) {
+        if (stepFormData.emergencyContactPhone.trim().length < 6) {
           nextErrors.emergencyContactPhone = 'Ingresa un teléfono válido';
         }
       }
@@ -794,8 +784,18 @@ export default function Onboarding({
     setCurrentStep((prev) => Math.max(prev - 1, 0) as OnboardingStep);
   };
 
-  const handleSubmit = async () => {
-    if (!validateStep(2)) {
+  const submitProfile = async ({
+    submitFormData = formData,
+    submitCertificateAsset = pendingCertificateAsset,
+    hasSelectedCertificate = Boolean(selectedCertificate?.uri),
+    preserveExistingCertificate = true,
+  }: {
+    submitFormData?: OnboardingFormData;
+    submitCertificateAsset?: CertificateFileState | null;
+    hasSelectedCertificate?: boolean;
+    preserveExistingCertificate?: boolean;
+  } = {}) => {
+    if (!validateStep(2, submitFormData)) {
       return;
     }
 
@@ -807,9 +807,9 @@ export default function Onboarding({
     let uploadedMedicalCertificateUploadedAt: string | undefined;
 
     try {
-      if (pendingCertificateAsset) {
+      if (submitCertificateAsset) {
         setIsUploadingCertificate(true);
-        const uploadFile = await createUploadFile(pendingCertificateAsset);
+        const uploadFile = await createUploadFile(submitCertificateAsset);
         const uploadResult = await uploadDocumentMutation.mutateAsync({
           data: { file: uploadFile },
         });
@@ -817,59 +817,83 @@ export default function Onboarding({
         uploadedMedicalCertificateUrl =
           uploadResult.publicUrl || uploadResult.path || undefined;
         uploadedMedicalCertificateOriginalName =
-          pendingCertificateAsset.name || undefined;
+          submitCertificateAsset.name || undefined;
         uploadedMedicalCertificateMimeType =
-          pendingCertificateAsset.mimeType || undefined;
+          submitCertificateAsset.mimeType || undefined;
         uploadedMedicalCertificateUploadedAt = new Date().toISOString();
       }
 
+      const submitFullName = getFullName(
+        submitFormData.firstName,
+        submitFormData.lastName,
+      );
+      const existingMedicalCertificatePath = preserveExistingCertificate
+        ? readString(existingProfile?.medicalCertificatePath) || undefined
+        : undefined;
+      const existingMedicalCertificateUrl = preserveExistingCertificate
+        ? readString(existingProfile?.medicalCertificateUrl) || undefined
+        : undefined;
+      const existingMedicalCertificateOriginalName = preserveExistingCertificate
+        ? readString(existingProfile?.medicalCertificateOriginalName) ||
+          undefined
+        : undefined;
+      const existingMedicalCertificateMimeType = preserveExistingCertificate
+        ? readString(existingProfile?.medicalCertificateMimeType) || undefined
+        : undefined;
+      const existingMedicalCertificateUploadedAt = preserveExistingCertificate
+        ? readString(existingProfile?.medicalCertificateUploadedAt) || undefined
+        : undefined;
       const basePayload: CreateProfileDto = {
-        name: fullName,
-        firstName: formData.firstName.trim(),
-        lastName: formData.lastName.trim(),
-        type: formData.type,
-        avatar: formData.avatar || undefined,
-        documentType: formData.documentType,
-        documentNumber: formData.documentNumber.trim(),
+        name: submitFullName,
+        firstName: submitFormData.firstName.trim(),
+        lastName: submitFormData.lastName.trim(),
+        type: submitFormData.type,
+        avatar: submitFormData.avatar || undefined,
+        documentType: submitFormData.documentType,
+        documentNumber: submitFormData.documentNumber.trim(),
         birthDate: formatBirthDate(
-          formData.birthYear,
-          formData.birthMonth,
-          formData.birthDay,
+          submitFormData.birthYear,
+          submitFormData.birthMonth,
+          submitFormData.birthDay,
         ),
-        gender: formData.gender || undefined,
-        emergencyContactName: formData.emergencyContactName.trim() || undefined,
+        gender: submitFormData.gender || undefined,
+        emergencyContactName:
+          submitFormData.emergencyContactName.trim() || undefined,
         emergencyContactRelationship:
-          formData.emergencyContactRelationship.trim() || undefined,
+          submitFormData.emergencyContactRelationship.trim() || undefined,
         emergencyContactPhone:
-          formData.emergencyContactPhone.trim() || undefined,
-        emergencyContactStatus: hasEmergencyContactData(formData)
+          submitFormData.emergencyContactPhone.trim() || undefined,
+        emergencyContactStatus: hasEmergencyContactData(submitFormData)
           ? 'completed'
           : 'pending',
         medicalCertificateStatus:
           uploadedMedicalCertificateUrl ||
-          existingProfile?.medicalCertificateUrl ||
-          existingProfile?.medicalCertificatePath
+          hasSelectedCertificate ||
+          existingMedicalCertificateUrl ||
+          existingMedicalCertificatePath
             ? 'completed'
-            : existingProfile?.medicalCertificateStatus || 'pending',
+            : preserveExistingCertificate
+              ? existingProfile?.medicalCertificateStatus || 'pending'
+              : 'pending',
         medicalCertificatePath:
           uploadedMedicalCertificateUrl ||
-          readString(existingProfile?.medicalCertificatePath) ||
+          existingMedicalCertificatePath ||
           undefined,
         medicalCertificateUrl:
           uploadedMedicalCertificateUrl ||
-          readString(existingProfile?.medicalCertificateUrl) ||
+          existingMedicalCertificateUrl ||
           undefined,
         medicalCertificateOriginalName:
           uploadedMedicalCertificateOriginalName ||
-          readString(existingProfile?.medicalCertificateOriginalName) ||
+          existingMedicalCertificateOriginalName ||
           undefined,
         medicalCertificateMimeType:
           uploadedMedicalCertificateMimeType ||
-          readString(existingProfile?.medicalCertificateMimeType) ||
+          existingMedicalCertificateMimeType ||
           undefined,
         medicalCertificateUploadedAt:
           uploadedMedicalCertificateUploadedAt ||
-          readString(existingProfile?.medicalCertificateUploadedAt) ||
+          existingMedicalCertificateUploadedAt ||
           undefined,
       };
 
@@ -903,6 +927,32 @@ export default function Onboarding({
       setIsSubmitting(false);
       setIsUploadingCertificate(false);
     }
+  };
+
+  const handleSubmit = async () => {
+    await submitProfile();
+  };
+
+  const handleSkipSafetyStep = async () => {
+    const clearedSafetyFormData = buildClearedSafetyFormData(formData);
+
+    setFormData(clearedSafetyFormData);
+    setSelectedCertificate(null);
+    setPendingCertificateAsset(null);
+    setErrors((prev) => ({
+      ...prev,
+      emergencyContactName: undefined,
+      emergencyContactRelationship: undefined,
+      emergencyContactPhone: undefined,
+      medicalCertificate: undefined,
+    }));
+
+    await submitProfile({
+      submitFormData: clearedSafetyFormData,
+      submitCertificateAsset: null,
+      hasSelectedCertificate: false,
+      preserveExistingCertificate: false,
+    });
   };
 
   const handleSignOut = async () => {
@@ -1185,7 +1235,7 @@ export default function Onboarding({
     <>
       <View style={styles.section}>
         <View style={styles.sectionHeaderRow}>
-          <View>
+          <View style={styles.sectionHeaderContent}>
             <Text variant="h2" color="inverse" style={styles.sectionTitle}>
               Seguridad
             </Text>
@@ -1197,12 +1247,18 @@ export default function Onboarding({
               Este paso es opcional. Podés completarlo ahora o más adelante.
             </Text>
           </View>
-          <TouchableOpacity onPress={clearSafetyStep} disabled={isMutating}>
+        </View>
+        {!isEditMode ? (
+          <TouchableOpacity
+            style={styles.skipButton}
+            onPress={handleSkipSafetyStep}
+            disabled={isMutating}
+          >
             <Text variant="button1" color="brand">
               Omitir por ahora
             </Text>
           </TouchableOpacity>
-        </View>
+        ) : null}
 
         <TextInput
           label="Nombre del contacto de emergencia"
@@ -1436,10 +1492,13 @@ const styles = StyleSheet.create({
     borderColor: colors.neutral[800],
   },
   sectionHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: spacing[3],
+    minWidth: 0,
+  },
+  sectionHeaderContent: {
+    minWidth: 0,
+  },
+  skipButton: {
+    alignSelf: 'flex-start',
     marginBottom: spacing[4],
   },
   sectionTitle: {
