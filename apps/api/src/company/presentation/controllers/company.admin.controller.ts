@@ -36,6 +36,7 @@ import { UpdateCompanyDto } from '@/company/presentation/dtos/update-company.dto
 import { AssignCompanyEmployeeDto } from '@/company/presentation/dtos/assign-company-employee.dto';
 import { CompanySerializer } from '@/company/presentation/serializers/company.serializer';
 import { ProfileSerializer } from '@/profile/presentation/serializers/profile.serializer';
+import { UserSearchResponseDto } from '@/profile/presentation/dtos/user-search-response.dto';
 
 @ApiTags('Admin - Companies')
 @ApiBearerAuth()
@@ -95,7 +96,7 @@ export class CompanyAdminController {
   @ApiParam({ name: 'id', example: '123e4567-e89b-12d3-a456-426614174000' })
   @ApiResponse({
     status: HttpStatus.OK,
-    type: [ProfileSerializer],
+    type: [UserSearchResponseDto],
   })
   async findEmployers(@Param('id') id: string) {
     return this.findCompanyEmployersUseCase.execute(id);
@@ -106,7 +107,7 @@ export class CompanyAdminController {
   @ApiParam({ name: 'id', example: '123e4567-e89b-12d3-a456-426614174000' })
   @ApiResponse({
     status: HttpStatus.OK,
-    type: [ProfileSerializer],
+    type: [UserSearchResponseDto],
   })
   async findEmployees(@Param('id') id: string) {
     return this.findCompanyEmployeesUseCase.execute(id);
