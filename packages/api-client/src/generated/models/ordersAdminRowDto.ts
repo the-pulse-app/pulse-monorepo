@@ -20,6 +20,8 @@ export interface OrdersAdminRowDto {
   subtotal: number;
   service: number;
   total: number;
+  creditsUsed: number;
+  externalTotal: number;
   itemsCount: number;
   user: OrdersAdminUserDto;
   activity: OrdersAdminActivityDto;
