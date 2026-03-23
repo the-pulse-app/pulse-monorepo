@@ -106,7 +106,6 @@ import type {
   UploadsControllerUploadImageBody,
   UserActivitiesResponseDto,
   UserAdminControllerSearchParams,
-  UserControllerAdminSearchParams,
   UserControllerSearchParams,
   UserSearchResponseDto,
 } from '../models';
@@ -294,20 +293,7 @@ export const getPulseAPI = () => {
   };
 
   /**
-   * @summary Search user profiles across all profile types (admin only)
-   */
-  const userControllerAdminSearch = (
-    params?: UserControllerAdminSearchParams,
-  ) => {
-    return client<UserSearchResponseDto[]>({
-      url: `/users/admin-search`,
-      method: 'GET',
-      params,
-    });
-  };
-
-  /**
-   * @summary Search user profiles across all profile types (admin only)
+   * @summary Search user profiles with admin visibility rules (admins: all, employers: customers only)
    */
   const userAdminControllerSearch = (
     params?: UserAdminControllerSearchParams,
@@ -1301,7 +1287,7 @@ export const getPulseAPI = () => {
    * @summary List employer profiles assigned to company
    */
   const companyAdminControllerFindEmployers = (id: string) => {
-    return client<ProfileSerializer[]>({
+    return client<UserSearchResponseDto[]>({
       url: `/companies-admin/${id}/employers`,
       method: 'GET',
     });
@@ -1326,7 +1312,7 @@ export const getPulseAPI = () => {
    * @summary List customer profiles assigned to company
    */
   const companyAdminControllerFindEmployees = (id: string) => {
-    return client<ProfileSerializer[]>({
+    return client<UserSearchResponseDto[]>({
       url: `/companies-admin/${id}/employees`,
       method: 'GET',
     });
@@ -1344,6 +1330,19 @@ export const getPulseAPI = () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       data: assignCompanyEmployeeDto,
+    });
+  };
+
+  /**
+   * @summary Unassign employer profile from company
+   */
+  const companyAdminControllerUnassignEmployer = (
+    id: unknown,
+    profileId: string,
+  ) => {
+    return client<ProfileSerializer>({
+      url: `/companies-admin/${id}/employers/${profileId}`,
+      method: 'DELETE',
     });
   };
 
@@ -1377,7 +1376,6 @@ export const getPulseAPI = () => {
     profileAdminControllerGetProfileByUserId,
     profileAdminControllerUpdateProfile,
     userControllerSearch,
-    userControllerAdminSearch,
     userAdminControllerSearch,
     authControllerHandleAuthCallback,
     authControllerEmailSignIn,
@@ -1468,6 +1466,7 @@ export const getPulseAPI = () => {
     companyAdminControllerAssignEmployer,
     companyAdminControllerFindEmployees,
     companyAdminControllerAssignEmployee,
+    companyAdminControllerUnassignEmployer,
     companyAdminControllerUnassignEmployee,
   };
 };
@@ -1568,11 +1567,6 @@ export type ProfileAdminControllerUpdateProfileResult = NonNullable<
 >;
 export type UserControllerSearchResult = NonNullable<
   Awaited<ReturnType<ReturnType<typeof getPulseAPI>['userControllerSearch']>>
->;
-export type UserControllerAdminSearchResult = NonNullable<
-  Awaited<
-    ReturnType<ReturnType<typeof getPulseAPI>['userControllerAdminSearch']>
-  >
 >;
 export type UserAdminControllerSearchResult = NonNullable<
   Awaited<
@@ -2182,6 +2176,13 @@ export type CompanyAdminControllerAssignEmployeeResult = NonNullable<
   Awaited<
     ReturnType<
       ReturnType<typeof getPulseAPI>['companyAdminControllerAssignEmployee']
+    >
+  >
+>;
+export type CompanyAdminControllerUnassignEmployerResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerUnassignEmployer']
     >
   >
 >;

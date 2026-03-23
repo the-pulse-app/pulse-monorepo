@@ -21,6 +21,11 @@ export interface ProfileSerializer {
    * @nullable
    */
   ledgerId?: string | null;
+  /**
+   * When the profile was unassigned from its company
+   * @nullable
+   */
+  unassignedAt?: string | null;
   /** The type of profile */
   type: ProfileSerializerType;
   /** The status of the profile */
