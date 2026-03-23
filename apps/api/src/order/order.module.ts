@@ -89,7 +89,6 @@ import { LedgerModule } from '@/ledger/ledger.module';
     UploadBankTransferReceiptUseCase,
     GetBankTransferReceiptUrlUseCase,
     ApproveBankTransferUseCase,
-    OrderLedgerService,
   ],
 })
 export class OrderModule {}
