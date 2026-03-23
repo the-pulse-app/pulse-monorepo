@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>Bienvenido a Pulse MOVE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com/" />
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <!--[if mso]>
+      <style>
+        * {
+          font-family: Arial, sans-serif !important;
+        }
+      </style>
+    <![endif]-->
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background-color: #0c0c0c;
+      color: #ffffff;
+      font-family: 'Inter', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    "
+  >
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="background-color: #0c0c0c"
+    >
+      <tr>
+        <td align="center" style="padding: 24px 16px">
+          <table
+            role="presentation"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            style="max-width: 600px; width: 100%"
+          >
+            <!-- Header with MOVE badge -->
+            <tr>
+              <td style="padding: 24px 0 32px 0">
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="padding-right: 10px; vertical-align: middle">
+                      <div
+                        style="
+                          width: 28px;
+                          height: 28px;
+                          background-color: #cddc2a;
+                          border-radius: 6px;
+                          display: inline-block;
+                          text-align: center;
+                          line-height: 28px;
+                          font-size: 14px;
+                          color: #0c0c0c;
+                          font-weight: bold;
+                        "
+                      >
+                        P
+                      </div>
+                    </td>
+                    <td style="vertical-align: middle; padding-right: 10px">
+                      <span
+                        style="
+                          font-family: 'Barlow Condensed', Impact, sans-serif;
+                          font-size: 22px;
+                          font-weight: 800;
+                          letter-spacing: 0.1em;
+                          color: #ffffff;
+                          text-transform: uppercase;
+                        "
+                        >PULSE</span
+                      >
+                    </td>
+                    <td style="vertical-align: middle">
+                      <span
+                        style="
+                          display: inline-block;
+                          background-color: rgba(143, 218, 255, 0.12);
+                          border-radius: 6px;
+                          padding: 3px 10px;
+                          font-family: 'Barlow Condensed', Impact, sans-serif;
+                          font-size: 13px;
+                          font-weight: 700;
+                          color: #8fdaff;
+                          text-transform: uppercase;
+                          letter-spacing: 0.08em;
+                        "
+                        >MOVE</span
+                      >
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Hero -->
+            <tr>
+              <td align="center" style="padding: 0 0 32px 0">
+                <div
+                  style="
+                    width: 120px;
+                    height: 4px;
+                    background: linear-gradient(
+                      90deg,
+                      transparent,
+                      #8fdaff,
+                      transparent
+                    );
+                    border-radius: 4px;
+                    margin: 0 auto 28px auto;
+                  "
+                ></div>
+                <p
+                  style="
+                    margin: 0 0 12px 0;
+                    font-family: 'Barlow Condensed', Impact, sans-serif;
+                    font-size: 34px;
+                    font-weight: 800;
+                    text-transform: uppercase;
+                    letter-spacing: -0.02em;
+                    color: #ffffff;
+                    line-height: 1.05;
+                  "
+                >
+                  TU EMPRESA YA ESTÁ<br />
+                  <span style="color: #8fdaff">EN PULSE MOVE</span>
+                </p>
+              </td>
+            </tr>
+
+            <!-- Greeting -->
+            <tr>
+              <td style="padding: 0 0 24px 0">
+                <p
+                  style="
+                    margin: 0;
+                    font-family: 'Inter', Arial, sans-serif;
+                    font-size: 15px;
+                    color: #c4c4c4;
+                    line-height: 1.7;
+                  "
+                >
+                  Hola
+                  <strong style="color: #ffffff"
+                    >{{employer.contactName}}</strong
+                  >, la cuenta de
+                  <strong style="color: #ffffff">{{company.name}}</strong> fue
+                  activada exitosamente en Pulse MOVE.
+                </p>
+              </td>
+            </tr>
+
+            <!-- Benefits Recap Card -->
+            <tr>
+              <td style="padding: 0 0 16px 0">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  style="background-color: #141414; border-radius: 14px"
+                >
+                  <tr>
+                    <td style="padding: 28px 24px">
+                      <p
+                        style="
+                          margin: 0 0 24px 0;
+                          font-family: 'Barlow Condensed', Impact, sans-serif;
+                          font-size: 18px;
+                          font-weight: 700;
+                          text-transform: uppercase;
+                          letter-spacing: 0.05em;
+                          color: #ffffff;
+                        "
+                      >
+                        LO QUE TU EMPRESA OBTIENE
+                      </p>
+
+                      <!-- Benefit 1 -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="margin-bottom: 18px; width: 100%"
+                      >
+                        <tr>
+                          <td style="vertical-align: top; width: 40px">
+                            <div
+                              style="
+                                width: 36px;
+                                height: 36px;
+                                background-color: rgba(205, 220, 42, 0.12);
+                                border-radius: 10px;
+                                text-align: center;
+                                line-height: 36px;
+                                font-size: 18px;
+                              "
+                            >
+                              &#9878;
+                            </div>
+                          </td>
+                          <td
+                            style="vertical-align: middle; padding-left: 12px"
+                          >
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 14px;
+                                color: #ffffff;
+                                line-height: 1.5;
+                              "
+                            >
+                              <strong>Beneficio no remunerativo</strong>
+                              <span style="color: #c4c4c4">
+                                — Art. 103 bis LCT</span
+                              >
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <!-- Benefit 2 -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="margin-bottom: 18px; width: 100%"
+                      >
+                        <tr>
+                          <td style="vertical-align: top; width: 40px">
+                            <div
+                              style="
+                                width: 36px;
+                                height: 36px;
+                                background-color: rgba(205, 220, 42, 0.12);
+                                border-radius: 10px;
+                                text-align: center;
+                                line-height: 36px;
+                                font-size: 18px;
+                              "
+                            >
+                              &#128200;
+                            </div>
+                          </td>
+                          <td
+                            style="vertical-align: middle; padding-left: 12px"
+                          >
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 14px;
+                                color: #ffffff;
+                                line-height: 1.5;
+                              "
+                            >
+                              <strong>0% cargas sociales</strong>
+                              <span style="color: #c4c4c4">
+                                — 100% deducible de Ganancias</span
+                              >
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <!-- Benefit 3 -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="width: 100%"
+                      >
+                        <tr>
+                          <td style="vertical-align: top; width: 40px">
+                            <div
+                              style="
+                                width: 36px;
+                                height: 36px;
+                                background-color: rgba(205, 220, 42, 0.12);
+                                border-radius: 10px;
+                                text-align: center;
+                                line-height: 36px;
+                                font-size: 18px;
+                              "
+                            >
+                              &#128260;
+                            </div>
+                          </td>
+                          <td
+                            style="vertical-align: middle; padding-left: 12px"
+                          >
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 14px;
+                                color: #ffffff;
+                                line-height: 1.5;
+                              "
+                            >
+                              <strong>Créditos recuperables</strong>
+                              <span style="color: #c4c4c4">
+                                — lo que no se usa, vuelve</span
+                              >
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Next Steps Card -->
+            <tr>
+              <td style="padding: 0 0 16px 0">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  style="background-color: #141414; border-radius: 14px"
+                >
+                  <tr>
+                    <td style="padding: 28px 24px">
+                      <p
+                        style="
+                          margin: 0 0 24px 0;
+                          font-family: 'Barlow Condensed', Impact, sans-serif;
+                          font-size: 18px;
+                          font-weight: 700;
+                          text-transform: uppercase;
+                          letter-spacing: 0.05em;
+                          color: #ffffff;
+                        "
+                      >
+                        PRÓXIMOS PASOS
+                      </p>
+
+                      <!-- Step 1 -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="margin-bottom: 20px; width: 100%"
+                      >
+                        <tr>
+                          <td style="vertical-align: top; width: 44px">
+                            <div
+                              style="
+                                width: 36px;
+                                height: 36px;
+                                background-color: #cddc2a;
+                                border-radius: 50%;
+                                text-align: center;
+                                line-height: 36px;
+                                font-family:
+                                  'Barlow Condensed', Impact, sans-serif;
+                                font-size: 16px;
+                                font-weight: 800;
+                                color: #0c0c0c;
+                              "
+                            >
+                              01
+                            </div>
+                          </td>
+                          <td style="vertical-align: top; padding-left: 12px">
+                            <p
+                              style="
+                                margin: 0 0 2px 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 14px;
+                                font-weight: 700;
+                                color: #ffffff;
+                              "
+                            >
+                              Cargá créditos
+                            </p>
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 13px;
+                                color: #c4c4c4;
+                                line-height: 1.5;
+                              "
+                            >
+                              Definí el presupuesto mensual por colaborador
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <!-- Step 2 -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="margin-bottom: 20px; width: 100%"
+                      >
+                        <tr>
+                          <td style="vertical-align: top; width: 44px">
+                            <div
+                              style="
+                                width: 36px;
+                                height: 36px;
+                                background-color: rgba(205, 220, 42, 0.15);
+                                border: 2px solid #cddc2a;
+                                border-radius: 50%;
+                                text-align: center;
+                                line-height: 32px;
+                                font-family:
+                                  'Barlow Condensed', Impact, sans-serif;
+                                font-size: 16px;
+                                font-weight: 800;
+                                color: #cddc2a;
+                              "
+                            >
+                              02
+                            </div>
+                          </td>
+                          <td style="vertical-align: top; padding-left: 12px">
+                            <p
+                              style="
+                                margin: 0 0 2px 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 14px;
+                                font-weight: 700;
+                                color: #ffffff;
+                              "
+                            >
+                              Invitá a tu equipo
+                            </p>
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 13px;
+                                color: #c4c4c4;
+                                line-height: 1.5;
+                              "
+                            >
+                              Sumá empleados con su email corporativo
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <!-- Step 3 -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="width: 100%"
+                      >
+                        <tr>
+                          <td style="vertical-align: top; width: 44px">
+                            <div
+                              style="
+                                width: 36px;
+                                height: 36px;
+                                background-color: rgba(205, 220, 42, 0.15);
+                                border: 2px solid #cddc2a;
+                                border-radius: 50%;
+                                text-align: center;
+                                line-height: 32px;
+                                font-family:
+                                  'Barlow Condensed', Impact, sans-serif;
+                                font-size: 16px;
+                                font-weight: 800;
+                                color: #cddc2a;
+                              "
+                            >
+                              03
+                            </div>
+                          </td>
+                          <td style="vertical-align: top; padding-left: 12px">
+                            <p
+                              style="
+                                margin: 0 0 2px 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 14px;
+                                font-weight: 700;
+                                color: #ffffff;
+                              "
+                            >
+                              Monitoreá el uso
+                            </p>
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 13px;
+                                color: #c4c4c4;
+                                line-height: 1.5;
+                              "
+                            >
+                              Seguí la actividad desde el dashboard de RRHH
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- CTA -->
+            <tr>
+              <td align="center" style="padding: 8px 0 40px 0">
+                <a
+                  href="{{moveDashboardUrl}}"
+                  target="_blank"
+                  style="
+                    display: inline-block;
+                    width: 100%;
+                    max-width: 400px;
+                    background-color: #cddc2a;
+                    color: #0c0c0c;
+                    font-family: 'Barlow Condensed', Impact, sans-serif;
+                    font-size: 16px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.08em;
+                    text-decoration: none;
+                    text-align: center;
+                    padding: 16px 32px;
+                    border-radius: 48px;
+                  "
+                >
+                  ACCEDER AL DASHBOARD MOVE
+                </a>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td
+                style="
+                  padding: 32px 0 0 0;
+                  border-top: 1px solid rgba(255, 255, 255, 0.06);
+                "
+              >
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  style="margin-bottom: 16px"
+                >
+                  <tr>
+                    <td style="padding-right: 8px; vertical-align: middle">
+                      <div
+                        style="
+                          width: 20px;
+                          height: 20px;
+                          background-color: #cddc2a;
+                          border-radius: 4px;
+                          display: inline-block;
+                          text-align: center;
+                          line-height: 20px;
+                          font-size: 10px;
+                          color: #0c0c0c;
+                          font-weight: bold;
+                        "
+                      >
+                        P
+                      </div>
+                    </td>
+                    <td style="vertical-align: middle">
+                      <span
+                        style="
+                          font-family: 'Barlow Condensed', Impact, sans-serif;
+                          font-size: 16px;
+                          font-weight: 700;
+                          letter-spacing: 0.08em;
+                          color: #ffffff;
+                          text-transform: uppercase;
+                        "
+                        >PULSE</span
+                      >
+                    </td>
+                  </tr>
+                </table>
+                <p
+                  style="
+                    margin: 0 0 8px 0;
+                    font-family: 'Inter', Arial, sans-serif;
+                    font-size: 12px;
+                    color: #888888;
+                    line-height: 1.6;
+                  "
+                >
+                  ¿Necesitás ayuda con la implementación? Respondé este email o
+                  agendá una llamada con nuestro equipo.
+                </p>
+                <p
+                  style="
+                    margin: 0 0 8px 0;
+                    font-family: 'Inter', Arial, sans-serif;
+                    font-size: 11px;
+                    color: #555555;
+                  "
+                >
+                  <a
+                    href="{{unsubscribeUrl}}"
+                    style="color: #555555; text-decoration: underline"
+                    >Desuscribirme</a
+                  >
+                </p>
+                <p
+                  style="
+                    margin: 0;
+                    font-family: 'Inter', Arial, sans-serif;
+                    font-size: 11px;
+                    color: #555555;
+                  "
+                >
+                  &copy; 2025 Pulse. Todos los derechos reservados.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

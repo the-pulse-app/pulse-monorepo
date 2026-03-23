@@ -40,3 +40,6 @@ package-lock.json
 packages/api-client/dist/**
 
 **/.env
+
+apps/lovable-move
+apps/design-system
