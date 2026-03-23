@@ -1,8 +1,8 @@
 import {
-  getCompanyEmployerControllerFindEmployeesQueryKey,
+  getCompanyAdminControllerFindCurrentEmployerEmployeesQueryKey,
   getLedgerAdminControllerGetCompanyLedgerQueryKey,
   getUserAdminControllerSearchQueryKey,
-  useCompanyEmployerControllerAssignEmployee,
+  useCompanyAdminControllerAssignCurrentEmployerEmployee,
   useUserAdminControllerSearch,
 } from '@pulse/api-client/react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -45,7 +45,8 @@ export function Employees() {
   const deferredSearch = useDeferredValue(search.trim());
   const { employees, isAdmin, isPending } = useMoveProgramData();
 
-  const assignEmployee = useCompanyEmployerControllerAssignEmployee();
+  const assignEmployee =
+    useCompanyAdminControllerAssignCurrentEmployerEmployee();
 
   const canSearch = deferredSearch.length >= 3;
   const searchQuery = useUserAdminControllerSearch(
@@ -70,7 +71,8 @@ export function Employees() {
   async function refreshEmployerData() {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: getCompanyEmployerControllerFindEmployeesQueryKey(),
+        queryKey:
+          getCompanyAdminControllerFindCurrentEmployerEmployeesQueryKey(),
       }),
       queryClient.invalidateQueries({
         queryKey: getLedgerAdminControllerGetCompanyLedgerQueryKey({}),

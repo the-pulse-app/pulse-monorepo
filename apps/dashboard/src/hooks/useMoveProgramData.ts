@@ -1,8 +1,8 @@
 import {
+  useCompanyAdminControllerFindCurrentEmployerEmployees,
   getCompanyAdminControllerFindEmployeesQueryOptions,
   getLedgerAdminControllerGetCompanyLedgerQueryOptions,
   useCompanyAdminControllerFindAll,
-  useCompanyEmployerControllerFindEmployees,
   useLedgerAdminControllerGetCompanyLedger,
   useProfileAdminControllerGetMyProfile,
   type CompanyLedgerResponseDto,
@@ -24,11 +24,12 @@ export function useMoveProgramData() {
     },
   });
 
-  const employerEmployeesQuery = useCompanyEmployerControllerFindEmployees({
-    query: {
-      enabled: isEmployer,
-    },
-  });
+  const employerEmployeesQuery =
+    useCompanyAdminControllerFindCurrentEmployerEmployees({
+      query: {
+        enabled: isEmployer,
+      },
+    });
 
   const employerLedgerQuery = useLedgerAdminControllerGetCompanyLedger(
     {},

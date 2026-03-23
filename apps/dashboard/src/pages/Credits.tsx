@@ -1,5 +1,5 @@
 import {
-  getCompanyEmployerControllerFindEmployeesQueryKey,
+  getCompanyAdminControllerFindCurrentEmployerEmployeesQueryKey,
   getLedgerAdminControllerGetCompanyLedgerQueryKey,
   useLedgerAdminControllerDistributeCompanyCredits,
 } from '@pulse/api-client/react';
@@ -96,7 +96,8 @@ export function Credits() {
         queryKey: getLedgerAdminControllerGetCompanyLedgerQueryKey({}),
       }),
       queryClient.invalidateQueries({
-        queryKey: getCompanyEmployerControllerFindEmployeesQueryKey(),
+        queryKey:
+          getCompanyAdminControllerFindCurrentEmployerEmployeesQueryKey(),
       }),
     ]);
   }
