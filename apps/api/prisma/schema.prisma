@@ -250,6 +250,10 @@ model Order {
   externalReference String @map("external_reference") @db.Uuid @default(uuid()) @unique
   date         DateTime @default(now())
   ambassadorId String?  @map("ambassador_id") @db.Uuid
+  creditsUsed     Int     @default(0) @map("credits_used")
+  externalSubtotal Int   @default(0) @map("external_subtotal")
+  externalService Int    @default(0) @map("external_service")
+  externalTotal Int      @default(0) @map("external_total")
   paymentUrl   String?  @map("payment_url")
   paymentMethod PaymentMethod @default(mercadopago) @map("payment_method")
   paymentAccountType PaymentAccountType @default(platform) @map("payment_account_type")
