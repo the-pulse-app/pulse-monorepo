@@ -12,13 +12,15 @@ export class ResolveCompanyLedgerScopeUseCase {
   } {
     const requestedCompanyId = params.companyId?.trim() || null;
     const employerCompanyId = params.user.profiles?.employer?.companyId ?? null;
+    const employerUnassignedAt =
+      params.user.profiles?.employer?.unassignedAt ?? null;
 
     if (params.user.hasAdmin) {
       if (requestedCompanyId) {
         return { companyId: requestedCompanyId };
       }
 
-      if (employerCompanyId) {
+      if (employerCompanyId && !employerUnassignedAt) {
         return { companyId: employerCompanyId };
       }
 
@@ -39,7 +41,7 @@ export class ResolveCompanyLedgerScopeUseCase {
       );
     }
 
-    if (!employerCompanyId) {
+    if (!employerCompanyId || employerUnassignedAt) {
       throw new BadRequestException(
         'Employer profile is not assigned to a company',
       );

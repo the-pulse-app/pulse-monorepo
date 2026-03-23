@@ -47,6 +47,7 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
       data: {
         companyId: params.companyId,
         type: UserProfileType.employer,
+        unassignedAt: null,
       },
       include: {
         user: true,
@@ -60,7 +61,10 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
   }): Promise<UserProfile> {
     return this.prisma.userProfile.update({
       where: { id: params.profileId },
-      data: { companyId: params.companyId },
+      data: {
+        companyId: params.companyId,
+        unassignedAt: null,
+      },
       include: {
         user: true,
       },
@@ -75,6 +79,7 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
         user: {
           is: {},
         },
+        unassignedAt: null,
       },
       orderBy: { createdAt: 'asc' },
       include: {
@@ -91,6 +96,7 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
         user: {
           is: {},
         },
+        unassignedAt: null,
       },
       orderBy: { createdAt: 'asc' },
       include: {
@@ -103,6 +109,7 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
     return this.prisma.userProfile.findMany({
       where: {
         companyId,
+        unassignedAt: null,
         type: {
           in: ['customer', 'employer'],
         },
@@ -120,7 +127,7 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
   async unassignEmployeeProfile(profileId: string): Promise<UserProfile> {
     return this.prisma.userProfile.update({
       where: { id: profileId },
-      data: { companyId: null },
+      data: { unassignedAt: new Date() },
       include: {
         user: true,
       },

@@ -29,6 +29,14 @@ export class ProfileSerializer implements Partial<UserProfile> {
   })
   ledgerId?: string | null;
 
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
+    description: 'When the profile was unassigned from its company',
+    nullable: true,
+  })
+  unassignedAt?: Date | null;
+
   @ApiProperty({
     enum: UserProfileType,
     description: 'The type of profile',

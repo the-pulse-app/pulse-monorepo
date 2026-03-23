@@ -32,10 +32,8 @@ export class CompanyDomainService {
       throw new BadRequestException('Profile not found');
     }
 
-    if (params.profile.type !== UserProfileType.customer) {
-      throw new BadRequestException(
-        'Only customer profiles can be assigned as company employers',
-      );
+    if (params.profile.type !== UserProfileType.employer) {
+      throw new BadRequestException('Profile must be an employer');
     }
 
     if (
@@ -48,6 +46,15 @@ export class CompanyDomainService {
     }
 
     if (params.existingEmployerProfile) {
+      throw new BadRequestException(
+        'Employer is already assigned to this company',
+      );
+    }
+
+    if (
+      params.profile.companyId === params.company.id &&
+      params.profile.unassignedAt === null
+    ) {
       throw new BadRequestException(
         'Employer is already assigned to this company',
       );
@@ -85,6 +92,15 @@ export class CompanyDomainService {
         'Employee is already assigned to this company',
       );
     }
+
+    if (
+      params.profile.companyId === params.company.id &&
+      params.profile.unassignedAt === null
+    ) {
+      throw new BadRequestException(
+        'Employee is already assigned to this company',
+      );
+    }
   }
 
   validateEmployeeUnassignment(profile: UserProfile | null) {
@@ -98,6 +114,10 @@ export class CompanyDomainService {
 
     if (!profile.companyId) {
       throw new BadRequestException('Employee is not assigned to a company');
+    }
+
+    if (profile.unassignedAt) {
+      throw new BadRequestException('Employee is already unassigned');
     }
   }
 }

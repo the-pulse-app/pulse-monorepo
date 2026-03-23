@@ -1,5 +1,11 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { LedgerEntry, LedgerEntryType } from '@prisma/client';
+import {
+  LedgerEntry,
+  LedgerEntryType,
+  UserProfile,
+  UserProfileStatus,
+  UserProfileType,
+} from '@prisma/client';
 
 @Injectable()
 export class LedgerDomainService {
@@ -18,6 +24,25 @@ export class LedgerDomainService {
 
     if (!input.type) {
       throw new BadRequestException('type is required');
+    }
+  }
+
+  validateLedgerWriteAccess(profile: UserProfile) {
+    if (profile.type !== UserProfileType.customer) {
+      throw new BadRequestException(
+        'Ledger writes are only supported for customer profiles',
+      );
+    }
+
+    if (
+      profile.status === UserProfileStatus.inactive ||
+      profile.status === UserProfileStatus.deleted
+    ) {
+      throw new BadRequestException('Ledger is disabled');
+    }
+
+    if (profile.unassignedAt) {
+      throw new BadRequestException('Ledger is disabled');
     }
   }
 
