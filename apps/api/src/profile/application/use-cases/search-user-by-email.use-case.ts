@@ -5,6 +5,7 @@ import { UserSearchQueryDto } from '@/profile/presentation/dtos/user-search-quer
 import { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
 
 type SearchUserByEmailOptions = UserSearchQueryDto & {
+  allowEmptyQuery?: boolean;
   types?: UserProfileType[];
 };
 
@@ -15,19 +16,26 @@ export class SearchUserByEmailUseCase {
   async execute(
     opts: SearchUserByEmailOptions,
   ): Promise<UserSearchResponseDto[]> {
-    const q = opts.email.trim().toLowerCase();
-    if (q.length < 3)
-      throw new BadRequestException('email must be at least 3 characters');
+    const rawQuery =
+      typeof opts.query === 'string' && opts.query.trim().length > 0
+        ? opts.query
+        : opts.email;
+    const q = rawQuery?.trim().toLowerCase() ?? '';
+
+    if (!opts.allowEmptyQuery && q.length < 2) {
+      throw new BadRequestException('query must be at least 2 characters');
+    }
 
     const limit = Math.min(Math.max(opts.limit ?? 20, 1), 100);
     const page = Math.max(opts.page ?? 1, 1);
     const offset = (page - 1) * limit;
 
-    const rows = await this.profileRepository.searchByEmail({
-      email: q,
+    const rows = await this.profileRepository.searchUsers({
+      query: q,
       limit,
       offset,
-      types: opts.types,
+      types: opts.types ?? (opts.type ? [opts.type] : undefined),
+      excludeCompanyId: opts.excludeCompanyId,
     });
 
     return rows.map((r) => ({
@@ -36,6 +44,8 @@ export class SearchUserByEmailUseCase {
       email: r.email,
       name: r.name ?? null,
       avatar: r.avatar ?? null,
+      type: r.type,
+      companyId: r.companyId ?? null,
     }));
   }
 }

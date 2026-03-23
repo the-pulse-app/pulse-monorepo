@@ -1,4 +1,4 @@
-import { Module, DynamicModule, Global } from '@nestjs/common';
+import { Module, DynamicModule } from '@nestjs/common';
 import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
 import { ProfileController } from './presentation/controllers/profile.api.controller';
@@ -17,6 +17,9 @@ import { SearchUserByEmailUseCase } from './application/use-cases/search-user-by
 import { ImpersonationService } from '@/auth/impersonation.service';
 import { UploadsModule } from '@/uploads/uploads.module';
 import { UploadMedicalCertificateUseCase } from './application/use-cases/upload-medical-certificate.use-case';
+import { DeleteProfileUseCase } from './application/use-cases/delete-profile.use-case';
+import { FindProfileByIdUseCase } from './application/use-cases/find-profile-by-id.use-case';
+import { UserAdminController } from './presentation/controllers/user.admin.controller';
 
 @Module({})
 export class ProfileModule {
@@ -25,13 +28,20 @@ export class ProfileModule {
       module: ProfileModule,
       global: true,
       imports: [PrismaModule, AuthModule, UploadsModule],
-      controllers: [ProfileController, ProfileAdminController, UserController],
+      controllers: [
+        ProfileController,
+        ProfileAdminController,
+        UserController,
+        UserAdminController,
+      ],
       providers: [
         CreateProfileUseCase,
         FindProfileUseCase,
+        FindProfileByIdUseCase,
         UpdateProfileUseCase,
         GetUserProfilesUseCase,
         DeleteUserUseCase,
+        DeleteProfileUseCase,
         {
           provide: ProfileRepositoryInterface,
           useClass: ProfilePrismaRepository,

@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   UserProfile,
   UserProfileType,
+  UserProfileStatus,
   DocumentType,
   GenderType,
   ProfileCompletionStatus,
@@ -34,6 +35,13 @@ export class ProfileSerializer implements Partial<UserProfile> {
     example: 'customer',
   })
   type: UserProfileType;
+
+  @ApiProperty({
+    enum: UserProfileStatus,
+    description: 'The status of the profile',
+    example: 'active',
+  })
+  status: UserProfileStatus;
 
   @ApiProperty({
     description: 'The name of the profile owner',
