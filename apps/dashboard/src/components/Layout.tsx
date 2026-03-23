@@ -15,6 +15,7 @@ import {
   Tag,
   Type,
   Building2,
+  Building,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useImpersonation } from '@/contexts/ImpersonationContext';
@@ -99,9 +100,19 @@ const navigation: NavigationItem[] = [
 
 const adminNavigation: NavigationItem[] = [
   {
+    title: 'Perfiles',
+    url: '/profiles',
+    icon: Users,
+  },
+  {
     title: 'Organizaciones',
     url: '/organizations',
     icon: Building2,
+  },
+  {
+    title: 'Empresas',
+    url: '/companies',
+    icon: Building,
   },
   {
     title: 'Categorías',
