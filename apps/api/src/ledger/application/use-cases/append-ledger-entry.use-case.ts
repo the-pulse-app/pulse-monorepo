@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { LedgerEntryType, Prisma } from '@prisma/client';
 import { LedgerRepositoryInterface } from '@/ledger/domain/interfaces/ledger.repository-interface';
 import { LedgerDomainService } from '@/ledger/domain/services/ledger.domain-service';
+import { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
 
 export type AppendLedgerEntryInput = {
   ledgerId: string;
@@ -19,10 +20,21 @@ export class AppendLedgerEntryUseCase {
   constructor(
     private readonly ledgerRepository: LedgerRepositoryInterface,
     private readonly ledgerDomainService: LedgerDomainService,
+    private readonly profileRepository: ProfileRepositoryInterface,
   ) {}
 
   async execute(input: AppendLedgerEntryInput) {
     this.ledgerDomainService.validateEntry(input);
+
+    const ledgerOwnerProfile = await this.profileRepository.find({
+      ledgerId: input.ledgerId,
+    });
+
+    if (!ledgerOwnerProfile) {
+      throw new NotFoundException('Ledger not found');
+    }
+
+    this.ledgerDomainService.validateLedgerWriteAccess(ledgerOwnerProfile);
 
     return this.ledgerRepository.appendEntry({
       ledgerId: input.ledgerId,

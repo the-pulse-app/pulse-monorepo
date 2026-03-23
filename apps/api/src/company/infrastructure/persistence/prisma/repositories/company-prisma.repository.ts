@@ -47,6 +47,7 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
       data: {
         companyId: params.companyId,
         type: 'employer',
+        unassignedAt: null,
       },
       include: {
         user: true,
@@ -60,7 +61,10 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
   }): Promise<UserProfile> {
     return this.prisma.userProfile.update({
       where: { id: params.profileId },
-      data: { companyId: params.companyId },
+      data: {
+        companyId: params.companyId,
+        unassignedAt: null,
+      },
       include: {
         user: true,
       },
@@ -69,7 +73,7 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
 
   async findEmployerProfiles(companyId: string): Promise<UserProfile[]> {
     return this.prisma.userProfile.findMany({
-      where: { companyId, type: 'employer' },
+      where: { companyId, type: 'employer', unassignedAt: null },
       orderBy: { createdAt: 'asc' },
       include: {
         user: true,
@@ -79,7 +83,7 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
 
   async findEmployeeProfiles(companyId: string): Promise<UserProfile[]> {
     return this.prisma.userProfile.findMany({
-      where: { companyId, type: 'customer' },
+      where: { companyId, type: 'customer', unassignedAt: null },
       orderBy: { createdAt: 'asc' },
       include: {
         user: true,
@@ -91,6 +95,7 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
     return this.prisma.userProfile.findMany({
       where: {
         companyId,
+        unassignedAt: null,
         type: {
           in: ['customer', 'employer'],
         },
@@ -105,7 +110,7 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
   async unassignEmployeeProfile(profileId: string): Promise<UserProfile> {
     return this.prisma.userProfile.update({
       where: { id: profileId },
-      data: { companyId: null },
+      data: { unassignedAt: new Date() },
       include: {
         user: true,
       },

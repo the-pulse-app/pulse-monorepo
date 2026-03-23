@@ -25,6 +25,20 @@ export class CreateCustomerLedgerUseCase {
     }
 
     if (profile.ledgerId) {
+      if (profile.unassignedAt) {
+        const reactivatedProfile = await this.profileRepository.update(
+          profile.id,
+          {
+            unassignedAt: null,
+          },
+        );
+
+        return {
+          profileId: reactivatedProfile.id,
+          ledgerId: reactivatedProfile.ledgerId!,
+        };
+      }
+
       return {
         profileId: profile.id,
         ledgerId: profile.ledgerId,
