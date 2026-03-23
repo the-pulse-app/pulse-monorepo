@@ -12,6 +12,7 @@ import type { CompanySerializerStatus } from './companySerializerStatus';
 
 export interface CompanySerializer {
   id: string;
+  ledgerId: string;
   name: string;
   legalName?: CompanySerializerLegalName;
   taxId?: CompanySerializerTaxId;

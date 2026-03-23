@@ -49,6 +49,8 @@ import type {
   EmailAuthDto,
   LedgerAdminControllerGetCompanyLedgerParams,
   LedgerBalanceResponseDto,
+  LedgerEntryResponseDto,
+  ManualCompanyFundingRequestDto,
   OrderAdminControllerFindAllOrdersParams,
   OrderControllerGetMyActivitiesParams,
   OrderControllerUploadBankTransferReceiptBody,
@@ -1181,51 +1183,16 @@ export const getPulseAPI = () => {
   };
 
   /**
-   * @summary Create a new review (auth required)
+   * @summary Create a confirmed manual company funding entry
    */
-  const reviewControllerCreate = (
-    createReviewRequestDto: CreateReviewRequestDto,
+  const ledgerAdminControllerCreateCompanyFunding = (
+    manualCompanyFundingRequestDto: ManualCompanyFundingRequestDto,
   ) => {
-    return client<ReviewResponseDto>({
-      url: `/reviews`,
+    return client<LedgerEntryResponseDto>({
+      url: `/ledger-admin/funding`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: createReviewRequestDto,
-    });
-  };
-
-  /**
-   * @summary Get reviews (optionally filtered by activityId)
-   */
-  const reviewControllerFind = (params?: ReviewControllerFindParams) => {
-    return client<ReviewListResponseDto>({
-      url: `/reviews`,
-      method: 'GET',
-      params,
-    });
-  };
-
-  /**
-   * @summary Get review by ID
-   */
-  const reviewControllerFindById = (id: string) => {
-    return client<ReviewResponseDto>({ url: `/reviews/${id}`, method: 'GET' });
-  };
-
-  const reviewsAdminControllerSendReviewNotificationsNow = () => {
-    return client<void>({
-      url: `/api/reviews-admin/send-review-notifications`,
-      method: 'POST',
-    });
-  };
-
-  /**
-   * @summary Get dashboard KPIs for current organizer
-   */
-  const dashboardAdminControllerGetKpis = () => {
-    return client<DashboardKpisResponseDto>({
-      url: `/dashboard-admin/kpis`,
-      method: 'GET',
+      data: manualCompanyFundingRequestDto,
     });
   };
 
@@ -1359,6 +1326,55 @@ export const getPulseAPI = () => {
     });
   };
 
+  /**
+   * @summary Create a new review (auth required)
+   */
+  const reviewControllerCreate = (
+    createReviewRequestDto: CreateReviewRequestDto,
+  ) => {
+    return client<ReviewResponseDto>({
+      url: `/reviews`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createReviewRequestDto,
+    });
+  };
+
+  /**
+   * @summary Get reviews (optionally filtered by activityId)
+   */
+  const reviewControllerFind = (params?: ReviewControllerFindParams) => {
+    return client<ReviewListResponseDto>({
+      url: `/reviews`,
+      method: 'GET',
+      params,
+    });
+  };
+
+  /**
+   * @summary Get review by ID
+   */
+  const reviewControllerFindById = (id: string) => {
+    return client<ReviewResponseDto>({ url: `/reviews/${id}`, method: 'GET' });
+  };
+
+  const reviewsAdminControllerSendReviewNotificationsNow = () => {
+    return client<void>({
+      url: `/api/reviews-admin/send-review-notifications`,
+      method: 'POST',
+    });
+  };
+
+  /**
+   * @summary Get dashboard KPIs for current organizer
+   */
+  const dashboardAdminControllerGetKpis = () => {
+    return client<DashboardKpisResponseDto>({
+      url: `/dashboard-admin/kpis`,
+      method: 'GET',
+    });
+  };
+
   return {
     appControllerGetStatus,
     appControllerSubscribeToWaitlist,
@@ -1452,11 +1468,7 @@ export const getPulseAPI = () => {
     orderItemControllerGetOrderItemTransfers,
     ledgerControllerGetMyLedger,
     ledgerAdminControllerGetCompanyLedger,
-    reviewControllerCreate,
-    reviewControllerFind,
-    reviewControllerFindById,
-    reviewsAdminControllerSendReviewNotificationsNow,
-    dashboardAdminControllerGetKpis,
+    ledgerAdminControllerCreateCompanyFunding,
     companyAdminControllerCreate,
     companyAdminControllerFindAll,
     companyAdminControllerFindOne,
@@ -1468,6 +1480,11 @@ export const getPulseAPI = () => {
     companyAdminControllerAssignEmployee,
     companyAdminControllerUnassignEmployer,
     companyAdminControllerUnassignEmployee,
+    reviewControllerCreate,
+    reviewControllerFind,
+    reviewControllerFindById,
+    reviewsAdminControllerSendReviewNotificationsNow,
+    dashboardAdminControllerGetKpis,
   };
 };
 export type AppControllerGetStatusResult = NonNullable<
@@ -2098,31 +2115,12 @@ export type LedgerAdminControllerGetCompanyLedgerResult = NonNullable<
     >
   >
 >;
-export type ReviewControllerCreateResult = NonNullable<
-  Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerCreate']>>
->;
-export type ReviewControllerFindResult = NonNullable<
-  Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerFind']>>
->;
-export type ReviewControllerFindByIdResult = NonNullable<
-  Awaited<
-    ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerFindById']>
-  >
->;
-export type ReviewsAdminControllerSendReviewNotificationsNowResult =
-  NonNullable<
-    Awaited<
-      ReturnType<
-        ReturnType<
-          typeof getPulseAPI
-        >['reviewsAdminControllerSendReviewNotificationsNow']
-      >
-    >
-  >;
-export type DashboardAdminControllerGetKpisResult = NonNullable<
+export type LedgerAdminControllerCreateCompanyFundingResult = NonNullable<
   Awaited<
     ReturnType<
-      ReturnType<typeof getPulseAPI>['dashboardAdminControllerGetKpis']
+      ReturnType<
+        typeof getPulseAPI
+      >['ledgerAdminControllerCreateCompanyFunding']
     >
   >
 >;
@@ -2190,6 +2188,34 @@ export type CompanyAdminControllerUnassignEmployeeResult = NonNullable<
   Awaited<
     ReturnType<
       ReturnType<typeof getPulseAPI>['companyAdminControllerUnassignEmployee']
+    >
+  >
+>;
+export type ReviewControllerCreateResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerCreate']>>
+>;
+export type ReviewControllerFindResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerFind']>>
+>;
+export type ReviewControllerFindByIdResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerFindById']>
+  >
+>;
+export type ReviewsAdminControllerSendReviewNotificationsNowResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        ReturnType<
+          typeof getPulseAPI
+        >['reviewsAdminControllerSendReviewNotificationsNow']
+      >
+    >
+  >;
+export type DashboardAdminControllerGetKpisResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['dashboardAdminControllerGetKpis']
     >
   >
 >;

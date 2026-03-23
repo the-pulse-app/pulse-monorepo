@@ -151,6 +151,7 @@ export * from './locationDto';
 export * from './locationDtoName';
 export * from './locationResponseDto';
 export * from './locationResponseDtoName';
+export * from './manualCompanyFundingRequestDto';
 export * from './orderActivitySummaryDto';
 export * from './orderActivitySummaryDtoBankTransferInstructionsMarkdown';
 export * from './orderActivitySummaryDtoBanner';

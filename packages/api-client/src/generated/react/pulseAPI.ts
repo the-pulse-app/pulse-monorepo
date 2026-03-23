@@ -61,6 +61,8 @@ import type {
   ErrorResponseDto,
   LedgerAdminControllerGetCompanyLedgerParams,
   LedgerBalanceResponseDto,
+  LedgerEntryResponseDto,
+  ManualCompanyFundingRequestDto,
   OrderAdminControllerFindAllOrdersParams,
   OrderControllerGetMyActivitiesParams,
   OrderControllerUploadBankTransferReceiptBody,
@@ -7831,38 +7833,38 @@ export function useLedgerAdminControllerGetCompanyLedger<
 }
 
 /**
- * @summary Create a new review (auth required)
+ * @summary Create a confirmed manual company funding entry
  */
-export const reviewControllerCreate = (
-  createReviewRequestDto: CreateReviewRequestDto,
+export const ledgerAdminControllerCreateCompanyFunding = (
+  manualCompanyFundingRequestDto: ManualCompanyFundingRequestDto,
   signal?: AbortSignal,
 ) => {
-  return client<ReviewResponseDto>({
-    url: `/reviews`,
+  return client<LedgerEntryResponseDto>({
+    url: `/ledger-admin/funding`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    data: createReviewRequestDto,
+    data: manualCompanyFundingRequestDto,
     signal,
   });
 };
 
-export const getReviewControllerCreateMutationOptions = <
-  TError = void,
+export const getLedgerAdminControllerCreateCompanyFundingMutationOptions = <
+  TError = unknown,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof reviewControllerCreate>>,
+    Awaited<ReturnType<typeof ledgerAdminControllerCreateCompanyFunding>>,
     TError,
-    { data: CreateReviewRequestDto },
+    { data: ManualCompanyFundingRequestDto },
     TContext
   >;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof reviewControllerCreate>>,
+  Awaited<ReturnType<typeof ledgerAdminControllerCreateCompanyFunding>>,
   TError,
-  { data: CreateReviewRequestDto },
+  { data: ManualCompanyFundingRequestDto },
   TContext
 > => {
-  const mutationKey = ['reviewControllerCreate'];
+  const mutationKey = ['ledgerAdminControllerCreateCompanyFunding'];
   const { mutation: mutationOptions } = options
     ? options.mutation &&
       'mutationKey' in options.mutation &&
@@ -7872,363 +7874,49 @@ export const getReviewControllerCreateMutationOptions = <
     : { mutation: { mutationKey } };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof reviewControllerCreate>>,
-    { data: CreateReviewRequestDto }
+    Awaited<ReturnType<typeof ledgerAdminControllerCreateCompanyFunding>>,
+    { data: ManualCompanyFundingRequestDto }
   > = (props) => {
     const { data } = props ?? {};
 
-    return reviewControllerCreate(data);
+    return ledgerAdminControllerCreateCompanyFunding(data);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type ReviewControllerCreateMutationResult = NonNullable<
-  Awaited<ReturnType<typeof reviewControllerCreate>>
->;
-export type ReviewControllerCreateMutationBody = CreateReviewRequestDto;
-export type ReviewControllerCreateMutationError = void;
-
-/**
- * @summary Create a new review (auth required)
- */
-export const useReviewControllerCreate = <
-  TError = void,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof reviewControllerCreate>>,
-    TError,
-    { data: CreateReviewRequestDto },
-    TContext
-  >;
-}): UseMutationResult<
-  Awaited<ReturnType<typeof reviewControllerCreate>>,
-  TError,
-  { data: CreateReviewRequestDto },
-  TContext
-> => {
-  const mutationOptions = getReviewControllerCreateMutationOptions(options);
-
-  return useMutation(mutationOptions);
-};
-
-/**
- * @summary Get reviews (optionally filtered by activityId)
- */
-export const reviewControllerFind = (
-  params?: ReviewControllerFindParams,
-  signal?: AbortSignal,
-) => {
-  return client<ReviewListResponseDto>({
-    url: `/reviews`,
-    method: 'GET',
-    params,
-    signal,
-  });
-};
-
-export const getReviewControllerFindQueryKey = (
-  params?: ReviewControllerFindParams,
-) => {
-  return [`/reviews`, ...(params ? [params] : [])] as const;
-};
-
-export const getReviewControllerFindQueryOptions = <
-  TData = Awaited<ReturnType<typeof reviewControllerFind>>,
-  TError = unknown,
->(
-  params?: ReviewControllerFindParams,
-  options?: {
-    query?: UseQueryOptions<
-      Awaited<ReturnType<typeof reviewControllerFind>>,
-      TError,
-      TData
-    >;
-  },
-) => {
-  const { query: queryOptions } = options ?? {};
-
-  const queryKey =
-    queryOptions?.queryKey ?? getReviewControllerFindQueryKey(params);
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof reviewControllerFind>>
-  > = ({ signal }) => reviewControllerFind(params, signal);
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof reviewControllerFind>>,
-    TError,
-    TData
-  > & { queryKey: QueryKey };
-};
-
-export type ReviewControllerFindQueryResult = NonNullable<
-  Awaited<ReturnType<typeof reviewControllerFind>>
->;
-export type ReviewControllerFindQueryError = unknown;
-
-/**
- * @summary Get reviews (optionally filtered by activityId)
- */
-
-export function useReviewControllerFind<
-  TData = Awaited<ReturnType<typeof reviewControllerFind>>,
-  TError = unknown,
->(
-  params?: ReviewControllerFindParams,
-  options?: {
-    query?: UseQueryOptions<
-      Awaited<ReturnType<typeof reviewControllerFind>>,
-      TError,
-      TData
-    >;
-  },
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getReviewControllerFindQueryOptions(params, options);
-
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
-    queryKey: QueryKey;
-  };
-
-  query.queryKey = queryOptions.queryKey;
-
-  return query;
-}
-
-/**
- * @summary Get review by ID
- */
-export const reviewControllerFindById = (id: string, signal?: AbortSignal) => {
-  return client<ReviewResponseDto>({
-    url: `/reviews/${id}`,
-    method: 'GET',
-    signal,
-  });
-};
-
-export const getReviewControllerFindByIdQueryKey = (id?: string) => {
-  return [`/reviews/${id}`] as const;
-};
-
-export const getReviewControllerFindByIdQueryOptions = <
-  TData = Awaited<ReturnType<typeof reviewControllerFindById>>,
-  TError = unknown,
->(
-  id: string,
-  options?: {
-    query?: UseQueryOptions<
-      Awaited<ReturnType<typeof reviewControllerFindById>>,
-      TError,
-      TData
-    >;
-  },
-) => {
-  const { query: queryOptions } = options ?? {};
-
-  const queryKey =
-    queryOptions?.queryKey ?? getReviewControllerFindByIdQueryKey(id);
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof reviewControllerFindById>>
-  > = ({ signal }) => reviewControllerFindById(id, signal);
-
-  return {
-    queryKey,
-    queryFn,
-    enabled: !!id,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof reviewControllerFindById>>,
-    TError,
-    TData
-  > & { queryKey: QueryKey };
-};
-
-export type ReviewControllerFindByIdQueryResult = NonNullable<
-  Awaited<ReturnType<typeof reviewControllerFindById>>
->;
-export type ReviewControllerFindByIdQueryError = unknown;
-
-/**
- * @summary Get review by ID
- */
-
-export function useReviewControllerFindById<
-  TData = Awaited<ReturnType<typeof reviewControllerFindById>>,
-  TError = unknown,
->(
-  id: string,
-  options?: {
-    query?: UseQueryOptions<
-      Awaited<ReturnType<typeof reviewControllerFindById>>,
-      TError,
-      TData
-    >;
-  },
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getReviewControllerFindByIdQueryOptions(id, options);
-
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
-    queryKey: QueryKey;
-  };
-
-  query.queryKey = queryOptions.queryKey;
-
-  return query;
-}
-
-export const reviewsAdminControllerSendReviewNotificationsNow = (
-  signal?: AbortSignal,
-) => {
-  return client<void>({
-    url: `/api/reviews-admin/send-review-notifications`,
-    method: 'POST',
-    signal,
-  });
-};
-
-export const getReviewsAdminControllerSendReviewNotificationsNowMutationOptions =
-  <TError = unknown, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<
-      Awaited<
-        ReturnType<typeof reviewsAdminControllerSendReviewNotificationsNow>
-      >,
-      TError,
-      void,
-      TContext
-    >;
-  }): UseMutationOptions<
-    Awaited<
-      ReturnType<typeof reviewsAdminControllerSendReviewNotificationsNow>
-    >,
-    TError,
-    void,
-    TContext
-  > => {
-    const mutationKey = ['reviewsAdminControllerSendReviewNotificationsNow'];
-    const { mutation: mutationOptions } = options
-      ? options.mutation &&
-        'mutationKey' in options.mutation &&
-        options.mutation.mutationKey
-        ? options
-        : { ...options, mutation: { ...options.mutation, mutationKey } }
-      : { mutation: { mutationKey } };
-
-    const mutationFn: MutationFunction<
-      Awaited<
-        ReturnType<typeof reviewsAdminControllerSendReviewNotificationsNow>
-      >,
-      void
-    > = () => {
-      return reviewsAdminControllerSendReviewNotificationsNow();
-    };
-
-    return { mutationFn, ...mutationOptions };
-  };
-
-export type ReviewsAdminControllerSendReviewNotificationsNowMutationResult =
+export type LedgerAdminControllerCreateCompanyFundingMutationResult =
   NonNullable<
-    Awaited<ReturnType<typeof reviewsAdminControllerSendReviewNotificationsNow>>
+    Awaited<ReturnType<typeof ledgerAdminControllerCreateCompanyFunding>>
   >;
+export type LedgerAdminControllerCreateCompanyFundingMutationBody =
+  ManualCompanyFundingRequestDto;
+export type LedgerAdminControllerCreateCompanyFundingMutationError = unknown;
 
-export type ReviewsAdminControllerSendReviewNotificationsNowMutationError =
-  unknown;
-
-export const useReviewsAdminControllerSendReviewNotificationsNow = <
+/**
+ * @summary Create a confirmed manual company funding entry
+ */
+export const useLedgerAdminControllerCreateCompanyFunding = <
   TError = unknown,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<
-      ReturnType<typeof reviewsAdminControllerSendReviewNotificationsNow>
-    >,
+    Awaited<ReturnType<typeof ledgerAdminControllerCreateCompanyFunding>>,
     TError,
-    void,
+    { data: ManualCompanyFundingRequestDto },
     TContext
   >;
 }): UseMutationResult<
-  Awaited<ReturnType<typeof reviewsAdminControllerSendReviewNotificationsNow>>,
+  Awaited<ReturnType<typeof ledgerAdminControllerCreateCompanyFunding>>,
   TError,
-  void,
+  { data: ManualCompanyFundingRequestDto },
   TContext
 > => {
   const mutationOptions =
-    getReviewsAdminControllerSendReviewNotificationsNowMutationOptions(options);
+    getLedgerAdminControllerCreateCompanyFundingMutationOptions(options);
 
   return useMutation(mutationOptions);
 };
-
-/**
- * @summary Get dashboard KPIs for current organizer
- */
-export const dashboardAdminControllerGetKpis = (signal?: AbortSignal) => {
-  return client<DashboardKpisResponseDto>({
-    url: `/dashboard-admin/kpis`,
-    method: 'GET',
-    signal,
-  });
-};
-
-export const getDashboardAdminControllerGetKpisQueryKey = () => {
-  return [`/dashboard-admin/kpis`] as const;
-};
-
-export const getDashboardAdminControllerGetKpisQueryOptions = <
-  TData = Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>,
-  TError = unknown,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>,
-    TError,
-    TData
-  >;
-}) => {
-  const { query: queryOptions } = options ?? {};
-
-  const queryKey =
-    queryOptions?.queryKey ?? getDashboardAdminControllerGetKpisQueryKey();
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>
-  > = ({ signal }) => dashboardAdminControllerGetKpis(signal);
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>,
-    TError,
-    TData
-  > & { queryKey: QueryKey };
-};
-
-export type DashboardAdminControllerGetKpisQueryResult = NonNullable<
-  Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>
->;
-export type DashboardAdminControllerGetKpisQueryError = unknown;
-
-/**
- * @summary Get dashboard KPIs for current organizer
- */
-
-export function useDashboardAdminControllerGetKpis<
-  TData = Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>,
-  TError = unknown,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>,
-    TError,
-    TData
-  >;
-}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getDashboardAdminControllerGetKpisQueryOptions(options);
-
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
-    queryKey: QueryKey;
-  };
-
-  query.queryKey = queryOptions.queryKey;
-
-  return query;
-}
 
 /**
  * @summary Create a company
@@ -9142,3 +8830,403 @@ export const useCompanyAdminControllerUnassignEmployee = <
 
   return useMutation(mutationOptions);
 };
+
+/**
+ * @summary Create a new review (auth required)
+ */
+export const reviewControllerCreate = (
+  createReviewRequestDto: CreateReviewRequestDto,
+  signal?: AbortSignal,
+) => {
+  return client<ReviewResponseDto>({
+    url: `/reviews`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: createReviewRequestDto,
+    signal,
+  });
+};
+
+export const getReviewControllerCreateMutationOptions = <
+  TError = void,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reviewControllerCreate>>,
+    TError,
+    { data: CreateReviewRequestDto },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof reviewControllerCreate>>,
+  TError,
+  { data: CreateReviewRequestDto },
+  TContext
+> => {
+  const mutationKey = ['reviewControllerCreate'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof reviewControllerCreate>>,
+    { data: CreateReviewRequestDto }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return reviewControllerCreate(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReviewControllerCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof reviewControllerCreate>>
+>;
+export type ReviewControllerCreateMutationBody = CreateReviewRequestDto;
+export type ReviewControllerCreateMutationError = void;
+
+/**
+ * @summary Create a new review (auth required)
+ */
+export const useReviewControllerCreate = <
+  TError = void,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reviewControllerCreate>>,
+    TError,
+    { data: CreateReviewRequestDto },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof reviewControllerCreate>>,
+  TError,
+  { data: CreateReviewRequestDto },
+  TContext
+> => {
+  const mutationOptions = getReviewControllerCreateMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary Get reviews (optionally filtered by activityId)
+ */
+export const reviewControllerFind = (
+  params?: ReviewControllerFindParams,
+  signal?: AbortSignal,
+) => {
+  return client<ReviewListResponseDto>({
+    url: `/reviews`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getReviewControllerFindQueryKey = (
+  params?: ReviewControllerFindParams,
+) => {
+  return [`/reviews`, ...(params ? [params] : [])] as const;
+};
+
+export const getReviewControllerFindQueryOptions = <
+  TData = Awaited<ReturnType<typeof reviewControllerFind>>,
+  TError = unknown,
+>(
+  params?: ReviewControllerFindParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof reviewControllerFind>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getReviewControllerFindQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof reviewControllerFind>>
+  > = ({ signal }) => reviewControllerFind(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof reviewControllerFind>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ReviewControllerFindQueryResult = NonNullable<
+  Awaited<ReturnType<typeof reviewControllerFind>>
+>;
+export type ReviewControllerFindQueryError = unknown;
+
+/**
+ * @summary Get reviews (optionally filtered by activityId)
+ */
+
+export function useReviewControllerFind<
+  TData = Awaited<ReturnType<typeof reviewControllerFind>>,
+  TError = unknown,
+>(
+  params?: ReviewControllerFindParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof reviewControllerFind>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getReviewControllerFindQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary Get review by ID
+ */
+export const reviewControllerFindById = (id: string, signal?: AbortSignal) => {
+  return client<ReviewResponseDto>({
+    url: `/reviews/${id}`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getReviewControllerFindByIdQueryKey = (id?: string) => {
+  return [`/reviews/${id}`] as const;
+};
+
+export const getReviewControllerFindByIdQueryOptions = <
+  TData = Awaited<ReturnType<typeof reviewControllerFindById>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof reviewControllerFindById>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getReviewControllerFindByIdQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof reviewControllerFindById>>
+  > = ({ signal }) => reviewControllerFindById(id, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof reviewControllerFindById>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ReviewControllerFindByIdQueryResult = NonNullable<
+  Awaited<ReturnType<typeof reviewControllerFindById>>
+>;
+export type ReviewControllerFindByIdQueryError = unknown;
+
+/**
+ * @summary Get review by ID
+ */
+
+export function useReviewControllerFindById<
+  TData = Awaited<ReturnType<typeof reviewControllerFindById>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof reviewControllerFindById>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getReviewControllerFindByIdQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+export const reviewsAdminControllerSendReviewNotificationsNow = (
+  signal?: AbortSignal,
+) => {
+  return client<void>({
+    url: `/api/reviews-admin/send-review-notifications`,
+    method: 'POST',
+    signal,
+  });
+};
+
+export const getReviewsAdminControllerSendReviewNotificationsNowMutationOptions =
+  <TError = unknown, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof reviewsAdminControllerSendReviewNotificationsNow>
+      >,
+      TError,
+      void,
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<typeof reviewsAdminControllerSendReviewNotificationsNow>
+    >,
+    TError,
+    void,
+    TContext
+  > => {
+    const mutationKey = ['reviewsAdminControllerSendReviewNotificationsNow'];
+    const { mutation: mutationOptions } = options
+      ? options.mutation &&
+        'mutationKey' in options.mutation &&
+        options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<typeof reviewsAdminControllerSendReviewNotificationsNow>
+      >,
+      void
+    > = () => {
+      return reviewsAdminControllerSendReviewNotificationsNow();
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type ReviewsAdminControllerSendReviewNotificationsNowMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof reviewsAdminControllerSendReviewNotificationsNow>>
+  >;
+
+export type ReviewsAdminControllerSendReviewNotificationsNowMutationError =
+  unknown;
+
+export const useReviewsAdminControllerSendReviewNotificationsNow = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<
+      ReturnType<typeof reviewsAdminControllerSendReviewNotificationsNow>
+    >,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof reviewsAdminControllerSendReviewNotificationsNow>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationOptions =
+    getReviewsAdminControllerSendReviewNotificationsNowMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary Get dashboard KPIs for current organizer
+ */
+export const dashboardAdminControllerGetKpis = (signal?: AbortSignal) => {
+  return client<DashboardKpisResponseDto>({
+    url: `/dashboard-admin/kpis`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getDashboardAdminControllerGetKpisQueryKey = () => {
+  return [`/dashboard-admin/kpis`] as const;
+};
+
+export const getDashboardAdminControllerGetKpisQueryOptions = <
+  TData = Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getDashboardAdminControllerGetKpisQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>
+  > = ({ signal }) => dashboardAdminControllerGetKpis(signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type DashboardAdminControllerGetKpisQueryResult = NonNullable<
+  Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>
+>;
+export type DashboardAdminControllerGetKpisQueryError = unknown;
+
+/**
+ * @summary Get dashboard KPIs for current organizer
+ */
+
+export function useDashboardAdminControllerGetKpis<
+  TData = Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof dashboardAdminControllerGetKpis>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getDashboardAdminControllerGetKpisQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
