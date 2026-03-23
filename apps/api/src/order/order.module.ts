@@ -31,7 +31,6 @@ import { ActivityModule } from '@/activity/activity.module';
 import { ServiceChargeModule } from '@/service-charge/service-charge.module';
 import { UploadsModule } from '@/uploads/uploads.module';
 import { LedgerModule } from '@/ledger/ledger.module';
-import { OrderLedgerService } from '@/order/application/services/order-ledger.service';
 @Module({
   imports: [
     PrismaModule,
@@ -62,7 +61,6 @@ import { OrderLedgerService } from '@/order/application/services/order-ledger.se
     UploadBankTransferReceiptUseCase,
     GetBankTransferReceiptUrlUseCase,
     ApproveBankTransferUseCase,
-    OrderLedgerService,
     // Domain Services
     OrderDomainService,
     SellableDomainService,
