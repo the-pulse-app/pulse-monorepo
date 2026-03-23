@@ -4,6 +4,7 @@ import {
   HttpStatus,
   BadRequestException,
 } from '@nestjs/common';
+import { UserProfileStatus } from '@prisma/client';
 import { OrganizationDomainService } from '../../domain/services/organization.domain-service';
 import { OrganizationRepositoryInterface } from '../../domain/interfaces/organization.repository-interface';
 import { CreateOrganizationDto } from '../../presentation/dtos/create-organization.dto';
@@ -68,6 +69,7 @@ export class CreateOrganizationUseCase {
     // Save organization
     const savedOrganization = await this.organizationRepository.save({
       name,
+      status: UserProfileStatus.active,
       avatar,
       phone,
       contactEmail,
