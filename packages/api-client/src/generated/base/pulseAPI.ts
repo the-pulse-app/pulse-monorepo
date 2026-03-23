@@ -1298,6 +1298,16 @@ export const getPulseAPI = () => {
   };
 
   /**
+   * @summary List employer profiles assigned to company
+   */
+  const companyAdminControllerFindEmployers = (id: string) => {
+    return client<ProfileSerializer[]>({
+      url: `/companies-admin/${id}/employers`,
+      method: 'GET',
+    });
+  };
+
+  /**
    * @summary Assign employer profile to company
    */
   const companyAdminControllerAssignEmployer = (
@@ -1309,6 +1319,16 @@ export const getPulseAPI = () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       data: assignCompanyEmployeeDto,
+    });
+  };
+
+  /**
+   * @summary List customer profiles assigned to company
+   */
+  const companyAdminControllerFindEmployees = (id: string) => {
+    return client<ProfileSerializer[]>({
+      url: `/companies-admin/${id}/employees`,
+      method: 'GET',
     });
   };
 
@@ -1444,7 +1464,9 @@ export const getPulseAPI = () => {
     companyAdminControllerFindOne,
     companyAdminControllerUpdate,
     companyAdminControllerDelete,
+    companyAdminControllerFindEmployers,
     companyAdminControllerAssignEmployer,
+    companyAdminControllerFindEmployees,
     companyAdminControllerAssignEmployee,
     companyAdminControllerUnassignEmployee,
   };
@@ -2135,10 +2157,24 @@ export type CompanyAdminControllerDeleteResult = NonNullable<
     ReturnType<ReturnType<typeof getPulseAPI>['companyAdminControllerDelete']>
   >
 >;
+export type CompanyAdminControllerFindEmployersResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerFindEmployers']
+    >
+  >
+>;
 export type CompanyAdminControllerAssignEmployerResult = NonNullable<
   Awaited<
     ReturnType<
       ReturnType<typeof getPulseAPI>['companyAdminControllerAssignEmployer']
+    >
+  >
+>;
+export type CompanyAdminControllerFindEmployeesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerFindEmployees']
     >
   >
 >;

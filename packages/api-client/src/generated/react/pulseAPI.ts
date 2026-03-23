@@ -8720,6 +8720,95 @@ export const useCompanyAdminControllerDelete = <
 };
 
 /**
+ * @summary List employer profiles assigned to company
+ */
+export const companyAdminControllerFindEmployers = (
+  id: string,
+  signal?: AbortSignal,
+) => {
+  return client<ProfileSerializer[]>({
+    url: `/companies-admin/${id}/employers`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getCompanyAdminControllerFindEmployersQueryKey = (id?: string) => {
+  return [`/companies-admin/${id}/employers`] as const;
+};
+
+export const getCompanyAdminControllerFindEmployersQueryOptions = <
+  TData = Awaited<ReturnType<typeof companyAdminControllerFindEmployers>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof companyAdminControllerFindEmployers>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getCompanyAdminControllerFindEmployersQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof companyAdminControllerFindEmployers>>
+  > = ({ signal }) => companyAdminControllerFindEmployers(id, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof companyAdminControllerFindEmployers>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type CompanyAdminControllerFindEmployersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof companyAdminControllerFindEmployers>>
+>;
+export type CompanyAdminControllerFindEmployersQueryError = unknown;
+
+/**
+ * @summary List employer profiles assigned to company
+ */
+
+export function useCompanyAdminControllerFindEmployers<
+  TData = Awaited<ReturnType<typeof companyAdminControllerFindEmployers>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof companyAdminControllerFindEmployers>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getCompanyAdminControllerFindEmployersQueryOptions(
+    id,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
  * @summary Assign employer profile to company
  */
 export const companyAdminControllerAssignEmployer = (
@@ -8804,6 +8893,95 @@ export const useCompanyAdminControllerAssignEmployer = <
 
   return useMutation(mutationOptions);
 };
+
+/**
+ * @summary List customer profiles assigned to company
+ */
+export const companyAdminControllerFindEmployees = (
+  id: string,
+  signal?: AbortSignal,
+) => {
+  return client<ProfileSerializer[]>({
+    url: `/companies-admin/${id}/employees`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getCompanyAdminControllerFindEmployeesQueryKey = (id?: string) => {
+  return [`/companies-admin/${id}/employees`] as const;
+};
+
+export const getCompanyAdminControllerFindEmployeesQueryOptions = <
+  TData = Awaited<ReturnType<typeof companyAdminControllerFindEmployees>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof companyAdminControllerFindEmployees>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getCompanyAdminControllerFindEmployeesQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof companyAdminControllerFindEmployees>>
+  > = ({ signal }) => companyAdminControllerFindEmployees(id, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof companyAdminControllerFindEmployees>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type CompanyAdminControllerFindEmployeesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof companyAdminControllerFindEmployees>>
+>;
+export type CompanyAdminControllerFindEmployeesQueryError = unknown;
+
+/**
+ * @summary List customer profiles assigned to company
+ */
+
+export function useCompanyAdminControllerFindEmployees<
+  TData = Awaited<ReturnType<typeof companyAdminControllerFindEmployees>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof companyAdminControllerFindEmployees>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getCompanyAdminControllerFindEmployeesQueryOptions(
+    id,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
 
 /**
  * @summary Assign customer profile to company

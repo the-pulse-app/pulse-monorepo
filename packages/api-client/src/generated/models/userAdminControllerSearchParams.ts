@@ -11,5 +11,6 @@ export type UserAdminControllerSearchParams = {
   limit?: unknown;
   email?: unknown;
   query?: unknown;
+  excludeCompanyId?: unknown;
   type?: UserAdminControllerSearchType;
 };
