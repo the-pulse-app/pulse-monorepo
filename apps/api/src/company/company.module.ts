@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { CompanyRepositoryInterface } from '@/company/domain/interfaces/company.repository-interface';
 import { CompanyPrismaRepository } from '@/company/infrastructure/persistence/prisma/repositories/company-prisma.repository';
 import { CompanyDomainService } from '@/company/domain/services/company.domain-service';
@@ -20,7 +20,12 @@ import { CompanyAdminController } from '@/company/presentation/controllers/compa
 import { LedgerModule } from '@/ledger/ledger.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, SupabaseModule, LedgerModule],
+  imports: [
+    PrismaModule,
+    AuthModule,
+    SupabaseModule,
+    forwardRef(() => LedgerModule),
+  ],
   controllers: [CompanyAdminController],
   providers: [
     CompanyDomainService,

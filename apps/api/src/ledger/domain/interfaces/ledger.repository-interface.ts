@@ -5,6 +5,10 @@ export abstract class LedgerRepositoryInterface {
     data: Prisma.LedgerEntryUncheckedCreateInput,
   ): Promise<LedgerEntry>;
   abstract findByLedgerId(ledgerId: string): Promise<LedgerEntry[]>;
+  abstract findCompanyEntriesByLedgerId(params: {
+    companyId: string;
+    ledgerId: string;
+  }): Promise<LedgerEntry[]>;
   abstract findByCompanyId(companyId: string): Promise<LedgerEntry[]>;
   abstract findByReference(params: {
     referenceType: string;

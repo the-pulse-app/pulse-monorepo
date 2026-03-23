@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { v4 as uuidv4 } from 'uuid';
 import { CompanyRepositoryInterface } from '@/company/domain/interfaces/company.repository-interface';
 import { CompanyDomainService } from '@/company/domain/services/company.domain-service';
 import {
@@ -24,6 +25,7 @@ export class CreateCompanyUseCase {
     );
 
     const company = await this.companyRepository.save({
+      ledgerId: uuidv4(),
       name: normalizedName,
       legalName: input.legalName?.trim() || null,
       taxId: input.taxId?.trim() || null,

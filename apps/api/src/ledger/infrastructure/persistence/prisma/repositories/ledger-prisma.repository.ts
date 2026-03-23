@@ -20,6 +20,19 @@ export class LedgerPrismaRepository implements LedgerRepositoryInterface {
     });
   }
 
+  async findCompanyEntriesByLedgerId(params: {
+    companyId: string;
+    ledgerId: string;
+  }): Promise<LedgerEntry[]> {
+    return this.prisma.ledgerEntry.findMany({
+      where: {
+        companyId: params.companyId,
+        ledgerId: params.ledgerId,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   async findByCompanyId(companyId: string): Promise<LedgerEntry[]> {
     return this.prisma.ledgerEntry.findMany({
       where: { companyId },

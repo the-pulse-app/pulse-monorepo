@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useImpersonation } from '@/contexts/ImpersonationContext';
+import { StatusBanner } from './StatusBanner';
 import {
   Sidebar,
   SidebarContent,
@@ -344,25 +345,27 @@ export function Layout({ children }: { children: ReactNode }) {
         <SidebarRail />
       </Sidebar>
       <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-          <SidebarTrigger className="-ml-1" />
-          {impersonatedOrganizationName ? (
-            <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs text-amber-200">
-              Impersonating: {impersonatedOrganizationName}
+        <StatusBanner>
+          <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <SidebarTrigger className="-ml-1" />
+            {impersonatedOrganizationName ? (
+              <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs text-amber-200">
+                Impersonating: {impersonatedOrganizationName}
+              </div>
+            ) : null}
+            <div className="ml-auto">
+              <Button variant="ghost" size="icon" onClick={toggleTheme}>
+                {isDark ? (
+                  <Sun className="h-4 w-4" />
+                ) : (
+                  <Moon className="h-4 w-4" />
+                )}
+                <span className="sr-only">Cambiar tema</span>
+              </Button>
             </div>
-          ) : null}
-          <div className="ml-auto">
-            <Button variant="ghost" size="icon" onClick={toggleTheme}>
-              {isDark ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
-              <span className="sr-only">Cambiar tema</span>
-            </Button>
-          </div>
-        </header>
-        <div className="flex flex-1 flex-col gap-4 p-4">{children}</div>
+          </header>
+          <div className="flex flex-1 flex-col gap-4 p-4">{children}</div>
+        </StatusBanner>
       </SidebarInset>
       <Toaster />
     </SidebarProvider>

@@ -1,11 +1,13 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
+import { CompanyModule } from '@/company/company.module';
 import { LedgerRepositoryInterface } from '@/ledger/domain/interfaces/ledger.repository-interface';
 import { LedgerPrismaRepository } from '@/ledger/infrastructure/persistence/prisma/repositories/ledger-prisma.repository';
 import { LedgerDomainService } from '@/ledger/domain/services/ledger.domain-service';
 import { AppendLedgerEntryUseCase } from '@/ledger/application/use-cases/append-ledger-entry.use-case';
+import { CreateCompanyFundingEntryUseCase } from '@/ledger/application/use-cases/create-company-funding-entry.use-case';
 import { CreateCustomerLedgerUseCase } from '@/ledger/application/use-cases/create-customer-ledger.use-case';
 import { GetCompanyBalanceUseCase } from '@/ledger/application/use-cases/get-company-balance.use-case';
 import { GetLedgerBalanceUseCase } from '@/ledger/application/use-cases/get-ledger-balance.use-case';
@@ -15,11 +17,17 @@ import { LedgerController } from '@/ledger/presentation/controllers/ledger.api.c
 import { LedgerAdminController } from '@/ledger/presentation/controllers/ledger.admin.controller';
 
 @Module({
-  imports: [PrismaModule, AuthModule, SupabaseModule],
+  imports: [
+    PrismaModule,
+    AuthModule,
+    SupabaseModule,
+    forwardRef(() => CompanyModule),
+  ],
   controllers: [LedgerController, LedgerAdminController],
   providers: [
     LedgerDomainService,
     AppendLedgerEntryUseCase,
+    CreateCompanyFundingEntryUseCase,
     CreateCustomerLedgerUseCase,
     GetCompanyBalanceUseCase,
     GetLedgerBalanceUseCase,
@@ -34,6 +42,7 @@ import { LedgerAdminController } from '@/ledger/presentation/controllers/ledger.
     LedgerRepositoryInterface,
     LedgerDomainService,
     AppendLedgerEntryUseCase,
+    CreateCompanyFundingEntryUseCase,
     CreateCustomerLedgerUseCase,
     GetCompanyBalanceUseCase,
     GetLedgerBalanceUseCase,

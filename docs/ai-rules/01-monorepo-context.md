@@ -18,6 +18,13 @@
 - In any app or surface that consumes the Pulse API, call backend endpoints through `packages/api-client`; do not add ad hoc `fetch`/`axios` calls to Pulse API routes unless there is no generated client surface yet.
 - Prefer incremental changes that preserve existing public behavior.
 
+## User-Facing Copy
+
+- User-facing copy must be written in Spanish with Rioplatense Argentine voseo.
+- This applies to UI labels, toasts, alerts, empty states, validation text, and any error or success message exposed to users.
+- Avoid English fallbacks for user-visible text unless the source content must remain untranslated.
+- Prefer natural local phrasing (`vos`, `tenés`, `podés`, `elegí`, `ingresá`) over neutral or peninsular Spanish.
+
 ## Quality Baseline
 
 - Keep deterministic checks green (`lint`, `check-types`).

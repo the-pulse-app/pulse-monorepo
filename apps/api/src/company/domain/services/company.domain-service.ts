@@ -32,7 +32,7 @@ export class CompanyDomainService {
       throw new BadRequestException('Profile not found');
     }
 
-    if (params.profile.type !== UserProfileType.employer) {
+    if (params.profile.type !== UserProfileType.customer) {
       throw new BadRequestException('Profile must be an employer');
     }
 

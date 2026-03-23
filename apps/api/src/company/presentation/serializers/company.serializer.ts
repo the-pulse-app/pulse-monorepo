@@ -6,6 +6,9 @@ export class CompanySerializer implements Partial<Company> {
   id: string;
 
   @ApiProperty()
+  ledgerId: string;
+
+  @ApiProperty()
   name: string;
 
   @ApiPropertyOptional()

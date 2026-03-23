@@ -46,6 +46,29 @@ export class LedgerDomainService {
     }
   }
 
+  validateCompanyFundingInput(input: {
+    companyId: string;
+    companyLedgerId: string | null | undefined;
+    amount: number;
+    note: string;
+  }) {
+    if (!input.companyId) {
+      throw new BadRequestException('companyId is required');
+    }
+
+    if (!input.companyLedgerId) {
+      throw new BadRequestException('Company ledger is not configured');
+    }
+
+    if (!Number.isInteger(input.amount) || input.amount <= 0) {
+      throw new BadRequestException('amount must be a positive integer');
+    }
+
+    if (!input.note.trim()) {
+      throw new BadRequestException('note is required');
+    }
+  }
+
   calculateEmployeeBalance(entries: LedgerEntry[]) {
     return entries.reduce((balance, entry) => {
       switch (entry.type) {

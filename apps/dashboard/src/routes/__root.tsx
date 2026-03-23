@@ -3,6 +3,7 @@ import { Layout } from '../components/Layout';
 import { useAuth } from '../contexts/AuthContext';
 import React, { useEffect, Suspense } from 'react';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import NotFoundPage from '@/pages/NotFound';
 
 const TanStackRouterDevtools = import.meta.env.DEV
   ? React.lazy(() =>
@@ -61,4 +62,5 @@ function RootComponent() {
 
 export const Route = createRootRoute({
   component: RootComponent,
+  notFoundComponent: NotFoundPage,
 });

@@ -1,4 +1,4 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -12,8 +12,13 @@ import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { RolesGuard } from '@/auth/guards/roles.guard';
 import type { RequestUser } from '@/auth/types/request-user.interface';
 import { GetCompanyBalanceUseCase } from '@/ledger/application/use-cases/get-company-balance.use-case';
+import { CreateCompanyFundingEntryUseCase } from '@/ledger/application/use-cases/create-company-funding-entry.use-case';
 import { ResolveCompanyLedgerScopeUseCase } from '@/ledger/application/use-cases/resolve-company-ledger-scope.use-case';
-import { CompanyLedgerResponseDto } from '@/ledger/presentation/dtos/ledger-response.dto';
+import {
+  CompanyLedgerResponseDto,
+  LedgerEntryResponseDto,
+} from '@/ledger/presentation/dtos/ledger-response.dto';
+import { ManualCompanyFundingRequestDto } from '@/ledger/presentation/dtos/manual-company-funding.dto';
 
 @ApiTags('Admin - Ledger')
 @ApiBearerAuth()
@@ -23,6 +28,7 @@ import { CompanyLedgerResponseDto } from '@/ledger/presentation/dtos/ledger-resp
 export class LedgerAdminController {
   constructor(
     private readonly getCompanyBalanceUseCase: GetCompanyBalanceUseCase,
+    private readonly createCompanyFundingEntryUseCase: CreateCompanyFundingEntryUseCase,
     private readonly resolveCompanyLedgerScopeUseCase: ResolveCompanyLedgerScopeUseCase,
   ) {}
 
@@ -42,5 +48,24 @@ export class LedgerAdminController {
     });
 
     return this.getCompanyBalanceUseCase.execute(scope.companyId);
+  }
+
+  @Post('funding')
+  @Roles(UserProfileType.admin)
+  @ApiOperation({ summary: 'Create a confirmed manual company funding entry' })
+  @ApiResponse({
+    status: 201,
+    type: LedgerEntryResponseDto,
+  })
+  async createCompanyFunding(
+    @CurrentUser() user: RequestUser,
+    @Body() dto: ManualCompanyFundingRequestDto,
+  ): Promise<LedgerEntryResponseDto> {
+    return this.createCompanyFundingEntryUseCase.execute({
+      companyId: dto.companyId,
+      amount: dto.amount,
+      note: dto.note,
+      user,
+    });
   }
 }

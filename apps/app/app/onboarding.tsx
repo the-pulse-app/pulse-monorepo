@@ -415,7 +415,7 @@ export default function Onboarding({
     typeof redirect === 'string' ? decodeURIComponent(redirect) : undefined;
   const safeRedirect =
     redirectTo && redirectTo.startsWith('/') ? redirectTo : undefined;
-  const { signOut, user } = useAuth();
+  const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
 
@@ -955,30 +955,6 @@ export default function Onboarding({
     });
   };
 
-  const handleSignOut = async () => {
-    if (Platform.OS === 'web') {
-      await signOut();
-      router.replace('/landing');
-      return;
-    }
-
-    Alert.alert(
-      'Cerrar sesión',
-      '¿Estás seguro de que quieres cerrar sesión?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Cerrar sesión',
-          onPress: async () => {
-            await signOut();
-            router.replace('/landing');
-          },
-          style: 'destructive',
-        },
-      ],
-    );
-  };
-
   const renderStepIndicator = () => (
     <View style={styles.stepsContainer}>
       {stepLabels.map((label, index) => {
@@ -1403,14 +1379,6 @@ export default function Onboarding({
           </TouchableOpacity>
         </View>
 
-        {!isEditMode ? (
-          <TouchableOpacity style={styles.logoutButton} onPress={handleSignOut}>
-            <Text variant="button1" color="inverse">
-              Cerrar sesión
-            </Text>
-          </TouchableOpacity>
-        ) : null}
-
         <View style={styles.bottomPadding} />
       </ScrollView>
     </View>
@@ -1696,11 +1664,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[2],
-  },
-  logoutButton: {
-    marginTop: spacing[5],
-    alignItems: 'center',
-    paddingVertical: spacing[4],
   },
   bottomPadding: {
     height: spacing[8],

@@ -3,6 +3,7 @@ import {
   getCompanyAdminControllerFindEmployersQueryKey,
   getCompanyAdminControllerFindAllQueryKey,
   getCompanyAdminControllerFindOneQueryKey,
+  getLedgerAdminControllerGetCompanyLedgerQueryKey,
   getUserAdminControllerSearchQueryKey,
   useCompanyAdminControllerAssignEmployee,
   useCompanyAdminControllerAssignEmployer,
@@ -14,13 +15,23 @@ import {
   useCompanyAdminControllerUnassignEmployee,
   useCompanyAdminControllerUnassignEmployer,
   useCompanyAdminControllerUpdate,
+  useLedgerAdminControllerCreateCompanyFunding,
+  useLedgerAdminControllerGetCompanyLedger,
   useProfileAdminControllerGetMyProfile,
   useUserAdminControllerSearch,
 } from '@pulse/api-client/react';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { Building2, Search, UserPlus, Users, X } from 'lucide-react';
+import {
+  ArrowDownLeft,
+  Building2,
+  Plus,
+  Search,
+  UserPlus,
+  Users,
+  X,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/PageHeader';
 import { Badge } from '@/components/ui/badge';
@@ -52,6 +63,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import { getApiErrorMessage } from '@/lib/api-error';
 import { SurfaceCard } from '@/pages/shared';
 
 type CompanyFormState = {
@@ -65,6 +78,11 @@ type CompanyFormState = {
   status: 'active' | 'inactive' | 'pending' | 'deleted';
 };
 
+type FundingFormState = {
+  amount: string;
+  note: string;
+};
+
 const emptyCreateForm = (): CompanyFormState => ({
   name: '',
   legalName: '',
@@ -75,6 +93,80 @@ const emptyCreateForm = (): CompanyFormState => ({
   lowBalanceThresholdPercent: '20',
   status: 'active',
 });
+
+const emptyFundingForm = (): FundingFormState => ({
+  amount: '',
+  note: '',
+});
+
+function formatCredits(amount: number) {
+  return new Intl.NumberFormat('es-AR').format(amount);
+}
+
+function getLedgerEntryVisuals(entry: {
+  type: string;
+  amount: number;
+  referenceType?: string | null;
+}) {
+  if (entry.type === 'funding') {
+    return {
+      label:
+        entry.referenceType === 'manual_company_funding'
+          ? 'Carga manual'
+          : 'Funding',
+      amountLabel: `+${formatCredits(entry.amount)}`,
+      amountClass: 'text-emerald-300',
+      iconClass: 'bg-emerald-500/12 text-emerald-300',
+    };
+  }
+
+  if (entry.type === 'grant') {
+    return {
+      label: 'Asignación a empleados',
+      amountLabel: `-${formatCredits(entry.amount)}`,
+      amountClass: 'text-amber-300',
+      iconClass: 'bg-amber-500/12 text-amber-300',
+    };
+  }
+
+  if (entry.type === 'expiration_return') {
+    return {
+      label: 'Retorno por expiración',
+      amountLabel: `+${formatCredits(entry.amount)}`,
+      amountClass: 'text-sky-300',
+      iconClass: 'bg-sky-500/12 text-sky-300',
+    };
+  }
+
+  if (entry.type === 'manual_adjustment') {
+    return {
+      label: 'Ajuste manual',
+      amountLabel: `${entry.amount > 0 ? '+' : ''}${formatCredits(entry.amount)}`,
+      amountClass: 'text-white',
+      iconClass: 'bg-white/10 text-white/80',
+    };
+  }
+
+  return {
+    label: entry.type,
+    amountLabel: formatCredits(entry.amount),
+    amountClass: 'text-white',
+    iconClass: 'bg-white/10 text-white/80',
+  };
+}
+
+function getLedgerNote(metadata: unknown) {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+    return null;
+  }
+
+  const note = (metadata as Record<string, unknown>).note;
+  return typeof note === 'string' && note.trim() ? note : null;
+}
+
+function getCompanyPageErrorMessage(error: unknown, fallback: string): string {
+  return getApiErrorMessage(error) ?? fallback;
+}
 
 function toCompanyFormState(company: {
   name: string;
@@ -332,9 +424,12 @@ export function Companies() {
   const { data: profileData, isPending: profilePending } =
     useProfileAdminControllerGetMyProfile();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [fundingDialogOpen, setFundingDialogOpen] = useState(false);
   const [createForm, setCreateForm] =
     useState<CompanyFormState>(emptyCreateForm());
   const [editForm, setEditForm] = useState<CompanyFormState>(emptyCreateForm());
+  const [fundingForm, setFundingForm] =
+    useState<FundingFormState>(emptyFundingForm());
   const [profileSearch, setProfileSearch] = useState('');
   const deferredProfileSearch = useDeferredValue(profileSearch.trim());
   const selectedCompanyId =
@@ -365,6 +460,16 @@ export function Companies() {
       },
     },
   );
+  const companyLedgerQuery = useLedgerAdminControllerGetCompanyLedger(
+    {
+      companyId: selectedCompanyId ?? '',
+    },
+    {
+      query: {
+        enabled: Boolean(selectedCompanyId),
+      },
+    },
+  );
 
   const canSearchProfiles = deferredProfileSearch.length >= 3;
   const profileSearchQuery = useUserAdminControllerSearch(
@@ -388,6 +493,7 @@ export function Companies() {
   const assignEmployee = useCompanyAdminControllerAssignEmployee();
   const unassignEmployer = useCompanyAdminControllerUnassignEmployer();
   const unassignEmployee = useCompanyAdminControllerUnassignEmployee();
+  const createCompanyFunding = useLedgerAdminControllerCreateCompanyFunding();
 
   const selectedCompany = selectedCompanyQuery.data;
   const companies = useMemo(
@@ -402,6 +508,7 @@ export function Companies() {
     () => assignedEmployeesQuery.data ?? [],
     [assignedEmployeesQuery.data],
   );
+  const companyLedger = companyLedgerQuery.data;
 
   useEffect(() => {
     if (!companies.length) {
@@ -423,6 +530,8 @@ export function Companies() {
   useEffect(() => {
     if (selectedCompany) {
       setEditForm(toCompanyFormState(selectedCompany));
+      setFundingForm(emptyFundingForm());
+      setFundingDialogOpen(false);
     }
   }, [selectedCompany]);
 
@@ -449,6 +558,11 @@ export function Companies() {
       });
       await queryClient.invalidateQueries({
         queryKey: getCompanyAdminControllerFindEmployeesQueryKey(companyId),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: getLedgerAdminControllerGetCompanyLedgerQueryKey({
+          companyId,
+        }),
       });
     }
   }
@@ -555,9 +669,10 @@ export function Companies() {
                         toast.success('Empresa creada');
                       } catch (error) {
                         toast.error(
-                          error instanceof Error
-                            ? error.message
-                            : 'No se pudo crear la empresa',
+                          getCompanyPageErrorMessage(
+                            error,
+                            'No se pudo crear la empresa',
+                          ),
                         );
                       }
                     }}
@@ -691,31 +806,15 @@ export function Companies() {
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3 text-sm text-white/70 sm:grid-cols-3">
-                      <div className="rounded-2xl border border-white/8 bg-white/5 px-4 py-3">
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-white/35">
-                          Credits exp.
-                        </p>
-                        <p className="mt-2 text-lg font-semibold text-white">
-                          {selectedCompany.creditExpirationDaysDefault} d
-                        </p>
-                      </div>
-                      <div className="rounded-2xl border border-white/8 bg-white/5 px-4 py-3">
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-white/35">
-                          Low balance
-                        </p>
-                        <p className="mt-2 text-lg font-semibold text-white">
-                          {selectedCompany.lowBalanceThresholdPercent}%
-                        </p>
-                      </div>
-                      <div className="rounded-2xl border border-white/8 bg-white/5 px-4 py-3">
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-white/35">
-                          Employees
-                        </p>
-                        <p className="mt-2 text-lg font-semibold text-white">
-                          {selectedCompany.employeeCount ?? 'N/D'}
-                        </p>
-                      </div>
+                    <div className="flex justify-end">
+                      <Button
+                        type="button"
+                        className="bg-primary text-black hover:bg-primary/90"
+                        onClick={() => setFundingDialogOpen(true)}
+                      >
+                        <Plus className="mr-2 h-4 w-4" />
+                        Agregar créditos
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -777,9 +876,10 @@ export function Companies() {
                                 toast.success('Empresa actualizada');
                               } catch (error) {
                                 toast.error(
-                                  error instanceof Error
-                                    ? error.message
-                                    : 'No se pudo actualizar la empresa',
+                                  getCompanyPageErrorMessage(
+                                    error,
+                                    'No se pudo actualizar la empresa',
+                                  ),
                                 );
                               }
                             }}
@@ -788,6 +888,100 @@ export function Companies() {
                               ? 'Guardando...'
                               : 'Guardar cambios'}
                           </Button>
+                        </div>
+
+                        <div className="grid gap-4">
+                          <Card>
+                            <CardContent className="pt-6">
+                              <div className="mb-4 flex items-center justify-between gap-3">
+                                <div>
+                                  <h3 className="text-base font-semibold text-white">
+                                    Movimientos del ledger
+                                  </h3>
+                                  <p className="text-sm text-white/45">
+                                    Historial del pool de créditos de la
+                                    empresa.
+                                  </p>
+                                </div>
+                                <Badge className="rounded-full border-0 bg-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/70">
+                                  {companyLedger?.entries.length ?? 0}
+                                </Badge>
+                              </div>
+
+                              {companyLedgerQuery.isPending ? (
+                                <div className="space-y-3">
+                                  {Array.from({ length: 4 }).map((_, index) => (
+                                    <Skeleton
+                                      key={index}
+                                      className="h-16 w-full"
+                                    />
+                                  ))}
+                                </div>
+                              ) : companyLedgerQuery.error ? (
+                                <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                                  {getCompanyPageErrorMessage(
+                                    companyLedgerQuery.error,
+                                    'No pudimos cargar el ledger de la empresa.',
+                                  )}
+                                </div>
+                              ) : companyLedger?.entries.length ? (
+                                <div className="space-y-3">
+                                  {companyLedger.entries.map((entry) => {
+                                    const visuals =
+                                      getLedgerEntryVisuals(entry);
+                                    const note = getLedgerNote(entry.metadata);
+
+                                    return (
+                                      <div
+                                        key={entry.id}
+                                        className="rounded-2xl border border-white/8 bg-white/5 px-4 py-4"
+                                      >
+                                        <div className="flex items-start gap-3">
+                                          <div
+                                            className={`rounded-2xl p-2 ${visuals.iconClass}`}
+                                          >
+                                            <ArrowDownLeft className="h-4 w-4" />
+                                          </div>
+                                          <div className="min-w-0 flex-1">
+                                            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                                              <div>
+                                                <p className="text-sm font-semibold text-white">
+                                                  {visuals.label}
+                                                </p>
+                                                <p className="mt-1 text-xs text-white/45">
+                                                  {new Date(
+                                                    entry.createdAt,
+                                                  ).toLocaleString('es-AR')}
+                                                  {entry.referenceType
+                                                    ? ` · ${entry.referenceType}`
+                                                    : ''}
+                                                </p>
+                                              </div>
+                                              <p
+                                                className={`text-sm font-semibold ${visuals.amountClass}`}
+                                              >
+                                                {visuals.amountLabel}
+                                              </p>
+                                            </div>
+                                            {note ? (
+                                              <p className="mt-3 text-sm text-white/65">
+                                                {note}
+                                              </p>
+                                            ) : null}
+                                          </div>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              ) : (
+                                <div className="py-8 text-center text-sm text-muted-foreground">
+                                  Todavía no hay movimientos en el ledger de
+                                  esta empresa.
+                                </div>
+                              )}
+                            </CardContent>
+                          </Card>
                         </div>
                       </div>
                     </TabsContent>
@@ -891,9 +1085,10 @@ export function Companies() {
                                                 );
                                               } catch (error) {
                                                 toast.error(
-                                                  error instanceof Error
-                                                    ? error.message
-                                                    : 'No se pudo remover el employer',
+                                                  getCompanyPageErrorMessage(
+                                                    error,
+                                                    'No se pudo remover el employer',
+                                                  ),
                                                 );
                                               }
                                             }}
@@ -982,9 +1177,10 @@ export function Companies() {
                                                 );
                                               } catch (error) {
                                                 toast.error(
-                                                  error instanceof Error
-                                                    ? error.message
-                                                    : 'No se pudo remover el employee',
+                                                  getCompanyPageErrorMessage(
+                                                    error,
+                                                    'No se pudo remover el employee',
+                                                  ),
                                                 );
                                               }
                                             }}
@@ -1085,9 +1281,10 @@ export function Companies() {
                                                   );
                                                 } catch (error) {
                                                   toast.error(
-                                                    error instanceof Error
-                                                      ? error.message
-                                                      : 'No se pudo asignar como employee',
+                                                    getCompanyPageErrorMessage(
+                                                      error,
+                                                      'No se pudo asignar como employee',
+                                                    ),
                                                   );
                                                 }
                                               }}
@@ -1122,9 +1319,10 @@ export function Companies() {
                                                   );
                                                 } catch (error) {
                                                   toast.error(
-                                                    error instanceof Error
-                                                      ? error.message
-                                                      : 'No se pudo asignar como employer',
+                                                    getCompanyPageErrorMessage(
+                                                      error,
+                                                      'No se pudo asignar como employer',
+                                                    ),
                                                   );
                                                 }
                                               }}
@@ -1150,6 +1348,130 @@ export function Companies() {
                     </TabsContent>
                   </Tabs>
                 </div>
+
+                <Dialog
+                  open={fundingDialogOpen}
+                  onOpenChange={setFundingDialogOpen}
+                >
+                  <DialogContent className="max-w-2xl border-white/10 bg-[#111111] text-white">
+                    <DialogHeader>
+                      <DialogTitle>Agregar créditos al pool</DialogTitle>
+                    </DialogHeader>
+
+                    <div className="space-y-6">
+                      <div className="rounded-2xl border border-white/8 bg-white/5 px-4 py-4">
+                        <p className="text-[10px] uppercase tracking-[0.16em] text-white/35">
+                          Empresa
+                        </p>
+                        <p className="mt-2 text-lg font-semibold text-white">
+                          {selectedCompany.name}
+                        </p>
+                        <p className="mt-1 text-sm text-white/45">
+                          Saldo actual:{' '}
+                          <span className="font-semibold text-white">
+                            {formatCredits(companyLedger?.balance ?? 0)}
+                          </span>{' '}
+                          créditos
+                        </p>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="company-funding-amount">Créditos</Label>
+                        <Input
+                          id="company-funding-amount"
+                          type="number"
+                          min="1"
+                          value={fundingForm.amount}
+                          onChange={(event) =>
+                            setFundingForm((current) => ({
+                              ...current,
+                              amount: event.target.value,
+                            }))
+                          }
+                          className="border-white/10 bg-white/5 text-white"
+                          placeholder="250"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="company-funding-note">
+                          Nota de auditoría
+                        </Label>
+                        <Textarea
+                          id="company-funding-note"
+                          value={fundingForm.note}
+                          onChange={(event) =>
+                            setFundingForm((current) => ({
+                              ...current,
+                              note: event.target.value,
+                            }))
+                          }
+                          className="min-h-[140px] border-white/10 bg-white/5 text-white placeholder:text-white/25"
+                          placeholder="Aprobado por finanzas para distribución mensual."
+                        />
+                      </div>
+
+                      <div className="flex justify-end gap-3">
+                        <Button
+                          variant="outline"
+                          className="border-white/10 bg-transparent text-white hover:bg-white/5"
+                          onClick={() => setFundingDialogOpen(false)}
+                        >
+                          Cancelar
+                        </Button>
+                        <Button
+                          className="bg-primary text-black hover:bg-primary/90"
+                          disabled={createCompanyFunding.isPending}
+                          onClick={async () => {
+                            const amount = Number(fundingForm.amount.trim());
+                            const note = fundingForm.note.trim();
+
+                            if (!Number.isInteger(amount) || amount <= 0) {
+                              toast.error(
+                                'Ingresa una cantidad entera de créditos mayor a 0',
+                              );
+                              return;
+                            }
+
+                            if (!note) {
+                              toast.error(
+                                'La nota de auditoría es obligatoria',
+                              );
+                              return;
+                            }
+
+                            try {
+                              await createCompanyFunding.mutateAsync({
+                                data: {
+                                  companyId: selectedCompany.id,
+                                  amount,
+                                  note,
+                                },
+                              });
+                              setFundingForm(emptyFundingForm());
+                              setFundingDialogOpen(false);
+                              await refreshCompanyViews(selectedCompany.id);
+                              toast.success(
+                                'Carga manual registrada en el ledger',
+                              );
+                            } catch (error) {
+                              toast.error(
+                                getCompanyPageErrorMessage(
+                                  error,
+                                  'No se pudo registrar la carga manual',
+                                ),
+                              );
+                            }
+                          }}
+                        >
+                          {createCompanyFunding.isPending
+                            ? 'Registrando...'
+                            : 'Registrar carga'}
+                        </Button>
+                      </div>
+                    </div>
+                  </DialogContent>
+                </Dialog>
               </>
             ) : (
               <div className="px-8 py-12 text-center text-white/55">
