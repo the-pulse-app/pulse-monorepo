@@ -4,17 +4,25 @@ import { useProfileAdminControllerGetMyProfile } from '@pulse/api-client/react';
 
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
-export function AdminRouteGuard({ children }: { children: React.ReactNode }) {
+function ProfileTypeGuard({
+  children,
+  allowedTypes,
+}: {
+  children: React.ReactNode;
+  allowedTypes: string[];
+}) {
   const navigate = useNavigate();
   const { data: profileData, isLoading } =
     useProfileAdminControllerGetMyProfile();
-  const isAdmin = profileData?.type === 'admin';
+  const isAllowed = profileData
+    ? allowedTypes.includes(profileData.type)
+    : false;
 
   useEffect(() => {
-    if (!isLoading && !isAdmin) {
+    if (!isLoading && !isAllowed) {
       navigate({ to: '/' });
     }
-  }, [isAdmin, isLoading, navigate]);
+  }, [isAllowed, isLoading, navigate]);
 
   if (isLoading) {
     return (
@@ -24,9 +32,23 @@ export function AdminRouteGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!isAdmin) {
+  if (!isAllowed) {
     return null;
   }
 
   return <>{children}</>;
+}
+
+export function AdminRouteGuard({ children }: { children: React.ReactNode }) {
+  return (
+    <ProfileTypeGuard allowedTypes={['admin']}>{children}</ProfileTypeGuard>
+  );
+}
+
+export function MoveRouteGuard({ children }: { children: React.ReactNode }) {
+  return (
+    <ProfileTypeGuard allowedTypes={['admin', 'employer']}>
+      {children}
+    </ProfileTypeGuard>
+  );
 }

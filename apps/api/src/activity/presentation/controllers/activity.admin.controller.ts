@@ -9,8 +9,10 @@ import {
   Param,
   UseGuards,
   Get,
+  ForbiddenException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
+import { UserProfileType } from '@prisma/client';
 import { CreateActivityUseCase } from '@/activity/application/use-cases/create-activity.use-case';
 import { UpdateActivityUseCase } from '@/activity/application/use-cases/update-activity.use-case';
 import { DeleteActivityUseCase } from '@/activity/application/use-cases/delete-activity.use-case';
@@ -35,6 +37,8 @@ import {
 import { ActivitySerializer } from '@/activity/presentation/serializers/activity.serializer';
 import { ActivityAdminSerializer } from '@/activity/presentation/serializers/activity-admin.serializer';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
+import { RolesGuard } from '@/auth/guards/roles.guard';
+import { Roles } from '@/auth/decorators/roles.decorator';
 import { FindActivityUseCase } from '@/activity/application/use-cases/find-activity.use-case';
 import { FindActivityAdminUseCase } from '@/activity/application/use-cases/find-activity-admin.use-case';
 import { ResolveMapUrlUseCase } from '@/activity/application/use-cases/resolve-map-url.use-case';
@@ -44,7 +48,8 @@ import { resolveEffectiveOrganizerId } from '@/auth/utils/impersonation-context'
 
 @ApiTags('activities-admin')
 @Controller('activities-admin')
-@UseGuards(SupabaseAuthGuard)
+@UseGuards(SupabaseAuthGuard, RolesGuard)
+@Roles(UserProfileType.admin, UserProfileType.organizer)
 export class ActivityAdminController {
   constructor(
     private readonly createActivityUseCase: CreateActivityUseCase,
@@ -62,10 +67,20 @@ export class ActivityAdminController {
     description: 'Activities with aggregated data retrieved successfully',
     type: ActivityAdminListResponseDto,
   })
+  @ApiResponse({
+    status: 403,
+    description: 'Only admins can list all activities without organizer scope',
+  })
   async findActivitiesByOrganizer(
     @CurrentUser() user: RequestUser,
   ): Promise<ActivityAdminListResponseDto> {
     const organizerId = resolveEffectiveOrganizerId(user);
+
+    if (!organizerId && !user.hasAdmin) {
+      throw new ForbiddenException(
+        'Only admins can list all activities without organizer scope',
+      );
+    }
 
     const activities = organizerId
       ? await this.findActivityAdminUseCase.findByOrganizerWithAggregations(

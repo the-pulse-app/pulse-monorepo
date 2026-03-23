@@ -79,6 +79,16 @@ export function Dashboard() {
   }, [loading, user, navigate]);
 
   useEffect(() => {
+    if (loading || profilePending || !profileData) {
+      return;
+    }
+
+    if (profileData.type === 'employer') {
+      navigate({ to: '/move' });
+    }
+  }, [loading, profilePending, profileData, navigate]);
+
+  useEffect(() => {
     if (profilePending || loading || !user) {
       return;
     }
@@ -131,6 +141,10 @@ export function Dashboard() {
   }, [activitiesData, selectedCategories]);
 
   if (loading || profilePending) {
+    return <LoadingSpinner fullScreen />;
+  }
+
+  if (profileData?.type === 'employer') {
     return <LoadingSpinner fullScreen />;
   }
 

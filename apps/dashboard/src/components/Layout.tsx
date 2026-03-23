@@ -204,6 +204,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const { data: profileData } = useProfileAdminControllerGetMyProfile();
 
   const isAdmin = profileData?.type === 'admin';
+  const isEmployer = profileData?.type === 'employer';
 
   useEffect(() => {
     // Check for saved theme preference or default to dark
@@ -239,21 +240,23 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </SidebarHeader>
         <SidebarContent className="px-4 py-4">
-          <SidebarGroup className="p-0">
-            <SidebarMenu>
-              {navigation.map((item) => (
-                <SidebarNavItem
-                  key={item.title}
-                  title={item.title}
-                  url={item.url}
-                  icon={item.icon}
-                  isActive={isPathActive(location.pathname, item.url)}
-                />
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
+          {!isEmployer ? (
+            <SidebarGroup className="p-0">
+              <SidebarMenu>
+                {navigation.map((item) => (
+                  <SidebarNavItem
+                    key={item.title}
+                    title={item.title}
+                    url={item.url}
+                    icon={item.icon}
+                    isActive={isPathActive(location.pathname, item.url)}
+                  />
+                ))}
+              </SidebarMenu>
+            </SidebarGroup>
+          ) : null}
 
-          {isAdmin ? (
+          {isAdmin || isEmployer ? (
             <>
               <SidebarGroup className="p-0 pt-4">
                 <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">
@@ -272,22 +275,24 @@ export function Layout({ children }: { children: ReactNode }) {
                 </SidebarMenu>
               </SidebarGroup>
 
-              <SidebarGroup className="p-0 pt-4">
-                <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">
-                  Administración
-                </SidebarGroupLabel>
-                <SidebarMenu>
-                  {adminNavigation.map((item) => (
-                    <SidebarNavItem
-                      key={item.title}
-                      title={item.title}
-                      url={item.url}
-                      icon={item.icon}
-                      isActive={isPathActive(location.pathname, item.url)}
-                    />
-                  ))}
-                </SidebarMenu>
-              </SidebarGroup>
+              {isAdmin ? (
+                <SidebarGroup className="p-0 pt-4">
+                  <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">
+                    Administración
+                  </SidebarGroupLabel>
+                  <SidebarMenu>
+                    {adminNavigation.map((item) => (
+                      <SidebarNavItem
+                        key={item.title}
+                        title={item.title}
+                        url={item.url}
+                        icon={item.icon}
+                        isActive={isPathActive(location.pathname, item.url)}
+                      />
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroup>
+              ) : null}
             </>
           ) : null}
         </SidebarContent>

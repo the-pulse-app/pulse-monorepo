@@ -169,6 +169,7 @@ export class ProfileAdminController {
     return this.findProfileUseCase.execute(user.id, [
       UserProfileType.organizer,
       UserProfileType.admin,
+      UserProfileType.employer,
     ]);
   }
 
