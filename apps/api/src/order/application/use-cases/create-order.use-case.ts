@@ -68,7 +68,7 @@ export class CreateOrderUseCase {
 
     if (sellables.some((sellable) => sellable.isClaimableFree)) {
       throw new BadRequestException(
-        'Claimable free tickets must be claimed through the dedicated endpoint',
+        'Los tickets gratuitos para reclamar se tienen que pedir desde su endpoint específico',
       );
     }
 
@@ -97,7 +97,7 @@ export class CreateOrderUseCase {
 
     const activityId = get(sellables, '0.activityId', '');
     if (!activityId) {
-      throw new BadRequestException('Activity not found');
+      throw new BadRequestException('No encontramos la actividad');
     }
 
     const subtotal = this.calculateSubtotalFromItems(items, sellables);
@@ -105,7 +105,7 @@ export class CreateOrderUseCase {
     // Get activity to determine organization and owner
     const activity = await this.activityRepository.findById(activityId);
     if (!activity) {
-      throw new BadRequestException('Activity not found');
+      throw new BadRequestException('No encontramos la actividad');
     }
 
     const organizationId = activity.organizerId; // In this case, organizerId is the user's profile id
@@ -162,7 +162,7 @@ export class CreateOrderUseCase {
       this.orderDomainService.validateOrderCreation(orderData);
 
     if (!canCreate) {
-      throw new BadRequestException(orderReason || 'Order cannot be created');
+      throw new BadRequestException(orderReason || 'No se pudo crear la orden');
     }
 
     let checkoutUrl: string | undefined;
@@ -201,7 +201,9 @@ export class CreateOrderUseCase {
         checkoutUrl = paymentResult.checkoutUrl;
       } catch (error) {
         console.error('Error initiating payment checkout:', error);
-        throw new BadRequestException('Unable to initiate payment checkout');
+        throw new BadRequestException(
+          'No se pudo iniciar el checkout del pago',
+        );
       }
     }
 
@@ -227,7 +229,7 @@ export class CreateOrderUseCase {
       }
 
       return {
-        message: 'Order created successfully',
+        message: 'Orden creada con éxito',
         order: savedOrder,
       };
     } catch (error) {
@@ -242,7 +244,7 @@ export class CreateOrderUseCase {
         // Handle optimistic locking conflicts (concurrent updates)
         if (error.message.includes('Record to update not found')) {
           throw new BadRequestException(
-            'Stock levels changed during order processing. Please try again.',
+            'El stock cambió mientras procesábamos la orden. Intentá de nuevo.',
           );
         }
       }
@@ -262,7 +264,7 @@ export class CreateOrderUseCase {
       );
       if (!sellable) {
         throw new BadRequestException(
-          `Sellable with ID ${item.sellableId} not found`,
+          `No encontramos el ítem con ID ${item.sellableId}.`,
         );
       }
 

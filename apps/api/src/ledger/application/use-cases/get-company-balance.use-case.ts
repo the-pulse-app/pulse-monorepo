@@ -17,7 +17,7 @@ export class GetCompanyBalanceUseCase {
     const company = await this.companyRepository.findById(companyId);
 
     if (!company) {
-      throw new NotFoundException('Company not found');
+      throw new NotFoundException('No encontramos la empresa');
     }
 
     const [balanceEntries, historyEntries] = await Promise.all([

@@ -22,7 +22,7 @@ export class CreateProfileUseCase {
     });
 
     if (existingProfile) {
-      throw new ConflictException('User already has a profile');
+      throw new ConflictException('La persona usuaria ya tiene un perfil');
     }
 
     // Create new profile

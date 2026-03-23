@@ -14,7 +14,7 @@ export class DeleteOrderUseCase {
     const existingOrder = await this.orderRepository.findById(id);
 
     if (!existingOrder) {
-      throw new HttpException('Order not found', HttpStatus.NOT_FOUND);
+      throw new HttpException('No encontramos la orden', HttpStatus.NOT_FOUND);
     }
 
     // Validate order deletion using domain service
@@ -23,7 +23,7 @@ export class DeleteOrderUseCase {
 
     if (!canDelete) {
       throw new HttpException(
-        reason || 'Order cannot be deleted',
+        reason || 'No se pudo eliminar la orden',
         HttpStatus.BAD_REQUEST,
       );
     }

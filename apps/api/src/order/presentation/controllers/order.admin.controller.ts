@@ -249,7 +249,7 @@ export class OrderAdminController {
     const organizerId = resolveEffectiveOrganizerId(currentUser);
 
     if (!organizerId) {
-      throw new NotFoundException('Order not found');
+      throw new NotFoundException('No encontramos la orden');
     }
 
     const order = await this.findOrderUseCase.executeForOrganizer(
@@ -275,7 +275,7 @@ export class OrderAdminController {
     const organizerId = resolveEffectiveOrganizerId(currentUser);
 
     if (!organizerId) {
-      throw new NotFoundException('Order not found');
+      throw new NotFoundException('No encontramos la orden');
     }
 
     return this.getBankTransferReceiptUrlUseCase.executeForOrganizer(
@@ -298,7 +298,7 @@ export class OrderAdminController {
     const organizerId = resolveEffectiveOrganizerId(currentUser);
 
     if (!organizerId) {
-      throw new NotFoundException('Order not found');
+      throw new NotFoundException('No encontramos la orden');
     }
 
     const order = await this.approveBankTransferUseCase.execute(
@@ -307,7 +307,7 @@ export class OrderAdminController {
     );
 
     return OrderSerializer.toUpdateResponseDto({
-      message: 'Bank transfer approved successfully',
+      message: 'Transferencia bancaria aprobada con éxito',
       order,
     });
   }
@@ -380,7 +380,7 @@ export class OrderAdminController {
     const organizerId = resolveEffectiveOrganizerId(currentUser);
 
     if (!organizerId) {
-      throw new NotFoundException('Order not found');
+      throw new NotFoundException('No encontramos la orden');
     }
 
     return await this.scanOrderItemUseCase.execute(scanData, organizerId);

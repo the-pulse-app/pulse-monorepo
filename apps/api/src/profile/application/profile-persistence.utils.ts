@@ -179,7 +179,7 @@ function validateRequiredOnboardingFields(
   data: ReturnType<typeof normalizeProfileData>,
 ) {
   if (!data.firstName || !data.lastName) {
-    throw new BadRequestException('First name and last name are required');
+    throw new BadRequestException('El nombre y el apellido son obligatorios');
   }
 
   if (
@@ -189,7 +189,7 @@ function validateRequiredOnboardingFields(
     !data.gender
   ) {
     throw new BadRequestException(
-      'Document type, document number, birth date, and gender are required',
+      'El tipo y número de documento, la fecha de nacimiento y el género son obligatorios',
     );
   }
 }

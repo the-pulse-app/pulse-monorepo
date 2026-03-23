@@ -8,7 +8,7 @@ export class ResolveMapUrlUseCase {
   async execute(url: string) {
     const normalizedUrl = url?.trim();
     if (!normalizedUrl) {
-      throw new BadRequestException('Map URL is required');
+      throw new BadRequestException('La URL del mapa es obligatoria');
     }
 
     return this.mapUrlResolver.resolve(normalizedUrl);

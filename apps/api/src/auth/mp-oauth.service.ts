@@ -100,14 +100,14 @@ export class MPOAuthService {
       profile.mpOauthExpiresAt < new Date() ||
       (profileId && profile.id !== profileId)
     ) {
-      throw new BadRequestException('Invalid or expired OAuth state');
+      throw new BadRequestException('El estado de OAuth no es válido o venció');
     }
     const organization =
       profile.type === 'organizer'
         ? await this.organizationRepository.findByOwnerId(profile.id)
         : null;
     if (profile.type === 'organizer' && !organization) {
-      throw new BadRequestException('Organizer does not have an organization');
+      throw new BadRequestException('El organizador no tiene una organización');
     }
     try {
       // Exchange code for tokens
@@ -132,7 +132,7 @@ export class MPOAuthService {
         anyAccountWithExternalUserId.userId !== profile.id
       ) {
         throw new ConflictException(
-          'This MercadoPago account is already linked to another user',
+          'Esta cuenta de MercadoPago ya está vinculada a otra persona usuaria',
         );
       }
 
@@ -217,7 +217,7 @@ export class MPOAuthService {
 
     if (existingAccount.userId !== profileId) {
       throw new ConflictException(
-        'This MercadoPago account is already linked to another user',
+        'Esta cuenta de MercadoPago ya está vinculada a otra persona usuaria',
       );
     }
 
@@ -237,11 +237,13 @@ export class MPOAuthService {
   async refreshAccessToken(profileId: string): Promise<void> {
     const account = await this.accountsRepository.findByUserId(profileId);
     if (!account) {
-      throw new BadRequestException('No MercadoPago account found for user');
+      throw new BadRequestException(
+        'No encontramos una cuenta de MercadoPago para esta persona usuaria',
+      );
     }
     const profile = await this.profileRepository.findById(account.userId);
     if (!profile) {
-      throw new BadRequestException('User profile not found');
+      throw new BadRequestException('No encontramos el perfil de usuario');
     }
     try {
       const refreshData = await this.refreshTokens(account.refreshToken);
@@ -266,11 +268,13 @@ export class MPOAuthService {
     const { profile } = await this.resolveProfileAndOrganization(user);
     const account = await this.accountsRepository.findByUserId(profile.id);
     if (!account) {
-      throw new BadRequestException('No MercadoPago account found for user');
+      throw new BadRequestException(
+        'No encontramos una cuenta de MercadoPago para esta persona usuaria',
+      );
     }
     const profileRecord = await this.profileRepository.findById(profile.id);
     if (!profileRecord) {
-      throw new BadRequestException('User profile not found');
+      throw new BadRequestException('No encontramos el perfil de usuario');
     }
     try {
       // Revoke access on MercadoPago side
@@ -305,7 +309,7 @@ export class MPOAuthService {
       (user.profiles?.customer as UserProfile | undefined);
 
     if (!profile) {
-      throw new BadRequestException('User profile not found');
+      throw new BadRequestException('No encontramos el perfil de usuario');
     }
 
     if (profile.type !== 'organizer') {
@@ -317,7 +321,7 @@ export class MPOAuthService {
     );
 
     if (!organization) {
-      throw new BadRequestException('Organizer does not have an organization');
+      throw new BadRequestException('El organizador no tiene una organización');
     }
 
     return { profile, organizationId: organization.id };

@@ -46,7 +46,7 @@ export class SupabaseAuthGuard implements CanActivate {
     const token = authHeader?.replace(/^Bearer\s+/i, '');
 
     if (!token) {
-      throw new UnauthorizedException('Missing authentication token');
+      throw new UnauthorizedException('Falta el token de autenticación');
     }
 
     try {
@@ -54,7 +54,9 @@ export class SupabaseAuthGuard implements CanActivate {
       const { data, error } = await supabase.auth.getUser(token);
 
       if (error || !data?.user) {
-        throw new UnauthorizedException('Invalid or missing authentication');
+        throw new UnauthorizedException(
+          'La autenticación no es válida o falta',
+        );
       }
       const user = data.user;
 
@@ -88,7 +90,7 @@ export class SupabaseAuthGuard implements CanActivate {
 
       if (impersonationToken) {
         if (!actorProfileInfo.hasAdmin) {
-          throw new UnauthorizedException('Only admins can impersonate');
+          throw new UnauthorizedException('Solo los admins pueden impersonar');
         }
 
         const impersonationPayload =
@@ -98,7 +100,7 @@ export class SupabaseAuthGuard implements CanActivate {
 
         if (impersonationPayload.actorUserId !== user.id) {
           throw new UnauthorizedException(
-            'Impersonation token does not match current actor',
+            'El token de impersonación no coincide con la persona actual',
           );
         }
 
@@ -129,7 +131,7 @@ export class SupabaseAuthGuard implements CanActivate {
 
       return true;
     } catch {
-      throw new UnauthorizedException('Authentication failed');
+      throw new UnauthorizedException('Falló la autenticación');
     }
   }
 

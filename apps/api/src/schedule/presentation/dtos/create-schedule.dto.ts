@@ -20,16 +20,22 @@ export class ScheduleOccurrenceDto {
     description: 'Start date and time of the occurrence',
     example: '2024-06-15T10:00:00.000Z',
   })
-  @IsDateString({}, { message: 'Start date must be a valid ISO date string' })
-  @IsNotEmpty({ message: 'Start date is required' })
+  @IsDateString(
+    {},
+    { message: 'La fecha de inicio tiene que ser una fecha ISO válida' },
+  )
+  @IsNotEmpty({ message: 'La fecha de inicio es obligatoria' })
   startDate: string;
 
   @ApiProperty({
     description: 'End date and time of the occurrence',
     example: '2024-06-15T18:00:00.000Z',
   })
-  @IsDateString({}, { message: 'End date must be a valid ISO date string' })
-  @IsNotEmpty({ message: 'End date is required' })
+  @IsDateString(
+    {},
+    { message: 'La fecha de fin tiene que ser una fecha ISO válida' },
+  )
+  @IsNotEmpty({ message: 'La fecha de fin es obligatoria' })
   endDate: string;
 
   @ApiProperty({
@@ -37,8 +43,8 @@ export class ScheduleOccurrenceDto {
     example: 20,
   })
   @IsNumber()
-  @Min(1, { message: 'Max occupancy must be at least 1' })
-  @Max(10000, { message: 'Max occupancy cannot exceed 10000' })
+  @Min(1, { message: 'La capacidad máxima tiene que ser como mínimo 1' })
+  @Max(10000, { message: 'La capacidad máxima no puede superar 10000' })
   maxOccupancy: number;
 }
 
@@ -57,7 +63,7 @@ export class WeeklyTimeRangeDto {
     example: '09:00',
   })
   @IsString()
-  @IsNotEmpty({ message: 'Start time is required' })
+  @IsNotEmpty({ message: 'La hora de inicio es obligatoria' })
   startTime: string;
 
   @ApiProperty({
@@ -65,7 +71,7 @@ export class WeeklyTimeRangeDto {
     example: '11:00',
   })
   @IsString()
-  @IsNotEmpty({ message: 'End time is required' })
+  @IsNotEmpty({ message: 'La hora de fin es obligatoria' })
   endTime: string;
 }
 
@@ -184,8 +190,8 @@ export class RecurrenceConfigDto {
   })
   @IsOptional()
   @IsNumber()
-  @Min(1, { message: 'Max occupancy must be at least 1' })
-  @Max(10000, { message: 'Max occupancy cannot exceed 10000' })
+  @Min(1, { message: 'La capacidad máxima tiene que ser como mínimo 1' })
+  @Max(10000, { message: 'La capacidad máxima no puede superar 10000' })
   maxOccupancy?: number;
 }
 
@@ -195,8 +201,8 @@ export class CreateScheduleRequestDto {
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
-  @IsNotEmpty({ message: 'Activity ID is required' })
-  @IsUUID(4, { message: 'Activity ID must be a valid UUID' })
+  @IsNotEmpty({ message: 'El ID de la actividad es obligatorio' })
+  @IsUUID(4, { message: 'El ID de la actividad tiene que ser un UUID válido' })
   activityId: string;
 
   @ApiProperty({
@@ -205,9 +211,9 @@ export class CreateScheduleRequestDto {
     enum: ScheduleType,
   })
   @IsEnum(ScheduleType, {
-    message: 'Type must be one of: multiple, recurring',
+    message: 'El tipo tiene que ser uno de estos valores: multiple, recurring',
   })
-  @IsNotEmpty({ message: 'Type is required' })
+  @IsNotEmpty({ message: 'El tipo es obligatorio' })
   type: ScheduleType;
 
   @ApiProperty({
@@ -249,7 +255,8 @@ export class CreateScheduleRequestDto {
   })
   @IsOptional()
   @IsEnum(RecurrencePattern, {
-    message: 'Recurrence pattern must be one of: daily, weekly, monthly',
+    message:
+      'El patrón de recurrencia tiene que ser uno de estos valores: daily, weekly, monthly',
   })
   recurrencePattern?: RecurrencePattern;
 
@@ -261,7 +268,10 @@ export class CreateScheduleRequestDto {
   @IsOptional()
   @IsDateString(
     {},
-    { message: 'Recurrence start must be a valid ISO date string' },
+    {
+      message:
+        'La fecha de inicio de la recurrencia tiene que ser una fecha ISO válida',
+    },
   )
   recurrenceStart?: string;
 
@@ -273,7 +283,10 @@ export class CreateScheduleRequestDto {
   @IsOptional()
   @IsDateString(
     {},
-    { message: 'Recurrence end must be a valid ISO date string' },
+    {
+      message:
+        'La fecha de fin de la recurrencia tiene que ser una fecha ISO válida',
+    },
   )
   recurrenceEnd?: string;
 

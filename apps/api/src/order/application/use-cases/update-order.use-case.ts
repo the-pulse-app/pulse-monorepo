@@ -19,7 +19,7 @@ export class UpdateOrderUseCase {
     const existingOrder = await this.orderRepository.findById(id);
 
     if (!existingOrder) {
-      throw new HttpException('Order not found', HttpStatus.NOT_FOUND);
+      throw new HttpException('No encontramos la orden', HttpStatus.NOT_FOUND);
     }
 
     // Validate order update using domain service
@@ -30,7 +30,7 @@ export class UpdateOrderUseCase {
 
     if (!canUpdate) {
       throw new HttpException(
-        reason || 'Order cannot be updated',
+        reason || 'No se pudo actualizar la orden',
         HttpStatus.BAD_REQUEST,
       );
     }
@@ -39,7 +39,7 @@ export class UpdateOrderUseCase {
     const updatedOrder = await this.orderRepository.update(id, updateOrderDto);
 
     return {
-      message: 'Order updated successfully',
+      message: 'Orden actualizada con éxito',
       order: updatedOrder,
     };
   }

@@ -15,22 +15,24 @@ export class LedgerDomainService {
     type: LedgerEntryType;
   }) {
     if (!input.ledgerId) {
-      throw new BadRequestException('ledgerId is required');
+      throw new BadRequestException('El `ledgerId` es obligatorio');
     }
 
     if (!Number.isInteger(input.amount) || input.amount <= 0) {
-      throw new BadRequestException('amount must be a positive integer');
+      throw new BadRequestException(
+        'El monto tiene que ser un entero positivo',
+      );
     }
 
     if (!input.type) {
-      throw new BadRequestException('type is required');
+      throw new BadRequestException('El tipo es obligatorio');
     }
   }
 
   validateLedgerWriteAccess(profile: UserProfile) {
     if (profile.type !== UserProfileType.customer) {
       throw new BadRequestException(
-        'Ledger writes are only supported for customer profiles',
+        'Solo se pueden registrar movimientos para perfiles de cliente',
       );
     }
 
@@ -38,11 +40,11 @@ export class LedgerDomainService {
       profile.status === UserProfileStatus.inactive ||
       profile.status === UserProfileStatus.deleted
     ) {
-      throw new BadRequestException('Ledger is disabled');
+      throw new BadRequestException('La cuenta corriente está deshabilitada');
     }
 
     if (profile.unassignedAt) {
-      throw new BadRequestException('Ledger is disabled');
+      throw new BadRequestException('La cuenta corriente está deshabilitada');
     }
   }
 
@@ -53,19 +55,23 @@ export class LedgerDomainService {
     note: string;
   }) {
     if (!input.companyId) {
-      throw new BadRequestException('companyId is required');
+      throw new BadRequestException('El `companyId` es obligatorio');
     }
 
     if (!input.companyLedgerId) {
-      throw new BadRequestException('Company ledger is not configured');
+      throw new BadRequestException(
+        'La cuenta corriente de la empresa no está configurada',
+      );
     }
 
     if (!Number.isInteger(input.amount) || input.amount <= 0) {
-      throw new BadRequestException('amount must be a positive integer');
+      throw new BadRequestException(
+        'El monto tiene que ser un entero positivo',
+      );
     }
 
     if (!input.note.trim()) {
-      throw new BadRequestException('note is required');
+      throw new BadRequestException('La nota es obligatoria');
     }
   }
 

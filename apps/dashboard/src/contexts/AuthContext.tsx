@@ -17,7 +17,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error('`useAuth` tiene que usarse dentro de un `AuthProvider`');
   }
   return context;
 }
@@ -37,14 +37,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
     initializeAuth();
 
     // Listen for auth state changes
-    const { data: { subscription } } = AuthService.onAuthStateChange(
-      async (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        setLoading(false);
-        setError(null);
-      }
-    );
+    const {
+      data: { subscription },
+    } = AuthService.onAuthStateChange(async (event, session) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+      setLoading(false);
+      setError(null);
+    });
 
     return () => subscription.unsubscribe();
   }, []);
@@ -80,9 +80,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       await AuthService.signInWithGoogle();
     } catch (error: any) {
-      throw new Error(
-        error?.message || 'No se pudo iniciar sesión con Google',
-      );
+      throw new Error(error?.message || 'No se pudo iniciar sesión con Google');
     }
   };
 

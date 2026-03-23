@@ -343,7 +343,7 @@ export default function ActivityId() {
 
   const copyToClipboardWeb = React.useCallback(async (text: string) => {
     if (typeof navigator === 'undefined') {
-      throw new Error('Clipboard API not available');
+      throw new Error('La API del portapapeles no está disponible');
     }
 
     if (navigator.clipboard?.writeText) {
@@ -352,7 +352,7 @@ export default function ActivityId() {
     }
 
     if (typeof document === 'undefined') {
-      throw new Error('Clipboard API not available');
+      throw new Error('La API del portapapeles no está disponible');
     }
 
     const textarea = document.createElement('textarea');
@@ -370,7 +370,7 @@ export default function ActivityId() {
     try {
       const ok = document.execCommand('copy');
       if (!ok) {
-        throw new Error('document.execCommand(copy) failed');
+        throw new Error('Falló `document.execCommand("copy")`');
       }
     } finally {
       document.body.removeChild(textarea);

@@ -14,7 +14,9 @@ export class DeleteProfileUseCase {
     const profile = await this.profileRepository.findById(profileId);
 
     if (!profile) {
-      throw new NotFoundException(`Profile not found for id ${profileId}`);
+      throw new NotFoundException(
+        `No encontramos el perfil con ID ${profileId}`,
+      );
     }
 
     if (profile.status !== UserProfileStatus.deleted) {

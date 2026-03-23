@@ -12,7 +12,10 @@ export class FindOrganizationUseCase {
     const organization = await this.organizationRepository.findById(id);
 
     if (!organization) {
-      throw new HttpException('Organization not found', HttpStatus.NOT_FOUND);
+      throw new HttpException(
+        'No encontramos la organización',
+        HttpStatus.NOT_FOUND,
+      );
     }
 
     return organization;

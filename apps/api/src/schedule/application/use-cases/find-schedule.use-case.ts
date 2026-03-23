@@ -18,7 +18,7 @@ export class FindScheduleUseCase {
     const schedule = await this.scheduleRepository.findById(id);
 
     if (!schedule) {
-      throw new NotFoundException('Schedule not found');
+      throw new NotFoundException('No encontramos el horario');
     }
 
     const slots = await this.scheduleRepository.findSlotsByScheduleId(id);

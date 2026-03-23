@@ -16,7 +16,7 @@ export class DeleteScheduleSlotUseCase {
     const existingSlot = await this.scheduleRepository.findSlotById(slotId);
 
     if (!existingSlot) {
-      throw new NotFoundException('Schedule slot not found');
+      throw new NotFoundException('No encontramos el cupo horario');
     }
 
     // Check if the slot has any orders
@@ -25,7 +25,7 @@ export class DeleteScheduleSlotUseCase {
 
     if (hasOrderItems) {
       throw new ForbiddenException(
-        'Cannot delete schedule slot with existing orders',
+        'No podés eliminar un cupo horario que ya tiene órdenes',
       );
     }
 
@@ -33,7 +33,7 @@ export class DeleteScheduleSlotUseCase {
     await this.scheduleRepository.deleteSlot(slotId);
 
     return {
-      message: 'Schedule slot deleted successfully',
+      message: 'Cupo horario eliminado con éxito',
     };
   }
 }

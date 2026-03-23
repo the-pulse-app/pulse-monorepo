@@ -5,17 +5,17 @@ import { Company, UserProfile, UserProfileType } from '@prisma/client';
 export class CompanyDomainService {
   validateCompanyCreation(existingCompany: Company | null, name: string) {
     if (!name.trim()) {
-      throw new BadRequestException('Company name is required');
+      throw new BadRequestException('El nombre de la empresa es obligatorio');
     }
 
     if (existingCompany) {
-      throw new BadRequestException('Company already exists');
+      throw new BadRequestException('La empresa ya existe');
     }
   }
 
   validateCompanyUpdate(company: Company | null) {
     if (!company) {
-      throw new BadRequestException('Company not found');
+      throw new BadRequestException('No encontramos la empresa');
     }
   }
 
@@ -25,15 +25,15 @@ export class CompanyDomainService {
     existingEmployerProfile: UserProfile | null;
   }) {
     if (!params.company) {
-      throw new BadRequestException('Company not found');
+      throw new BadRequestException('No encontramos la empresa');
     }
 
     if (!params.profile) {
-      throw new BadRequestException('Profile not found');
+      throw new BadRequestException('No encontramos el perfil');
     }
 
     if (params.profile.type !== UserProfileType.customer) {
-      throw new BadRequestException('Profile must be an employer');
+      throw new BadRequestException('El perfil tiene que ser de empleador');
     }
 
     if (
@@ -41,13 +41,13 @@ export class CompanyDomainService {
       params.profile.companyId !== params.company.id
     ) {
       throw new BadRequestException(
-        'Employer is already assigned to another company',
+        'El empleador ya está asignado a otra empresa',
       );
     }
 
     if (params.existingEmployerProfile) {
       throw new BadRequestException(
-        'Employer is already assigned to this company',
+        'El empleador ya está asignado a esta empresa',
       );
     }
 
@@ -56,7 +56,7 @@ export class CompanyDomainService {
       params.profile.unassignedAt === null
     ) {
       throw new BadRequestException(
-        'Employer is already assigned to this company',
+        'El empleador ya está asignado a esta empresa',
       );
     }
   }
@@ -67,15 +67,15 @@ export class CompanyDomainService {
     existingEmployeeProfile: UserProfile | null;
   }) {
     if (!params.company) {
-      throw new BadRequestException('Company not found');
+      throw new BadRequestException('No encontramos la empresa');
     }
 
     if (!params.profile) {
-      throw new BadRequestException('Profile not found');
+      throw new BadRequestException('No encontramos el perfil');
     }
 
     if (params.profile.type !== UserProfileType.customer) {
-      throw new BadRequestException('Profile must be a customer');
+      throw new BadRequestException('El perfil tiene que ser de cliente');
     }
 
     if (
@@ -83,13 +83,13 @@ export class CompanyDomainService {
       params.profile.companyId !== params.company.id
     ) {
       throw new BadRequestException(
-        'Employee is already assigned to another company',
+        'La persona ya está asignada a otra empresa',
       );
     }
 
     if (params.existingEmployeeProfile) {
       throw new BadRequestException(
-        'Employee is already assigned to this company',
+        'La persona ya está asignada a esta empresa',
       );
     }
 
@@ -98,44 +98,48 @@ export class CompanyDomainService {
       params.profile.unassignedAt === null
     ) {
       throw new BadRequestException(
-        'Employee is already assigned to this company',
+        'La persona ya está asignada a esta empresa',
       );
     }
   }
 
   validateEmployeeUnassignment(profile: UserProfile | null) {
     if (!profile) {
-      throw new BadRequestException('Profile not found');
+      throw new BadRequestException('No encontramos el perfil');
     }
 
     if (profile.type !== UserProfileType.customer) {
-      throw new BadRequestException('Profile must be a customer');
+      throw new BadRequestException('El perfil tiene que ser de cliente');
     }
 
     if (!profile.companyId) {
-      throw new BadRequestException('Employee is not assigned to a company');
+      throw new BadRequestException(
+        'La persona no está asignada a ninguna empresa',
+      );
     }
 
     if (profile.unassignedAt) {
-      throw new BadRequestException('Employee is already unassigned');
+      throw new BadRequestException('La persona ya está desasignada');
     }
   }
 
   validateEmployerUnassignment(profile: UserProfile | null) {
     if (!profile) {
-      throw new BadRequestException('Profile not found');
+      throw new BadRequestException('No encontramos el perfil');
     }
 
     if (profile.type !== UserProfileType.employer) {
-      throw new BadRequestException('Profile must be an employer');
+      throw new BadRequestException('El perfil tiene que ser de empleador');
     }
 
     if (!profile.companyId) {
-      throw new BadRequestException('Employer is not assigned to a company');
+      throw new BadRequestException(
+        'El empleador no está asignado a ninguna empresa',
+      );
     }
 
     if (profile.unassignedAt) {
-      throw new BadRequestException('Employer is already unassigned');
+      throw new BadRequestException('El empleador ya está desasignado');
     }
   }
 }

@@ -23,7 +23,9 @@ export class SearchUserByEmailUseCase {
     const q = rawQuery?.trim().toLowerCase() ?? '';
 
     if (!opts.allowEmptyQuery && q.length < 2) {
-      throw new BadRequestException('query must be at least 2 characters');
+      throw new BadRequestException(
+        'La búsqueda tiene que tener al menos 2 caracteres',
+      );
     }
 
     const limit = Math.min(Math.max(opts.limit ?? 20, 1), 100);

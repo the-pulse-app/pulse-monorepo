@@ -48,7 +48,7 @@ export class CreateActivityUseCase {
       );
 
     if (!canCreate) {
-      throw new BadRequestException(reason || 'Activity cannot be created');
+      throw new BadRequestException(reason || 'No se pudo crear la actividad');
     }
 
     const duration = this.activityDomainService.calculateRoundedDuration(
@@ -90,7 +90,7 @@ export class CreateActivityUseCase {
     });
 
     return {
-      message: 'Activity created successfully',
+      message: 'Actividad creada con éxito',
       activity: savedActivity,
     };
   }

@@ -25,25 +25,25 @@ export class ResolveCompanyLedgerScopeUseCase {
       }
 
       throw new BadRequestException(
-        'companyId is required when admin is not assigned to a company',
+        'El `companyId` es obligatorio cuando el admin no está asignado a una empresa',
       );
     }
 
     if (!params.user.hasEmployer) {
       throw new ForbiddenException(
-        'Only employers or admins can access company ledger history',
+        'Solo los empleadores o admins pueden acceder al historial de la cuenta corriente de la empresa',
       );
     }
 
     if (requestedCompanyId && requestedCompanyId !== employerCompanyId) {
       throw new ForbiddenException(
-        'Employers can only access their own company ledger history',
+        'Los empleadores solo pueden acceder al historial de la cuenta corriente de su propia empresa',
       );
     }
 
     if (!employerCompanyId || employerUnassignedAt) {
       throw new BadRequestException(
-        'Employer profile is not assigned to a company',
+        'El perfil de empleador no está asignado a ninguna empresa',
       );
     }
 

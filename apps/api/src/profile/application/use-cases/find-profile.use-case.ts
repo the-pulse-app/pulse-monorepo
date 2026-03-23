@@ -21,7 +21,9 @@ export class FindProfileUseCase {
     });
 
     if (!profile) {
-      throw new NotFoundException(`Profile not found for user ${userId}`);
+      throw new NotFoundException(
+        `No encontramos el perfil para el usuario ${userId}`,
+      );
     }
 
     return profile;

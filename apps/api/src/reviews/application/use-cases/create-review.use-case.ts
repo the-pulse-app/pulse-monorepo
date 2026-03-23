@@ -17,7 +17,7 @@ export class CreateReviewUseCase {
   ) {
     if (!customerProfile?.id) {
       throw new BadRequestException(
-        'Customer profile is required to create a review',
+        'Necesitás un perfil de cliente para crear una reseña',
       );
     }
 
@@ -35,7 +35,7 @@ export class CreateReviewUseCase {
       );
 
     if (!canCreate) {
-      throw new BadRequestException(reason || 'Review cannot be created');
+      throw new BadRequestException(reason || 'No se pudo crear la reseña');
     }
 
     // PRD: 1 review por usuario por actividad
@@ -45,7 +45,9 @@ export class CreateReviewUseCase {
     );
 
     if (existing) {
-      throw new BadRequestException('User already reviewed this activity');
+      throw new BadRequestException(
+        'Ya dejaste una reseña para esta actividad',
+      );
     }
 
     const savedReview = await this.reviewRepository.save({
@@ -61,7 +63,7 @@ export class CreateReviewUseCase {
     );
 
     return {
-      message: 'Review created successfully',
+      message: 'Reseña creada con éxito',
       review: savedReview,
     };
   }

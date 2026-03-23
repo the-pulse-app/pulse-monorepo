@@ -27,7 +27,7 @@ export class CreateCompanyFundingEntryUseCase {
     const adminProfileId = input.user.profiles?.admin?.id ?? null;
 
     if (!company) {
-      throw new NotFoundException('Company not found');
+      throw new NotFoundException('No encontramos la empresa');
     }
 
     const note = input.note.trim();

@@ -23,7 +23,7 @@ export class PaymentProcessorsService {
     );
 
     if (!processor) {
-      throw new Error(`Unsupported payment method: ${method}`);
+      throw new Error(`Método de pago no soportado: ${method}`);
     }
 
     return processor.pay(payload);

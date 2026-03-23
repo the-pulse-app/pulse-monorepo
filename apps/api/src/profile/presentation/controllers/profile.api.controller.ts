@@ -217,7 +217,7 @@ export class ProfileController {
     @Req() req: Request & { user: RequestUser },
   ) {
     if (!file) {
-      throw new BadRequestException('file is required');
+      throw new BadRequestException('El archivo es obligatorio');
     }
 
     const profile = await this.findProfileUseCase.execute(req.user.id, [

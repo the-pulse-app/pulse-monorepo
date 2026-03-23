@@ -6,7 +6,9 @@ export class NonProductionGuard implements CanActivate {
     const env = process.env.NODE_ENV?.toLowerCase();
 
     if (env === 'production') {
-      throw new ForbiddenException('This route is disabled in production');
+      throw new ForbiddenException(
+        'Esta ruta está deshabilitada en producción',
+      );
     }
 
     return true;

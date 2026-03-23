@@ -23,22 +23,24 @@ export class UploadBankTransferReceiptUseCase {
     const order = await this.orderRepository.findById(params.orderId);
 
     if (!order) {
-      throw new HttpException('Order not found', HttpStatus.NOT_FOUND);
+      throw new HttpException('No encontramos la orden', HttpStatus.NOT_FOUND);
     }
 
     if (order.userId !== params.customerId) {
-      throw new BadRequestException('Access denied');
+      throw new BadRequestException(
+        'No tenés permiso para subir un comprobante a esta orden',
+      );
     }
 
     if (order.paymentMethod !== PaymentMethod.bank_transfer) {
       throw new BadRequestException(
-        'Receipt uploads are only available for bank transfer orders',
+        'Solo podés subir comprobantes en órdenes con transferencia bancaria',
       );
     }
 
     if (order.status !== OrderStatus.pending) {
       throw new BadRequestException(
-        'Receipt can only be uploaded while the order is pending',
+        'Solo podés subir el comprobante mientras la orden esté pendiente',
       );
     }
 
@@ -55,7 +57,7 @@ export class UploadBankTransferReceiptUseCase {
     });
 
     return {
-      message: 'Receipt uploaded successfully',
+      message: 'Comprobante subido con éxito',
       order: updatedOrder,
     };
   }

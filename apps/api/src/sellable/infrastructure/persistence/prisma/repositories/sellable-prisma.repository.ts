@@ -95,7 +95,7 @@ export class SellablePrismaRepository implements SellableRepositoryInterface {
     });
 
     if (!sellableWithOrderItems) {
-      throw new Error(`Sellable with id ${id} not found`);
+      throw new Error(`No encontramos el ítem con ID ${id}`);
     }
 
     const hasOrderItems = sellableWithOrderItems.orderItems.length > 0;

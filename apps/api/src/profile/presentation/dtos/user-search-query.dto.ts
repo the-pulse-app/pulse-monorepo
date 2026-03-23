@@ -22,12 +22,14 @@ export class UserSearchQueryDto {
 
   @IsOptional()
   @IsString()
-  @MinLength(2, { message: 'query must be at least 2 characters' })
+  @MinLength(2, {
+    message: 'La búsqueda tiene que tener al menos 2 caracteres',
+  })
   query?: string;
 
   @IsOptional()
   @IsString()
-  @MinLength(2, { message: 'email must be at least 2 characters' })
+  @MinLength(2, { message: 'El email tiene que tener al menos 2 caracteres' })
   email?: string;
 
   @IsOptional()

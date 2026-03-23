@@ -31,7 +31,7 @@ export class AppendLedgerEntryUseCase {
     });
 
     if (!ledgerOwnerProfile) {
-      throw new NotFoundException('Ledger not found');
+      throw new NotFoundException('No encontramos la cuenta corriente');
     }
 
     this.ledgerDomainService.validateLedgerWriteAccess(ledgerOwnerProfile);

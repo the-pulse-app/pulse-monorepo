@@ -8,7 +8,7 @@ function ensureDate(input: DateInput): Date {
   const date =
     input instanceof Date ? new Date(input.getTime()) : new Date(input);
   if (Number.isNaN(date.getTime())) {
-    throw new Error('Invalid date input provided to date util.');
+    throw new Error('La fecha recibida por la utilidad no es válida.');
   }
   return date;
 }

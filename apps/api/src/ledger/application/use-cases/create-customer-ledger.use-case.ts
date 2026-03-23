@@ -17,11 +17,11 @@ export class CreateCustomerLedgerUseCase {
     const profile = await this.profileRepository.findById(profileId);
 
     if (!profile) {
-      throw new NotFoundException('Profile not found');
+      throw new NotFoundException('No encontramos el perfil');
     }
 
     if (profile.type !== UserProfileType.customer) {
-      throw new BadRequestException('Profile must be a customer');
+      throw new BadRequestException('El perfil tiene que ser de cliente');
     }
 
     if (profile.ledgerId) {

@@ -6,8 +6,8 @@ export class ResolveMapUrlRequestDto {
     description: 'Google Maps URL to resolve',
     example: 'https://maps.app.goo.gl/qQuP1WExxZNM8e5Z7',
   })
-  @IsUrl({}, { message: 'A valid URL is required' })
-  @IsNotEmpty({ message: 'URL is required' })
+  @IsUrl({}, { message: 'Tenés que enviar una URL válida' })
+  @IsNotEmpty({ message: 'La URL es obligatoria' })
   url: string;
 }
 

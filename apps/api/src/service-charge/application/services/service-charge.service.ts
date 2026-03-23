@@ -56,7 +56,7 @@ export class ServiceChargeService {
     });
 
     if (!activity) {
-      throw new BadRequestException('Activity not found');
+      throw new BadRequestException('No encontramos la actividad');
     }
 
     const defaultPlatformRate = this.readRateFromConfig(

@@ -23,8 +23,8 @@ export class CreateActivityRequestDto {
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
-  @IsOptional({ message: 'Organizer ID is required' })
-  @IsUUID(4, { message: 'Organizer ID must be a valid UUID' })
+  @IsOptional({ message: 'El ID del organizador es obligatorio' })
+  @IsUUID(4, { message: 'El ID del organizador tiene que ser un UUID válido' })
   organizerId?: string;
 
   @ApiProperty({
@@ -32,8 +32,8 @@ export class CreateActivityRequestDto {
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
-  @IsNotEmpty({ message: 'Category ID is required' })
-  @IsUUID(4, { message: 'Category ID must be a valid UUID' })
+  @IsNotEmpty({ message: 'El ID de la categoría es obligatorio' })
+  @IsUUID(4, { message: 'El ID de la categoría tiene que ser un UUID válido' })
   categoryId: string;
 
   @ApiProperty({
@@ -43,7 +43,9 @@ export class CreateActivityRequestDto {
   })
   @IsString()
   @IsOptional()
-  @IsUUID(4, { message: 'Activity Type ID must be a valid UUID' })
+  @IsUUID(4, {
+    message: 'El ID del tipo de actividad tiene que ser un UUID válido',
+  })
   activityTypeId?: string;
 
   @ApiProperty({
@@ -51,7 +53,7 @@ export class CreateActivityRequestDto {
     example: 'Maratón de Buenos Aires 2024',
   })
   @IsString()
-  @IsNotEmpty({ message: 'Title is required' })
+  @IsNotEmpty({ message: 'El título es obligatorio' })
   title: string;
 
   @ApiProperty({
@@ -60,9 +62,9 @@ export class CreateActivityRequestDto {
   })
   @IsDateString(
     {},
-    { message: 'Activity date must be a valid ISO date string' },
+    { message: 'La fecha de la actividad tiene que ser una fecha ISO válida' },
   )
-  @IsNotEmpty({ message: 'Activity date is required' })
+  @IsNotEmpty({ message: 'La fecha de la actividad es obligatoria' })
   date: Date;
 
   @ApiProperty({
@@ -96,8 +98,11 @@ export class CreateActivityRequestDto {
   })
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(8, { message: 'Images can contain a maximum of 8 items' })
-  @IsUrl({}, { each: true, message: 'Each image must be a valid URL' })
+  @ArrayMaxSize(8, { message: 'Como máximo podés enviar 8 imágenes' })
+  @IsUrl(
+    {},
+    { each: true, message: 'Cada imagen tiene que ser una URL válida' },
+  )
   images?: string[];
 
   @ApiProperty({
@@ -123,16 +128,22 @@ export class CreateActivityRequestDto {
     description: 'Activity start date and time',
     example: '2024-06-15T10:00:00.000Z',
   })
-  @IsDateString({}, { message: 'Start date must be a valid ISO date string' })
-  @IsNotEmpty({ message: 'Start date is required' })
+  @IsDateString(
+    {},
+    { message: 'La fecha de inicio tiene que ser una fecha ISO válida' },
+  )
+  @IsNotEmpty({ message: 'La fecha de inicio es obligatoria' })
   startDate: Date;
 
   @ApiProperty({
     description: 'Activity end date and time',
     example: '2024-06-15T18:00:00.000Z',
   })
-  @IsDateString({}, { message: 'End date must be a valid ISO date string' })
-  @IsNotEmpty({ message: 'End date is required' })
+  @IsDateString(
+    {},
+    { message: 'La fecha de fin tiene que ser una fecha ISO válida' },
+  )
+  @IsNotEmpty({ message: 'La fecha de fin es obligatoria' })
   endDate: Date;
 
   @ApiProperty({
@@ -170,9 +181,10 @@ export class CreateActivityRequestDto {
     enum: ['draft', 'paused', 'cancelled', 'active'],
   })
   @IsEnum(ActivityStatus, {
-    message: 'Status must be one of: draft, paused, cancelled, active',
+    message:
+      'El estado tiene que ser uno de estos valores: draft, paused, cancelled, active',
   })
-  @IsNotEmpty({ message: 'Status is required' })
+  @IsNotEmpty({ message: 'El estado es obligatorio' })
   status: ActivityStatus;
 
   @ApiProperty({

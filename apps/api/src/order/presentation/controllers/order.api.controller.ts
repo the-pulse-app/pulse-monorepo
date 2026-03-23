@@ -76,7 +76,7 @@ function imageFileFilter(
   cb: multer.FileFilterCallback,
 ) {
   if (!/^image\/(png|jpeg|jpg|webp|gif|avif)$/.test(file.mimetype)) {
-    return cb(new BadRequestException('Only image files are allowed!'));
+    return cb(new BadRequestException('Solo se permiten archivos de imagen'));
   }
   cb(null, true);
 }
@@ -145,13 +145,14 @@ export class OrderController {
       } else {
         this.logger.debug('Non-payment webhook ignored', webhookData);
         return {
-          message: 'Webhook received but not processed (non-payment type)',
+          message:
+            'Webhook recibido pero no procesado porque no es de tipo pago',
           status: 'ok',
         };
       }
     } catch (error) {
       this.logger.error('Error processing MercadoPago webhook', error);
-      throw new BadRequestException('Error processing webhook');
+      throw new BadRequestException('No se pudo procesar el webhook');
     }
   }
 
@@ -167,7 +168,7 @@ export class OrderController {
     @Res({ passthrough: true }) res?: Response,
   ): Promise<{ status: string; message: string } | void> {
     if (!['success', 'failure', 'pending'].includes(status)) {
-      throw new BadRequestException('Invalid payment status');
+      throw new BadRequestException('El estado del pago no es válido');
     }
 
     // TODO: remove after go-live (debug payload)
@@ -184,7 +185,7 @@ export class OrderController {
     const resolvedPaymentId = paymentId || collectionId;
 
     if (!resolvedPaymentId) {
-      throw new BadRequestException('Invalid payment ID');
+      throw new BadRequestException('El ID del pago no es válido');
     }
 
     const result = await this.processWebhookPaymentUseCase.execute(
@@ -211,7 +212,7 @@ export class OrderController {
 
     return {
       status,
-      message: `MercadoPago payment ${status}`,
+      message: `Pago de MercadoPago ${status}`,
     };
   }
 
@@ -277,7 +278,7 @@ export class OrderController {
     @CurrentUser() user: RequestUser,
   ): Promise<BankTransferReceiptUploadResponseDto> {
     if (!file) {
-      throw new BadRequestException('file is required');
+      throw new BadRequestException('El archivo es obligatorio');
     }
 
     const result = await this.uploadBankTransferReceiptUseCase.execute({
@@ -431,7 +432,9 @@ export class OrderController {
 
     // Allow order owner and users who currently own at least one transferred item
     if (order.userId !== requesterProfileId && !requesterOwnsAnyItem) {
-      throw new BadRequestException('Access denied');
+      throw new BadRequestException(
+        'No tenés permiso para acceder a esta orden',
+      );
     }
 
     return OrderSerializer.toResponseDto(order);

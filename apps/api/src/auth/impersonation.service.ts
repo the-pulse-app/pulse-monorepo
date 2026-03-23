@@ -43,7 +43,9 @@ export class ImpersonationService {
     });
 
     if (!organizerProfile) {
-      throw new BadRequestException('Organizer profile not found or inactive');
+      throw new BadRequestException(
+        'No encontramos un perfil de organizador activo',
+      );
     }
 
     const secret = this.getImpersonationSecret();
@@ -97,12 +99,16 @@ export class ImpersonationService {
         !payload.organizerProfileId ||
         !payload.organizerUserId
       ) {
-        throw new UnauthorizedException('Invalid impersonation token payload');
+        throw new UnauthorizedException(
+          'El contenido del token de impersonación no es válido',
+        );
       }
 
       return payload;
     } catch (error) {
-      throw new UnauthorizedException('Invalid or expired impersonation token');
+      throw new UnauthorizedException(
+        'El token de impersonación no es válido o venció',
+      );
     }
   }
 

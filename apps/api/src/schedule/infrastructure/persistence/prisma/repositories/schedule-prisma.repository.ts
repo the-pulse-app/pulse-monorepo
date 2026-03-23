@@ -103,7 +103,7 @@ export class SchedulePrismaRepository implements ScheduleRepositoryInterface {
     });
 
     if (!scheduleWithRelations) {
-      throw new Error(`Schedule with id ${id} not found`);
+      throw new Error(`No encontramos el horario con ID ${id}`);
     }
 
     const schedule = this.toDomainEntity(scheduleWithRelations);
@@ -248,7 +248,7 @@ export class SchedulePrismaRepository implements ScheduleRepositoryInterface {
     });
 
     if (!slotWithOrders) {
-      throw new Error(`Schedule slot with id ${slotId} not found`);
+      throw new Error(`No encontramos el cupo horario con ID ${slotId}`);
     }
 
     const slot = this.toSlotDomainEntity(slotWithOrders);

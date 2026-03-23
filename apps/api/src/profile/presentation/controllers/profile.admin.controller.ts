@@ -58,7 +58,7 @@ export class ProfileAdminController {
   @Roles('admin')
   async createProfile(@Body() createProfileDto: CreateProfileDto) {
     if (!createProfileDto.userId) {
-      throw new BadRequestException('User ID is required');
+      throw new BadRequestException('El ID del usuario es obligatorio');
     }
 
     return this.createProfileUseCase.execute(
@@ -95,7 +95,7 @@ export class ProfileAdminController {
   })
   async createOrganizer(@Body() createProfileDto: CreateProfileDto) {
     if (!createProfileDto.userId) {
-      throw new BadRequestException('User ID is required');
+      throw new BadRequestException('El ID del usuario es obligatorio');
     }
     // Force type to be organizer regardless of input
     return this.createProfileUseCase.execute(createProfileDto.userId, {
@@ -131,7 +131,7 @@ export class ProfileAdminController {
   async createAdmin(@Body() createProfileDto: CreateProfileDto) {
     // Force type to be admin regardless of input
     if (!createProfileDto.userId) {
-      throw new BadRequestException('User ID is required');
+      throw new BadRequestException('El ID del usuario es obligatorio');
     }
     return this.createProfileUseCase.execute(
       createProfileDto.userId,

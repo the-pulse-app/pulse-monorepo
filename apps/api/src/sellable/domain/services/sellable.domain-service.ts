@@ -11,50 +11,64 @@ export interface SellableValidationResult {
 export class SellableDomainService {
   validateSellableData(data: Partial<Sellable>): void {
     if (data.price && Number(data.price) < 0) {
-      throw new Error('Price cannot be negative');
+      throw new Error('El precio no puede ser negativo');
     }
 
     if (data.quantity && data.quantity < 0) {
-      throw new Error('Quantity cannot be negative');
+      throw new Error('La cantidad no puede ser negativa');
     }
 
     if (data.name && data.name.trim().length === 0) {
-      throw new Error('Name cannot be empty');
+      throw new Error('El nombre no puede estar vacío');
     }
 
     if (data.type === SellableType.merch) {
       if (data.scheduleId) {
-        throw new Error('Merch sellables cannot be linked to a schedule');
+        throw new Error(
+          'Los ítems de merch no se pueden vincular a un horario',
+        );
       }
 
       if (data.linkedToSchedules) {
-        throw new Error('Merch sellables cannot be linked to schedules');
+        throw new Error('Los ítems de merch no se pueden vincular a horarios');
       }
 
       if (data.isClaimableFree) {
-        throw new Error('Merch sellables cannot be claimable free');
+        throw new Error(
+          'Los ítems de merch no pueden ser gratuitos para reclamar',
+        );
       }
     }
 
     if (data.isClaimableFree) {
       if (data.type && data.type !== SellableType.access) {
-        throw new Error('Claimable free ticket must be of type access');
+        throw new Error(
+          'El ticket gratuito para reclamar tiene que ser de tipo acceso',
+        );
       }
 
       if (data.price !== undefined && Number(data.price) !== 0) {
-        throw new Error('Claimable free ticket must have price 0');
+        throw new Error(
+          'El ticket gratuito para reclamar tiene que tener precio 0',
+        );
       }
 
       if (data.minQuantity !== undefined && data.minQuantity !== 1) {
-        throw new Error('Claimable free ticket must have minQuantity 1');
+        throw new Error(
+          'El ticket gratuito para reclamar tiene que tener `minQuantity` igual a 1',
+        );
       }
 
       if (data.maxQuantity !== undefined && data.maxQuantity !== 1) {
-        throw new Error('Claimable free ticket must have maxQuantity 1');
+        throw new Error(
+          'El ticket gratuito para reclamar tiene que tener `maxQuantity` igual a 1',
+        );
       }
 
       if (data.step !== undefined && data.step !== 1) {
-        throw new Error('Claimable free ticket must have step 1');
+        throw new Error(
+          'El ticket gratuito para reclamar tiene que tener `step` igual a 1',
+        );
       }
     }
   }
@@ -62,7 +76,7 @@ export class SellableDomainService {
   validateSupportedType(type: SellableType): void {
     if (type !== SellableType.access && type !== SellableType.merch) {
       throw new Error(
-        'Only access and merch sellables are currently supported',
+        'Por ahora solo se admiten ítems vendibles de tipo acceso y merch',
       );
     }
   }
@@ -86,28 +100,28 @@ export class SellableDomainService {
     ) {
       return {
         isValid: false,
-        reason: `Insufficient quantity for sellable "${sellable.name}". Available: ${sellable.availableAmount}, Requested: ${requestedQuantity}`,
+        reason: `No hay stock suficiente para "${sellable.name}". Hay ${sellable.availableAmount} disponible(s) y pediste ${requestedQuantity}.`,
       };
     }
 
     if (!sellable.visible) {
       return {
         isValid: false,
-        reason: `Sellable "${sellable.name}" is not visible`,
+        reason: `El ítem "${sellable.name}" no está visible.`,
       };
     }
 
     if (requestedQuantity < sellable.minQuantity) {
       return {
         isValid: false,
-        reason: `Minimum quantity for "${sellable.name}" is ${sellable.minQuantity}`,
+        reason: `La cantidad mínima para "${sellable.name}" es ${sellable.minQuantity}.`,
       };
     }
 
     if (requestedQuantity > sellable.maxQuantity) {
       return {
         isValid: false,
-        reason: `Maximum quantity for "${sellable.name}" is ${sellable.maxQuantity}`,
+        reason: `La cantidad máxima para "${sellable.name}" es ${sellable.maxQuantity}.`,
       };
     }
 
@@ -126,7 +140,7 @@ export class SellableDomainService {
       if (!sellable) {
         return {
           isValid: false,
-          reason: `Sellable with ID ${item.sellableId} not found`,
+          reason: `No encontramos el ítem con ID ${item.sellableId}.`,
         };
       }
 
@@ -157,7 +171,7 @@ export class SellableDomainService {
       return {
         canChange: false,
         reason:
-          'Cannot disable schedule linking for sellables that have already been sold',
+          'No podés desactivar la vinculación con horarios de un ítem que ya tuvo ventas',
       };
     }
 
