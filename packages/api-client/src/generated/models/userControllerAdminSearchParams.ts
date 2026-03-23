@@ -4,10 +4,12 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { UserControllerAdminSearchType } from './userControllerAdminSearchType';
 
 export type UserControllerAdminSearchParams = {
   page?: unknown;
   limit?: unknown;
   email?: unknown;
   query?: unknown;
+  type?: UserControllerAdminSearchType;
 };

@@ -119,6 +119,7 @@ import type {
   UploadsControllerUploadImageBody,
   UserActivitiesResponseDto,
   UserAdminControllerSearchParams,
+  UserControllerAdminSearchParams,
   UserControllerSearchParams,
   UserSearchResponseDto,
 } from '../models';
@@ -1399,6 +1400,92 @@ export function useUserControllerSearch<
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getUserControllerSearchQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary Search user profiles across all profile types (admin only)
+ */
+export const userControllerAdminSearch = (
+  params?: UserControllerAdminSearchParams,
+  signal?: AbortSignal,
+) => {
+  return client<UserSearchResponseDto[]>({
+    url: `/users/admin-search`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getUserControllerAdminSearchQueryKey = (
+  params?: UserControllerAdminSearchParams,
+) => {
+  return [`/users/admin-search`, ...(params ? [params] : [])] as const;
+};
+
+export const getUserControllerAdminSearchQueryOptions = <
+  TData = Awaited<ReturnType<typeof userControllerAdminSearch>>,
+  TError = unknown,
+>(
+  params?: UserControllerAdminSearchParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof userControllerAdminSearch>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getUserControllerAdminSearchQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof userControllerAdminSearch>>
+  > = ({ signal }) => userControllerAdminSearch(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof userControllerAdminSearch>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type UserControllerAdminSearchQueryResult = NonNullable<
+  Awaited<ReturnType<typeof userControllerAdminSearch>>
+>;
+export type UserControllerAdminSearchQueryError = unknown;
+
+/**
+ * @summary Search user profiles across all profile types (admin only)
+ */
+
+export function useUserControllerAdminSearch<
+  TData = Awaited<ReturnType<typeof userControllerAdminSearch>>,
+  TError = unknown,
+>(
+  params?: UserControllerAdminSearchParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof userControllerAdminSearch>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getUserControllerAdminSearchQueryOptions(
+    params,
+    options,
+  );
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

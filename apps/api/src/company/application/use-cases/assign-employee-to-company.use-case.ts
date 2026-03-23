@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
 import { CompanyRepositoryInterface } from '@/company/domain/interfaces/company.repository-interface';
 import { CompanyDomainService } from '@/company/domain/services/company.domain-service';
 import { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
+import { CreateCustomerLedgerUseCase } from '@/ledger/application/use-cases/create-customer-ledger.use-case';
 import {
   AssignEmployeeToCompanyInput,
   AssignEmployeeToCompanyResponse,
@@ -14,6 +14,7 @@ export class AssignEmployeeToCompanyUseCase {
     private readonly companyRepository: CompanyRepositoryInterface,
     private readonly companyDomainService: CompanyDomainService,
     private readonly profileRepository: ProfileRepositoryInterface,
+    private readonly createCustomerLedgerUseCase: CreateCustomerLedgerUseCase,
   ) {}
 
   async execute(
@@ -34,11 +35,9 @@ export class AssignEmployeeToCompanyUseCase {
       existingEmployeeProfile,
     });
 
-    const ledgerId = profile!.ledgerId ?? uuidv4();
-
-    if (!profile!.ledgerId) {
-      await this.profileRepository.update(profile!.id, { ledgerId });
-    }
+    const { ledgerId } = await this.createCustomerLedgerUseCase.execute(
+      profile!.id,
+    );
 
     const assignedProfile = await this.companyRepository.assignEmployeeProfile({
       companyId: input.companyId,

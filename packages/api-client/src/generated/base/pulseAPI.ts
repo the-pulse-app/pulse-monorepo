@@ -106,6 +106,7 @@ import type {
   UploadsControllerUploadImageBody,
   UserActivitiesResponseDto,
   UserAdminControllerSearchParams,
+  UserControllerAdminSearchParams,
   UserControllerSearchParams,
   UserSearchResponseDto,
 } from '../models';
@@ -287,6 +288,19 @@ export const getPulseAPI = () => {
   const userControllerSearch = (params?: UserControllerSearchParams) => {
     return client<UserSearchResponseDto[]>({
       url: `/users/search`,
+      method: 'GET',
+      params,
+    });
+  };
+
+  /**
+   * @summary Search user profiles across all profile types (admin only)
+   */
+  const userControllerAdminSearch = (
+    params?: UserControllerAdminSearchParams,
+  ) => {
+    return client<UserSearchResponseDto[]>({
+      url: `/users/admin-search`,
       method: 'GET',
       params,
     });
@@ -1343,6 +1357,7 @@ export const getPulseAPI = () => {
     profileAdminControllerGetProfileByUserId,
     profileAdminControllerUpdateProfile,
     userControllerSearch,
+    userControllerAdminSearch,
     userAdminControllerSearch,
     authControllerHandleAuthCallback,
     authControllerEmailSignIn,
@@ -1531,6 +1546,11 @@ export type ProfileAdminControllerUpdateProfileResult = NonNullable<
 >;
 export type UserControllerSearchResult = NonNullable<
   Awaited<ReturnType<ReturnType<typeof getPulseAPI>['userControllerSearch']>>
+>;
+export type UserControllerAdminSearchResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['userControllerAdminSearch']>
+  >
 >;
 export type UserAdminControllerSearchResult = NonNullable<
   Awaited<
