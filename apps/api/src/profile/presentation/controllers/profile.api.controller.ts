@@ -134,6 +134,7 @@ export class ProfileController {
     return this.findProfileUseCase.execute(req.user.id, [
       UserProfileType.customer,
       UserProfileType.ambassador,
+      UserProfileType.employer,
     ]);
   }
 
