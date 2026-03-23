@@ -24,6 +24,7 @@ import type {
   CategoryResponseDto,
   ClaimFreeTicketRequestDto,
   ClaimFreeTicketStatusResponseDto,
+  CompanyCreditDistributionResponseDto,
   CompanyLedgerResponseDto,
   CompanySerializer,
   CreateActivityRequestDto,
@@ -46,6 +47,7 @@ import type {
   DeleteActivityResponseDto,
   DeleteScheduleResponseDto,
   DeleteScheduleSlotResponseDto,
+  DistributeCompanyCreditsDto,
   EmailAuthDto,
   LedgerAdminControllerGetCompanyLedgerParams,
   LedgerBalanceResponseDto,
@@ -106,7 +108,6 @@ import type {
   UploadsControllerUploadImageBody,
   UserActivitiesResponseDto,
   UserAdminControllerSearchParams,
-  UserControllerAdminSearchParams,
   UserControllerSearchParams,
   UserSearchResponseDto,
 } from '../models';
@@ -294,20 +295,7 @@ export const getPulseAPI = () => {
   };
 
   /**
-   * @summary Search user profiles across all profile types (admin only)
-   */
-  const userControllerAdminSearch = (
-    params?: UserControllerAdminSearchParams,
-  ) => {
-    return client<UserSearchResponseDto[]>({
-      url: `/users/admin-search`,
-      method: 'GET',
-      params,
-    });
-  };
-
-  /**
-   * @summary Search user profiles across all profile types (admin only)
+   * @summary Search user profiles with admin visibility rules (admins: all, employers: customers only)
    */
   const userAdminControllerSearch = (
     params?: UserAdminControllerSearchParams,
@@ -1195,6 +1183,20 @@ export const getPulseAPI = () => {
   };
 
   /**
+   * @summary Distribute company credits to employees
+   */
+  const ledgerAdminControllerDistributeCompanyCredits = (
+    distributeCompanyCreditsDto: DistributeCompanyCreditsDto,
+  ) => {
+    return client<CompanyCreditDistributionResponseDto>({
+      url: `/ledger-admin/distributions`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: distributeCompanyCreditsDto,
+    });
+  };
+
+  /**
    * @summary Create a new review (auth required)
    */
   const reviewControllerCreate = (
@@ -1301,7 +1303,7 @@ export const getPulseAPI = () => {
    * @summary List employer profiles assigned to company
    */
   const companyAdminControllerFindEmployers = (id: string) => {
-    return client<ProfileSerializer[]>({
+    return client<UserSearchResponseDto[]>({
       url: `/companies-admin/${id}/employers`,
       method: 'GET',
     });
@@ -1326,7 +1328,7 @@ export const getPulseAPI = () => {
    * @summary List customer profiles assigned to company
    */
   const companyAdminControllerFindEmployees = (id: string) => {
-    return client<ProfileSerializer[]>({
+    return client<UserSearchResponseDto[]>({
       url: `/companies-admin/${id}/employees`,
       method: 'GET',
     });
@@ -1360,6 +1362,30 @@ export const getPulseAPI = () => {
     });
   };
 
+  /**
+   * @summary List customer profiles assigned to employer company
+   */
+  const companyEmployerControllerFindEmployees = () => {
+    return client<UserSearchResponseDto[]>({
+      url: `/companies-employer/current/employees`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Assign customer profile to current employer company
+   */
+  const companyEmployerControllerAssignEmployee = (
+    assignCompanyEmployeeDto: AssignCompanyEmployeeDto,
+  ) => {
+    return client<ProfileSerializer>({
+      url: `/companies-employer/current/employees`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: assignCompanyEmployeeDto,
+    });
+  };
+
   return {
     appControllerGetStatus,
     appControllerSubscribeToWaitlist,
@@ -1377,7 +1403,6 @@ export const getPulseAPI = () => {
     profileAdminControllerGetProfileByUserId,
     profileAdminControllerUpdateProfile,
     userControllerSearch,
-    userControllerAdminSearch,
     userAdminControllerSearch,
     authControllerHandleAuthCallback,
     authControllerEmailSignIn,
@@ -1454,6 +1479,7 @@ export const getPulseAPI = () => {
     orderItemControllerGetOrderItemTransfers,
     ledgerControllerGetMyLedger,
     ledgerAdminControllerGetCompanyLedger,
+    ledgerAdminControllerDistributeCompanyCredits,
     reviewControllerCreate,
     reviewControllerFind,
     reviewControllerFindById,
@@ -1469,6 +1495,8 @@ export const getPulseAPI = () => {
     companyAdminControllerFindEmployees,
     companyAdminControllerAssignEmployee,
     companyAdminControllerUnassignEmployee,
+    companyEmployerControllerFindEmployees,
+    companyEmployerControllerAssignEmployee,
   };
 };
 export type AppControllerGetStatusResult = NonNullable<
@@ -1568,11 +1596,6 @@ export type ProfileAdminControllerUpdateProfileResult = NonNullable<
 >;
 export type UserControllerSearchResult = NonNullable<
   Awaited<ReturnType<ReturnType<typeof getPulseAPI>['userControllerSearch']>>
->;
-export type UserControllerAdminSearchResult = NonNullable<
-  Awaited<
-    ReturnType<ReturnType<typeof getPulseAPI>['userControllerAdminSearch']>
-  >
 >;
 export type UserAdminControllerSearchResult = NonNullable<
   Awaited<
@@ -2104,6 +2127,15 @@ export type LedgerAdminControllerGetCompanyLedgerResult = NonNullable<
     >
   >
 >;
+export type LedgerAdminControllerDistributeCompanyCreditsResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['ledgerAdminControllerDistributeCompanyCredits']
+    >
+  >
+>;
 export type ReviewControllerCreateResult = NonNullable<
   Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerCreate']>>
 >;
@@ -2189,6 +2221,20 @@ export type CompanyAdminControllerUnassignEmployeeResult = NonNullable<
   Awaited<
     ReturnType<
       ReturnType<typeof getPulseAPI>['companyAdminControllerUnassignEmployee']
+    >
+  >
+>;
+export type CompanyEmployerControllerFindEmployeesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyEmployerControllerFindEmployees']
+    >
+  >
+>;
+export type CompanyEmployerControllerAssignEmployeeResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyEmployerControllerAssignEmployee']
     >
   >
 >;

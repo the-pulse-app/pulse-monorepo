@@ -12,15 +12,19 @@ import { FindCompanyEmployeesUseCase } from '@/company/application/use-cases/fin
 import { AssignEmployerToCompanyUseCase } from '@/company/application/use-cases/assign-employer-to-company.use-case';
 import { AssignEmployeeToCompanyUseCase } from '@/company/application/use-cases/assign-employee-to-company.use-case';
 import { UnassignEmployeeFromCompanyUseCase } from '@/company/application/use-cases/unassign-employee-from-company.use-case';
+import { ResolveEmployerCompanyUseCase } from '@/company/application/use-cases/resolve-employer-company.use-case';
 import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
-import { CompanyAdminController } from '@/company/presentation/controllers/company.admin.controller';
+import {
+  CompanyAdminController,
+  CompanyEmployerController,
+} from '@/company/presentation/controllers/company.admin.controller';
 import { LedgerModule } from '@/ledger/ledger.module';
 
 @Module({
   imports: [PrismaModule, AuthModule, SupabaseModule, LedgerModule],
-  controllers: [CompanyAdminController],
+  controllers: [CompanyAdminController, CompanyEmployerController],
   providers: [
     CompanyDomainService,
     CreateCompanyUseCase,
@@ -33,6 +37,7 @@ import { LedgerModule } from '@/ledger/ledger.module';
     AssignEmployerToCompanyUseCase,
     AssignEmployeeToCompanyUseCase,
     UnassignEmployeeFromCompanyUseCase,
+    ResolveEmployerCompanyUseCase,
     {
       provide: CompanyRepositoryInterface,
       useClass: CompanyPrismaRepository,
@@ -51,6 +56,7 @@ import { LedgerModule } from '@/ledger/ledger.module';
     AssignEmployerToCompanyUseCase,
     AssignEmployeeToCompanyUseCase,
     UnassignEmployeeFromCompanyUseCase,
+    ResolveEmployerCompanyUseCase,
   ],
 })
 export class CompanyModule {}

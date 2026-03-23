@@ -21,6 +21,8 @@ import { UserProfileType } from '@prisma/client';
 import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { RolesGuard } from '@/auth/guards/roles.guard';
 import { Roles } from '@/auth/decorators/roles.decorator';
+import { CurrentUser } from '@/auth/decorators/current-user.decorator';
+import type { RequestUser } from '@/auth/types/request-user.interface';
 import { CreateCompanyUseCase } from '@/company/application/use-cases/create-company.use-case';
 import { FindCompanyUseCase } from '@/company/application/use-cases/find-company.use-case';
 import { FindAllCompaniesUseCase } from '@/company/application/use-cases/find-all-companies.use-case';
@@ -31,6 +33,7 @@ import { FindCompanyEmployeesUseCase } from '@/company/application/use-cases/fin
 import { AssignEmployerToCompanyUseCase } from '@/company/application/use-cases/assign-employer-to-company.use-case';
 import { AssignEmployeeToCompanyUseCase } from '@/company/application/use-cases/assign-employee-to-company.use-case';
 import { UnassignEmployeeFromCompanyUseCase } from '@/company/application/use-cases/unassign-employee-from-company.use-case';
+import { ResolveEmployerCompanyUseCase } from '@/company/application/use-cases/resolve-employer-company.use-case';
 import { CreateCompanyDto } from '@/company/presentation/dtos/create-company.dto';
 import { UpdateCompanyDto } from '@/company/presentation/dtos/update-company.dto';
 import { AssignCompanyEmployeeDto } from '@/company/presentation/dtos/assign-company-employee.dto';
@@ -57,6 +60,7 @@ export class CompanyAdminController {
     private readonly assignEmployerToCompanyUseCase: AssignEmployerToCompanyUseCase,
     private readonly assignEmployeeToCompanyUseCase: AssignEmployeeToCompanyUseCase,
     private readonly unassignEmployeeFromCompanyUseCase: UnassignEmployeeFromCompanyUseCase,
+    private readonly resolveEmployerCompanyUseCase: ResolveEmployerCompanyUseCase,
   ) {}
 
   @Post()
@@ -182,5 +186,56 @@ export class CompanyAdminController {
   })
   async unassignEmployee(@Param('profileId') profileId: string) {
     return this.unassignEmployeeFromCompanyUseCase.execute(profileId);
+  }
+}
+
+@ApiTags('Employer - Companies')
+@ApiBearerAuth()
+@Controller('companies-employer/current')
+@UseGuards(SupabaseAuthGuard, RolesGuard)
+@Roles(UserProfileType.employer)
+export class CompanyEmployerController {
+  constructor(
+    private readonly resolveEmployerCompanyUseCase: ResolveEmployerCompanyUseCase,
+    private readonly findCompanyEmployeesUseCase: FindCompanyEmployeesUseCase,
+    private readonly assignEmployeeToCompanyUseCase: AssignEmployeeToCompanyUseCase,
+  ) {}
+
+  @Get('employees')
+  @ApiOperation({
+    summary: 'List customer profiles assigned to employer company',
+  })
+  @ApiResponse({
+    status: 200,
+    type: UserSearchResponseDto,
+    isArray: true,
+  })
+  async findEmployees(
+    @CurrentUser() user: RequestUser,
+  ): Promise<UserSearchResponseDto[]> {
+    const { companyId } = this.resolveEmployerCompanyUseCase.execute(user);
+    return this.findCompanyEmployeesUseCase.execute(companyId);
+  }
+
+  @Post('employees')
+  @ApiOperation({
+    summary: 'Assign customer profile to current employer company',
+  })
+  @ApiBody({ type: AssignCompanyEmployeeDto })
+  @ApiResponse({
+    status: 201,
+    type: ProfileSerializer,
+  })
+  async assignEmployee(
+    @CurrentUser() user: RequestUser,
+    @Body() dto: AssignCompanyEmployeeDto,
+  ) {
+    const { companyId } = this.resolveEmployerCompanyUseCase.execute(user);
+    const result = await this.assignEmployeeToCompanyUseCase.execute({
+      companyId,
+      profileId: dto.profileId,
+    });
+
+    return result.profile;
   }
 }

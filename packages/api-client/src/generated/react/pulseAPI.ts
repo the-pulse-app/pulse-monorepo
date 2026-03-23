@@ -35,6 +35,7 @@ import type {
   CategoryResponseDto,
   ClaimFreeTicketRequestDto,
   ClaimFreeTicketStatusResponseDto,
+  CompanyCreditDistributionResponseDto,
   CompanyLedgerResponseDto,
   CompanySerializer,
   CreateActivityRequestDto,
@@ -57,6 +58,7 @@ import type {
   DeleteActivityResponseDto,
   DeleteScheduleResponseDto,
   DeleteScheduleSlotResponseDto,
+  DistributeCompanyCreditsDto,
   EmailAuthDto,
   ErrorResponseDto,
   LedgerAdminControllerGetCompanyLedgerParams,
@@ -119,7 +121,6 @@ import type {
   UploadsControllerUploadImageBody,
   UserActivitiesResponseDto,
   UserAdminControllerSearchParams,
-  UserControllerAdminSearchParams,
   UserControllerSearchParams,
   UserSearchResponseDto,
 } from '../models';
@@ -1411,93 +1412,7 @@ export function useUserControllerSearch<
 }
 
 /**
- * @summary Search user profiles across all profile types (admin only)
- */
-export const userControllerAdminSearch = (
-  params?: UserControllerAdminSearchParams,
-  signal?: AbortSignal,
-) => {
-  return client<UserSearchResponseDto[]>({
-    url: `/users/admin-search`,
-    method: 'GET',
-    params,
-    signal,
-  });
-};
-
-export const getUserControllerAdminSearchQueryKey = (
-  params?: UserControllerAdminSearchParams,
-) => {
-  return [`/users/admin-search`, ...(params ? [params] : [])] as const;
-};
-
-export const getUserControllerAdminSearchQueryOptions = <
-  TData = Awaited<ReturnType<typeof userControllerAdminSearch>>,
-  TError = unknown,
->(
-  params?: UserControllerAdminSearchParams,
-  options?: {
-    query?: UseQueryOptions<
-      Awaited<ReturnType<typeof userControllerAdminSearch>>,
-      TError,
-      TData
-    >;
-  },
-) => {
-  const { query: queryOptions } = options ?? {};
-
-  const queryKey =
-    queryOptions?.queryKey ?? getUserControllerAdminSearchQueryKey(params);
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof userControllerAdminSearch>>
-  > = ({ signal }) => userControllerAdminSearch(params, signal);
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof userControllerAdminSearch>>,
-    TError,
-    TData
-  > & { queryKey: QueryKey };
-};
-
-export type UserControllerAdminSearchQueryResult = NonNullable<
-  Awaited<ReturnType<typeof userControllerAdminSearch>>
->;
-export type UserControllerAdminSearchQueryError = unknown;
-
-/**
- * @summary Search user profiles across all profile types (admin only)
- */
-
-export function useUserControllerAdminSearch<
-  TData = Awaited<ReturnType<typeof userControllerAdminSearch>>,
-  TError = unknown,
->(
-  params?: UserControllerAdminSearchParams,
-  options?: {
-    query?: UseQueryOptions<
-      Awaited<ReturnType<typeof userControllerAdminSearch>>,
-      TError,
-      TData
-    >;
-  },
-): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getUserControllerAdminSearchQueryOptions(
-    params,
-    options,
-  );
-
-  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
-    queryKey: QueryKey;
-  };
-
-  query.queryKey = queryOptions.queryKey;
-
-  return query;
-}
-
-/**
- * @summary Search user profiles across all profile types (admin only)
+ * @summary Search user profiles with admin visibility rules (admins: all, employers: customers only)
  */
 export const userAdminControllerSearch = (
   params?: UserAdminControllerSearchParams,
@@ -1552,7 +1467,7 @@ export type UserAdminControllerSearchQueryResult = NonNullable<
 export type UserAdminControllerSearchQueryError = unknown;
 
 /**
- * @summary Search user profiles across all profile types (admin only)
+ * @summary Search user profiles with admin visibility rules (admins: all, employers: customers only)
  */
 
 export function useUserAdminControllerSearch<
@@ -4318,7 +4233,7 @@ export const getActivityAdminControllerFindActivitiesByOrganizerQueryOptions = <
   TData = Awaited<
     ReturnType<typeof activityAdminControllerFindActivitiesByOrganizer>
   >,
-  TError = unknown,
+  TError = void,
 >(options?: {
   query?: UseQueryOptions<
     Awaited<
@@ -4351,8 +4266,7 @@ export type ActivityAdminControllerFindActivitiesByOrganizerQueryResult =
   NonNullable<
     Awaited<ReturnType<typeof activityAdminControllerFindActivitiesByOrganizer>>
   >;
-export type ActivityAdminControllerFindActivitiesByOrganizerQueryError =
-  unknown;
+export type ActivityAdminControllerFindActivitiesByOrganizerQueryError = void;
 
 /**
  * @summary Get activities with aggregated data for admin
@@ -4362,7 +4276,7 @@ export function useActivityAdminControllerFindActivitiesByOrganizer<
   TData = Awaited<
     ReturnType<typeof activityAdminControllerFindActivitiesByOrganizer>
   >,
-  TError = unknown,
+  TError = void,
 >(options?: {
   query?: UseQueryOptions<
     Awaited<
@@ -7919,6 +7833,93 @@ export function useLedgerAdminControllerGetCompanyLedger<
 }
 
 /**
+ * @summary Distribute company credits to employees
+ */
+export const ledgerAdminControllerDistributeCompanyCredits = (
+  distributeCompanyCreditsDto: DistributeCompanyCreditsDto,
+  signal?: AbortSignal,
+) => {
+  return client<CompanyCreditDistributionResponseDto>({
+    url: `/ledger-admin/distributions`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: distributeCompanyCreditsDto,
+    signal,
+  });
+};
+
+export const getLedgerAdminControllerDistributeCompanyCreditsMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ledgerAdminControllerDistributeCompanyCredits>>,
+    TError,
+    { data: DistributeCompanyCreditsDto },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof ledgerAdminControllerDistributeCompanyCredits>>,
+  TError,
+  { data: DistributeCompanyCreditsDto },
+  TContext
+> => {
+  const mutationKey = ['ledgerAdminControllerDistributeCompanyCredits'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof ledgerAdminControllerDistributeCompanyCredits>>,
+    { data: DistributeCompanyCreditsDto }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return ledgerAdminControllerDistributeCompanyCredits(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LedgerAdminControllerDistributeCompanyCreditsMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof ledgerAdminControllerDistributeCompanyCredits>>
+  >;
+export type LedgerAdminControllerDistributeCompanyCreditsMutationBody =
+  DistributeCompanyCreditsDto;
+export type LedgerAdminControllerDistributeCompanyCreditsMutationError =
+  unknown;
+
+/**
+ * @summary Distribute company credits to employees
+ */
+export const useLedgerAdminControllerDistributeCompanyCredits = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ledgerAdminControllerDistributeCompanyCredits>>,
+    TError,
+    { data: DistributeCompanyCreditsDto },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof ledgerAdminControllerDistributeCompanyCredits>>,
+  TError,
+  { data: DistributeCompanyCreditsDto },
+  TContext
+> => {
+  const mutationOptions =
+    getLedgerAdminControllerDistributeCompanyCreditsMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
  * @summary Create a new review (auth required)
  */
 export const reviewControllerCreate = (
@@ -8726,7 +8727,7 @@ export const companyAdminControllerFindEmployers = (
   id: string,
   signal?: AbortSignal,
 ) => {
-  return client<ProfileSerializer[]>({
+  return client<UserSearchResponseDto[]>({
     url: `/companies-admin/${id}/employers`,
     method: 'GET',
     signal,
@@ -8901,7 +8902,7 @@ export const companyAdminControllerFindEmployees = (
   id: string,
   signal?: AbortSignal,
 ) => {
-  return client<ProfileSerializer[]>({
+  return client<UserSearchResponseDto[]>({
     url: `/companies-admin/${id}/employees`,
     method: 'GET',
     signal,
@@ -9146,6 +9147,166 @@ export const useCompanyAdminControllerUnassignEmployee = <
 > => {
   const mutationOptions =
     getCompanyAdminControllerUnassignEmployeeMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary List customer profiles assigned to employer company
+ */
+export const companyEmployerControllerFindEmployees = (
+  signal?: AbortSignal,
+) => {
+  return client<UserSearchResponseDto[]>({
+    url: `/companies-employer/current/employees`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getCompanyEmployerControllerFindEmployeesQueryKey = () => {
+  return [`/companies-employer/current/employees`] as const;
+};
+
+export const getCompanyEmployerControllerFindEmployeesQueryOptions = <
+  TData = Awaited<ReturnType<typeof companyEmployerControllerFindEmployees>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof companyEmployerControllerFindEmployees>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getCompanyEmployerControllerFindEmployeesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof companyEmployerControllerFindEmployees>>
+  > = ({ signal }) => companyEmployerControllerFindEmployees(signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof companyEmployerControllerFindEmployees>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type CompanyEmployerControllerFindEmployeesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof companyEmployerControllerFindEmployees>>
+>;
+export type CompanyEmployerControllerFindEmployeesQueryError = unknown;
+
+/**
+ * @summary List customer profiles assigned to employer company
+ */
+
+export function useCompanyEmployerControllerFindEmployees<
+  TData = Awaited<ReturnType<typeof companyEmployerControllerFindEmployees>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof companyEmployerControllerFindEmployees>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions =
+    getCompanyEmployerControllerFindEmployeesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary Assign customer profile to current employer company
+ */
+export const companyEmployerControllerAssignEmployee = (
+  assignCompanyEmployeeDto: AssignCompanyEmployeeDto,
+  signal?: AbortSignal,
+) => {
+  return client<ProfileSerializer>({
+    url: `/companies-employer/current/employees`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: assignCompanyEmployeeDto,
+    signal,
+  });
+};
+
+export const getCompanyEmployerControllerAssignEmployeeMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyEmployerControllerAssignEmployee>>,
+    TError,
+    { data: AssignCompanyEmployeeDto },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof companyEmployerControllerAssignEmployee>>,
+  TError,
+  { data: AssignCompanyEmployeeDto },
+  TContext
+> => {
+  const mutationKey = ['companyEmployerControllerAssignEmployee'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof companyEmployerControllerAssignEmployee>>,
+    { data: AssignCompanyEmployeeDto }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return companyEmployerControllerAssignEmployee(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompanyEmployerControllerAssignEmployeeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof companyEmployerControllerAssignEmployee>>
+>;
+export type CompanyEmployerControllerAssignEmployeeMutationBody =
+  AssignCompanyEmployeeDto;
+export type CompanyEmployerControllerAssignEmployeeMutationError = unknown;
+
+/**
+ * @summary Assign customer profile to current employer company
+ */
+export const useCompanyEmployerControllerAssignEmployee = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyEmployerControllerAssignEmployee>>,
+    TError,
+    { data: AssignCompanyEmployeeDto },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof companyEmployerControllerAssignEmployee>>,
+  TError,
+  { data: AssignCompanyEmployeeDto },
+  TContext
+> => {
+  const mutationOptions =
+    getCompanyEmployerControllerAssignEmployeeMutationOptions(options);
 
   return useMutation(mutationOptions);
 };

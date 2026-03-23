@@ -23,25 +23,25 @@ export class ResolveCompanyLedgerScopeUseCase {
       }
 
       throw new BadRequestException(
-        'companyId is required when admin is not assigned to a company',
+        'Tenés que indicar `companyId` si tu perfil admin no está asignado a una empresa.',
       );
     }
 
     if (!params.user.hasEmployer) {
       throw new ForbiddenException(
-        'Only employers or admins can access company ledger history',
+        'Solo podés acceder al historial del ledger si tenés un perfil employer o admin.',
       );
     }
 
     if (requestedCompanyId && requestedCompanyId !== employerCompanyId) {
       throw new ForbiddenException(
-        'Employers can only access their own company ledger history',
+        'Solo podés acceder al historial del ledger de tu propia empresa.',
       );
     }
 
     if (!employerCompanyId) {
       throw new BadRequestException(
-        'Employer profile is not assigned to a company',
+        'Tu perfil employer no está asignado a una empresa.',
       );
     }
 

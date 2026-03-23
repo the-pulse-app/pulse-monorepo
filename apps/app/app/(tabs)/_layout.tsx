@@ -8,9 +8,6 @@ import { TabBarAvatar } from '../../components/ui/TabBarAvatar';
 export default function TabsLayout() {
   const { session, showAuthPrompt, userProfile } = useAuth();
   const theme = useTheme();
-  const hasLedger = Boolean(
-    (userProfile as { ledgerId?: string | null } | null)?.ledgerId,
-  );
 
   return (
     <Tabs
@@ -77,24 +74,22 @@ export default function TabsLayout() {
           },
         }}
       />
-      {hasLedger ? (
-        <Tabs.Screen
-          name="wallet"
-          options={{
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="wallet-outline" size={size} color={color} />
-            ),
-          }}
-          listeners={{
-            tabPress: (e) => {
-              if (!session) {
-                e.preventDefault();
-                showAuthPrompt();
-              }
-            },
-          }}
-        />
-      ) : null}
+      <Tabs.Screen
+        name="wallet"
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="wallet-outline" size={size} color={color} />
+          ),
+        }}
+        listeners={{
+          tabPress: (e) => {
+            if (!session) {
+              e.preventDefault();
+              showAuthPrompt();
+            }
+          },
+        }}
+      />
       <Tabs.Screen
         name="profile"
         options={{

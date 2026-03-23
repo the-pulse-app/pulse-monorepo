@@ -36,4 +36,22 @@ export class AppendLedgerEntryUseCase {
         (input.metadata as Prisma.InputJsonValue | undefined) ?? undefined,
     });
   }
+
+  async executeMany(input: AppendLedgerEntryInput[]) {
+    input.forEach((entry) => this.ledgerDomainService.validateEntry(entry));
+
+    return this.ledgerRepository.appendEntries(
+      input.map((entry) => ({
+        ledgerId: entry.ledgerId,
+        companyId: entry.companyId ?? null,
+        profileId: entry.profileId ?? null,
+        type: entry.type,
+        amount: entry.amount,
+        referenceType: entry.referenceType ?? null,
+        referenceId: entry.referenceId ?? null,
+        metadata:
+          (entry.metadata as Prisma.InputJsonValue | undefined) ?? undefined,
+      })),
+    );
+  }
 }

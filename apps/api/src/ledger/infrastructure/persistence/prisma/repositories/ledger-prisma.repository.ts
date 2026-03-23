@@ -13,6 +13,14 @@ export class LedgerPrismaRepository implements LedgerRepositoryInterface {
     return this.prisma.ledgerEntry.create({ data });
   }
 
+  async appendEntries(
+    data: Prisma.LedgerEntryUncheckedCreateInput[],
+  ): Promise<LedgerEntry[]> {
+    return this.prisma.$transaction(
+      data.map((entry) => this.prisma.ledgerEntry.create({ data: entry })),
+    );
+  }
+
   async findByLedgerId(ledgerId: string): Promise<LedgerEntry[]> {
     return this.prisma.ledgerEntry.findMany({
       where: { ledgerId },
