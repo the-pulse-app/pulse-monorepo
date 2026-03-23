@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { ProfileSerializerType } from './profileSerializerType';
+import type { ProfileSerializerStatus } from './profileSerializerStatus';
 import type { ProfileSerializerDocumentType } from './profileSerializerDocumentType';
 import type { ProfileSerializerGender } from './profileSerializerGender';
 import type { ProfileSerializerEmergencyContactStatus } from './profileSerializerEmergencyContactStatus';
@@ -15,8 +16,15 @@ export interface ProfileSerializer {
   id: string;
   /** The ID of the auth user this profile belongs to */
   userId: string;
+  /**
+   * Stable logical ledger ID for Pulse MOVE accounting
+   * @nullable
+   */
+  ledgerId?: string | null;
   /** The type of profile */
   type: ProfileSerializerType;
+  /** The status of the profile */
+  status: ProfileSerializerStatus;
   /** The name of the profile owner */
   name: string;
   /**

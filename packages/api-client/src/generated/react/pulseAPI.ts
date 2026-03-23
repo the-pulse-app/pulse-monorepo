@@ -27,6 +27,7 @@ import type {
   ActivityServiceChargeResponseDto,
   ActivityTypeListResponseDto,
   ActivityTypeResponseDto,
+  AssignCompanyEmployeeDto,
   AuthUserResponseDto,
   BankTransferReceiptUploadResponseDto,
   BankTransferSignedUrlResponseDto,
@@ -34,12 +35,15 @@ import type {
   CategoryResponseDto,
   ClaimFreeTicketRequestDto,
   ClaimFreeTicketStatusResponseDto,
+  CompanyLedgerResponseDto,
+  CompanySerializer,
   CreateActivityRequestDto,
   CreateActivityResponseDto,
   CreateActivityTypeRequestDto,
   CreateActivityTypeResponseDto,
   CreateCategoryRequestDto,
   CreateCategoryResponseDto,
+  CreateCompanyDto,
   CreateOrderRequestDto,
   CreateOrderResponseDto,
   CreateOrganizationDto,
@@ -55,6 +59,8 @@ import type {
   DeleteScheduleSlotResponseDto,
   EmailAuthDto,
   ErrorResponseDto,
+  LedgerAdminControllerGetCompanyLedgerParams,
+  LedgerBalanceResponseDto,
   OrderAdminControllerFindAllOrdersParams,
   OrderControllerGetMyActivitiesParams,
   OrderControllerUploadBankTransferReceiptBody,
@@ -96,6 +102,7 @@ import type {
   UpdateActivityTypeResponseDto,
   UpdateCategoryRequestDto,
   UpdateCategoryResponseDto,
+  UpdateCompanyDto,
   UpdateOrderRequestDto,
   UpdateOrderResponseDto,
   UpdateOrganizationDto,
@@ -111,6 +118,7 @@ import type {
   UploadsControllerUploadImage200,
   UploadsControllerUploadImageBody,
   UserActivitiesResponseDto,
+  UserAdminControllerSearchParams,
   UserControllerSearchParams,
   UserSearchResponseDto,
 } from '../models';
@@ -651,6 +659,162 @@ export const useProfileControllerUploadMyMedicalCertificate = <
 };
 
 /**
+ * @summary Create a new profile (Admin only)
+ */
+export const profileAdminControllerCreateProfile = (
+  createProfileDto: CreateProfileDto,
+  signal?: AbortSignal,
+) => {
+  return client<ProfileSerializer>({
+    url: `/profiles-admin`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: createProfileDto,
+    signal,
+  });
+};
+
+export const getProfileAdminControllerCreateProfileMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof profileAdminControllerCreateProfile>>,
+    TError,
+    { data: CreateProfileDto },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof profileAdminControllerCreateProfile>>,
+  TError,
+  { data: CreateProfileDto },
+  TContext
+> => {
+  const mutationKey = ['profileAdminControllerCreateProfile'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof profileAdminControllerCreateProfile>>,
+    { data: CreateProfileDto }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return profileAdminControllerCreateProfile(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ProfileAdminControllerCreateProfileMutationResult = NonNullable<
+  Awaited<ReturnType<typeof profileAdminControllerCreateProfile>>
+>;
+export type ProfileAdminControllerCreateProfileMutationBody = CreateProfileDto;
+export type ProfileAdminControllerCreateProfileMutationError = unknown;
+
+/**
+ * @summary Create a new profile (Admin only)
+ */
+export const useProfileAdminControllerCreateProfile = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof profileAdminControllerCreateProfile>>,
+    TError,
+    { data: CreateProfileDto },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof profileAdminControllerCreateProfile>>,
+  TError,
+  { data: CreateProfileDto },
+  TContext
+> => {
+  const mutationOptions =
+    getProfileAdminControllerCreateProfileMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary Get my profile
+ */
+export const profileAdminControllerGetMyProfile = (signal?: AbortSignal) => {
+  return client<ProfileSerializer>({
+    url: `/profiles-admin`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getProfileAdminControllerGetMyProfileQueryKey = () => {
+  return [`/profiles-admin`] as const;
+};
+
+export const getProfileAdminControllerGetMyProfileQueryOptions = <
+  TData = Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>,
+  TError = void,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getProfileAdminControllerGetMyProfileQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>
+  > = ({ signal }) => profileAdminControllerGetMyProfile(signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ProfileAdminControllerGetMyProfileQueryResult = NonNullable<
+  Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>
+>;
+export type ProfileAdminControllerGetMyProfileQueryError = void;
+
+/**
+ * @summary Get my profile
+ */
+
+export function useProfileAdminControllerGetMyProfile<
+  TData = Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>,
+  TError = void,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions =
+    getProfileAdminControllerGetMyProfileQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
  * @summary Create a new organizer profile (Admin only)
  */
 export const profileAdminControllerCreateOrganizer = (
@@ -820,67 +984,86 @@ export const useProfileAdminControllerCreateAdmin = <
 };
 
 /**
- * @summary Get my profile
+ * @summary Get a profile by profile ID (Admin only)
  */
-export const profileAdminControllerGetMyProfile = (signal?: AbortSignal) => {
+export const profileAdminControllerGetProfileById = (
+  id: string,
+  signal?: AbortSignal,
+) => {
   return client<ProfileSerializer>({
-    url: `/profiles-admin`,
+    url: `/profiles-admin/profile/${id}`,
     method: 'GET',
     signal,
   });
 };
 
-export const getProfileAdminControllerGetMyProfileQueryKey = () => {
-  return [`/profiles-admin`] as const;
+export const getProfileAdminControllerGetProfileByIdQueryKey = (
+  id?: string,
+) => {
+  return [`/profiles-admin/profile/${id}`] as const;
 };
 
-export const getProfileAdminControllerGetMyProfileQueryOptions = <
-  TData = Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>,
+export const getProfileAdminControllerGetProfileByIdQueryOptions = <
+  TData = Awaited<ReturnType<typeof profileAdminControllerGetProfileById>>,
   TError = void,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>,
-    TError,
-    TData
-  >;
-}) => {
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof profileAdminControllerGetProfileById>>,
+      TError,
+      TData
+    >;
+  },
+) => {
   const { query: queryOptions } = options ?? {};
 
   const queryKey =
-    queryOptions?.queryKey ?? getProfileAdminControllerGetMyProfileQueryKey();
+    queryOptions?.queryKey ??
+    getProfileAdminControllerGetProfileByIdQueryKey(id);
 
   const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>
-  > = ({ signal }) => profileAdminControllerGetMyProfile(signal);
+    Awaited<ReturnType<typeof profileAdminControllerGetProfileById>>
+  > = ({ signal }) => profileAdminControllerGetProfileById(id, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>,
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof profileAdminControllerGetProfileById>>,
     TError,
     TData
   > & { queryKey: QueryKey };
 };
 
-export type ProfileAdminControllerGetMyProfileQueryResult = NonNullable<
-  Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>
+export type ProfileAdminControllerGetProfileByIdQueryResult = NonNullable<
+  Awaited<ReturnType<typeof profileAdminControllerGetProfileById>>
 >;
-export type ProfileAdminControllerGetMyProfileQueryError = void;
+export type ProfileAdminControllerGetProfileByIdQueryError = void;
 
 /**
- * @summary Get my profile
+ * @summary Get a profile by profile ID (Admin only)
  */
 
-export function useProfileAdminControllerGetMyProfile<
-  TData = Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>,
+export function useProfileAdminControllerGetProfileById<
+  TData = Awaited<ReturnType<typeof profileAdminControllerGetProfileById>>,
   TError = void,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof profileAdminControllerGetMyProfile>>,
-    TError,
-    TData
-  >;
-}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions =
-    getProfileAdminControllerGetMyProfileQueryOptions(options);
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof profileAdminControllerGetProfileById>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getProfileAdminControllerGetProfileByIdQueryOptions(
+    id,
+    options,
+  );
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
@@ -890,6 +1073,84 @@ export function useProfileAdminControllerGetMyProfile<
 
   return query;
 }
+
+/**
+ * @summary Delete a profile by profile ID (Admin only)
+ */
+export const profileAdminControllerDeleteProfile = (id: string) => {
+  return client<void>({
+    url: `/profiles-admin/profile/${id}`,
+    method: 'DELETE',
+  });
+};
+
+export const getProfileAdminControllerDeleteProfileMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof profileAdminControllerDeleteProfile>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof profileAdminControllerDeleteProfile>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ['profileAdminControllerDeleteProfile'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof profileAdminControllerDeleteProfile>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return profileAdminControllerDeleteProfile(id);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ProfileAdminControllerDeleteProfileMutationResult = NonNullable<
+  Awaited<ReturnType<typeof profileAdminControllerDeleteProfile>>
+>;
+
+export type ProfileAdminControllerDeleteProfileMutationError = unknown;
+
+/**
+ * @summary Delete a profile by profile ID (Admin only)
+ */
+export const useProfileAdminControllerDeleteProfile = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof profileAdminControllerDeleteProfile>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof profileAdminControllerDeleteProfile>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationOptions =
+    getProfileAdminControllerDeleteProfileMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
 
 /**
  * @summary Get a profile by user ID (Admin only)
@@ -1066,10 +1327,10 @@ export const useProfileAdminControllerUpdateProfile = <
 };
 
 /**
- * @summary Search user by email (public: customer+ambassador)
+ * @summary Search user profiles (public: customer+ambassador)
  */
 export const userControllerSearch = (
-  params: UserControllerSearchParams,
+  params?: UserControllerSearchParams,
   signal?: AbortSignal,
 ) => {
   return client<UserSearchResponseDto[]>({
@@ -1090,7 +1351,7 @@ export const getUserControllerSearchQueryOptions = <
   TData = Awaited<ReturnType<typeof userControllerSearch>>,
   TError = unknown,
 >(
-  params: UserControllerSearchParams,
+  params?: UserControllerSearchParams,
   options?: {
     query?: UseQueryOptions<
       Awaited<ReturnType<typeof userControllerSearch>>,
@@ -1121,14 +1382,14 @@ export type UserControllerSearchQueryResult = NonNullable<
 export type UserControllerSearchQueryError = unknown;
 
 /**
- * @summary Search user by email (public: customer+ambassador)
+ * @summary Search user profiles (public: customer+ambassador)
  */
 
 export function useUserControllerSearch<
   TData = Awaited<ReturnType<typeof userControllerSearch>>,
   TError = unknown,
 >(
-  params: UserControllerSearchParams,
+  params?: UserControllerSearchParams,
   options?: {
     query?: UseQueryOptions<
       Awaited<ReturnType<typeof userControllerSearch>>,
@@ -1138,6 +1399,92 @@ export function useUserControllerSearch<
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getUserControllerSearchQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary Search user profiles across all profile types (admin only)
+ */
+export const userAdminControllerSearch = (
+  params?: UserAdminControllerSearchParams,
+  signal?: AbortSignal,
+) => {
+  return client<UserSearchResponseDto[]>({
+    url: `/users-admin/search`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getUserAdminControllerSearchQueryKey = (
+  params?: UserAdminControllerSearchParams,
+) => {
+  return [`/users-admin/search`, ...(params ? [params] : [])] as const;
+};
+
+export const getUserAdminControllerSearchQueryOptions = <
+  TData = Awaited<ReturnType<typeof userAdminControllerSearch>>,
+  TError = unknown,
+>(
+  params?: UserAdminControllerSearchParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof userAdminControllerSearch>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getUserAdminControllerSearchQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof userAdminControllerSearch>>
+  > = ({ signal }) => userAdminControllerSearch(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof userAdminControllerSearch>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type UserAdminControllerSearchQueryResult = NonNullable<
+  Awaited<ReturnType<typeof userAdminControllerSearch>>
+>;
+export type UserAdminControllerSearchQueryError = unknown;
+
+/**
+ * @summary Search user profiles across all profile types (admin only)
+ */
+
+export function useUserAdminControllerSearch<
+  TData = Awaited<ReturnType<typeof userAdminControllerSearch>>,
+  TError = unknown,
+>(
+  params?: UserAdminControllerSearchParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof userAdminControllerSearch>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getUserAdminControllerSearchQueryOptions(
+    params,
+    options,
+  );
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
@@ -7327,6 +7674,164 @@ export function useOrderItemControllerGetOrderItemTransfers<
 }
 
 /**
+ * @summary Get the current customer ledger
+ */
+export const ledgerControllerGetMyLedger = (signal?: AbortSignal) => {
+  return client<LedgerBalanceResponseDto>({
+    url: `/ledger`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getLedgerControllerGetMyLedgerQueryKey = () => {
+  return [`/ledger`] as const;
+};
+
+export const getLedgerControllerGetMyLedgerQueryOptions = <
+  TData = Awaited<ReturnType<typeof ledgerControllerGetMyLedger>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof ledgerControllerGetMyLedger>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getLedgerControllerGetMyLedgerQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof ledgerControllerGetMyLedger>>
+  > = ({ signal }) => ledgerControllerGetMyLedger(signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof ledgerControllerGetMyLedger>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type LedgerControllerGetMyLedgerQueryResult = NonNullable<
+  Awaited<ReturnType<typeof ledgerControllerGetMyLedger>>
+>;
+export type LedgerControllerGetMyLedgerQueryError = unknown;
+
+/**
+ * @summary Get the current customer ledger
+ */
+
+export function useLedgerControllerGetMyLedger<
+  TData = Awaited<ReturnType<typeof ledgerControllerGetMyLedger>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof ledgerControllerGetMyLedger>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getLedgerControllerGetMyLedgerQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary Get company ledger history for current employer
+ */
+export const ledgerAdminControllerGetCompanyLedger = (
+  params: LedgerAdminControllerGetCompanyLedgerParams,
+  signal?: AbortSignal,
+) => {
+  return client<CompanyLedgerResponseDto>({
+    url: `/ledger-admin`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getLedgerAdminControllerGetCompanyLedgerQueryKey = (
+  params?: LedgerAdminControllerGetCompanyLedgerParams,
+) => {
+  return [`/ledger-admin`, ...(params ? [params] : [])] as const;
+};
+
+export const getLedgerAdminControllerGetCompanyLedgerQueryOptions = <
+  TData = Awaited<ReturnType<typeof ledgerAdminControllerGetCompanyLedger>>,
+  TError = unknown,
+>(
+  params: LedgerAdminControllerGetCompanyLedgerParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof ledgerAdminControllerGetCompanyLedger>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getLedgerAdminControllerGetCompanyLedgerQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof ledgerAdminControllerGetCompanyLedger>>
+  > = ({ signal }) => ledgerAdminControllerGetCompanyLedger(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof ledgerAdminControllerGetCompanyLedger>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type LedgerAdminControllerGetCompanyLedgerQueryResult = NonNullable<
+  Awaited<ReturnType<typeof ledgerAdminControllerGetCompanyLedger>>
+>;
+export type LedgerAdminControllerGetCompanyLedgerQueryError = unknown;
+
+/**
+ * @summary Get company ledger history for current employer
+ */
+
+export function useLedgerAdminControllerGetCompanyLedger<
+  TData = Awaited<ReturnType<typeof ledgerAdminControllerGetCompanyLedger>>,
+  TError = unknown,
+>(
+  params: LedgerAdminControllerGetCompanyLedgerParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof ledgerAdminControllerGetCompanyLedger>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getLedgerAdminControllerGetCompanyLedgerQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
  * @summary Create a new review (auth required)
  */
 export const reviewControllerCreate = (
@@ -7725,3 +8230,657 @@ export function useDashboardAdminControllerGetKpis<
 
   return query;
 }
+
+/**
+ * @summary Create a company
+ */
+export const companyAdminControllerCreate = (
+  createCompanyDto: CreateCompanyDto,
+  signal?: AbortSignal,
+) => {
+  return client<CompanySerializer>({
+    url: `/companies-admin`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: createCompanyDto,
+    signal,
+  });
+};
+
+export const getCompanyAdminControllerCreateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerCreate>>,
+    TError,
+    { data: CreateCompanyDto },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof companyAdminControllerCreate>>,
+  TError,
+  { data: CreateCompanyDto },
+  TContext
+> => {
+  const mutationKey = ['companyAdminControllerCreate'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof companyAdminControllerCreate>>,
+    { data: CreateCompanyDto }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return companyAdminControllerCreate(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompanyAdminControllerCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof companyAdminControllerCreate>>
+>;
+export type CompanyAdminControllerCreateMutationBody = CreateCompanyDto;
+export type CompanyAdminControllerCreateMutationError = unknown;
+
+/**
+ * @summary Create a company
+ */
+export const useCompanyAdminControllerCreate = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerCreate>>,
+    TError,
+    { data: CreateCompanyDto },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof companyAdminControllerCreate>>,
+  TError,
+  { data: CreateCompanyDto },
+  TContext
+> => {
+  const mutationOptions =
+    getCompanyAdminControllerCreateMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary List companies
+ */
+export const companyAdminControllerFindAll = (signal?: AbortSignal) => {
+  return client<CompanySerializer[]>({
+    url: `/companies-admin`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getCompanyAdminControllerFindAllQueryKey = () => {
+  return [`/companies-admin`] as const;
+};
+
+export const getCompanyAdminControllerFindAllQueryOptions = <
+  TData = Awaited<ReturnType<typeof companyAdminControllerFindAll>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof companyAdminControllerFindAll>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getCompanyAdminControllerFindAllQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof companyAdminControllerFindAll>>
+  > = ({ signal }) => companyAdminControllerFindAll(signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof companyAdminControllerFindAll>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type CompanyAdminControllerFindAllQueryResult = NonNullable<
+  Awaited<ReturnType<typeof companyAdminControllerFindAll>>
+>;
+export type CompanyAdminControllerFindAllQueryError = unknown;
+
+/**
+ * @summary List companies
+ */
+
+export function useCompanyAdminControllerFindAll<
+  TData = Awaited<ReturnType<typeof companyAdminControllerFindAll>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof companyAdminControllerFindAll>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getCompanyAdminControllerFindAllQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary Get company by ID
+ */
+export const companyAdminControllerFindOne = (
+  id: string,
+  signal?: AbortSignal,
+) => {
+  return client<CompanySerializer>({
+    url: `/companies-admin/${id}`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getCompanyAdminControllerFindOneQueryKey = (id?: string) => {
+  return [`/companies-admin/${id}`] as const;
+};
+
+export const getCompanyAdminControllerFindOneQueryOptions = <
+  TData = Awaited<ReturnType<typeof companyAdminControllerFindOne>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof companyAdminControllerFindOne>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getCompanyAdminControllerFindOneQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof companyAdminControllerFindOne>>
+  > = ({ signal }) => companyAdminControllerFindOne(id, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof companyAdminControllerFindOne>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type CompanyAdminControllerFindOneQueryResult = NonNullable<
+  Awaited<ReturnType<typeof companyAdminControllerFindOne>>
+>;
+export type CompanyAdminControllerFindOneQueryError = unknown;
+
+/**
+ * @summary Get company by ID
+ */
+
+export function useCompanyAdminControllerFindOne<
+  TData = Awaited<ReturnType<typeof companyAdminControllerFindOne>>,
+  TError = unknown,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof companyAdminControllerFindOne>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getCompanyAdminControllerFindOneQueryOptions(
+    id,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary Update company by ID
+ */
+export const companyAdminControllerUpdate = (
+  id: string,
+  updateCompanyDto: UpdateCompanyDto,
+) => {
+  return client<CompanySerializer>({
+    url: `/companies-admin/${id}`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: updateCompanyDto,
+  });
+};
+
+export const getCompanyAdminControllerUpdateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerUpdate>>,
+    TError,
+    { id: string; data: UpdateCompanyDto },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof companyAdminControllerUpdate>>,
+  TError,
+  { id: string; data: UpdateCompanyDto },
+  TContext
+> => {
+  const mutationKey = ['companyAdminControllerUpdate'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof companyAdminControllerUpdate>>,
+    { id: string; data: UpdateCompanyDto }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return companyAdminControllerUpdate(id, data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompanyAdminControllerUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof companyAdminControllerUpdate>>
+>;
+export type CompanyAdminControllerUpdateMutationBody = UpdateCompanyDto;
+export type CompanyAdminControllerUpdateMutationError = unknown;
+
+/**
+ * @summary Update company by ID
+ */
+export const useCompanyAdminControllerUpdate = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerUpdate>>,
+    TError,
+    { id: string; data: UpdateCompanyDto },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof companyAdminControllerUpdate>>,
+  TError,
+  { id: string; data: UpdateCompanyDto },
+  TContext
+> => {
+  const mutationOptions =
+    getCompanyAdminControllerUpdateMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary Delete company by ID
+ */
+export const companyAdminControllerDelete = (id: string) => {
+  return client<void>({ url: `/companies-admin/${id}`, method: 'DELETE' });
+};
+
+export const getCompanyAdminControllerDeleteMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerDelete>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof companyAdminControllerDelete>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ['companyAdminControllerDelete'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof companyAdminControllerDelete>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return companyAdminControllerDelete(id);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompanyAdminControllerDeleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof companyAdminControllerDelete>>
+>;
+
+export type CompanyAdminControllerDeleteMutationError = unknown;
+
+/**
+ * @summary Delete company by ID
+ */
+export const useCompanyAdminControllerDelete = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerDelete>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof companyAdminControllerDelete>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationOptions =
+    getCompanyAdminControllerDeleteMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary Assign employer profile to company
+ */
+export const companyAdminControllerAssignEmployer = (
+  id: string,
+  assignCompanyEmployeeDto: AssignCompanyEmployeeDto,
+  signal?: AbortSignal,
+) => {
+  return client<ProfileSerializer>({
+    url: `/companies-admin/${id}/employers`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: assignCompanyEmployeeDto,
+    signal,
+  });
+};
+
+export const getCompanyAdminControllerAssignEmployerMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerAssignEmployer>>,
+    TError,
+    { id: string; data: AssignCompanyEmployeeDto },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof companyAdminControllerAssignEmployer>>,
+  TError,
+  { id: string; data: AssignCompanyEmployeeDto },
+  TContext
+> => {
+  const mutationKey = ['companyAdminControllerAssignEmployer'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof companyAdminControllerAssignEmployer>>,
+    { id: string; data: AssignCompanyEmployeeDto }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return companyAdminControllerAssignEmployer(id, data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompanyAdminControllerAssignEmployerMutationResult = NonNullable<
+  Awaited<ReturnType<typeof companyAdminControllerAssignEmployer>>
+>;
+export type CompanyAdminControllerAssignEmployerMutationBody =
+  AssignCompanyEmployeeDto;
+export type CompanyAdminControllerAssignEmployerMutationError = unknown;
+
+/**
+ * @summary Assign employer profile to company
+ */
+export const useCompanyAdminControllerAssignEmployer = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerAssignEmployer>>,
+    TError,
+    { id: string; data: AssignCompanyEmployeeDto },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof companyAdminControllerAssignEmployer>>,
+  TError,
+  { id: string; data: AssignCompanyEmployeeDto },
+  TContext
+> => {
+  const mutationOptions =
+    getCompanyAdminControllerAssignEmployerMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary Assign customer profile to company
+ */
+export const companyAdminControllerAssignEmployee = (
+  id: string,
+  assignCompanyEmployeeDto: AssignCompanyEmployeeDto,
+  signal?: AbortSignal,
+) => {
+  return client<ProfileSerializer>({
+    url: `/companies-admin/${id}/employees`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: assignCompanyEmployeeDto,
+    signal,
+  });
+};
+
+export const getCompanyAdminControllerAssignEmployeeMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerAssignEmployee>>,
+    TError,
+    { id: string; data: AssignCompanyEmployeeDto },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof companyAdminControllerAssignEmployee>>,
+  TError,
+  { id: string; data: AssignCompanyEmployeeDto },
+  TContext
+> => {
+  const mutationKey = ['companyAdminControllerAssignEmployee'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof companyAdminControllerAssignEmployee>>,
+    { id: string; data: AssignCompanyEmployeeDto }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return companyAdminControllerAssignEmployee(id, data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompanyAdminControllerAssignEmployeeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof companyAdminControllerAssignEmployee>>
+>;
+export type CompanyAdminControllerAssignEmployeeMutationBody =
+  AssignCompanyEmployeeDto;
+export type CompanyAdminControllerAssignEmployeeMutationError = unknown;
+
+/**
+ * @summary Assign customer profile to company
+ */
+export const useCompanyAdminControllerAssignEmployee = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerAssignEmployee>>,
+    TError,
+    { id: string; data: AssignCompanyEmployeeDto },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof companyAdminControllerAssignEmployee>>,
+  TError,
+  { id: string; data: AssignCompanyEmployeeDto },
+  TContext
+> => {
+  const mutationOptions =
+    getCompanyAdminControllerAssignEmployeeMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary Unassign customer profile from company
+ */
+export const companyAdminControllerUnassignEmployee = (
+  id: unknown,
+  profileId: string,
+) => {
+  return client<ProfileSerializer>({
+    url: `/companies-admin/${id}/employees/${profileId}`,
+    method: 'DELETE',
+  });
+};
+
+export const getCompanyAdminControllerUnassignEmployeeMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerUnassignEmployee>>,
+    TError,
+    { id: unknown; profileId: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof companyAdminControllerUnassignEmployee>>,
+  TError,
+  { id: unknown; profileId: string },
+  TContext
+> => {
+  const mutationKey = ['companyAdminControllerUnassignEmployee'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof companyAdminControllerUnassignEmployee>>,
+    { id: unknown; profileId: string }
+  > = (props) => {
+    const { id, profileId } = props ?? {};
+
+    return companyAdminControllerUnassignEmployee(id, profileId);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompanyAdminControllerUnassignEmployeeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof companyAdminControllerUnassignEmployee>>
+>;
+
+export type CompanyAdminControllerUnassignEmployeeMutationError = unknown;
+
+/**
+ * @summary Unassign customer profile from company
+ */
+export const useCompanyAdminControllerUnassignEmployee = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerUnassignEmployee>>,
+    TError,
+    { id: unknown; profileId: string },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof companyAdminControllerUnassignEmployee>>,
+  TError,
+  { id: unknown; profileId: string },
+  TContext
+> => {
+  const mutationOptions =
+    getCompanyAdminControllerUnassignEmployeeMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};

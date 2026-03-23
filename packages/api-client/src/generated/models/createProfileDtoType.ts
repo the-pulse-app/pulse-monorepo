@@ -8,13 +8,15 @@
 /**
  * The type of profile to create. For admin routes, this will be overridden.
  */
-export type CreateProfileDtoType = typeof CreateProfileDtoType[keyof typeof CreateProfileDtoType];
-
+export type CreateProfileDtoType =
+  (typeof CreateProfileDtoType)[keyof typeof CreateProfileDtoType];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const CreateProfileDtoType = {
   customer: 'customer',
   ambassador: 'ambassador',
   organizer: 'organizer',
-  owner: 'owner',
+  employer: 'employer',
+  collaborator: 'collaborator',
+  admin: 'admin',
 } as const;

@@ -8,14 +8,15 @@
 /**
  * The type of profile
  */
-export type ProfileSerializerType = typeof ProfileSerializerType[keyof typeof ProfileSerializerType];
-
+export type ProfileSerializerType =
+  (typeof ProfileSerializerType)[keyof typeof ProfileSerializerType];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const ProfileSerializerType = {
   customer: 'customer',
   ambassador: 'ambassador',
   organizer: 'organizer',
+  employer: 'employer',
   collaborator: 'collaborator',
   admin: 'admin',
 } as const;

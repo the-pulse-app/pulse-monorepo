@@ -6,7 +6,8 @@
  */
 
 export type UserControllerSearchParams = {
-page?: unknown;
-limit?: unknown;
-email: unknown;
+  page?: unknown;
+  limit?: unknown;
+  email?: unknown;
+  query?: unknown;
 };
