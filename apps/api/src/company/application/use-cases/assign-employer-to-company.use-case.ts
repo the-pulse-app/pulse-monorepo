@@ -6,6 +6,7 @@ import {
   AssignEmployerToCompanyInput,
   AssignEmployerToCompanyResponse,
 } from '@/company/application/types/company.types';
+import { CreateCustomerLedgerUseCase } from '@/ledger/application/use-cases/create-customer-ledger.use-case';
 
 @Injectable()
 export class AssignEmployerToCompanyUseCase {
@@ -13,6 +14,7 @@ export class AssignEmployerToCompanyUseCase {
     private readonly companyRepository: CompanyRepositoryInterface,
     private readonly companyDomainService: CompanyDomainService,
     private readonly profileRepository: ProfileRepositoryInterface,
+    private readonly createCustomerLedgerUseCase: CreateCustomerLedgerUseCase,
   ) {}
 
   async execute(
@@ -32,6 +34,8 @@ export class AssignEmployerToCompanyUseCase {
       profile,
       existingEmployerProfile,
     });
+
+    await this.createCustomerLedgerUseCase.execute(profile!.id);
 
     const assignedProfile = await this.companyRepository.assignEmployerProfile({
       companyId: input.companyId,
