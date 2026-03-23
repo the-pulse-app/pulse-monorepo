@@ -170,6 +170,7 @@ model UserProfile {
 
 model Company {
   id                         String            @id @default(uuid()) @db.Uuid
+  ledgerId                   String            @unique @default(uuid()) @map("ledger_id") @db.Uuid
   name                       String
   legalName                  String?           @map("legal_name")
   taxId                      String?           @map("tax_id")
@@ -184,6 +185,7 @@ model Company {
   profiles          UserProfile[]               @relation("CompanyProfiles")
   ledgerEntries       LedgerEntry[]
 
+  @@index([ledgerId])
   @@index([taxId])
   @@map("companies")
 }
