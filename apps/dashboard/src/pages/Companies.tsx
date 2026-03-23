@@ -11,6 +11,8 @@ import {
   useCompanyAdminControllerFindEmployees,
   useCompanyAdminControllerFindEmployers,
   useCompanyAdminControllerFindOne,
+  useCompanyAdminControllerUnassignEmployee,
+  useCompanyAdminControllerUnassignEmployer,
   useCompanyAdminControllerUpdate,
   useProfileAdminControllerGetMyProfile,
   useUserAdminControllerSearch,
@@ -18,7 +20,7 @@ import {
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { Building2, Search, UserPlus, Users } from 'lucide-react';
+import { Building2, Search, UserPlus, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/PageHeader';
 import { Badge } from '@/components/ui/badge';
@@ -384,6 +386,8 @@ export function Companies() {
   const updateCompany = useCompanyAdminControllerUpdate();
   const assignEmployer = useCompanyAdminControllerAssignEmployer();
   const assignEmployee = useCompanyAdminControllerAssignEmployee();
+  const unassignEmployer = useCompanyAdminControllerUnassignEmployer();
+  const unassignEmployee = useCompanyAdminControllerUnassignEmployee();
 
   const selectedCompany = selectedCompanyQuery.data;
   const companies = useMemo(
@@ -849,6 +853,9 @@ export function Companies() {
                                     <TableRow>
                                       <TableHead>Perfil</TableHead>
                                       <TableHead>Email</TableHead>
+                                      <TableHead className="w-14 text-right">
+                                        Acción
+                                      </TableHead>
                                     </TableRow>
                                   </TableHeader>
                                   <TableBody>
@@ -858,6 +865,42 @@ export function Companies() {
                                           {profile.name || profile.email}
                                         </TableCell>
                                         <TableCell>{profile.email}</TableCell>
+                                        <TableCell className="text-right">
+                                          <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="h-8 w-8 text-white/65 hover:bg-white/10 hover:text-white"
+                                            disabled={
+                                              unassignEmployer.isPending
+                                            }
+                                            onClick={async () => {
+                                              try {
+                                                await unassignEmployer.mutateAsync(
+                                                  {
+                                                    id: selectedCompany.id,
+                                                    profileId:
+                                                      profile.profileId,
+                                                  },
+                                                );
+                                                await refreshCompanyViews(
+                                                  selectedCompany.id,
+                                                );
+                                                await refreshSearch();
+                                                toast.success(
+                                                  'Employer removido de la empresa',
+                                                );
+                                              } catch (error) {
+                                                toast.error(
+                                                  error instanceof Error
+                                                    ? error.message
+                                                    : 'No se pudo remover el employer',
+                                                );
+                                              }
+                                            }}
+                                          >
+                                            <X className="h-4 w-4" />
+                                          </Button>
+                                        </TableCell>
                                       </TableRow>
                                     ))}
                                   </TableBody>
@@ -901,6 +944,9 @@ export function Companies() {
                                     <TableRow>
                                       <TableHead>Perfil</TableHead>
                                       <TableHead>Email</TableHead>
+                                      <TableHead className="w-14 text-right">
+                                        Acción
+                                      </TableHead>
                                     </TableRow>
                                   </TableHeader>
                                   <TableBody>
@@ -910,6 +956,42 @@ export function Companies() {
                                           {profile.name || profile.email}
                                         </TableCell>
                                         <TableCell>{profile.email}</TableCell>
+                                        <TableCell className="text-right">
+                                          <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="h-8 w-8 text-white/65 hover:bg-white/10 hover:text-white"
+                                            disabled={
+                                              unassignEmployee.isPending
+                                            }
+                                            onClick={async () => {
+                                              try {
+                                                await unassignEmployee.mutateAsync(
+                                                  {
+                                                    id: selectedCompany.id,
+                                                    profileId:
+                                                      profile.profileId,
+                                                  },
+                                                );
+                                                await refreshCompanyViews(
+                                                  selectedCompany.id,
+                                                );
+                                                await refreshSearch();
+                                                toast.success(
+                                                  'Employee removido de la empresa',
+                                                );
+                                              } catch (error) {
+                                                toast.error(
+                                                  error instanceof Error
+                                                    ? error.message
+                                                    : 'No se pudo remover el employee',
+                                                );
+                                              }
+                                            }}
+                                          >
+                                            <X className="h-4 w-4" />
+                                          </Button>
+                                        </TableCell>
                                       </TableRow>
                                     ))}
                                   </TableBody>

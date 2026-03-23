@@ -11,6 +11,7 @@ import { FindCompanyEmployersUseCase } from '@/company/application/use-cases/fin
 import { FindCompanyEmployeesUseCase } from '@/company/application/use-cases/find-company-employees.use-case';
 import { AssignEmployerToCompanyUseCase } from '@/company/application/use-cases/assign-employer-to-company.use-case';
 import { AssignEmployeeToCompanyUseCase } from '@/company/application/use-cases/assign-employee-to-company.use-case';
+import { UnassignEmployerFromCompanyUseCase } from '@/company/application/use-cases/unassign-employer-from-company.use-case';
 import { UnassignEmployeeFromCompanyUseCase } from '@/company/application/use-cases/unassign-employee-from-company.use-case';
 import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
@@ -32,6 +33,7 @@ import { LedgerModule } from '@/ledger/ledger.module';
     FindCompanyEmployeesUseCase,
     AssignEmployerToCompanyUseCase,
     AssignEmployeeToCompanyUseCase,
+    UnassignEmployerFromCompanyUseCase,
     UnassignEmployeeFromCompanyUseCase,
     {
       provide: CompanyRepositoryInterface,
@@ -50,6 +52,7 @@ import { LedgerModule } from '@/ledger/ledger.module';
     FindCompanyEmployeesUseCase,
     AssignEmployerToCompanyUseCase,
     AssignEmployeeToCompanyUseCase,
+    UnassignEmployerFromCompanyUseCase,
     UnassignEmployeeFromCompanyUseCase,
   ],
 })

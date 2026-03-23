@@ -120,4 +120,22 @@ export class CompanyDomainService {
       throw new BadRequestException('Employee is already unassigned');
     }
   }
+
+  validateEmployerUnassignment(profile: UserProfile | null) {
+    if (!profile) {
+      throw new BadRequestException('Profile not found');
+    }
+
+    if (profile.type !== UserProfileType.employer) {
+      throw new BadRequestException('Profile must be an employer');
+    }
+
+    if (!profile.companyId) {
+      throw new BadRequestException('Employer is not assigned to a company');
+    }
+
+    if (profile.unassignedAt) {
+      throw new BadRequestException('Employer is already unassigned');
+    }
+  }
 }

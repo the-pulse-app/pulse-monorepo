@@ -30,6 +30,7 @@ import { FindCompanyEmployersUseCase } from '@/company/application/use-cases/fin
 import { FindCompanyEmployeesUseCase } from '@/company/application/use-cases/find-company-employees.use-case';
 import { AssignEmployerToCompanyUseCase } from '@/company/application/use-cases/assign-employer-to-company.use-case';
 import { AssignEmployeeToCompanyUseCase } from '@/company/application/use-cases/assign-employee-to-company.use-case';
+import { UnassignEmployerFromCompanyUseCase } from '@/company/application/use-cases/unassign-employer-from-company.use-case';
 import { UnassignEmployeeFromCompanyUseCase } from '@/company/application/use-cases/unassign-employee-from-company.use-case';
 import { CreateCompanyDto } from '@/company/presentation/dtos/create-company.dto';
 import { UpdateCompanyDto } from '@/company/presentation/dtos/update-company.dto';
@@ -56,6 +57,7 @@ export class CompanyAdminController {
     private readonly findCompanyEmployeesUseCase: FindCompanyEmployeesUseCase,
     private readonly assignEmployerToCompanyUseCase: AssignEmployerToCompanyUseCase,
     private readonly assignEmployeeToCompanyUseCase: AssignEmployeeToCompanyUseCase,
+    private readonly unassignEmployerFromCompanyUseCase: UnassignEmployerFromCompanyUseCase,
     private readonly unassignEmployeeFromCompanyUseCase: UnassignEmployeeFromCompanyUseCase,
   ) {}
 
@@ -149,6 +151,21 @@ export class CompanyAdminController {
       companyId: id,
       profileId: dto.profileId,
     });
+  }
+
+  @Delete(':id/employers/:profileId')
+  @ApiOperation({ summary: 'Unassign employer profile from company' })
+  @ApiParam({ name: 'id', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiParam({
+    name: 'profileId',
+    example: '123e4567-e89b-12d3-a456-426614174001',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    type: ProfileSerializer,
+  })
+  async unassignEmployer(@Param('profileId') profileId: string) {
+    return this.unassignEmployerFromCompanyUseCase.execute(profileId);
   }
 
   @Post(':id/employees')

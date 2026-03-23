@@ -133,4 +133,14 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
       },
     });
   }
+
+  async unassignEmployerProfile(profileId: string): Promise<UserProfile> {
+    return this.prisma.userProfile.update({
+      where: { id: profileId },
+      data: { unassignedAt: new Date(), type: UserProfileType.customer },
+      include: {
+        user: true,
+      },
+    });
+  }
 }
