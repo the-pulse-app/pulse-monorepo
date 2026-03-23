@@ -114,6 +114,7 @@ model UserProfile {
   userId    String            @map("user_id") @db.Uuid
   ledgerId  String?           @unique @map("ledger_id") @db.Uuid
   companyId String?           @map("company_id") @db.Uuid
+  unassignedAt DateTime?      @map("unassigned_at")
   status    UserProfileStatus @default(pending)
   type      UserProfileType   @default(customer)
   avatar    String?
@@ -163,6 +164,7 @@ model UserProfile {
   @@index([mpOauthState])
   @@index([ledgerId])
   @@index([companyId])
+  @@index([companyId, unassignedAt])
   @@map("user_profiles")
 }
 
