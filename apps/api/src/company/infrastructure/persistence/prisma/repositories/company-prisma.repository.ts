@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Company, Prisma, UserProfile } from '@prisma/client';
+import { Company, Prisma, UserProfile, UserProfileType } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { CompanyRepositoryInterface } from '@/company/domain/interfaces/company.repository-interface';
 
@@ -46,7 +46,7 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
       where: { id: params.profileId },
       data: {
         companyId: params.companyId,
-        type: 'employer',
+        type: UserProfileType.employer,
       },
       include: {
         user: true,
@@ -69,7 +69,13 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
 
   async findEmployerProfiles(companyId: string): Promise<UserProfile[]> {
     return this.prisma.userProfile.findMany({
-      where: { companyId, type: 'employer' },
+      where: {
+        companyId,
+        type: 'employer',
+        user: {
+          is: {},
+        },
+      },
       orderBy: { createdAt: 'asc' },
       include: {
         user: true,
@@ -79,7 +85,13 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
 
   async findEmployeeProfiles(companyId: string): Promise<UserProfile[]> {
     return this.prisma.userProfile.findMany({
-      where: { companyId, type: 'customer' },
+      where: {
+        companyId,
+        type: 'customer',
+        user: {
+          is: {},
+        },
+      },
       orderBy: { createdAt: 'asc' },
       include: {
         user: true,
@@ -93,6 +105,9 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
         companyId,
         type: {
           in: ['customer', 'employer'],
+        },
+        user: {
+          is: {},
         },
       },
       orderBy: [{ type: 'asc' }, { createdAt: 'asc' }],
