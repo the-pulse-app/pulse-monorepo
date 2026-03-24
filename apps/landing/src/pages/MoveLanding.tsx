@@ -672,7 +672,7 @@ export default function MoveLanding() {
 
             <section
               id="faq"
-              className="relative snap-start overflow-hidden bg-[#080808] px-6 py-18 sm:px-8 lg:px-12 lg:py-24"
+              className="relative snap-none overflow-hidden bg-[#080808] px-6 py-18 sm:px-8 lg:px-12 lg:py-24"
             >
               <div className="pointer-events-none absolute inset-0">
                 <div className="absolute inset-0">
