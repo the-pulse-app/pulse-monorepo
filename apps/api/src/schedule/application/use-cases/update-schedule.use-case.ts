@@ -49,7 +49,7 @@ export class UpdateScheduleUseCase {
       await this.scheduleRepository.findWithSoldItems(scheduleId);
 
     if (!existingSchedule) {
-      throw new NotFoundException('Schedule not found');
+      throw new NotFoundException('No encontramos el horario');
     }
 
     // Check if schedule can be modified
@@ -123,7 +123,7 @@ export class UpdateScheduleUseCase {
 
     if (!validation.isValid) {
       throw new BadRequestException(
-        `Invalid schedule data: ${validation.errors.join(', ')}`,
+        `Los datos del horario no son válidos: ${validation.errors.join(', ')}`,
       );
     }
 

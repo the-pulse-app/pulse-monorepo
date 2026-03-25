@@ -56,7 +56,7 @@ export class ServiceChargeService {
     });
 
     if (!activity) {
-      throw new BadRequestException('Activity not found');
+      throw new BadRequestException('No encontramos la actividad');
     }
 
     const defaultPlatformRate = this.readRateFromConfig(
@@ -140,6 +140,44 @@ export class ServiceChargeService {
       subtotal,
       service,
       total: subtotal + service,
+      appliedRate: rates.appliedRate,
+    };
+  }
+
+  async calculateFromTotal(
+    activityId: string,
+    total: number,
+    context: ServiceChargeContext,
+  ): Promise<ServiceChargeAmounts> {
+    const rates = await this.getRatesByActivityId(activityId);
+    const appliedRate =
+      context === 'bank_transfer'
+        ? rates.bankTransferRate
+        : context === 'marketplace'
+          ? rates.marketplaceRate
+          : rates.platformRate;
+    const service = Math.round(total * appliedRate);
+
+    return {
+      subtotal: Math.max(total - service, 0),
+      service,
+      total,
+      appliedRate,
+    };
+  }
+
+  async calculateFromTotalWithAppliedContext(
+    activityId: string,
+    total: number,
+    paymentMethod: PaymentMethod = PaymentMethod.MERCADOPAGO,
+  ): Promise<ServiceChargeAmounts> {
+    const rates = await this.getRatesByActivityId(activityId, paymentMethod);
+    const service = Math.round(total * rates.appliedRate);
+
+    return {
+      subtotal: Math.max(total - service, 0),
+      service,
+      total,
       appliedRate: rates.appliedRate,
     };
   }

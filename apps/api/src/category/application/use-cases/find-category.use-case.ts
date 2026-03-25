@@ -12,7 +12,10 @@ export class FindCategoryUseCase {
     const category = await this.categoryRepository.findById(id);
 
     if (!category) {
-      throw new HttpException('Category not found', HttpStatus.NOT_FOUND);
+      throw new HttpException(
+        'No encontramos la categoría',
+        HttpStatus.NOT_FOUND,
+      );
     }
 
     return category;

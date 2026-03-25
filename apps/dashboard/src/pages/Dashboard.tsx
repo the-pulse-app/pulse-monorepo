@@ -9,6 +9,7 @@ import {
 import { useDashboardKpis } from '../hooks/useDashboardKpis';
 import { useDashboardReload } from '../hooks/useDashboardReload';
 import { Button } from '../components/ui/button';
+import { PageHeader } from '../components/PageHeader';
 import { LoadingSpinner } from '../components/ui/loading-spinner';
 import { OnboardingForm } from '../components/onboarding';
 import {
@@ -78,6 +79,16 @@ export function Dashboard() {
   }, [loading, user, navigate]);
 
   useEffect(() => {
+    if (loading || profilePending || !profileData) {
+      return;
+    }
+
+    if (profileData.type === 'employer') {
+      navigate({ to: '/move' });
+    }
+  }, [loading, profilePending, profileData, navigate]);
+
+  useEffect(() => {
     if (profilePending || loading || !user) {
       return;
     }
@@ -133,6 +144,10 @@ export function Dashboard() {
     return <LoadingSpinner fullScreen />;
   }
 
+  if (profileData?.type === 'employer') {
+    return <LoadingSpinner fullScreen />;
+  }
+
   // KPI values with real data
   const totalRevenue = kpisData?.totalRevenue ?? 0;
   const activeExperiences = kpisData?.activeExperiences ?? 0;
@@ -181,13 +196,10 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Page Title */}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Panel de Control</h1>
-        <p className="text-muted-foreground">
-          ¡Bienvenido de vuelta! Aquí tienes el resumen de tu actividad.
-        </p>
-      </div>
+      <PageHeader
+        title="Panel de Control"
+        description="Bienvenido de vuelta. Aquí tienes el resumen de tu actividad."
+      />
 
       {/* KPI Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

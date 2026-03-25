@@ -17,21 +17,21 @@ export class CreateReviewRequestDto {
     description: 'Rating from 1 to 5',
     example: 5,
   })
-  @IsInt({ message: 'Rating must be an integer' })
-  @Min(1, { message: 'Rating must be at least 1' })
-  @Max(5, { message: 'Rating must be at most 5' })
-  @IsNotEmpty({ message: 'Rating is required' })
+  @IsInt({ message: 'La calificación tiene que ser un número entero' })
+  @Min(1, { message: 'La calificación tiene que ser como mínimo 1' })
+  @Max(5, { message: 'La calificación tiene que ser como máximo 5' })
+  @IsNotEmpty({ message: 'La calificación es obligatoria' })
   rating: number;
 
   @ApiProperty({
     description: 'Review comment (min 10 characters)',
     example: 'Muy buena actividad, la recomiendo totalmente.',
   })
-  @IsString({ message: 'Comment must be a string' })
+  @IsString({ message: 'El comentario tiene que ser un texto' })
   @MinLength(10, {
-    message: 'Comment must be at least 10 characters long',
+    message: 'El comentario tiene que tener al menos 10 caracteres',
   })
-  @IsNotEmpty({ message: 'Comment is required' })
+  @IsNotEmpty({ message: 'El comentario es obligatorio' })
   comment: string;
 
   // ✅ FIX IMPORTANTE PARA SWAGGER / ORVAL
@@ -41,13 +41,13 @@ export class CreateReviewRequestDto {
     example: ['https://example.com/photo.jpg'],
   })
   @IsOptional()
-  @IsArray({ message: 'Media must be an array' })
+  @IsArray({ message: 'El contenido multimedia tiene que ser una lista' })
   @ArrayMaxSize(1, {
-    message: 'Media can contain at most 1 item',
+    message: 'Como máximo podés enviar 1 archivo multimedia',
   })
   @IsString({
     each: true,
-    message: 'Each media item must be a string',
+    message: 'Cada elemento multimedia tiene que ser un texto',
   })
   media?: string[];
 
@@ -56,9 +56,9 @@ export class CreateReviewRequestDto {
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
-  @IsNotEmpty({ message: 'Activity ID is required' })
+  @IsNotEmpty({ message: 'El ID de la actividad es obligatorio' })
   @IsUUID(4, {
-    message: 'Activity ID must be a valid UUID',
+    message: 'El ID de la actividad tiene que ser un UUID válido',
   })
   activityId: string;
 }

@@ -16,11 +16,12 @@ export abstract class ProfileRepositoryInterface {
     email: string,
     type?: UserProfile['type'],
   ): Promise<UserProfile | null>;
-  abstract searchByEmail(opts: {
-    email: string;
+  abstract searchUsers(opts: {
+    query: string;
     limit: number;
     offset: number;
     types?: UserProfile['type'][];
+    excludeCompanyId?: string;
   }): Promise<
     Array<{
       profileId: string;
@@ -28,6 +29,9 @@ export abstract class ProfileRepositoryInterface {
       email: string;
       name: string | null;
       avatar: string | null;
+      type: UserProfile['type'];
+      companyId: string | null;
+      unassignedAt: Date | null;
     }>
   >;
   abstract delete(id: string): Promise<void>;

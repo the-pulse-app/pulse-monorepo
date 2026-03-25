@@ -23,18 +23,30 @@ export class UserController {
 
   @Get('search')
   @ApiOperation({
-    summary: 'Search user by email (public: customer+ambassador)',
+    summary: 'Search user profiles (public: customer+ambassador)',
   })
-  @ApiQuery({ name: 'email', required: true })
+  @ApiQuery({ name: 'type', required: false, enum: UserProfileType })
+  @ApiQuery({ name: 'query', required: false })
+  @ApiQuery({ name: 'email', required: false })
   @ApiQuery({ name: 'limit', required: false })
   @ApiQuery({ name: 'page', required: false })
   @ApiResponse({ status: 200, type: UserSearchResponseDto, isArray: true })
   async search(
     @Query() query: UserSearchQueryDto,
   ): Promise<UserSearchResponseDto[]> {
+    const allowedTypes = [UserProfileType.customer, UserProfileType.ambassador];
+
+    if (
+      query.type &&
+      query.type !== UserProfileType.customer &&
+      query.type !== UserProfileType.ambassador
+    ) {
+      return [];
+    }
+
     return this.searchUserByEmailUseCase.execute({
       ...query,
-      types: [UserProfileType.customer, UserProfileType.ambassador],
+      types: query.type ? [query.type] : allowedTypes,
     });
   }
 }

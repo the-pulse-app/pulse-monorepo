@@ -20,7 +20,9 @@ export class UpdateProfileUseCase {
     const existingProfile = await this.profileRepository.findById(profileId);
 
     if (!existingProfile) {
-      throw new NotFoundException(`Profile with ID ${profileId} not found`);
+      throw new NotFoundException(
+        `No encontramos el perfil con ID ${profileId}`,
+      );
     }
 
     // Update the profile

@@ -26,6 +26,9 @@ import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domai
 import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
 import type { AccountRepositoryInterface } from '@/accounts/domain/interfaces/account.repository-interface';
 import { ServiceChargeService } from '@/service-charge/application/services/service-charge.service';
+import { GetLedgerBalanceUseCase } from '@/ledger/application/use-cases/get-ledger-balance.use-case';
+import { LedgerDomainService } from '@/ledger/domain/services/ledger.domain-service';
+import { creditsToPesos } from '@/infrastructure/shared/credits.util';
 
 @Injectable()
 export class CreateOrderUseCase {
@@ -39,12 +42,18 @@ export class CreateOrderUseCase {
     private readonly scheduleDomainService: ScheduleDomainService,
     private readonly activityRepository: ActivityRepositoryInterface,
     private readonly serviceChargeService: ServiceChargeService,
+    private readonly getLedgerBalanceUseCase: GetLedgerBalanceUseCase,
+    private readonly ledgerDomainService: LedgerDomainService,
     @Inject('AccountRepositoryInterface')
     private readonly accountRepository: AccountRepositoryInterface,
   ) {}
 
   async execute(
-    createOrderDto: CreateOrderRequestDto & { userId: string },
+    createOrderDto: CreateOrderRequestDto & {
+      userId: string;
+      customerLedgerId?: string | null;
+      customerCompanyId?: string | null;
+    },
   ): Promise<CreateOrderResponse> {
     const {
       userId,
@@ -54,13 +63,12 @@ export class CreateOrderUseCase {
       ambassadorId,
       items,
       paymentMethod,
+      creditsUsed: requestedCreditsUsed,
+      customerLedgerId,
+      customerCompanyId,
     } = createOrderDto;
 
     const selectedMethod = paymentMethod ?? PaymentMethod.MERCADOPAGO;
-    const shouldAutoApproveOrder = false; // Webhooks handle approval; keep orders pending until payment confirmation
-    const orderStatus = shouldAutoApproveOrder
-      ? OrderStatus.approved
-      : OrderStatus.pending;
 
     // Fetch sellables for validation
     const sellableIds = items.map((item) => item.sellableId);
@@ -68,7 +76,7 @@ export class CreateOrderUseCase {
 
     if (sellables.some((sellable) => sellable.isClaimableFree)) {
       throw new BadRequestException(
-        'Claimable free tickets must be claimed through the dedicated endpoint',
+        'Los tickets gratuitos para reclamar se tienen que pedir desde su endpoint específico',
       );
     }
 
@@ -97,15 +105,20 @@ export class CreateOrderUseCase {
 
     const activityId = get(sellables, '0.activityId', '');
     if (!activityId) {
-      throw new BadRequestException('Activity not found');
+      throw new BadRequestException('No encontramos la actividad');
     }
 
-    const subtotal = this.calculateSubtotalFromItems(items, sellables);
+    const total = this.calculateSubtotalFromItems(items, sellables);
+    const creditsUsed = await this.resolveCreditsToUse({
+      requestedCreditsUsed,
+      customerLedgerId,
+      total,
+    });
 
     // Get activity to determine organization and owner
     const activity = await this.activityRepository.findById(activityId);
     if (!activity) {
-      throw new BadRequestException('Activity not found');
+      throw new BadRequestException('No encontramos la actividad');
     }
 
     const organizationId = activity.organizerId; // In this case, organizerId is the user's profile id
@@ -117,15 +130,27 @@ export class CreateOrderUseCase {
     const paymentAccountType: PaymentAccountType = userAccount
       ? 'linked'
       : 'platform';
-    const chargeCalculation =
-      await this.serviceChargeService.calculateFromSubtotalWithAppliedContext(
+    const externalTotal = Math.max(total - creditsToPesos(creditsUsed), 0);
+    const orderChargeCalculation =
+      await this.serviceChargeService.calculateFromTotalWithAppliedContext(
         activityId,
-        subtotal,
+        total,
         selectedMethod,
       );
-    const service = chargeCalculation.service;
-    const total = chargeCalculation.total;
-
+    const externalChargeCalculation =
+      await this.serviceChargeService.calculateFromTotalWithAppliedContext(
+        activityId,
+        externalTotal,
+        selectedMethod,
+      );
+    const subtotal = orderChargeCalculation.subtotal;
+    const service = orderChargeCalculation.service;
+    const externalSubtotal = externalChargeCalculation.subtotal;
+    const externalService = externalChargeCalculation.service;
+    const shouldAutoApproveOrder = externalTotal === 0;
+    const orderStatus = shouldAutoApproveOrder
+      ? OrderStatus.approved
+      : OrderStatus.pending;
     if (
       Math.abs(subtotal - clientSubtotal) > 1 ||
       Math.abs(service - clientService) > 1 ||
@@ -154,6 +179,10 @@ export class CreateOrderUseCase {
       ambassadorId,
       externalReference,
       status: orderStatus,
+      creditsUsed,
+      externalSubtotal,
+      externalService,
+      externalTotal,
       paymentMethod: selectedMethod as unknown as PrismaPaymentMethod,
     };
 
@@ -162,30 +191,46 @@ export class CreateOrderUseCase {
       this.orderDomainService.validateOrderCreation(orderData);
 
     if (!canCreate) {
-      throw new BadRequestException(orderReason || 'Order cannot be created');
+      throw new BadRequestException(orderReason || 'No se pudo crear la orden');
     }
 
     let checkoutUrl: string | undefined;
-    if (selectedMethod !== PaymentMethod.BANK_TRANSFER) {
+    if (
+      !shouldAutoApproveOrder &&
+      selectedMethod !== PaymentMethod.BANK_TRANSFER
+    ) {
       try {
-        const paymentItems: PaymentItemPayload[] = items.map((item) => {
-          const sellable = sellables.find((s) => s.id === item.sellableId);
+        const paymentItems: PaymentItemPayload[] =
+          creditsUsed > 0
+            ? [
+                {
+                  id: 'external_balance',
+                  title: `Saldo restante ${activity.title}`,
+                  quantity: 1,
+                  unitPrice: externalTotal,
+                  currency: 'ARS',
+                },
+              ]
+            : items.map((item) => {
+                const sellable = sellables.find(
+                  (s) => s.id === item.sellableId,
+                );
 
-          return {
-            id: sellable!.id,
-            title: sellable!.name,
-            quantity: item.quantity,
-            unitPrice: Number(sellable!.price),
-            currency: 'ARS',
-          };
-        });
+                return {
+                  id: sellable!.id,
+                  title: sellable!.name,
+                  quantity: item.quantity,
+                  unitPrice: Number(sellable!.price),
+                  currency: 'ARS',
+                };
+              });
 
         const paymentPayload: OrderPaymentPayload = {
           userId,
           activityId,
-          subtotal,
-          service,
-          total,
+          subtotal: externalSubtotal,
+          service: externalService,
+          total: externalTotal,
           ambassadorId,
           items: paymentItems,
           externalReference,
@@ -201,21 +246,39 @@ export class CreateOrderUseCase {
         checkoutUrl = paymentResult.checkoutUrl;
       } catch (error) {
         console.error('Error initiating payment checkout:', error);
-        throw new BadRequestException('Unable to initiate payment checkout');
+        throw new BadRequestException(
+          'No se pudo iniciar el checkout del pago',
+        );
       }
     }
 
     // Save order with items (includes atomic stock updates)
     try {
-      const savedOrder = await this.orderRepository.saveWithItems(
-        {
+      const savedOrder = await this.orderRepository.saveWithItems({
+        order: {
           ...orderData,
           paymentUrl: checkoutUrl,
           paymentAccountType,
           paymentAccountId: userAccount?.id,
         },
         items,
-      );
+        redemptionEntry:
+          creditsUsed > 0 && customerLedgerId
+            ? {
+                ledgerId: customerLedgerId,
+                companyId: customerCompanyId ?? null,
+                profileId: userId,
+                amount: creditsUsed,
+                metadata: {
+                  paymentMethod: selectedMethod,
+                  subtotal,
+                  externalSubtotal,
+                  externalService,
+                  externalTotal,
+                },
+              }
+            : undefined,
+      });
 
       if (checkoutUrl) {
         savedOrder.paymentUrl = checkoutUrl;
@@ -227,7 +290,7 @@ export class CreateOrderUseCase {
       }
 
       return {
-        message: 'Order created successfully',
+        message: 'Orden creada con éxito',
         order: savedOrder,
       };
     } catch (error) {
@@ -242,7 +305,7 @@ export class CreateOrderUseCase {
         // Handle optimistic locking conflicts (concurrent updates)
         if (error.message.includes('Record to update not found')) {
           throw new BadRequestException(
-            'Stock levels changed during order processing. Please try again.',
+            'El stock cambió mientras procesábamos la orden. Intentá de nuevo.',
           );
         }
       }
@@ -262,11 +325,37 @@ export class CreateOrderUseCase {
       );
       if (!sellable) {
         throw new BadRequestException(
-          `Sellable with ID ${item.sellableId} not found`,
+          `No encontramos el ítem con ID ${item.sellableId}.`,
         );
       }
 
       return sum + Number(sellable.price) * item.quantity;
     }, 0);
+  }
+
+  private async resolveCreditsToUse(params: {
+    requestedCreditsUsed?: number;
+    customerLedgerId?: string | null;
+    total: number;
+  }): Promise<number> {
+    if (!params.requestedCreditsUsed) {
+      return 0;
+    }
+
+    if (!params.customerLedgerId) {
+      throw new BadRequestException(
+        'Necesitás una billetera MOVE activa para pagar con créditos',
+      );
+    }
+
+    const ledger = await this.getLedgerBalanceUseCase.execute(
+      params.customerLedgerId,
+    );
+    return this.ledgerDomainService.validateCreditsUsage({
+      requestedCreditsUsed: params.requestedCreditsUsed,
+      customerLedgerId: params.customerLedgerId,
+      availableBalance: Math.max(ledger.balance, 0),
+      total: params.total,
+    });
   }
 }

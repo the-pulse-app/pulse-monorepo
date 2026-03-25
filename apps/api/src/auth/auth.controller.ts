@@ -141,9 +141,11 @@ export class AuthController {
   async emailSignIn(@Body() emailAuthDto: EmailAuthDto) {
     try {
       await this.authService.sendMagicLink(emailAuthDto.email);
-      return { message: 'Magic link sent to your email' };
+      return { message: 'Te enviamos el enlace mágico a tu email' };
     } catch (error) {
-      throw new InternalServerErrorException('Failed to send magic link');
+      throw new InternalServerErrorException(
+        'No se pudo enviar el enlace mágico',
+      );
     }
   }
 

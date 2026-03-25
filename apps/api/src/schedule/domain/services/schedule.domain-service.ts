@@ -41,12 +41,12 @@ export class ScheduleDomainService {
     switch (type) {
       case ScheduleType.multiple:
         if (!occurrences || occurrences.length === 0) {
-          errors.push('Multiple schedule requires at least one occurrence');
+          errors.push('Un horario múltiple requiere al menos una ocurrencia');
         } else {
           occurrences.forEach((occurrence, index) => {
             if (!isBefore(occurrence.startDate, occurrence.endDate)) {
               errors.push(
-                `Occurrence ${index + 1}: start date must be before end date`,
+                `Ocurrencia ${index + 1}: la fecha de inicio tiene que ser anterior a la de fin`,
               );
             }
           });
@@ -56,7 +56,7 @@ export class ScheduleDomainService {
             for (let j = i + 1; j < occurrences.length; j++) {
               if (this.isOverlapping(occurrences[i], occurrences[j])) {
                 errors.push(
-                  `Occurrences ${i + 1} and ${j + 1} are overlapping`,
+                  `Las ocurrencias ${i + 1} y ${j + 1} se superponen`,
                 );
               }
             }
@@ -66,15 +66,23 @@ export class ScheduleDomainService {
 
       case ScheduleType.recurring:
         if (!recurrencePattern) {
-          errors.push('Recurring schedule requires a recurrence pattern');
+          errors.push(
+            'Un horario recurrente requiere un patrón de recurrencia',
+          );
         }
         if (!recurrenceStart || !recurrenceEnd) {
-          errors.push('Recurring schedule requires both start and end dates');
+          errors.push(
+            'Un horario recurrente requiere fecha de inicio y de fin',
+          );
         } else if (!isBefore(recurrenceStart, recurrenceEnd)) {
-          errors.push('Recurrence start date must be before end date');
+          errors.push(
+            'La fecha de inicio de la recurrencia tiene que ser anterior a la de fin',
+          );
         }
         if (!recurrenceConfig) {
-          errors.push('Recurring schedule requires recurrence configuration');
+          errors.push(
+            'Un horario recurrente requiere configuración de recurrencia',
+          );
         } else {
           const configErrors = this.validateRecurrenceConfig(
             recurrencePattern!,
@@ -85,7 +93,7 @@ export class ScheduleDomainService {
         break;
 
       default:
-        errors.push('Invalid schedule type');
+        errors.push('El tipo de horario no es válido');
     }
 
     return {
@@ -110,14 +118,14 @@ export class ScheduleDomainService {
       if (!scheduleSlot) {
         return {
           isValid: false,
-          reason: `Schedule slot with ID ${item.scheduleSlotId} not found`,
+          reason: `No encontramos el cupo horario con ID ${item.scheduleSlotId}.`,
         };
       }
 
       if (scheduleSlot.availableOccupancy < item.quantity) {
         return {
           isValid: false,
-          reason: `Schedule slot with ID ${item.scheduleSlotId} has insufficient availability`,
+          reason: `El cupo horario con ID ${item.scheduleSlotId} no tiene disponibilidad suficiente.`,
         };
       }
     }
@@ -143,21 +151,21 @@ export class ScheduleDomainService {
     if (!scheduleSlot) {
       return {
         isValid: false,
-        reason: 'Schedule slot not found',
+        reason: 'No encontramos el cupo horario',
       };
     }
 
     if (!linkedToSchedules) {
       return {
         isValid: false,
-        reason: 'Schedule slot is not valid for this claimable ticket',
+        reason: 'Este cupo horario no es válido para este ticket reclamable',
       };
     }
 
     if (!scheduleActivityId || scheduleActivityId !== sellableActivityId) {
       return {
         isValid: false,
-        reason: 'Schedule slot does not belong to this activity',
+        reason: 'Este cupo horario no pertenece a esta actividad',
       };
     }
 
@@ -175,12 +183,12 @@ export class ScheduleDomainService {
     switch (pattern) {
       case RecurrencePattern.daily:
         if (!config.startTime || !config.endTime) {
-          errors.push('Recurring schedule requires start and end times');
+          errors.push('Un horario recurrente requiere hora de inicio y de fin');
         } else if (config.startTime >= config.endTime) {
-          errors.push('Start time must be before end time');
+          errors.push('La hora de inicio tiene que ser anterior a la de fin');
         }
         if (config.interval && (config.interval < 1 || config.interval > 365)) {
-          errors.push('Daily interval must be between 1 and 365 days');
+          errors.push('El intervalo diario tiene que estar entre 1 y 365 días');
         }
         break;
 
@@ -194,18 +202,20 @@ export class ScheduleDomainService {
           }
 
           if (!config.startTime || !config.endTime) {
-            errors.push('Recurring schedule requires start and end times');
+            errors.push(
+              'Un horario recurrente requiere hora de inicio y de fin',
+            );
           } else if (config.startTime >= config.endTime) {
-            errors.push('Start time must be before end time');
+            errors.push('La hora de inicio tiene que ser anterior a la de fin');
           }
 
           if (!config.daysOfWeek || config.daysOfWeek.length === 0) {
             errors.push(
-              'Weekly recurrence requires at least one day of the week',
+              'La recurrencia semanal requiere al menos un día de la semana',
             );
           } else if (config.daysOfWeek.some((day) => day < 0 || day > 6)) {
             errors.push(
-              'Days of week must be between 0 (Sunday) and 6 (Saturday)',
+              'Los días de la semana tienen que estar entre 0 (domingo) y 6 (sábado)',
             );
           }
         }
@@ -213,20 +223,20 @@ export class ScheduleDomainService {
 
       case RecurrencePattern.monthly:
         if (!config.startTime || !config.endTime) {
-          errors.push('Recurring schedule requires start and end times');
+          errors.push('Un horario recurrente requiere hora de inicio y de fin');
         } else if (config.startTime >= config.endTime) {
-          errors.push('Start time must be before end time');
+          errors.push('La hora de inicio tiene que ser anterior a la de fin');
         }
         if (!config.dayOfMonth && !config.weekOfMonth) {
           errors.push(
-            'Monthly recurrence requires either day of month or week of month',
+            'La recurrencia mensual requiere día del mes o semana del mes',
           );
         }
         if (
           config.dayOfMonth &&
           (config.dayOfMonth < 1 || config.dayOfMonth > 31)
         ) {
-          errors.push('Day of month must be between 1 and 31');
+          errors.push('El día del mes tiene que estar entre 1 y 31');
         }
         if (
           config.weekOfMonth &&
@@ -234,7 +244,9 @@ export class ScheduleDomainService {
             config.weekOfMonth > 4 ||
             config.weekOfMonth === 0)
         ) {
-          errors.push('Week of month must be 1-4 or -1 (last week)');
+          errors.push(
+            'La semana del mes tiene que ser 1-4 o -1 (última semana)',
+          );
         }
         break;
     }
@@ -274,7 +286,7 @@ export class ScheduleDomainService {
     const futureSlots = slots.filter((slot) => {
       if (!isAfter(slot.endDate, now)) {
         warnings.push(
-          `Slot from ${format(slot.startDate, 'yyyy-MM-dd HH:mm')} to ${format(slot.endDate, 'yyyy-MM-dd HH:mm')} is in the past and will be skipped`,
+          `El cupo horario de ${format(slot.startDate, 'yyyy-MM-dd HH:mm')} a ${format(slot.endDate, 'yyyy-MM-dd HH:mm')} quedó en el pasado y se va a omitir`,
         );
         return false;
       }
@@ -500,7 +512,9 @@ export class ScheduleDomainService {
     const errors: string[] = [];
 
     if (!ranges.length) {
-      return ['Weekly recurrence requires at least one weekly time range'];
+      return [
+        'La recurrencia semanal requiere al menos una franja horaria semanal',
+      ];
     }
 
     const byDay = new Map<number, WeeklyTimeRange[]>();
@@ -508,20 +522,20 @@ export class ScheduleDomainService {
     ranges.forEach((range, index) => {
       if (range.dayOfWeek < 0 || range.dayOfWeek > 6) {
         errors.push(
-          `Weekly time range ${index + 1}: dayOfWeek must be between 0 and 6`,
+          `Franja horaria semanal ${index + 1}: el día de la semana tiene que estar entre 0 y 6`,
         );
       }
 
       if (!range.startTime || !range.endTime) {
         errors.push(
-          `Weekly time range ${index + 1}: startTime and endTime are required`,
+          `Franja horaria semanal ${index + 1}: la hora de inicio y la de fin son obligatorias`,
         );
         return;
       }
 
       if (range.startTime >= range.endTime) {
         errors.push(
-          `Weekly time range ${index + 1}: startTime must be before endTime`,
+          `Franja horaria semanal ${index + 1}: la hora de inicio tiene que ser anterior a la de fin`,
         );
       }
 
@@ -541,7 +555,7 @@ export class ScheduleDomainService {
 
         if (previous.endTime > current.startTime) {
           errors.push(
-            `Weekly time ranges overlap on day ${dayOfWeek} (${previous.startTime}-${previous.endTime} and ${current.startTime}-${current.endTime})`,
+            `Las franjas horarias semanales se superponen en el día ${dayOfWeek} (${previous.startTime}-${previous.endTime} y ${current.startTime}-${current.endTime})`,
           );
         }
       }

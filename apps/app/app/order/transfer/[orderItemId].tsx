@@ -117,23 +117,36 @@ export default function OrderItemIdScreen() {
     const message =
       typeof rawMessage === 'string' ? rawMessage.toLowerCase() : '';
 
-    if (message.includes('recipient user not found')) {
-      return 'Usuario no encontrado.';
+    if (
+      message.includes('recipient user not found') ||
+      message.includes('no encontramos a la persona destinataria')
+    ) {
+      return 'No encontramos a la persona destinataria.';
     }
-    if (message.includes('ticket already scanned')) {
-      return 'Ticket ya escaneado. No se puede transferir.';
+    if (
+      message.includes('ticket already scanned') ||
+      message.includes('ya fue escaneado')
+    ) {
+      return 'El ticket ya fue escaneado. No se puede transferir.';
     }
-    if (message.includes('ticket does not belong')) {
+    if (
+      message.includes('ticket does not belong') ||
+      message.includes('no pertenece')
+    ) {
       return 'Ya no sos el dueño del ticket.';
     }
-    if (message.includes('cannot transfer ticket to yourself')) {
-      return 'No podes transferirte un ticket a vos mismo.';
+    if (
+      message.includes('cannot transfer ticket to yourself') ||
+      message.includes('no te podés transferir') ||
+      message.includes('no podes transferirte')
+    ) {
+      return 'No podés transferirte un ticket a vos mismo.';
     }
     if (status === 409 || status === 403) {
-      return 'El ticket cambio de estado. Actualiza la lista y reintenta.';
+      return 'El ticket cambió de estado. Actualizá la lista y reintentá.';
     }
 
-    return 'No pudimos transferir el ticket. Intenta de nuevo.';
+    return 'No pudimos transferir el ticket. Intentá de nuevo.';
   };
 
   const refreshTicketViews = async () => {
@@ -182,7 +195,7 @@ export default function OrderItemIdScreen() {
     if (recipientEmail === currentUserEmail) {
       Alert.alert(
         'No se pudo transferir',
-        'No podes transferirte un ticket a vos mismo.',
+        'No podés transferirte un ticket a vos mismo.',
       );
       return;
     }

@@ -114,6 +114,7 @@ model UserProfile {
   userId    String            @map("user_id") @db.Uuid
   ledgerId  String?           @unique @map("ledger_id") @db.Uuid
   companyId String?           @map("company_id") @db.Uuid
+  unassignedAt DateTime?      @map("unassigned_at")
   status    UserProfileStatus @default(pending)
   type      UserProfileType   @default(customer)
   avatar    String?
@@ -163,11 +164,13 @@ model UserProfile {
   @@index([mpOauthState])
   @@index([ledgerId])
   @@index([companyId])
+  @@index([companyId, unassignedAt])
   @@map("user_profiles")
 }
 
 model Company {
   id                         String            @id @default(uuid()) @db.Uuid
+  ledgerId                   String            @unique @default(uuid()) @map("ledger_id") @db.Uuid
   name                       String
   legalName                  String?           @map("legal_name")
   taxId                      String?           @map("tax_id")
@@ -182,6 +185,7 @@ model Company {
   profiles          UserProfile[]               @relation("CompanyProfiles")
   ledgerEntries       LedgerEntry[]
 
+  @@index([ledgerId])
   @@index([taxId])
   @@map("companies")
 }
@@ -246,6 +250,10 @@ model Order {
   externalReference String @map("external_reference") @db.Uuid @default(uuid()) @unique
   date         DateTime @default(now())
   ambassadorId String?  @map("ambassador_id") @db.Uuid
+  creditsUsed     Int     @default(0) @map("credits_used")
+  externalSubtotal Int   @default(0) @map("external_subtotal")
+  externalService Int    @default(0) @map("external_service")
+  externalTotal Int      @default(0) @map("external_total")
   paymentUrl   String?  @map("payment_url")
   paymentMethod PaymentMethod @default(mercadopago) @map("payment_method")
   paymentAccountType PaymentAccountType @default(platform) @map("payment_account_type")

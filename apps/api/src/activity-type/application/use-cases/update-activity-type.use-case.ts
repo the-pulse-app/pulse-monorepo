@@ -20,7 +20,10 @@ export class UpdateActivityTypeUseCase {
     // Find existing activity type
     const existingActivityType = await this.activityTypeRepository.findById(id);
     if (!existingActivityType) {
-      throw new HttpException('Activity type not found', HttpStatus.NOT_FOUND);
+      throw new HttpException(
+        'No encontramos el tipo de actividad',
+        HttpStatus.NOT_FOUND,
+      );
     }
 
     // Check if another activity type with same name exists
@@ -37,7 +40,7 @@ export class UpdateActivityTypeUseCase {
 
     if (!canUpdate) {
       throw new HttpException(
-        reason || 'Activity type not updated',
+        reason || 'No se pudo actualizar el tipo de actividad',
         HttpStatus.BAD_REQUEST,
       );
     }
@@ -48,7 +51,7 @@ export class UpdateActivityTypeUseCase {
     });
 
     return {
-      message: 'Activity type updated successfully',
+      message: 'Tipo de actividad actualizado con éxito',
       activityType: updatedActivityType,
     };
   }

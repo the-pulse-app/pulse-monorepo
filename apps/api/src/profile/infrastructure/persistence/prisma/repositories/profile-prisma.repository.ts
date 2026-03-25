@@ -84,11 +84,12 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
     });
   }
 
-  async searchByEmail(opts: {
-    email: string;
+  async searchUsers(opts: {
+    query: string;
     limit: number;
     offset: number;
     types?: UserProfile['type'][];
+    excludeCompanyId?: string;
   }): Promise<
     Array<{
       profileId: string;
@@ -96,13 +97,19 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
       email: string;
       name: string | null;
       avatar: string | null;
+      type: UserProfile['type'];
+      companyId: string | null;
+      unassignedAt: Date | null;
     }>
   > {
-    const pattern = `.*${this.escapeRegex(opts.email)}.*`;
+    const pattern = `%${opts.query.replace(/[%_]/g, '\\$&')}%`;
     const typeFilter = opts.types?.length
       ? Prisma.sql`AND up."type" IN (${Prisma.join(
           opts.types.map((t) => Prisma.sql`CAST(${t} AS "UserProfileType")`),
         )})`
+      : Prisma.empty;
+    const excludeCompanyFilter = opts.excludeCompanyId
+      ? Prisma.sql`AND (up.company_id IS NULL OR up.company_id <> CAST(${opts.excludeCompanyId} AS uuid))`
       : Prisma.empty;
 
     const rows = await this.prisma.$queryRaw<
@@ -112,23 +119,36 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
         email: string;
         name: string | null;
         avatar: string | null;
+        type: UserProfile['type'];
+        companyId: string | null;
+        unassignedAt: Date | null;
       }>
     >(Prisma.sql`
-      SELECT up.id AS "profileId", au.id AS "userId", au.email, up.name, up.avatar
+      SELECT
+        up.id AS "profileId",
+        au.id AS "userId",
+        au.email,
+        up.name,
+        up.avatar,
+        up.type,
+        up.company_id AS "companyId",
+        up.unassigned_at AS "unassignedAt"
       FROM public.auth_users_view au
       JOIN public.user_profiles up ON up.user_id = au.id
-      WHERE au.email ~* ${pattern}
+      WHERE (
+        au.email ILIKE ${pattern} ESCAPE '\'
+        OR up.name ILIKE ${pattern} ESCAPE '\'
+        OR CAST(au.id AS text) ILIKE ${pattern} ESCAPE '\'
+        OR CAST(up.id AS text) ILIKE ${pattern} ESCAPE '\'
+      )
       ${typeFilter}
-      ORDER BY au.email ASC
+      ${excludeCompanyFilter}
+      ORDER BY up.name ASC NULLS LAST, au.email ASC
       LIMIT ${opts.limit}
       OFFSET ${opts.offset}
     `);
 
     return rows;
-  }
-
-  private escapeRegex(input: string) {
-    return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
   async delete(id: string): Promise<void> {

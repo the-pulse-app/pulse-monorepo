@@ -49,5 +49,8 @@ Before merging backend changes, verify:
 
 - Data integrity risks are considered (nullability, status transitions, side effects).
 - Error handling is explicit and user-visible behavior is deterministic.
+- User-facing backend errors, exception messages, and DTO validation messages are written in Spanish with Rioplatense Argentine voseo.
+- Do not introduce English exception text for API responses that can surface in clients, admin tools, or logs reviewed by operators as product feedback.
+- When a message is purely internal and not user-facing, keep it explicit and technical, but prefer matching the same language convention unless there is a strong operational reason not to.
 - Auth/role checks are preserved for admin/api controller endpoints.
 - Migrations are handled when Prisma schema changes.

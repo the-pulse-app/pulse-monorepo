@@ -31,7 +31,7 @@ export class AuthService {
     // const next = url.searchParams.get('next') ?? '/';
 
     if (!token_hash) {
-      throw new UnauthorizedException('No token provided.');
+      throw new UnauthorizedException('No se recibió ningún token');
     }
 
     const supabase = this.supabaseService.createClient(req, res);
@@ -44,7 +44,7 @@ export class AuthService {
 
     if (!!errorMessage || !sessionData.session) {
       throw new UnauthorizedException(
-        errorMessage || 'Invalid authentication token_hash.',
+        errorMessage || 'El token de autenticación no es válido o venció',
       );
     }
 
@@ -85,7 +85,7 @@ export class AuthService {
     });
 
     if (error) {
-      throw new Error(`Failed to send magic link: ${error.message}`);
+      throw new Error(`No se pudo enviar el enlace mágico: ${error.message}`);
     }
 
     return { success: true };
@@ -100,7 +100,7 @@ export class AuthService {
 
     if (error || !data.user) {
       throw new Error(
-        `Failed to get user: ${error?.message || 'User not found'}`,
+        `No se pudo obtener el usuario: ${error?.message || 'No encontramos el usuario'}`,
       );
     }
 
@@ -113,7 +113,7 @@ export class AuthService {
     const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
 
     if (error) {
-      throw new Error(`Failed to delete user: ${error.message}`);
+      throw new Error(`No se pudo eliminar el usuario: ${error.message}`);
     }
   }
 }

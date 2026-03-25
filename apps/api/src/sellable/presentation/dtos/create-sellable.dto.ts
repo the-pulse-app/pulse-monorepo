@@ -17,8 +17,8 @@ export class CreateSellableRequestDto {
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
-  @IsNotEmpty({ message: 'Activity ID is required' })
-  @IsUUID(4, { message: 'Activity ID must be a valid UUID' })
+  @IsNotEmpty({ message: 'El ID de la actividad es obligatorio' })
+  @IsUUID(4, { message: 'El ID de la actividad tiene que ser un UUID válido' })
   activityId: string;
 
   @ApiProperty({
@@ -28,7 +28,7 @@ export class CreateSellableRequestDto {
   })
   @IsOptional()
   @IsString()
-  @IsUUID(4, { message: 'Schedule ID must be a valid UUID' })
+  @IsUUID(4, { message: 'El ID del horario tiene que ser un UUID válido' })
   scheduleId?: string;
 
   @ApiProperty({
@@ -38,9 +38,9 @@ export class CreateSellableRequestDto {
   })
   @IsEnum(SellableType, {
     message:
-      'Type must be one of: access, merch, food, parking, insurance, equipment',
+      'El tipo tiene que ser uno de estos valores: access, merch, food, parking, insurance, equipment',
   })
-  @IsNotEmpty({ message: 'Type is required' })
+  @IsNotEmpty({ message: 'El tipo es obligatorio' })
   type: SellableType;
 
   @ApiProperty({
@@ -48,7 +48,7 @@ export class CreateSellableRequestDto {
     example: 'General Access Ticket',
   })
   @IsString()
-  @IsNotEmpty({ message: 'Name is required' })
+  @IsNotEmpty({ message: 'El nombre es obligatorio' })
   name: string;
 
   @ApiProperty({
@@ -75,7 +75,7 @@ export class CreateSellableRequestDto {
     minimum: 0,
   })
   @IsNumber()
-  @Min(0, { message: 'Price cannot be negative' })
+  @Min(0, { message: 'El precio no puede ser negativo' })
   price: number;
 
   @ApiProperty({
@@ -84,7 +84,7 @@ export class CreateSellableRequestDto {
     minimum: 0,
   })
   @IsNumber()
-  @Min(0, { message: 'Quantity cannot be negative' })
+  @Min(0, { message: 'La cantidad no puede ser negativa' })
   quantity: number;
 
   @ApiProperty({
@@ -132,7 +132,7 @@ export class CreateSellableRequestDto {
     required: false,
   })
   @IsNumber()
-  @Min(1, { message: 'Minimum quantity cannot be less than 1' })
+  @Min(1, { message: 'La cantidad mínima no puede ser menor a 1' })
   @IsOptional()
   minQuantity?: number;
 
@@ -143,7 +143,7 @@ export class CreateSellableRequestDto {
     required: false,
   })
   @IsNumber()
-  @Min(1, { message: 'Maximum quantity cannot be less than 1' })
+  @Min(1, { message: 'La cantidad máxima no puede ser menor a 1' })
   @IsOptional()
   maxQuantity?: number;
 
@@ -154,7 +154,7 @@ export class CreateSellableRequestDto {
     required: false,
   })
   @IsNumber()
-  @Min(1, { message: 'Step cannot be less than 1' })
+  @Min(1, { message: 'El paso no puede ser menor a 1' })
   @IsOptional()
   step?: number;
 }

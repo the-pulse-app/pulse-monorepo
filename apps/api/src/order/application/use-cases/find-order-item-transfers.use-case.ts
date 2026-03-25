@@ -12,7 +12,7 @@ export class FindOrderItemTransfersUseCase {
     const orderItem = await this.orderRepository.findOrderItemById(orderItemId);
 
     if (!orderItem) {
-      throw new NotFoundException('Order item not found');
+      throw new NotFoundException('No encontramos el ticket');
     }
 
     const transfers =

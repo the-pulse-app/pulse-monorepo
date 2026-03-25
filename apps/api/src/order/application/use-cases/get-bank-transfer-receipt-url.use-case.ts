@@ -19,11 +19,13 @@ export class GetBankTransferReceiptUrlUseCase {
     const order = await this.orderRepository.findById(orderId);
 
     if (!order) {
-      throw new HttpException('Order not found', HttpStatus.NOT_FOUND);
+      throw new HttpException('No encontramos la orden', HttpStatus.NOT_FOUND);
     }
 
     if (order.userId !== customerId) {
-      throw new BadRequestException('Access denied');
+      throw new BadRequestException(
+        'No tenés permiso para acceder a este comprobante',
+      );
     }
 
     return this.createSignedUrl(order);
@@ -36,7 +38,7 @@ export class GetBankTransferReceiptUrlUseCase {
     );
 
     if (!order) {
-      throw new HttpException('Order not found', HttpStatus.NOT_FOUND);
+      throw new HttpException('No encontramos la orden', HttpStatus.NOT_FOUND);
     }
 
     return this.createSignedUrl(order);
@@ -48,12 +50,14 @@ export class GetBankTransferReceiptUrlUseCase {
   }) {
     if (order.paymentMethod !== PaymentMethod.bank_transfer) {
       throw new BadRequestException(
-        'Receipt URL is only available for bank transfer orders',
+        'La URL del comprobante solo está disponible para órdenes con transferencia bancaria',
       );
     }
 
     if (!order.bankTransferReceiptPath) {
-      throw new BadRequestException('No receipt uploaded for this order');
+      throw new BadRequestException(
+        'Esta orden todavía no tiene comprobante cargado',
+      );
     }
 
     return this.uploadsService.createPrivateSignedUrl(

@@ -26,15 +26,17 @@ export class ClaimFreeTicketUseCase {
   }): Promise<CreateOrderResponse> {
     const sellable = await this.sellableRepository.findById(params.sellableId);
     if (!sellable) {
-      throw new BadRequestException('Sellable not found');
+      throw new BadRequestException('No encontramos el ítem');
     }
 
     if (!sellable.isClaimableFree) {
-      throw new BadRequestException('Sellable is not a claimable free ticket');
+      throw new BadRequestException(
+        'Este ítem no es un ticket gratuito para reclamar',
+      );
     }
 
     if (!sellable.visible) {
-      throw new BadRequestException('Claimable free ticket is not visible');
+      throw new BadRequestException('Este ticket gratuito no está visible');
     }
 
     const alreadyClaimed =
@@ -45,7 +47,7 @@ export class ClaimFreeTicketUseCase {
 
     if (alreadyClaimed) {
       throw new BadRequestException(
-        'You have already claimed a free ticket for this event',
+        'Ya reclamaste un ticket gratuito para este evento',
       );
     }
 
@@ -61,7 +63,7 @@ export class ClaimFreeTicketUseCase {
 
     if (sellable.linkedToSchedules && !params.scheduleSlotId) {
       throw new BadRequestException(
-        'Schedule slot is required for this claimable ticket',
+        'Tenés que elegir un horario para reclamar este ticket',
       );
     }
 
@@ -101,8 +103,8 @@ export class ClaimFreeTicketUseCase {
       }
     }
 
-    const order = await this.orderRepository.saveWithItems(
-      {
+    const order = await this.orderRepository.saveWithItems({
+      order: {
         userId: params.userId,
         activityId: sellable.activityId,
         subtotal: 0,
@@ -112,10 +114,10 @@ export class ClaimFreeTicketUseCase {
         status: OrderStatus.approved,
       },
       items,
-    );
+    });
 
     return {
-      message: 'Free ticket claimed successfully',
+      message: 'Ticket gratuito reclamado con éxito',
       order,
     };
   }

@@ -213,19 +213,20 @@ export class OrderResponseDto {
   activityId: string;
 
   @ApiProperty({
-    description: 'Order amount',
+    description:
+      'Organizer net amount after deducting the internal service fee',
     example: 100.5,
   })
   subtotal: number;
 
   @ApiProperty({
-    description: 'Service description',
+    description: 'Internal service fee deducted from the customer-facing total',
     example: 100.5,
   })
   service: number;
 
   @ApiProperty({
-    description: 'Total order amount',
+    description: 'Customer-facing fixed total selected in checkout',
     example: 105.5,
   })
   total: number;
@@ -241,6 +242,32 @@ export class OrderResponseDto {
     example: 'pending',
   })
   status: OrderStatus;
+
+  @ApiProperty({
+    description: 'Number of Pulse credits applied to the order',
+    example: 2,
+  })
+  creditsUsed: number;
+
+  @ApiProperty({
+    description:
+      'Remaining organizer net amount charged externally after credits',
+    example: 50,
+  })
+  externalSubtotal: number;
+
+  @ApiProperty({
+    description:
+      'Internal service fee deducted from the remaining external total',
+    example: 2.5,
+  })
+  externalService: number;
+
+  @ApiProperty({
+    description: 'Final amount paid through the external processor',
+    example: 52.5,
+  })
+  externalTotal: number;
 
   @ApiProperty({
     description: 'Payment account type used for checkout',

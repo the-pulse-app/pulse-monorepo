@@ -1,6 +1,9 @@
 import { useOrganizationControllerFindAll } from '@pulse/api-client/react';
 import { useProfileAdminControllerGetMyProfile } from '@pulse/api-client/react';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/PageHeader';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
   TableBody,
@@ -51,14 +54,15 @@ export function Organizations() {
     null,
   );
   const { startImpersonation, impersonatedOrganizerId } = useImpersonation();
-  const { data, isPending, error, refetch } =
-    useOrganizationControllerFindAll();
+  const { data, isPending, error } = useOrganizationControllerFindAll();
 
   if (profilePending) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">Organizaciones</h1>
-        <p className="text-sm text-muted-foreground">Validando permisos...</p>
+        <PageHeader
+          title="Organizaciones"
+          description="Validando permisos..."
+        />
       </div>
     );
   }
@@ -66,11 +70,10 @@ export function Organizations() {
   if (profileData?.type !== 'admin') {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">Organizaciones</h1>
-        <p className="text-sm text-red-500">
-          Tu usuario no tiene perfil admin. La impersonación requiere un perfil
-          `admin` activo en backend.
-        </p>
+        <PageHeader
+          title="Organizaciones"
+          description="Tu usuario no tiene perfil admin. La impersonación requiere un perfil admin activo en backend."
+        />
       </div>
     );
   }
@@ -78,105 +81,111 @@ export function Organizations() {
   if (error) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">Organizaciones</h1>
-        <p className="text-sm text-red-500">
-          No se pudieron cargar las organizaciones.
-        </p>
-        <Button onClick={() => refetch()}>Reintentar</Button>
+        <PageHeader
+          title="Organizaciones"
+          description="No se pudieron cargar las organizaciones."
+        />
+        <Button onClick={() => window.location.reload()}>Reintentar</Button>
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold">Organizaciones</h1>
-        <p className="text-sm text-muted-foreground">
-          Selecciona una organización para impersonar su contexto.
-        </p>
-      </div>
+      <PageHeader
+        title="Organizaciones"
+        description="Selecciona una organización para impersonar su contexto."
+      />
 
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Nombre</TableHead>
-              <TableHead>Owner ID</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Creada</TableHead>
-              <TableHead className="text-right">Acción</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isPending ? (
-              <TableRow>
-                <TableCell colSpan={5}>Cargando organizaciones...</TableCell>
-              </TableRow>
-            ) : data?.length ? (
-              data.map((organization) => {
-                const isCurrent =
-                  impersonatedOrganizerId === organization.ownerId;
-                return (
-                  <TableRow key={organization.id}>
-                    <TableCell className="font-medium">
-                      {organization.name}
-                    </TableCell>
-                    <TableCell>{organization.ownerId}</TableCell>
-                    <TableCell>
-                      {(() => {
-                        const meta = getOrganizationStatusMeta(
-                          organization.status,
-                        );
-                        return (
-                          <Badge className={meta.className}>{meta.label}</Badge>
-                        );
-                      })()}
-                    </TableCell>
-                    <TableCell>
-                      {new Date(organization.createdAt).toLocaleString('es-AR')}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant={isCurrent ? 'secondary' : 'default'}
-                        disabled={startingOrganizerId === organization.ownerId}
-                        onClick={async () => {
-                          setStartingOrganizerId(organization.ownerId);
-                          try {
-                            await startImpersonation(
-                              organization.ownerId,
-                              organization.name,
-                            );
-                          } catch (error) {
-                            const message =
-                              error instanceof Error
-                                ? error.message
-                                : 'No se pudo iniciar impersonación';
-                            toast.error(message);
-                          } finally {
-                            setStartingOrganizerId(null);
+      <Card>
+        <CardContent className="pt-6">
+          {isPending ? (
+            <div className="space-y-3">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <Skeleton key={index} className="h-12 w-full" />
+              ))}
+            </div>
+          ) : data?.length ? (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nombre</TableHead>
+                  <TableHead>Owner ID</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Creada</TableHead>
+                  <TableHead className="text-right">Acción</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.map((organization) => {
+                  const isCurrent =
+                    impersonatedOrganizerId === organization.ownerId;
+                  return (
+                    <TableRow key={organization.id}>
+                      <TableCell className="font-medium">
+                        {organization.name}
+                      </TableCell>
+                      <TableCell>{organization.ownerId}</TableCell>
+                      <TableCell>
+                        {(() => {
+                          const meta = getOrganizationStatusMeta(
+                            organization.status,
+                          );
+                          return (
+                            <Badge className={meta.className}>
+                              {meta.label}
+                            </Badge>
+                          );
+                        })()}
+                      </TableCell>
+                      <TableCell>
+                        {new Date(organization.createdAt).toLocaleString(
+                          'es-AR',
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant={isCurrent ? 'secondary' : 'default'}
+                          disabled={
+                            startingOrganizerId === organization.ownerId
                           }
-                        }}
-                      >
-                        {isCurrent
-                          ? 'Activo'
-                          : startingOrganizerId === organization.ownerId
-                            ? 'Iniciando...'
-                            : 'Login as'}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            ) : (
-              <TableRow>
-                <TableCell colSpan={5}>
-                  No hay organizaciones disponibles.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+                          onClick={async () => {
+                            setStartingOrganizerId(organization.ownerId);
+                            try {
+                              await startImpersonation(
+                                organization.ownerId,
+                                organization.name,
+                              );
+                            } catch (error) {
+                              const message =
+                                error instanceof Error
+                                  ? error.message
+                                  : 'No se pudo iniciar impersonación';
+                              toast.error(message);
+                            } finally {
+                              setStartingOrganizerId(null);
+                            }
+                          }}
+                        >
+                          {isCurrent
+                            ? 'Activo'
+                            : startingOrganizerId === organization.ownerId
+                              ? 'Iniciando...'
+                              : 'Login as'}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          ) : (
+            <div className="py-10 text-center text-sm text-muted-foreground">
+              No hay organizaciones disponibles.
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -4,11 +4,14 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { UpdateScheduleRequestDtoType } from './updateScheduleRequestDtoType';
 import type { ScheduleOccurrenceDto } from './scheduleOccurrenceDto';
 import type { UpdateScheduleRequestDtoRecurrencePattern } from './updateScheduleRequestDtoRecurrencePattern';
 import type { RecurrenceConfigDto } from './recurrenceConfigDto';
 
 export interface UpdateScheduleRequestDto {
+  /** Schedule type */
+  type?: UpdateScheduleRequestDtoType;
   /** Schedule name */
   name?: string;
   /** Schedule description */

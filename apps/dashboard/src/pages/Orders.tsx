@@ -12,6 +12,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   DropdownMenu,
@@ -249,6 +250,11 @@ export function Orders() {
 
   return (
     <div className="space-y-6 p-4">
+      <PageHeader
+        title="Órdenes"
+        description="Revisa pagos, estados y detalle operativo de todas tus órdenes."
+      />
+
       <Card>
         <CardContent className="pt-6 space-y-4">
           <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-5">

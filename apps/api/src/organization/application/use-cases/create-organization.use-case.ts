@@ -4,6 +4,7 @@ import {
   HttpStatus,
   BadRequestException,
 } from '@nestjs/common';
+import { UserProfileStatus } from '@prisma/client';
 import { OrganizationDomainService } from '../../domain/services/organization.domain-service';
 import { OrganizationRepositoryInterface } from '../../domain/interfaces/organization.repository-interface';
 import { CreateOrganizationDto } from '../../presentation/dtos/create-organization.dto';
@@ -50,7 +51,9 @@ export class CreateOrganizationUseCase {
       );
 
     if (!canCreate) {
-      throw new BadRequestException(reason || 'Organization cannot be created');
+      throw new BadRequestException(
+        reason || 'No se pudo crear la organización',
+      );
     }
 
     // Validate social links if provided
@@ -59,7 +62,7 @@ export class CreateOrganizationUseCase {
         this.organizationDomainService.validateSocialLinks(socialLinks);
       if (!isValid) {
         throw new HttpException(
-          socialReason || 'Invalid social links',
+          socialReason || 'Los links sociales no son válidos',
           HttpStatus.BAD_REQUEST,
         );
       }
@@ -68,6 +71,7 @@ export class CreateOrganizationUseCase {
     // Save organization
     const savedOrganization = await this.organizationRepository.save({
       name,
+      status: UserProfileStatus.active,
       avatar,
       phone,
       contactEmail,
@@ -84,7 +88,7 @@ export class CreateOrganizationUseCase {
     });
 
     return {
-      message: 'Organization created successfully',
+      message: 'Organización creada con éxito',
       organization: savedOrganization,
     };
   }

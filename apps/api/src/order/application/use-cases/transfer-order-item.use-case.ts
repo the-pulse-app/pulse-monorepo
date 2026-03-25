@@ -24,11 +24,15 @@ export class TransferOrderItemUseCase {
     payload: TransferOrderItemRequestDto,
   ): Promise<TransferOrderItemResponseDto> {
     if (!payload.recipientUserId && !payload.email) {
-      throw new BadRequestException('recipientUserId or email is required');
+      throw new BadRequestException(
+        'Tenés que enviar `recipientUserId` o `email`',
+      );
     }
 
     if (payload.recipientUserId && payload.email) {
-      throw new BadRequestException('Provide only recipientUserId or email');
+      throw new BadRequestException(
+        'Enviá solo `recipientUserId` o `email`, no ambos',
+      );
     }
 
     let recipientId: string | null = payload.recipientUserId ?? null;
@@ -43,11 +47,13 @@ export class TransferOrderItemUseCase {
     }
 
     if (!recipientId) {
-      throw new NotFoundException('Recipient user not found');
+      throw new NotFoundException('No encontramos a la persona destinataria');
     }
 
     if (recipientId === requesterUserId) {
-      throw new BadRequestException('Cannot transfer order item to yourself');
+      throw new BadRequestException(
+        'No te podés transferir este ticket a vos mismo',
+      );
     }
 
     const transferResult =
@@ -58,21 +64,21 @@ export class TransferOrderItemUseCase {
       });
 
     if (transferResult.status === 'not_found') {
-      throw new NotFoundException('Order item not found');
+      throw new NotFoundException('No encontramos el ticket');
     }
 
     if (transferResult.status === 'not_owner') {
       throw new BadRequestException(
-        'Order item does not belong to the requesting user',
+        'Este ticket no pertenece a la persona que intenta transferirlo',
       );
     }
 
     if (transferResult.status === 'scanned') {
-      throw new BadRequestException('Order item already scanned');
+      throw new BadRequestException('Este ticket ya fue escaneado');
     }
 
     if (transferResult.status === 'update_failed') {
-      throw new BadRequestException('Order item transfer failed');
+      throw new BadRequestException('No se pudo transferir el ticket');
     }
 
     return {

@@ -15,7 +15,6 @@ import type {
   AccountRepositoryInterface,
   AccountWithRelations,
 } from '../../../accounts/domain/interfaces/account.repository-interface';
-import { ServiceChargeService } from '@/service-charge/application/services/service-charge.service';
 
 interface EnhancedPaymentPayload extends PaymentPayload {
   organizationId?: string;
@@ -31,7 +30,6 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
 
   constructor(
     private readonly configService: ConfigService,
-    private readonly serviceChargeService: ServiceChargeService,
     @Inject('AccountRepositoryInterface')
     private readonly accountsRepository: AccountRepositoryInterface,
   ) {}
@@ -101,15 +99,9 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
       organizationId,
     );
 
-    const subtotal = this.calculateSubtotalFromItems(payload.items);
-    const chargeCalculation =
-      await this.serviceChargeService.calculateFromSubtotal(
-        payload.activityId,
-        subtotal,
-        'marketplace',
-      );
-    const serviceAmount = chargeCalculation.service;
-    const total = chargeCalculation.total;
+    const subtotal = payload.subtotal;
+    const serviceAmount = payload.service;
+    const total = payload.total;
 
     // Build items
     const items: Items[] = payload.items.map((item) => ({
@@ -123,20 +115,7 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
         MercadoPagoProcessor.DEFAULT_CURRENCY,
     }));
 
-    // Add service fee as a separate item so the payer pays (subtotal + service),
-    // while the seller still "sells" the original item amount.
-    if (serviceAmount > 0) {
-      items.push({
-        id: 'service_fee',
-        title: 'Service Fee',
-        quantity: 1,
-        unit_price: serviceAmount,
-        currency_id: payload.currency || MercadoPagoProcessor.DEFAULT_CURRENCY,
-      });
-    }
-
     const marketplaceFee = serviceAmount;
-    const marketplaceFeeRate = chargeCalculation.appliedRate;
     const merchantAmount = total - marketplaceFee;
 
     const body: PreferenceRequest = {
@@ -158,7 +137,6 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
         payment_account_id: account.id,
         platform_fee: marketplaceFee,
         merchant_amount: merchantAmount,
-        fee_rate: marketplaceFeeRate,
         activity_id: payload.activityId,
         user_id: payload.userId,
         subtotal,
@@ -215,15 +193,9 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
       this.configService.get<string>('MERCADOPAGO_PENDING_URL') ||
       `${backUrlBase}/pending`;
 
-    const subtotal = this.calculateSubtotalFromItems(payload.items);
-    const chargeCalculation =
-      await this.serviceChargeService.calculateFromSubtotal(
-        payload.activityId,
-        subtotal,
-        'platform',
-      );
-    const serviceAmount = chargeCalculation.service;
-    const total = chargeCalculation.total;
+    const subtotal = payload.subtotal;
+    const serviceAmount = payload.service;
+    const total = payload.total;
 
     const items: Items[] = payload.items.map((item) => ({
       id: item.id,
@@ -235,17 +207,6 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
         payload.currency ||
         MercadoPagoProcessor.DEFAULT_CURRENCY,
     }));
-
-    // Add service fee (recalculated server-side from item subtotal)
-    if (serviceAmount > 0) {
-      items.push({
-        id: 'service_fee',
-        title: 'Service Fee',
-        quantity: 1,
-        unit_price: serviceAmount,
-        currency_id: payload.currency || MercadoPagoProcessor.DEFAULT_CURRENCY,
-      });
-    }
 
     const body: PreferenceRequest = {
       items,
@@ -309,19 +270,6 @@ export class MercadoPagoProcessor implements PaymentProcessorInterface {
     }
 
     return candidate;
-  }
-
-  private calculateSubtotalFromItems(
-    items: OrderPaymentPayload['items'],
-  ): number {
-    return Number(
-      items
-        .reduce(
-          (sum, item) => sum + Number(item.unitPrice) * Number(item.quantity),
-          0,
-        )
-        .toFixed(2),
-    );
   }
 
   private appendMarketplaceContext(

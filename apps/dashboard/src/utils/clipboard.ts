@@ -7,7 +7,7 @@ export async function copyToClipboard(text: string): Promise<void> {
 
   // Fallback for older browsers / insecure contexts.
   if (typeof document === 'undefined') {
-    throw new Error('Clipboard API not available');
+    throw new Error('La API del portapapeles no está disponible');
   }
 
   const textarea = document.createElement('textarea');
@@ -25,10 +25,9 @@ export async function copyToClipboard(text: string): Promise<void> {
   try {
     const ok = document.execCommand('copy');
     if (!ok) {
-      throw new Error('document.execCommand(copy) failed');
+      throw new Error('Falló `document.execCommand("copy")`');
     }
   } finally {
     document.body.removeChild(textarea);
   }
 }
-

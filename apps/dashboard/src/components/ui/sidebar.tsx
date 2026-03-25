@@ -46,7 +46,9 @@ const SidebarContext = React.createContext<SidebarContextProps | null>(null);
 function useSidebar() {
   const context = React.useContext(SidebarContext);
   if (!context) {
-    throw new Error('useSidebar must be used within a SidebarProvider.');
+    throw new Error(
+      '`useSidebar` tiene que usarse dentro de un `SidebarProvider`.',
+    );
   }
 
   return context;
@@ -255,7 +257,9 @@ const Sidebar = React.forwardRef<
           >
             <SheetHeader className="sr-only">
               <SheetTitle>Barra lateral</SheetTitle>
-              <SheetDescription>Muestra la barra lateral en móvil.</SheetDescription>
+              <SheetDescription>
+                Muestra la barra lateral en móvil.
+              </SheetDescription>
             </SheetHeader>
             <div className="flex h-full w-full flex-col">{children}</div>
           </SheetContent>

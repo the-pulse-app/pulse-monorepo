@@ -20,7 +20,7 @@ export class DeleteScheduleUseCase {
       await this.scheduleRepository.findWithSoldItems(scheduleId);
 
     if (!schedule) {
-      throw new NotFoundException('Schedule not found');
+      throw new NotFoundException('No encontramos el horario');
     }
 
     // Check if schedule can be deleted
@@ -39,7 +39,7 @@ export class DeleteScheduleUseCase {
     await this.scheduleRepository.delete(scheduleId);
 
     return {
-      message: 'Schedule deleted successfully',
+      message: 'Horario eliminado con éxito',
     };
   }
 }

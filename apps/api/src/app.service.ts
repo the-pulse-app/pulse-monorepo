@@ -21,13 +21,15 @@ export class AppService {
       });
 
       return {
-        message: 'Successfully subscribed to waitlist',
+        message: 'Te sumaste a la lista de espera con éxito',
         email: waitlistEntry.email,
         subscribedAt: waitlistEntry.createdAt,
       };
     } catch (error) {
       if (error.code === 'P2002') {
-        throw new ConflictException('Email is already subscribed to waitlist');
+        throw new ConflictException(
+          'Ese email ya está suscripto a la lista de espera',
+        );
       }
       throw error;
     }

@@ -18,13 +18,16 @@ export class UpdateOrganizationUseCase {
   ): Promise<UpdateOrganizationResponse> {
     const organization = await this.organizationRepository.findById(id);
     if (!organization) {
-      throw new HttpException('Organization not found', HttpStatus.NOT_FOUND);
+      throw new HttpException(
+        'No encontramos la organización',
+        HttpStatus.NOT_FOUND,
+      );
     }
 
     // Verify ownership
     if (organization.ownerId !== ownerId) {
       throw new HttpException(
-        'You can only update your own organization',
+        'Solo podés actualizar tu propia organización',
         HttpStatus.FORBIDDEN,
       );
     }
@@ -38,7 +41,7 @@ export class UpdateOrganizationUseCase {
 
     if (!canUpdate) {
       throw new HttpException(
-        reason || 'Organization cannot be updated',
+        reason || 'No se pudo actualizar la organización',
         HttpStatus.BAD_REQUEST,
       );
     }
@@ -51,7 +54,7 @@ export class UpdateOrganizationUseCase {
         );
       if (!isValid) {
         throw new HttpException(
-          socialReason || 'Invalid social links',
+          socialReason || 'Los links sociales no son válidos',
           HttpStatus.BAD_REQUEST,
         );
       }
@@ -67,7 +70,7 @@ export class UpdateOrganizationUseCase {
       );
       if (existingOrganization && existingOrganization.id !== id) {
         throw new HttpException(
-          'An organization with this name already exists',
+          'Ya existe una organización con ese nombre',
           HttpStatus.CONFLICT,
         );
       }
@@ -90,7 +93,7 @@ export class UpdateOrganizationUseCase {
     );
 
     return {
-      message: 'Organization updated successfully',
+      message: 'Organización actualizada con éxito',
       organization: updatedOrganization,
     };
   }

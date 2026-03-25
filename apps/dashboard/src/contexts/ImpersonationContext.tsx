@@ -115,7 +115,7 @@ export function ImpersonationProvider({
     async (organizerId: string, organizationName: string) => {
       const accessToken = session?.access_token;
       if (!accessToken) {
-        throw new Error('Missing authentication token');
+        throw new Error('Falta el token de autenticación');
       }
 
       const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
@@ -189,7 +189,7 @@ export function useImpersonation() {
   const context = useContext(ImpersonationContext);
   if (!context) {
     throw new Error(
-      'useImpersonation must be used within an ImpersonationProvider',
+      '`useImpersonation` tiene que usarse dentro de un `ImpersonationProvider`',
     );
   }
 

@@ -7,15 +7,19 @@ import {
   Sparkles,
   Receipt,
   Settings,
+  Gauge,
+  Users,
   Moon,
   Sun,
   LogOut,
   Tag,
   Type,
   Building2,
+  Building,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useImpersonation } from '@/contexts/ImpersonationContext';
+import { StatusBanner } from './StatusBanner';
 import {
   Sidebar,
   SidebarContent,
@@ -28,13 +32,21 @@ import {
   SidebarTrigger,
   SidebarFooter,
   SidebarHeader,
+  SidebarGroup,
+  SidebarGroupLabel,
   useSidebar,
 } from './ui/sidebar';
 import { Button } from './ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Toaster } from './ui/sonner';
 
-const navigation = [
+type NavigationItem = {
+  title: string;
+  url: string;
+  icon: ComponentType<{ className?: string }>;
+};
+
+const navigation: NavigationItem[] = [
   {
     title: 'Panel',
     url: '/',
@@ -87,11 +99,21 @@ const navigation = [
   },
 ];
 
-const adminNavigation = [
+const adminNavigation: NavigationItem[] = [
+  {
+    title: 'Perfiles',
+    url: '/profiles',
+    icon: Users,
+  },
   {
     title: 'Organizaciones',
     url: '/organizations',
     icon: Building2,
+  },
+  {
+    title: 'Empresas',
+    url: '/companies',
+    icon: Building,
   },
   {
     title: 'Categorías',
@@ -102,6 +124,29 @@ const adminNavigation = [
     title: 'Tipos de Actividad',
     url: '/activity-types',
     icon: Type,
+  },
+];
+
+const moveNavigation: NavigationItem[] = [
+  {
+    title: 'Dashboard',
+    url: '/move',
+    icon: Gauge,
+  },
+  {
+    title: 'Créditos',
+    url: '/credits',
+    icon: Receipt,
+  },
+  {
+    title: 'Experiencias',
+    url: '/experiences',
+    icon: Sparkles,
+  },
+  {
+    title: 'Empleados',
+    url: '/employees',
+    icon: Users,
   },
 ];
 
@@ -160,9 +205,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const { data: profileData } = useProfileAdminControllerGetMyProfile();
 
   const isAdmin = profileData?.type === 'admin';
-
-  // Combine navigation items based on admin status
-  const allNavigation = [...navigation, ...(isAdmin ? adminNavigation : [])];
+  const isEmployer = profileData?.type === 'employer';
 
   useEffect(() => {
     // Check for saved theme preference or default to dark
@@ -198,17 +241,61 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </SidebarHeader>
         <SidebarContent className="px-4 py-4">
-          <SidebarMenu>
-            {allNavigation.map((item) => (
-              <SidebarNavItem
-                key={item.title}
-                title={item.title}
-                url={item.url}
-                icon={item.icon}
-                isActive={isPathActive(location.pathname, item.url)}
-              />
-            ))}
-          </SidebarMenu>
+          {!isEmployer ? (
+            <SidebarGroup className="p-0">
+              <SidebarMenu>
+                {navigation.map((item) => (
+                  <SidebarNavItem
+                    key={item.title}
+                    title={item.title}
+                    url={item.url}
+                    icon={item.icon}
+                    isActive={isPathActive(location.pathname, item.url)}
+                  />
+                ))}
+              </SidebarMenu>
+            </SidebarGroup>
+          ) : null}
+
+          {isAdmin || isEmployer ? (
+            <>
+              <SidebarGroup className="p-0 pt-4">
+                <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">
+                  MOVE
+                </SidebarGroupLabel>
+                <SidebarMenu>
+                  {moveNavigation.map((item) => (
+                    <SidebarNavItem
+                      key={item.title}
+                      title={item.title}
+                      url={item.url}
+                      icon={item.icon}
+                      isActive={isPathActive(location.pathname, item.url)}
+                    />
+                  ))}
+                </SidebarMenu>
+              </SidebarGroup>
+
+              {isAdmin ? (
+                <SidebarGroup className="p-0 pt-4">
+                  <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">
+                    Administración
+                  </SidebarGroupLabel>
+                  <SidebarMenu>
+                    {adminNavigation.map((item) => (
+                      <SidebarNavItem
+                        key={item.title}
+                        title={item.title}
+                        url={item.url}
+                        icon={item.icon}
+                        isActive={isPathActive(location.pathname, item.url)}
+                      />
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroup>
+              ) : null}
+            </>
+          ) : null}
         </SidebarContent>
 
         <SidebarFooter className="p-0">
@@ -258,25 +345,27 @@ export function Layout({ children }: { children: ReactNode }) {
         <SidebarRail />
       </Sidebar>
       <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-          <SidebarTrigger className="-ml-1" />
-          {impersonatedOrganizationName ? (
-            <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs text-amber-200">
-              Impersonating: {impersonatedOrganizationName}
+        <StatusBanner>
+          <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <SidebarTrigger className="-ml-1" />
+            {impersonatedOrganizationName ? (
+              <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs text-amber-200">
+                Impersonating: {impersonatedOrganizationName}
+              </div>
+            ) : null}
+            <div className="ml-auto">
+              <Button variant="ghost" size="icon" onClick={toggleTheme}>
+                {isDark ? (
+                  <Sun className="h-4 w-4" />
+                ) : (
+                  <Moon className="h-4 w-4" />
+                )}
+                <span className="sr-only">Cambiar tema</span>
+              </Button>
             </div>
-          ) : null}
-          <div className="ml-auto">
-            <Button variant="ghost" size="icon" onClick={toggleTheme}>
-              {isDark ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
-              <span className="sr-only">Cambiar tema</span>
-            </Button>
-          </div>
-        </header>
-        <div className="flex flex-1 flex-col gap-4 p-4">{children}</div>
+          </header>
+          <div className="flex flex-1 flex-col gap-4 p-4">{children}</div>
+        </StatusBanner>
       </SidebarInset>
       <Toaster />
     </SidebarProvider>

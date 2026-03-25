@@ -71,7 +71,7 @@ export class ProfileController {
   @ApiBody({
     type: CreateProfileDto,
     description:
-      'Profile creation data. Type must be customer, ambassador, organizer, or owner (not admin).',
+      'Profile creation data. Public profile creation always creates a customer profile.',
   })
   @ApiResponse({
     status: 201,
@@ -134,6 +134,7 @@ export class ProfileController {
     return this.findProfileUseCase.execute(req.user.id, [
       UserProfileType.customer,
       UserProfileType.ambassador,
+      UserProfileType.employer,
     ]);
   }
 
@@ -216,7 +217,7 @@ export class ProfileController {
     @Req() req: Request & { user: RequestUser },
   ) {
     if (!file) {
-      throw new BadRequestException('file is required');
+      throw new BadRequestException('El archivo es obligatorio');
     }
 
     const profile = await this.findProfileUseCase.execute(req.user.id, [

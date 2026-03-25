@@ -16,21 +16,21 @@ export class LocationDto {
     example: 'Central Park, New York, NY 10024, USA',
   })
   @IsString()
-  @IsNotEmpty({ message: 'Address is required' })
+  @IsNotEmpty({ message: 'La dirección es obligatoria' })
   address: string;
 
   @ApiProperty({
     description: 'Latitude coordinate',
     example: 40.785091,
   })
-  @IsNumber({}, { message: 'Latitude must be a number' })
+  @IsNumber({}, { message: 'La latitud tiene que ser un número' })
   latitude: number;
 
   @ApiProperty({
     description: 'Longitude coordinate',
     example: -73.968285,
   })
-  @IsNumber({}, { message: 'Longitude must be a number' })
+  @IsNumber({}, { message: 'La longitud tiene que ser un número' })
   longitude: number;
 }
 

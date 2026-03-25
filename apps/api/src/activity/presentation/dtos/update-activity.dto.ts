@@ -24,7 +24,7 @@ export class UpdateActivityRequestDto {
   })
   @IsString()
   @IsOptional()
-  @IsUUID(4, { message: 'Category ID must be a valid UUID' })
+  @IsUUID(4, { message: 'El ID de la categoría tiene que ser un UUID válido' })
   categoryId?: string;
 
   @ApiProperty({
@@ -34,7 +34,9 @@ export class UpdateActivityRequestDto {
   })
   @IsString()
   @IsOptional()
-  @IsUUID(4, { message: 'Activity Type ID must be a valid UUID' })
+  @IsUUID(4, {
+    message: 'El ID del tipo de actividad tiene que ser un UUID válido',
+  })
   activityTypeId?: string;
 
   @ApiProperty({
@@ -53,7 +55,7 @@ export class UpdateActivityRequestDto {
   })
   @IsDateString(
     {},
-    { message: 'Activity date must be a valid ISO date string' },
+    { message: 'La fecha de la actividad tiene que ser una fecha ISO válida' },
   )
   @IsOptional()
   date?: Date;
@@ -89,8 +91,11 @@ export class UpdateActivityRequestDto {
   })
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(8, { message: 'Images can contain a maximum of 8 items' })
-  @IsUrl({}, { each: true, message: 'Each image must be a valid URL' })
+  @ArrayMaxSize(8, { message: 'Como máximo podés enviar 8 imágenes' })
+  @IsUrl(
+    {},
+    { each: true, message: 'Cada imagen tiene que ser una URL válida' },
+  )
   images?: string[];
 
   @ApiProperty({
@@ -117,7 +122,10 @@ export class UpdateActivityRequestDto {
     example: '2024-06-15T10:00:00.000Z',
     required: false,
   })
-  @IsDateString({}, { message: 'Start date must be a valid ISO date string' })
+  @IsDateString(
+    {},
+    { message: 'La fecha de inicio tiene que ser una fecha ISO válida' },
+  )
   @IsOptional()
   startDate?: Date;
 
@@ -126,7 +134,10 @@ export class UpdateActivityRequestDto {
     example: '2024-06-15T18:00:00.000Z',
     required: false,
   })
-  @IsDateString({}, { message: 'End date must be a valid ISO date string' })
+  @IsDateString(
+    {},
+    { message: 'La fecha de fin tiene que ser una fecha ISO válida' },
+  )
   @IsOptional()
   endDate?: Date;
 
@@ -166,7 +177,8 @@ export class UpdateActivityRequestDto {
     required: false,
   })
   @IsEnum(ActivityStatus, {
-    message: 'Status must be one of: draft, active, paused, cancelled',
+    message:
+      'El estado tiene que ser uno de estos valores: draft, active, paused, cancelled',
   })
   @IsOptional()
   status?: ActivityStatus;

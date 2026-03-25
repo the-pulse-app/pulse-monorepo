@@ -18,13 +18,13 @@ export class ScanOrderItemUseCase {
     // Find the order and validate it exists
     const order = await this.orderRepository.findById(scanData.orderId);
     if (!order) {
-      throw new NotFoundException('Order not found');
+      throw new NotFoundException('No encontramos la orden');
     }
 
     // Validate order status
     if (order.status !== 'approved') {
       throw new BadRequestException(
-        `Cannot scan order item for order with status: ${order.status}`,
+        `No podés escanear un ticket de una orden con estado ${order.status}`,
       );
     }
 
@@ -34,7 +34,7 @@ export class ScanOrderItemUseCase {
     );
 
     if (!orderItem) {
-      throw new NotFoundException('Order item not found');
+      throw new NotFoundException('No encontramos el ticket');
     }
 
     // Validate order item belongs to requester (OrderItem.userId)
@@ -43,7 +43,7 @@ export class ScanOrderItemUseCase {
     const orderItemOwnerId = (orderItem as any).userId ?? order.userId;
     if (orderItemOwnerId !== scanData.userId) {
       throw new BadRequestException(
-        'Order item does not belong to the requesting user',
+        'Este ticket no pertenece a la persona solicitante',
       );
     }
 
@@ -61,7 +61,7 @@ export class ScanOrderItemUseCase {
         },
       );
       throw new BadRequestException(
-        `Order item already scanned at ${scannedDate}`,
+        `Este ticket ya fue escaneado el ${scannedDate}`,
       );
     }
 
@@ -69,13 +69,13 @@ export class ScanOrderItemUseCase {
     // Note: scannerId validation happens at controller level, but we ensure it's different
     if (scannerId === orderItemOwnerId) {
       throw new BadRequestException(
-        'Scanner cannot be the same as the order item owner',
+        'La persona que escanea no puede ser la misma dueña del ticket',
       );
     }
 
     if (orderItem.activityId && orderItem.activityId !== scanData.activityId) {
       throw new BadRequestException(
-        'Activity ID does not match the order item',
+        'El ID de la actividad no coincide con el ticket',
       );
     }
 
@@ -87,11 +87,11 @@ export class ScanOrderItemUseCase {
 
     return {
       success: true,
-      message: 'Order item scanned successfully',
+      message: 'Ticket escaneado con éxito',
       orderItem: {
         orderId: scanData.orderId,
         orderItemId: scanData.orderItemId,
-        sellableName: orderItem.sellable?.name || 'Unknown',
+        sellableName: orderItem.sellable?.name || 'Sin nombre',
         scannedAt: scannedOrderItem.scannedAt!.toISOString(),
       },
     };

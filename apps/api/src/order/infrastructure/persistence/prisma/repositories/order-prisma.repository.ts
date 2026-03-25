@@ -1,5 +1,11 @@
 ﻿import { Injectable } from '@nestjs/common';
-import { Order, OrderItem, OrderStatus, Prisma } from '@prisma/client';
+import {
+  LedgerEntryType,
+  Order,
+  OrderItem,
+  OrderStatus,
+  Prisma,
+} from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import {
@@ -10,8 +16,10 @@ import {
   SoldQuantityBySellable,
   FindOrganizerOrdersFilters,
   OrganizerOrdersPaginatedResult,
+  SaveOrderWithItemsParams,
+  OrderWritePayload,
+  OrderRecord,
 } from '@/order/application/types/order.types';
-import { OrderItemDto } from '@/order/presentation/dtos/create-order.dto';
 import { CurrencyService } from '@/infrastructure/shared/currency.service';
 import { SellableStockService } from '@/sellable/application/services/sellable-stock.service';
 
@@ -24,7 +32,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     super();
   }
 
-  async save(order: Partial<Order>): Promise<Order> {
+  async save(order: OrderWritePayload): Promise<OrderRecord> {
     return this.prisma.order.create({
       data: {
         userId: order.userId!,
@@ -35,6 +43,10 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         service: order.service!,
         total: order.total!,
         ambassadorId: order.ambassadorId,
+        creditsUsed: order.creditsUsed ?? 0,
+        externalSubtotal: order.externalSubtotal ?? order.subtotal!,
+        externalService: order.externalService ?? order.service!,
+        externalTotal: order.externalTotal ?? order.total!,
         paymentUrl: order.paymentUrl ?? null,
         paymentMethod: order.paymentMethod ?? 'mercadopago',
         paymentAccountType: order.paymentAccountType ?? 'platform',
@@ -43,14 +55,15 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         bankTransferReceiptUploadedAt:
           order.bankTransferReceiptUploadedAt ?? null,
         bankTransferApprovedAt: order.bankTransferApprovedAt ?? null,
-      },
-    });
+      } as any,
+    }) as Promise<OrderRecord>;
   }
 
   async saveWithItems(
-    order: Partial<Order>,
-    items: OrderItemDto[],
+    params: SaveOrderWithItemsParams,
   ): Promise<OrderWithItems> {
+    const { order, items, redemptionEntry } = params;
+
     return this.prisma.$transaction(async (tx) => {
       // Reserve stock for all sellables atomically
       // This will fail if there's insufficient stock or concurrent updates
@@ -70,6 +83,10 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
           service: order.service!,
           total: order.total!,
           ambassadorId: order.ambassadorId,
+          creditsUsed: order.creditsUsed ?? 0,
+          externalSubtotal: order.externalSubtotal ?? order.subtotal!,
+          externalService: order.externalService ?? order.service!,
+          externalTotal: order.externalTotal ?? order.total!,
           paymentUrl: order.paymentUrl ?? null,
           paymentMethod: order.paymentMethod ?? 'mercadopago',
           paymentAccountType: order.paymentAccountType ?? 'platform',
@@ -78,7 +95,7 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
           bankTransferReceiptUploadedAt:
             order.bankTransferReceiptUploadedAt ?? null,
           bankTransferApprovedAt: order.bankTransferApprovedAt ?? null,
-        },
+        } as any,
         include: { activity: true },
       });
 
@@ -109,9 +126,27 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         }),
       );
 
+      if (redemptionEntry && redemptionEntry.amount > 0) {
+        await tx.ledgerEntry.create({
+          data: {
+            ledgerId: redemptionEntry.ledgerId,
+            companyId: redemptionEntry.companyId ?? null,
+            profileId: redemptionEntry.profileId ?? null,
+            type: LedgerEntryType.redemption,
+            amount: redemptionEntry.amount,
+            referenceType: 'order',
+            referenceId: createdOrder.id,
+            metadata: {
+              ...(redemptionEntry.metadata ?? {}),
+              orderId: createdOrder.id,
+            } as Prisma.InputJsonValue,
+          },
+        });
+      }
+
       // Return order with items
       return {
-        ...createdOrder,
+        ...(createdOrder as OrderRecord),
         items: orderItems,
       };
     });
@@ -263,11 +298,13 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
     const sortBy = filters.sortBy ?? 'createdAt';
     const sortDir = filters.sortDir ?? 'desc';
 
-    const where: Prisma.OrderWhereInput = {
-      activity: {
+    const where: Prisma.OrderWhereInput = {};
+
+    if (filters.organizerId) {
+      where.activity = {
         organizerId: filters.organizerId,
-      },
-    };
+      };
+    }
 
     if (filters.status?.length) {
       where.status = { in: filters.status };

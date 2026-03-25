@@ -49,7 +49,7 @@ export class CreateScheduleUseCase {
     );
     if (existingSchedules.length > 0) {
       throw new ConflictException(
-        'A schedule already exists for this activity',
+        'Esta actividad ya tiene un horario configurado',
       );
     }
 
@@ -89,7 +89,7 @@ export class CreateScheduleUseCase {
 
     if (!validation.isValid) {
       throw new BadRequestException(
-        `Invalid schedule data: ${validation.errors.join(', ')}`,
+        `Los datos del horario no son válidos: ${validation.errors.join(', ')}`,
       );
     }
 
@@ -121,7 +121,7 @@ export class CreateScheduleUseCase {
         break;
 
       default:
-        throw new BadRequestException('Invalid schedule type');
+        throw new BadRequestException('El tipo de horario no es válido');
     }
 
     const dateRange = schedule.getDateRange();

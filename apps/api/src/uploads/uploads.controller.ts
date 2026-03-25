@@ -101,7 +101,7 @@ export class UploadsController {
   )
   async uploadImage(@UploadedFile() file: Express.Multer.File) {
     console.log('🚀 ~ UploadsController ~ file:', file);
-    if (!file) throw new BadRequestException('file is required');
+    if (!file) throw new BadRequestException('El archivo es obligatorio');
     const result = await this.uploads.uploadImage({
       buffer: file.buffer,
       mime: file.mimetype,
@@ -153,7 +153,7 @@ export class UploadsController {
     }),
   )
   async uploadDocument(@UploadedFile() file: Express.Multer.File) {
-    if (!file) throw new BadRequestException('file is required');
+    if (!file) throw new BadRequestException('El archivo es obligatorio');
     return this.uploads.uploadPublicDocument({
       buffer: file.buffer,
       mime: file.mimetype,

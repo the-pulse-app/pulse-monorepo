@@ -22,7 +22,7 @@ export class UpdateScheduleSlotUseCase {
     const existingSlot = await this.scheduleRepository.findSlotById(slotId);
 
     if (!existingSlot) {
-      throw new NotFoundException('Schedule slot not found');
+      throw new NotFoundException('No encontramos el cupo horario');
     }
 
     // Update the slot

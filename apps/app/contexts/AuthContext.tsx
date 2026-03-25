@@ -284,7 +284,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } = extractOAuthParamsFromUrl(callbackUrl);
 
       if (oauthError) {
-        return { error: new Error(oauthError) };
+        return { error: new Error('No se pudo iniciar sesión con Google.') };
       }
 
       if (code) {
@@ -392,7 +392,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error('`useAuth` tiene que usarse dentro de un `AuthProvider`');
   }
   return context;
 }

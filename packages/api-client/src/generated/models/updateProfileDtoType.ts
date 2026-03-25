@@ -8,14 +8,15 @@
 /**
  * The type of profile
  */
-export type UpdateProfileDtoType = typeof UpdateProfileDtoType[keyof typeof UpdateProfileDtoType];
-
+export type UpdateProfileDtoType =
+  (typeof UpdateProfileDtoType)[keyof typeof UpdateProfileDtoType];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const UpdateProfileDtoType = {
   customer: 'customer',
   ambassador: 'ambassador',
   organizer: 'organizer',
-  owner: 'owner',
+  employer: 'employer',
+  collaborator: 'collaborator',
   admin: 'admin',
 } as const;

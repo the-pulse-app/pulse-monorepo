@@ -30,6 +30,7 @@ import { ScheduleModule } from '@/schedule/schedule.module';
 import { ActivityModule } from '@/activity/activity.module';
 import { ServiceChargeModule } from '@/service-charge/service-charge.module';
 import { UploadsModule } from '@/uploads/uploads.module';
+import { LedgerModule } from '@/ledger/ledger.module';
 @Module({
   imports: [
     PrismaModule,
@@ -40,6 +41,7 @@ import { UploadsModule } from '@/uploads/uploads.module';
     ScheduleModule,
     ServiceChargeModule,
     UploadsModule,
+    LedgerModule,
     forwardRef(() => ActivityModule),
   ],
   controllers: [OrderAdminController, OrderController, OrderItemController],

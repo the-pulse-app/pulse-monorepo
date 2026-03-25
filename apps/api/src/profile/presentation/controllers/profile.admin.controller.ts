@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Put,
+  Delete,
   Body,
   UseGuards,
   BadRequestException,
@@ -27,6 +28,8 @@ import { Roles } from '@/auth/decorators/roles.decorator';
 import { RolesGuard } from '@/auth/guards/roles.guard';
 import { UserProfileType } from '@prisma/client';
 import { RequestUser } from '@/auth/types/request-user.interface';
+import { DeleteProfileUseCase } from '@/profile/application/use-cases/delete-profile.use-case';
+import { FindProfileByIdUseCase } from '@/profile/application/use-cases/find-profile-by-id.use-case';
 
 @ApiTags('Admin - Profiles')
 @ApiBearerAuth()
@@ -36,8 +39,36 @@ export class ProfileAdminController {
   constructor(
     private readonly createProfileUseCase: CreateProfileUseCase,
     private readonly findProfileUseCase: FindProfileUseCase,
+    private readonly findProfileByIdUseCase: FindProfileByIdUseCase,
     private readonly updateProfileUseCase: UpdateProfileUseCase,
+    private readonly deleteProfileUseCase: DeleteProfileUseCase,
   ) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Create a new profile (Admin only)' })
+  @ApiBody({
+    type: CreateProfileDto,
+    description: 'Profile creation data',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Profile successfully created',
+    type: ProfileSerializer,
+  })
+  @Roles('admin')
+  async createProfile(@Body() createProfileDto: CreateProfileDto) {
+    if (!createProfileDto.userId) {
+      throw new BadRequestException('El ID del usuario es obligatorio');
+    }
+
+    return this.createProfileUseCase.execute(
+      createProfileDto.userId,
+      createProfileDto,
+      {
+        allowManagedMedicalCertificateFields: true,
+      },
+    );
+  }
 
   @Post('organizer')
   @ApiOperation({ summary: 'Create a new organizer profile (Admin only)' })
@@ -64,7 +95,7 @@ export class ProfileAdminController {
   })
   async createOrganizer(@Body() createProfileDto: CreateProfileDto) {
     if (!createProfileDto.userId) {
-      throw new BadRequestException('User ID is required');
+      throw new BadRequestException('El ID del usuario es obligatorio');
     }
     // Force type to be organizer regardless of input
     return this.createProfileUseCase.execute(createProfileDto.userId, {
@@ -100,7 +131,7 @@ export class ProfileAdminController {
   async createAdmin(@Body() createProfileDto: CreateProfileDto) {
     // Force type to be admin regardless of input
     if (!createProfileDto.userId) {
-      throw new BadRequestException('User ID is required');
+      throw new BadRequestException('El ID del usuario es obligatorio');
     }
     return this.createProfileUseCase.execute(
       createProfileDto.userId,
@@ -138,7 +169,24 @@ export class ProfileAdminController {
     return this.findProfileUseCase.execute(user.id, [
       UserProfileType.organizer,
       UserProfileType.admin,
+      UserProfileType.employer,
     ]);
+  }
+
+  @Get('profile/:id')
+  @ApiOperation({ summary: 'Get a profile by profile ID (Admin only)' })
+  @ApiResponse({
+    status: 200,
+    description: 'Profile found successfully',
+    type: ProfileSerializer,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Profile not found',
+  })
+  @Roles('admin')
+  async getProfileById(@Param('id') profileId: string) {
+    return this.findProfileByIdUseCase.execute(profileId);
   }
 
   @Get(':id')
@@ -166,6 +214,7 @@ export class ProfileAdminController {
       UserProfileType.customer,
       UserProfileType.ambassador,
       UserProfileType.organizer,
+      UserProfileType.employer,
       UserProfileType.admin,
     ]);
   }
@@ -214,5 +263,17 @@ export class ProfileAdminController {
       user.profiles.organizer.id,
       updateProfileDto,
     );
+  }
+
+  @Delete('profile/:id')
+  @ApiOperation({ summary: 'Delete a profile by profile ID (Admin only)' })
+  @ApiResponse({
+    status: 200,
+    description: 'Profile deleted successfully',
+  })
+  @Roles('admin')
+  async deleteProfile(@Param('id') profileId: string) {
+    await this.deleteProfileUseCase.execute(profileId);
+    return { message: 'Profile deleted successfully' };
   }
 }

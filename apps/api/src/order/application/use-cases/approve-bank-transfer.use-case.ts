@@ -18,28 +18,30 @@ export class ApproveBankTransferUseCase {
     );
 
     if (!order) {
-      throw new HttpException('Order not found', HttpStatus.NOT_FOUND);
+      throw new HttpException('No encontramos la orden', HttpStatus.NOT_FOUND);
     }
 
     if (order.paymentMethod !== PaymentMethod.bank_transfer) {
       throw new BadRequestException(
-        'Only bank transfer orders can be approved from this flow',
+        'Desde este flujo solo podés aprobar órdenes con transferencia bancaria',
       );
     }
 
     if (order.status === OrderStatus.approved) {
-      throw new BadRequestException('This bank transfer is already approved');
+      throw new BadRequestException(
+        'Esta transferencia bancaria ya está aprobada',
+      );
     }
 
     if (order.status !== OrderStatus.pending) {
       throw new BadRequestException(
-        'Only pending bank transfer orders can be approved',
+        'Solo podés aprobar transferencias bancarias que estén pendientes',
       );
     }
 
     if (!order.bankTransferReceiptPath) {
       throw new BadRequestException(
-        'A receipt is required before approving the order',
+        'Antes de aprobar la orden tenés que cargar un comprobante',
       );
     }
 

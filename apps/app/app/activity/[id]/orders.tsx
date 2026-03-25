@@ -8,9 +8,16 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { borderRadius, colors, spacing, Text, useTheme } from '../../../design-system';
+import {
+  borderRadius,
+  colors,
+  spacing,
+  Text,
+  useTheme,
+} from '../../../design-system';
 import { useActivityOrders } from '../../../hooks/useActivityOrders';
 import { BankTransferDetails } from '../../../components/BankTransferDetails';
+import { formatCredits } from '../../../utils/credits';
 
 const formatCurrency = (value: number) =>
   `$${Number(value || 0).toLocaleString('es-AR', {
@@ -45,8 +52,20 @@ const getOrderStatusMeta = (status?: string) => {
   }
 };
 
-const getPaymentMethodLabel = (paymentMethod?: string | null) => {
-  switch (paymentMethod) {
+const getPaymentMethodLabel = (order: {
+  creditsUsed?: number;
+  externalTotal?: number;
+  paymentMethod?: string | null;
+}) => {
+  if ((order.creditsUsed || 0) > 0 && (order.externalTotal || 0) === 0) {
+    return 'Créditos Pulse';
+  }
+
+  if ((order.creditsUsed || 0) > 0 && (order.externalTotal || 0) > 0) {
+    return `Mixto + ${order.paymentMethod === 'bank_transfer' ? 'transferencia' : 'MercadoPago'}`;
+  }
+
+  switch (order.paymentMethod) {
     case 'bank_transfer':
       return 'Transferencia bancaria';
     case 'mercadopago':
@@ -79,7 +98,10 @@ export default function ActivityOrdersScreen() {
     return (
       <View style={styles.container}>
         <View style={styles.headerNav}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.headerButton}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.headerButton}
+          >
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
           </TouchableOpacity>
         </View>
@@ -97,7 +119,10 @@ export default function ActivityOrdersScreen() {
     return (
       <View style={styles.container}>
         <View style={styles.headerNav}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.headerButton}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.headerButton}
+          >
             <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
           </TouchableOpacity>
         </View>
@@ -116,7 +141,10 @@ export default function ActivityOrdersScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.headerNav}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.headerButton}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.headerButton}
+        >
           <Ionicons name="arrow-back" size={24} color={colors.neutral[0]} />
         </TouchableOpacity>
       </View>
@@ -130,10 +158,14 @@ export default function ActivityOrdersScreen() {
         </Text>
       </View>
 
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+      >
         {sortedOrders.map((order) => {
           const isOpen = openOrderId === order.id;
-          const productsCount = order.items?.reduce((acc, item) => acc + item.quantity, 0) ?? 0;
+          const productsCount =
+            order.items?.reduce((acc, item) => acc + item.quantity, 0) ?? 0;
           const statusMeta = getOrderStatusMeta(order.status);
           const bankTransferInstructionsMarkdown =
             typeof order.activity?.bankTransferInstructionsMarkdown === 'string'
@@ -152,7 +184,11 @@ export default function ActivityOrdersScreen() {
                   </Text>
                   <View style={styles.orderMetaStack}>
                     <Text variant="body2" color="secondary">
-                      {`${formatDate(order.date)} · ${productsCount} productos · ${formatCurrency(order.total)}`}
+                      {`${formatDate(order.date)} · ${productsCount} productos · ${formatCurrency(
+                        order.externalTotal > 0 && order.creditsUsed > 0
+                          ? order.externalTotal || 0
+                          : order.total,
+                      )}`}
                     </Text>
                     <Text
                       variant="body2"
@@ -218,9 +254,19 @@ export default function ActivityOrdersScreen() {
                       Método de pago
                     </Text>
                     <Text variant="body2" color="inverse">
-                      {getPaymentMethodLabel(order.paymentMethod)}
+                      {getPaymentMethodLabel(order)}
                     </Text>
                   </View>
+                  {order.creditsUsed > 0 ? (
+                    <View style={styles.row}>
+                      <Text variant="body2" color="secondary">
+                        Créditos usados
+                      </Text>
+                      <Text variant="body2" color="inverse">
+                        -{formatCredits(order.creditsUsed)}
+                      </Text>
+                    </View>
+                  ) : null}
                   <View style={styles.row}>
                     <Text variant="body2" color="secondary">
                       Subtotal
@@ -242,14 +288,21 @@ export default function ActivityOrdersScreen() {
 
                   <View style={styles.row}>
                     <Text variant="h2" color="inverse">
-                      Total
+                      {order.externalTotal > 0 && order.creditsUsed > 0
+                        ? 'Pagado ahora'
+                        : 'Total'}
                     </Text>
                     <Text variant="h2" color="inverse">
-                      {formatCurrency(order.total)}
+                      {formatCurrency(
+                        order.externalTotal > 0 && order.creditsUsed > 0
+                          ? order.externalTotal || 0
+                          : order.total,
+                      )}
                     </Text>
                   </View>
 
                   {order.paymentMethod === 'bank_transfer' &&
+                  order.externalTotal > 0 &&
                   order.status === 'pending' ? (
                     <>
                       <View style={styles.divider} />

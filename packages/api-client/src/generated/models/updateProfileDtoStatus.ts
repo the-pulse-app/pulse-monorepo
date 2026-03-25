@@ -8,13 +8,13 @@
 /**
  * The status of the profile
  */
-export type UpdateProfileDtoStatus = typeof UpdateProfileDtoStatus[keyof typeof UpdateProfileDtoStatus];
-
+export type UpdateProfileDtoStatus =
+  (typeof UpdateProfileDtoStatus)[keyof typeof UpdateProfileDtoStatus];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const UpdateProfileDtoStatus = {
   active: 'active',
   inactive: 'inactive',
   pending: 'pending',
-  suspended: 'suspended',
+  deleted: 'deleted',
 } as const;

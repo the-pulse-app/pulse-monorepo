@@ -15,7 +15,7 @@ export class FindOrderUseCase {
     const order = await this.orderRepository.findById(id);
 
     if (!order) {
-      throw new HttpException('Order not found', HttpStatus.NOT_FOUND);
+      throw new HttpException('No encontramos la orden', HttpStatus.NOT_FOUND);
     }
 
     return order;
@@ -31,7 +31,7 @@ export class FindOrderUseCase {
     );
 
     if (!order) {
-      throw new HttpException('Order not found', HttpStatus.NOT_FOUND);
+      throw new HttpException('No encontramos la orden', HttpStatus.NOT_FOUND);
     }
 
     return order;

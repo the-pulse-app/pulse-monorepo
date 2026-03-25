@@ -59,7 +59,7 @@ export class GoogleMapsUrlResolverService extends MapUrlResolverInterface {
         `Could not extract coordinates or query from URL: ${resolvedUrl}`,
       );
       throw new BadRequestException(
-        'Unable to resolve location from this Google Maps URL',
+        'No se pudo resolver la ubicación desde esta URL de Google Maps',
       );
     }
 
@@ -69,7 +69,7 @@ export class GoogleMapsUrlResolverService extends MapUrlResolverInterface {
         `Unable to geocode query from map URL: ${extracted.query}`,
       );
       throw new BadRequestException(
-        'Unable to geocode this Google Maps URL location',
+        'No se pudo geocodificar la ubicación de esta URL de Google Maps',
       );
     }
 
@@ -90,11 +90,13 @@ export class GoogleMapsUrlResolverService extends MapUrlResolverInterface {
     try {
       parsed = new URL(url);
     } catch {
-      throw new BadRequestException('Invalid map URL format');
+      throw new BadRequestException(
+        'El formato de la URL del mapa no es válido',
+      );
     }
 
     if (!this.allowedHosts.has(parsed.hostname.toLowerCase())) {
-      throw new BadRequestException('Only Google Maps URLs are supported');
+      throw new BadRequestException('Solo se admiten URLs de Google Maps');
     }
 
     return parsed;
@@ -112,7 +114,9 @@ export class GoogleMapsUrlResolverService extends MapUrlResolverInterface {
       return response.url || url;
     } catch (error) {
       this.logger.warn(`Failed to follow redirects for URL: ${url}`, error);
-      throw new BadRequestException('Unable to resolve map URL redirects');
+      throw new BadRequestException(
+        'No se pudieron resolver los redireccionamientos de la URL del mapa',
+      );
     }
   }
 

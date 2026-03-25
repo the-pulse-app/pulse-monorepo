@@ -14,6 +14,8 @@ export interface CreateOrderRequestDto {
   service: number;
   /** Total order amount in cents */
   total: number;
+  /** Number of Pulse credits to apply to this order */
+  creditsUsed?: number;
   /** Payment method to initiate the checkout flow */
   paymentMethod?: CreateOrderRequestDtoPaymentMethod;
   /** Order date */

@@ -18,14 +18,12 @@ type AllowedProfileTypes = UserProfileType;
 
 export class CreateProfileDto {
   @ApiProperty({
-    enum: ['customer', 'ambassador', 'organizer', 'owner'],
+    enum: UserProfileType,
     description:
       'The type of profile to create. For admin routes, this will be overridden.',
     example: 'customer',
   })
-  @IsEnum(['customer', 'ambassador', 'organizer', 'owner', 'admin'] as const, {
-    message: 'Type must be either customer, ambassador, organizer, or owner',
-  })
+  @IsEnum(UserProfileType)
   @IsNotEmpty()
   type: AllowedProfileTypes;
 

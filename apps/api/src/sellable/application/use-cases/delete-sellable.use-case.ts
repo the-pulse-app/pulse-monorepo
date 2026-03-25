@@ -12,7 +12,7 @@ export class DeleteSellableUseCase {
     // Check if sellable exists
     const existingSellable = await this.sellableRepository.findById(id);
     if (!existingSellable) {
-      throw new NotFoundException('Sellable not found');
+      throw new NotFoundException('No encontramos el ítem');
     }
 
     await this.sellableRepository.delete(id);

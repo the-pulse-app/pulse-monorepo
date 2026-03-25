@@ -10,7 +10,7 @@ export class CategoryDomainService {
     if (existingCategory) {
       return {
         canCreate: false,
-        reason: 'Category with this name already exists',
+        reason: 'Ya existe una categoría con ese nombre',
       };
     }
     return { canCreate: true };
@@ -25,7 +25,7 @@ export class CategoryDomainService {
     reason?: string;
   } {
     if (!category) {
-      return { canUpdate: false, reason: 'Category not found' };
+      return { canUpdate: false, reason: 'No encontramos la categoría' };
     }
 
     if (
@@ -34,7 +34,7 @@ export class CategoryDomainService {
     ) {
       return {
         canUpdate: false,
-        reason: 'Another category with this name already exists',
+        reason: 'Ya existe otra categoría con ese nombre',
       };
     }
 
@@ -46,7 +46,7 @@ export class CategoryDomainService {
     reason?: string;
   } {
     if (!category) {
-      return { canDelete: false, reason: 'Category not found' };
+      return { canDelete: false, reason: 'No encontramos la categoría' };
     }
     return { canDelete: true };
   }
