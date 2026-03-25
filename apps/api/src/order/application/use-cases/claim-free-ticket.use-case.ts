@@ -103,8 +103,8 @@ export class ClaimFreeTicketUseCase {
       }
     }
 
-    const order = await this.orderRepository.saveWithItems(
-      {
+    const order = await this.orderRepository.saveWithItems({
+      order: {
         userId: params.userId,
         activityId: sellable.activityId,
         subtotal: 0,
@@ -114,7 +114,7 @@ export class ClaimFreeTicketUseCase {
         status: OrderStatus.approved,
       },
       items,
-    );
+    });
 
     return {
       message: 'Ticket gratuito reclamado con éxito',

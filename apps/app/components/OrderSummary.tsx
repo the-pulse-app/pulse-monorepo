@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { borderRadius, colors, spacing, Text } from '../design-system';
 import type { OrderResponseDto } from '@pulse/api-client/react';
+import { formatCredits } from '../utils/credits';
 
 export interface OrderSummaryProps {
   order: OrderResponseDto;
@@ -54,12 +55,23 @@ export function OrderSummary({ order }: OrderSummaryProps) {
       {/* Line Items */}
       <View style={styles.lineItem}>
         <Text variant="body2" color="muted">
-          Entrada
+          Subtotal
         </Text>
         <Text variant="body1" color="muted">
-          {order.subtotal.toLocaleString('es-AR')}
+          ${order.subtotal.toLocaleString('es-AR')}
         </Text>
       </View>
+
+      {order.creditsUsed > 0 && (
+        <View style={styles.lineItem}>
+          <Text variant="body2" color="muted">
+            Créditos usados
+          </Text>
+          <Text variant="body1" color="brand">
+            -{formatCredits(order.creditsUsed)}
+          </Text>
+        </View>
+      )}
 
       {itemsSummary.complementos > 0 && (
         <View style={styles.lineItem}>
@@ -72,12 +84,23 @@ export function OrderSummary({ order }: OrderSummaryProps) {
         </View>
       )}
 
+      {order.externalTotal > 0 ? (
+        <View style={styles.lineItem}>
+          <Text variant="body2" color="muted">
+            Subtotal a cobrar
+          </Text>
+          <Text variant="body1" color="muted">
+            ${order.externalSubtotal.toLocaleString('es-AR')}
+          </Text>
+        </View>
+      ) : null}
+
       <View style={styles.lineItem}>
         <Text variant="body2" color="muted">
           Costos de servicio
         </Text>
         <Text variant="body1" color="muted">
-          {order.service.toLocaleString('es-AR')}
+          ${order.service.toLocaleString('es-AR')}
         </Text>
       </View>
 
@@ -87,13 +110,18 @@ export function OrderSummary({ order }: OrderSummaryProps) {
       {/* Total */}
       <View style={styles.totalRow}>
         <Text variant="h3" color="inverse">
-          Total
+          {order.creditsUsed > 0 && order.externalTotal > 0
+            ? 'Pagado ahora'
+            : 'Total'}
         </Text>
         <Text variant="h3" color="inverse">
-          ${order.total.toLocaleString('es-AR')}
+          $
+          {(order.creditsUsed > 0 && order.externalTotal > 0
+            ? order.externalTotal
+            : order.total
+          ).toLocaleString('es-AR')}
         </Text>
       </View>
-
 
       {/* Purchase Date */}
       <View style={styles.dateRow}>
@@ -117,7 +145,6 @@ export function OrderSummary({ order }: OrderSummaryProps) {
     </View>
   );
 }
-
 
 const styles = StyleSheet.create({
   container: {

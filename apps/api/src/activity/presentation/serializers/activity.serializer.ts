@@ -107,6 +107,7 @@ export class ActivitySerializer {
             name: activity.activityType.name,
           }
         : null,
+      hasLinkedMercadoPagoAccount: false,
       sellables: activity.sellables
         .filter((sellable) => sellable.visible)
         .map((sellable) => SellableSerializer.toResponseDto(sellable)),

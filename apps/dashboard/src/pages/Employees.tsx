@@ -64,7 +64,10 @@ export function Employees() {
   );
 
   const availableProfiles = useMemo(
-    () => (searchQuery.data ?? []).filter((profile) => !profile.companyId),
+    () =>
+      (searchQuery.data ?? []).filter(
+        (profile) => !profile.companyId || !!profile.unassignedAt,
+      ),
     [searchQuery.data],
   );
 

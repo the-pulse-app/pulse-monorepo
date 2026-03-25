@@ -36,9 +36,7 @@ import type { MapRegion } from '../../components/activity/MapSection.types';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   activityControllerFindActivityById,
-  activityControllerFindActivityServiceChargeById,
   getActivityControllerFindActivityByIdQueryKey,
-  getActivityControllerFindActivityServiceChargeByIdQueryKey,
   getOrderControllerGetClaimFreeTicketStatusQueryKey,
   orderControllerClaimFreeTicket,
   orderControllerGetClaimFreeTicketStatus,
@@ -46,10 +44,6 @@ import {
   ReviewResponseDto,
 } from '@pulse/api-client/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import {
-  ActivityServiceChargeResponseDto,
-  CreateOrderRequestDtoPaymentMethod,
-} from '@pulse/api-client';
 import { getTimeAgo } from '@/utils/date';
 import { reviewStyles } from '../../styles/reviewStyles';
 import { ReviewsBox } from '@/components/ui/ReviewsBox';
@@ -123,18 +117,6 @@ function getStringList(value: unknown): string[] {
 
 function getDisplayText(value: unknown, separator = '\n'): string {
   return getStringList(value).join(separator);
-}
-
-function getMercadoPagoRate(
-  serviceCharge: ActivityServiceChargeResponseDto | undefined,
-): number {
-  if (!serviceCharge) {
-    return 0;
-  }
-
-  return serviceCharge.hasLinkedMercadoPagoAccount
-    ? serviceCharge.marketplaceRate
-    : serviceCharge.platformRate;
 }
 
 function SkeletonBox({
@@ -295,40 +277,6 @@ export default function ActivityId() {
     queryFn: () => activityControllerFindActivityById(activityId!),
     enabled: Boolean(activityId),
   });
-  const { data: mercadoPagoServiceCharge } =
-    useQuery<ActivityServiceChargeResponseDto>({
-      queryKey: activityId
-        ? getActivityControllerFindActivityServiceChargeByIdQueryKey(
-            activityId,
-            {
-              paymentMethod: CreateOrderRequestDtoPaymentMethod.mercadopago,
-            },
-          )
-        : ['activity-service-charge', 'mercadopago', 'missing-activity'],
-      queryFn: () =>
-        activityControllerFindActivityServiceChargeById(activityId!, {
-          paymentMethod: CreateOrderRequestDtoPaymentMethod.mercadopago,
-        }),
-      enabled: Boolean(activityId),
-    });
-  const { data: bankTransferServiceCharge } =
-    useQuery<ActivityServiceChargeResponseDto>({
-      queryKey: activityId
-        ? getActivityControllerFindActivityServiceChargeByIdQueryKey(
-            activityId,
-            {
-              paymentMethod: CreateOrderRequestDtoPaymentMethod.bank_transfer,
-            },
-          )
-        : ['activity-service-charge', 'bank-transfer', 'missing-activity'],
-      queryFn: () =>
-        activityControllerFindActivityServiceChargeById(activityId!, {
-          paymentMethod: CreateOrderRequestDtoPaymentMethod.bank_transfer,
-        }),
-      enabled: Boolean(
-        activityId && activityData?.organizer?.bankTransferEnabled,
-      ),
-    });
 
   const shareUrl = React.useMemo(() => {
     if (!activityId) return null;
@@ -716,13 +664,6 @@ export default function ActivityId() {
     )
     .map((sellable) => sellable.price)
     .sort((a, b) => a - b)[0];
-  const startingAccessPriceWithService =
-    startingAccessPrice !== undefined
-      ? Math.round(
-          startingAccessPrice *
-            (1 + getMercadoPagoRate(mercadoPagoServiceCharge)),
-        )
-      : undefined;
   const hasAvailableScheduleSlots = (activityData.schedules || []).some(
     (schedule) =>
       (schedule.slots || []).some(
@@ -916,7 +857,7 @@ export default function ActivityId() {
 
           <InfoBox
             icon="ticket-outline"
-            primaryLabel={`Desde ${startingAccessPriceWithService !== undefined ? `$${startingAccessPriceWithService}` : 'N/A'}`}
+            primaryLabel={`Desde ${startingAccessPrice !== undefined ? `$${startingAccessPrice}` : 'N/A'}`}
             secondaryLabel=""
           />
         </View>
@@ -1037,10 +978,8 @@ export default function ActivityId() {
                 activityData.organizer?.bankTransferEnabled || false,
               organizerBankTransferInstructionsMarkdown:
                 activityData.organizer?.bankTransferInstructionsMarkdown || '',
-              serviceChargeByMethod: {
-                mercadopago: mercadoPagoServiceCharge ?? null,
-                bank_transfer: bankTransferServiceCharge ?? null,
-              },
+              hasLinkedMercadoPagoAccount:
+                activityData.hasLinkedMercadoPagoAccount,
               sellables:
                 activityData.sellables?.filter(
                   (sellable) => !sellable.isClaimableFree,

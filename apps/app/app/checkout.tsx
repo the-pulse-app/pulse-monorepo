@@ -22,9 +22,9 @@ import {
   profileControllerGetMyProfile,
   getProfileControllerGetMyProfileQueryKey,
   orderControllerClaimFreeTicket,
+  ledgerControllerGetMyLedger,
 } from '@pulse/api-client/react';
 import type {
-  ActivityServiceChargeResponseDto,
   SellableResponseDto,
   ScheduleResponseDto,
   ScheduleSlotResponseDto,
@@ -44,6 +44,12 @@ import PaymentButton from '../components/checkout/PaymentButton';
 import SellableItem from '../components/SellableItem';
 import ScheduleSlotSelector from '../components/checkout/ScheduleSlotSelector';
 import ScheduleSlotSummary from '../components/checkout/ScheduleSlotSummary';
+import {
+  CREDIT_VALUE_IN_PESOS,
+  creditsToPesos,
+  formatCredits,
+  pesosToCredits,
+} from '../utils/credits';
 
 type Step = 'schedule' | 'sellables' | 'payment';
 
@@ -62,12 +68,7 @@ interface CheckoutData {
   activityTime: string;
   organizerBankTransferEnabled: boolean;
   organizerBankTransferInstructionsMarkdown: string;
-  serviceChargeByMethod: Partial<
-    Record<
-      CreateOrderRequestDtoPaymentMethod,
-      ActivityServiceChargeResponseDto | null
-    >
-  >;
+  hasLinkedMercadoPagoAccount: boolean;
   sellables: SellableResponseDto[];
   schedules: ScheduleResponseDto[];
   mode?: 'purchase' | 'claim-free';
@@ -101,6 +102,11 @@ const getSellableImage = (
 ): string | null =>
   typeof image === 'string' && image.length > 0 ? image : null;
 
+const formatCurrency = (amount: number): string => `$${amount.toFixed(2)}`;
+const PLATFORM_SERVICE_RATE = 0.15;
+const MARKETPLACE_SERVICE_RATE = 0.05;
+const BANK_TRANSFER_SERVICE_RATE = 0.03;
+
 export default function Checkout() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState<Step>('schedule');
@@ -116,6 +122,7 @@ export default function Checkout() {
     useState<CreateOrderRequestDtoPaymentMethod>(
       CreateOrderRequestDtoPaymentMethod.mercadopago,
     );
+  const [applyCredits, setApplyCredits] = useState(false);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [shouldLoadFromAPI, setShouldLoadFromAPI] = useState(false);
@@ -137,6 +144,14 @@ export default function Checkout() {
     queryKey: getProfileControllerGetMyProfileQueryKey(),
     queryFn: () => profileControllerGetMyProfile(),
     enabled: shouldLoadFromAPI,
+  });
+  const hasActiveLedger = Boolean(
+    userProfile?.ledgerId && !userProfile?.unassignedAt,
+  );
+  const { data: ledgerData, isPending: isLedgerLoading } = useQuery({
+    queryKey: ['checkout-ledger-balance'],
+    queryFn: () => ledgerControllerGetMyLedger(),
+    enabled: !isClaimMode && hasActiveLedger,
   });
   const createOrderMutation = useMutation({
     mutationFn: (orderRequest: any) => orderControllerCreateOrder(orderRequest),
@@ -290,6 +305,9 @@ export default function Checkout() {
           const profile = JSON.parse(storedProfile);
           setUserProfile(profile);
           setIsLoadingProfile(false);
+          if (profile?.ledgerId) {
+            setShouldLoadFromAPI(true);
+          }
         } else {
           setShouldLoadFromAPI(true);
         }
@@ -373,7 +391,7 @@ export default function Checkout() {
   );
   const merchPreviewSellables = merchSellables.slice(0, 4);
 
-  const subtotal = useMemo(
+  const grossTotal = useMemo(
     () =>
       isClaimMode
         ? 0
@@ -383,19 +401,73 @@ export default function Checkout() {
           ),
     [cartItems, isClaimMode],
   );
-
-  const serviceChargeData =
-    checkoutData?.serviceChargeByMethod?.[selectedPaymentMethod] ?? null;
-  const effectiveServiceRate = isClaimMode
-    ? 0
-    : (serviceChargeData?.appliedRate ?? 0);
-  const getPriceWithService = (basePrice: number): number =>
-    Math.round(basePrice * (1 + effectiveServiceRate));
-  const service = useMemo(
-    () => Math.round(subtotal * effectiveServiceRate),
-    [subtotal, effectiveServiceRate],
+  const creditBalance = Math.max(ledgerData?.balance ?? 0, 0);
+  const maxApplicableCredits = useMemo(
+    () => Math.min(creditBalance, pesosToCredits(grossTotal, 'floor')),
+    [creditBalance, grossTotal],
   );
-  const total = useMemo(() => subtotal + service, [subtotal, service]);
+  const canApplyCredits =
+    !isClaimMode &&
+    grossTotal >= CREDIT_VALUE_IN_PESOS &&
+    creditBalance > 0 &&
+    maxApplicableCredits > 0;
+
+  useEffect(() => {
+    if (!canApplyCredits && applyCredits) {
+      setApplyCredits(false);
+    }
+  }, [applyCredits, canApplyCredits]);
+
+  const creditsUsed = useMemo(() => {
+    if (isClaimMode || !applyCredits) {
+      return 0;
+    }
+
+    return maxApplicableCredits;
+  }, [applyCredits, isClaimMode, maxApplicableCredits]);
+  const remainingCreditBalance = useMemo(
+    () => Math.max(creditBalance - creditsUsed, 0),
+    [creditBalance, creditsUsed],
+  );
+  const externalTotal = useMemo(
+    () => Math.max(grossTotal - creditsToPesos(creditsUsed), 0),
+    [creditsUsed, grossTotal],
+  );
+  const pricingPaymentMethod =
+    externalTotal > 0
+      ? selectedPaymentMethod
+      : CreateOrderRequestDtoPaymentMethod.mercadopago;
+  const effectiveServiceRate = useMemo(() => {
+    if (isClaimMode) {
+      return 0;
+    }
+
+    if (
+      pricingPaymentMethod === CreateOrderRequestDtoPaymentMethod.bank_transfer
+    ) {
+      return BANK_TRANSFER_SERVICE_RATE;
+    }
+
+    return checkoutData?.hasLinkedMercadoPagoAccount
+      ? MARKETPLACE_SERVICE_RATE
+      : PLATFORM_SERVICE_RATE;
+  }, [
+    checkoutData?.hasLinkedMercadoPagoAccount,
+    isClaimMode,
+    pricingPaymentMethod,
+  ]);
+  const getDisplayedSellablePrice = (basePrice: number): number => {
+    return basePrice;
+  };
+  const total = grossTotal;
+  const service = useMemo(
+    () => Math.round(total * effectiveServiceRate),
+    [effectiveServiceRate, total],
+  );
+  const subtotal = useMemo(
+    () => Math.max(total - service, 0),
+    [service, total],
+  );
   const hasAccessInCart = useMemo(
     () => cartItems.some((item) => item.type === 'access' && item.quantity > 0),
     [cartItems],
@@ -601,11 +673,6 @@ export default function Checkout() {
       return;
     }
 
-    if (!isClaimMode && !serviceChargeData) {
-      showError('No se pudo obtener el cargo por servicio.');
-      return;
-    }
-
     if (needsScheduleSelection) {
       if (!selectedScheduleSlot) {
         showError('Selecciona un horario antes de pagar.');
@@ -665,7 +732,8 @@ export default function Checkout() {
       subtotal,
       service,
       total,
-      paymentMethod: selectedPaymentMethod,
+      creditsUsed: creditsUsed > 0 ? creditsUsed : undefined,
+      paymentMethod: externalTotal > 0 ? selectedPaymentMethod : undefined,
       items: orderItems,
     };
 
@@ -710,7 +778,7 @@ export default function Checkout() {
                 id: item.id,
                 name: item.name,
                 description: item.description || undefined,
-                price: isClaimMode ? 0 : getPriceWithService(item.price),
+                price: isClaimMode ? 0 : getDisplayedSellablePrice(item.price),
                 minQuantity: item.minQuantity,
                 maxQuantity: item.maxQuantity,
                 step: item.step,
@@ -728,6 +796,68 @@ export default function Checkout() {
       )}
     </View>
   );
+
+  const renderCreditsSection = () => {
+    if (isClaimMode || !hasActiveLedger) {
+      return null;
+    }
+
+    return (
+      <View style={styles.selectedItemsSection}>
+        <View
+          style={[
+            styles.creditSummaryCard,
+            { backgroundColor: theme.colors.neutral[900] },
+          ]}
+        >
+          <View style={styles.creditSummaryRow}>
+            <View style={styles.creditSummaryCopy}>
+              <Text
+                variant="label-medium"
+                color="muted"
+                style={styles.creditSummaryLabel}
+              >
+                Creditos disponibles
+              </Text>
+              <Text variant="h3" color="inverse">
+                {isLedgerLoading
+                  ? 'Cargando...'
+                  : formatCredits(remainingCreditBalance)}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={[
+                styles.creditToggleButton,
+                {
+                  backgroundColor: applyCredits
+                    ? theme.colors.primary[500]
+                    : theme.colors.neutral[1000],
+                  borderColor: applyCredits
+                    ? theme.colors.primary[500]
+                    : theme.colors.neutral[800],
+                  opacity: canApplyCredits ? 1 : 0.5,
+                },
+              ]}
+              onPress={() => {
+                if (!canApplyCredits) {
+                  return;
+                }
+                setApplyCredits((current) => !current);
+              }}
+              disabled={!canApplyCredits}
+            >
+              <Text
+                variant="label-medium"
+                color={applyCredits ? 'primary' : 'inverse'}
+              >
+                {applyCredits ? 'Quitar' : 'Aplicar'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    );
+  };
 
   const renderSellableSelection = () => (
     <>
@@ -751,7 +881,7 @@ export default function Checkout() {
                   id: sellable.id,
                   name: sellable.name,
                   description: getSellableDescription(sellable.description),
-                  price: getPriceWithService(sellable.price),
+                  price: getDisplayedSellablePrice(sellable.price),
                   minQuantity: sellable.minQuantity,
                   maxQuantity: sellable.maxQuantity,
                   step: sellable.step,
@@ -886,7 +1016,9 @@ export default function Checkout() {
                   )}
                   <View style={styles.merchCardFooter}>
                     <Text variant="label-large" color="inverse">
-                      ${getPriceWithService(sellable.price)}
+                      {formatCurrency(
+                        getDisplayedSellablePrice(sellable.price),
+                      )}
                     </Text>
                     {quantity > 0 && (
                       <View
@@ -1027,7 +1159,9 @@ export default function Checkout() {
                         color="inverse"
                         style={styles.merchModalPrice}
                       >
-                        ${getPriceWithService(sellable.price)}
+                        {formatCurrency(
+                          getDisplayedSellablePrice(sellable.price),
+                        )}
                       </Text>
                       <View style={styles.merchModalQuantityControls}>
                         <TouchableOpacity
@@ -1236,6 +1370,7 @@ export default function Checkout() {
                 </View>
               )}
               {renderCartSummary()}
+              {renderCreditsSection()}
               {renderMerchUpsellSection()}
             </>
           )}
@@ -1253,7 +1388,10 @@ export default function Checkout() {
         ]}
       >
         <View style={styles.primaryButton}>
-          {currentStep === 'payment' && !isClaimMode ? (
+          {currentStep === 'payment' &&
+          !isClaimMode &&
+          hasActiveLedger &&
+          externalTotal > 0 ? (
             <Animated.View
               style={{
                 transform: [{ translateY: paymentMethodTranslateY }],
@@ -1276,7 +1414,9 @@ export default function Checkout() {
                   ? 'PROCESANDO...'
                   : isClaimMode
                     ? 'RECLAMAR'
-                    : 'PAGAR'
+                    : externalTotal === 0
+                      ? 'CANJEAR'
+                      : 'PAGAR'
                 : currentStep === 'schedule'
                   ? 'CONTINUAR'
                   : isClaimMode
@@ -1292,18 +1432,20 @@ export default function Checkout() {
             }
             disabled={
               currentStep === 'payment'
-                ? isProcessingPayment ||
-                  cartItems.length === 0 ||
-                  (!isClaimMode && !serviceChargeData)
+                ? isProcessingPayment || cartItems.length === 0
                 : currentStep === 'schedule'
                   ? isScheduleContinueDisabled
                   : isSellablesContinueDisabled
             }
             loading={currentStep === 'payment' ? isProcessingPayment : false}
-            total={total}
+            total={
+              currentStep === 'payment' && !isClaimMode
+                ? externalTotal === 0
+                  ? total
+                  : externalTotal
+                : total
+            }
             currency="$"
-            subtotal={isClaimMode ? 0 : subtotal}
-            service={isClaimMode ? 0 : service}
           />
         </View>
       </View>
@@ -1373,6 +1515,30 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     marginBottom: 12,
+  },
+  creditSummaryCard: {
+    borderRadius: borderRadius.xl,
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[4],
+  },
+  creditSummaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing[3],
+  },
+  creditSummaryCopy: {
+    flex: 1,
+    gap: spacing[1],
+  },
+  creditSummaryLabel: {
+    letterSpacing: 0.4,
+  },
+  creditToggleButton: {
+    borderWidth: 1,
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[3],
   },
   selectedItemsSection: {
     paddingHorizontal: spacing[5],

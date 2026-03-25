@@ -217,6 +217,13 @@ export class ActivityResponseDto {
   highlighted: boolean;
 
   @ApiProperty({
+    description:
+      'Whether the organizer has a linked Mercado Pago account for marketplace payments',
+    example: true,
+  })
+  hasLinkedMercadoPagoAccount: boolean;
+
+  @ApiProperty({
     description: 'Available sellables for this activity',
     type: 'array',
     items: {

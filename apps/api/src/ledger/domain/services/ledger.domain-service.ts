@@ -6,6 +6,7 @@ import {
   UserProfileStatus,
   UserProfileType,
 } from '@prisma/client';
+import { pesosToCredits } from '@/infrastructure/shared/credits.util';
 
 @Injectable()
 export class LedgerDomainService {
@@ -73,6 +74,55 @@ export class LedgerDomainService {
     if (!input.note.trim()) {
       throw new BadRequestException('La nota es obligatoria');
     }
+  }
+
+  validateCreditsUsage(input: {
+    requestedCreditsUsed?: number;
+    customerLedgerId?: string | null;
+    availableBalance: number;
+    total: number;
+  }): number {
+    if (!input.requestedCreditsUsed) {
+      return 0;
+    }
+
+    if (!input.customerLedgerId) {
+      throw new BadRequestException(
+        'Necesitás una billetera MOVE activa para pagar con créditos',
+      );
+    }
+
+    const normalizedRequestedCredits = Number(input.requestedCreditsUsed);
+
+    if (
+      !Number.isFinite(normalizedRequestedCredits) ||
+      !Number.isInteger(normalizedRequestedCredits)
+    ) {
+      throw new BadRequestException(
+        'Los créditos a usar tienen que ser un número entero',
+      );
+    }
+
+    if (normalizedRequestedCredits <= 0) {
+      throw new BadRequestException(
+        'Los créditos a usar tienen que ser mayores a cero',
+      );
+    }
+
+    const maxApplicableCredits = pesosToCredits(input.total, 'floor');
+    if (normalizedRequestedCredits > maxApplicableCredits) {
+      throw new BadRequestException(
+        'No podés usar más créditos que el total de la orden',
+      );
+    }
+
+    if (normalizedRequestedCredits > input.availableBalance) {
+      throw new BadRequestException(
+        'No podés usar más créditos que los que tenés disponibles',
+      );
+    }
+
+    return normalizedRequestedCredits;
   }
 
   calculateEmployeeBalance(entries: LedgerEntry[]) {

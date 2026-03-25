@@ -26,6 +26,9 @@ import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domai
 import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
 import type { AccountRepositoryInterface } from '@/accounts/domain/interfaces/account.repository-interface';
 import { ServiceChargeService } from '@/service-charge/application/services/service-charge.service';
+import { GetLedgerBalanceUseCase } from '@/ledger/application/use-cases/get-ledger-balance.use-case';
+import { LedgerDomainService } from '@/ledger/domain/services/ledger.domain-service';
+import { creditsToPesos } from '@/infrastructure/shared/credits.util';
 
 @Injectable()
 export class CreateOrderUseCase {
@@ -39,12 +42,18 @@ export class CreateOrderUseCase {
     private readonly scheduleDomainService: ScheduleDomainService,
     private readonly activityRepository: ActivityRepositoryInterface,
     private readonly serviceChargeService: ServiceChargeService,
+    private readonly getLedgerBalanceUseCase: GetLedgerBalanceUseCase,
+    private readonly ledgerDomainService: LedgerDomainService,
     @Inject('AccountRepositoryInterface')
     private readonly accountRepository: AccountRepositoryInterface,
   ) {}
 
   async execute(
-    createOrderDto: CreateOrderRequestDto & { userId: string },
+    createOrderDto: CreateOrderRequestDto & {
+      userId: string;
+      customerLedgerId?: string | null;
+      customerCompanyId?: string | null;
+    },
   ): Promise<CreateOrderResponse> {
     const {
       userId,
@@ -54,13 +63,12 @@ export class CreateOrderUseCase {
       ambassadorId,
       items,
       paymentMethod,
+      creditsUsed: requestedCreditsUsed,
+      customerLedgerId,
+      customerCompanyId,
     } = createOrderDto;
 
     const selectedMethod = paymentMethod ?? PaymentMethod.MERCADOPAGO;
-    const shouldAutoApproveOrder = false; // Webhooks handle approval; keep orders pending until payment confirmation
-    const orderStatus = shouldAutoApproveOrder
-      ? OrderStatus.approved
-      : OrderStatus.pending;
 
     // Fetch sellables for validation
     const sellableIds = items.map((item) => item.sellableId);
@@ -100,7 +108,12 @@ export class CreateOrderUseCase {
       throw new BadRequestException('No encontramos la actividad');
     }
 
-    const subtotal = this.calculateSubtotalFromItems(items, sellables);
+    const total = this.calculateSubtotalFromItems(items, sellables);
+    const creditsUsed = await this.resolveCreditsToUse({
+      requestedCreditsUsed,
+      customerLedgerId,
+      total,
+    });
 
     // Get activity to determine organization and owner
     const activity = await this.activityRepository.findById(activityId);
@@ -117,15 +130,27 @@ export class CreateOrderUseCase {
     const paymentAccountType: PaymentAccountType = userAccount
       ? 'linked'
       : 'platform';
-    const chargeCalculation =
-      await this.serviceChargeService.calculateFromSubtotalWithAppliedContext(
+    const externalTotal = Math.max(total - creditsToPesos(creditsUsed), 0);
+    const orderChargeCalculation =
+      await this.serviceChargeService.calculateFromTotalWithAppliedContext(
         activityId,
-        subtotal,
+        total,
         selectedMethod,
       );
-    const service = chargeCalculation.service;
-    const total = chargeCalculation.total;
-
+    const externalChargeCalculation =
+      await this.serviceChargeService.calculateFromTotalWithAppliedContext(
+        activityId,
+        externalTotal,
+        selectedMethod,
+      );
+    const subtotal = orderChargeCalculation.subtotal;
+    const service = orderChargeCalculation.service;
+    const externalSubtotal = externalChargeCalculation.subtotal;
+    const externalService = externalChargeCalculation.service;
+    const shouldAutoApproveOrder = externalTotal === 0;
+    const orderStatus = shouldAutoApproveOrder
+      ? OrderStatus.approved
+      : OrderStatus.pending;
     if (
       Math.abs(subtotal - clientSubtotal) > 1 ||
       Math.abs(service - clientService) > 1 ||
@@ -154,6 +179,10 @@ export class CreateOrderUseCase {
       ambassadorId,
       externalReference,
       status: orderStatus,
+      creditsUsed,
+      externalSubtotal,
+      externalService,
+      externalTotal,
       paymentMethod: selectedMethod as unknown as PrismaPaymentMethod,
     };
 
@@ -166,26 +195,42 @@ export class CreateOrderUseCase {
     }
 
     let checkoutUrl: string | undefined;
-    if (selectedMethod !== PaymentMethod.BANK_TRANSFER) {
+    if (
+      !shouldAutoApproveOrder &&
+      selectedMethod !== PaymentMethod.BANK_TRANSFER
+    ) {
       try {
-        const paymentItems: PaymentItemPayload[] = items.map((item) => {
-          const sellable = sellables.find((s) => s.id === item.sellableId);
+        const paymentItems: PaymentItemPayload[] =
+          creditsUsed > 0
+            ? [
+                {
+                  id: 'external_balance',
+                  title: `Saldo restante ${activity.title}`,
+                  quantity: 1,
+                  unitPrice: externalTotal,
+                  currency: 'ARS',
+                },
+              ]
+            : items.map((item) => {
+                const sellable = sellables.find(
+                  (s) => s.id === item.sellableId,
+                );
 
-          return {
-            id: sellable!.id,
-            title: sellable!.name,
-            quantity: item.quantity,
-            unitPrice: Number(sellable!.price),
-            currency: 'ARS',
-          };
-        });
+                return {
+                  id: sellable!.id,
+                  title: sellable!.name,
+                  quantity: item.quantity,
+                  unitPrice: Number(sellable!.price),
+                  currency: 'ARS',
+                };
+              });
 
         const paymentPayload: OrderPaymentPayload = {
           userId,
           activityId,
-          subtotal,
-          service,
-          total,
+          subtotal: externalSubtotal,
+          service: externalService,
+          total: externalTotal,
           ambassadorId,
           items: paymentItems,
           externalReference,
@@ -209,15 +254,31 @@ export class CreateOrderUseCase {
 
     // Save order with items (includes atomic stock updates)
     try {
-      const savedOrder = await this.orderRepository.saveWithItems(
-        {
+      const savedOrder = await this.orderRepository.saveWithItems({
+        order: {
           ...orderData,
           paymentUrl: checkoutUrl,
           paymentAccountType,
           paymentAccountId: userAccount?.id,
         },
         items,
-      );
+        redemptionEntry:
+          creditsUsed > 0 && customerLedgerId
+            ? {
+                ledgerId: customerLedgerId,
+                companyId: customerCompanyId ?? null,
+                profileId: userId,
+                amount: creditsUsed,
+                metadata: {
+                  paymentMethod: selectedMethod,
+                  subtotal,
+                  externalSubtotal,
+                  externalService,
+                  externalTotal,
+                },
+              }
+            : undefined,
+      });
 
       if (checkoutUrl) {
         savedOrder.paymentUrl = checkoutUrl;
@@ -270,5 +331,31 @@ export class CreateOrderUseCase {
 
       return sum + Number(sellable.price) * item.quantity;
     }, 0);
+  }
+
+  private async resolveCreditsToUse(params: {
+    requestedCreditsUsed?: number;
+    customerLedgerId?: string | null;
+    total: number;
+  }): Promise<number> {
+    if (!params.requestedCreditsUsed) {
+      return 0;
+    }
+
+    if (!params.customerLedgerId) {
+      throw new BadRequestException(
+        'Necesitás una billetera MOVE activa para pagar con créditos',
+      );
+    }
+
+    const ledger = await this.getLedgerBalanceUseCase.execute(
+      params.customerLedgerId,
+    );
+    return this.ledgerDomainService.validateCreditsUsage({
+      requestedCreditsUsed: params.requestedCreditsUsed,
+      customerLedgerId: params.customerLedgerId,
+      availableBalance: Math.max(ledger.balance, 0),
+      total: params.total,
+    });
   }
 }

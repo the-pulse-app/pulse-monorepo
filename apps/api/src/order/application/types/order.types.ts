@@ -10,18 +10,29 @@ import {
   UserProfile,
   Organization,
 } from '@prisma/client';
+import { OrderItemDto } from '@/order/presentation/dtos/create-order.dto';
+
+export interface OrderFinancialBreakdown {
+  creditsUsed?: number;
+  externalSubtotal?: number;
+  externalService?: number;
+  externalTotal?: number;
+}
+
+export type OrderWritePayload = Partial<Order> & OrderFinancialBreakdown;
+export type OrderRecord = Order & OrderFinancialBreakdown;
 
 export interface CreateOrderResponse {
   message: string;
-  order: Order;
+  order: OrderRecord;
 }
 
 export interface UpdateOrderResponse {
   message: string;
-  order: Order;
+  order: OrderRecord;
 }
 
-export interface OrderWithItems extends Order {
+export interface OrderWithItems extends OrderRecord {
   items?: Array<
     OrderItem & { sellable?: Sellable | null } & {
       scheduleSlot?: ScheduleSlot | null;
@@ -108,4 +119,18 @@ export interface ActivityParticipantSummary {
 export interface SoldQuantityBySellable {
   sellableId: string;
   soldQuantity: number;
+}
+
+export interface OrderRedemptionEntryInput {
+  ledgerId: string;
+  companyId?: string | null;
+  profileId?: string | null;
+  amount: number;
+  metadata?: Record<string, unknown> | null;
+}
+
+export interface SaveOrderWithItemsParams {
+  order: OrderWritePayload;
+  items: OrderItemDto[];
+  redemptionEntry?: OrderRedemptionEntryInput;
 }

@@ -1234,10 +1234,11 @@ export function Companies() {
                                     const typeMeta = getProfileTypeMeta(
                                       profile.type,
                                     );
-                                    const canAssignEmployer =
-                                      !profile.companyId;
-                                    const canAssignEmployee =
-                                      !profile.companyId;
+                                    const isAssignable =
+                                      !profile.companyId ||
+                                      !!profile.unassignedAt;
+                                    const canAssignEmployer = isAssignable;
+                                    const canAssignEmployee = isAssignable;
 
                                     return (
                                       <TableRow key={profile.profileId}>

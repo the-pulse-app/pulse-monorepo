@@ -29,4 +29,10 @@ export class UserSearchResponseDto {
     nullable: true,
   })
   companyId: string | null;
+
+  @ApiProperty({
+    example: '2026-03-24T10:00:00.000Z',
+    nullable: true,
+  })
+  unassignedAt: Date | null;
 }

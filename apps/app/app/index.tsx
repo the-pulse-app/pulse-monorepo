@@ -1,28 +1,22 @@
 import React from 'react';
-import { View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { useAuth } from '../contexts/AuthContext';
+import AppBootScreen from '../components/layout/AppBootScreen';
 
 export default function Index() {
-  const { session, loading, userProfile, profileLoading } = useAuth();
+  const { session, loading, profileLoading } = useAuth();
+  const isReady = !loading && !profileLoading;
 
   React.useEffect(() => {
-    if (!loading && !profileLoading && !session) {
+    if (isReady && !session) {
       router.replace('/landing' as any);
     }
-  }, [loading, profileLoading, session]);
+  }, [isReady, session]);
 
-  if (loading || profileLoading) {
-    // You can add a loading spinner here
-    return <View style={{ flex: 1 }} />;
-  }
-
-  // Redirect based on authentication state
-  if (session && session.user) {
-    // Always redirect authenticated users to home, let home handle profile checks
-    return <Redirect href="/(tabs)/home" />;
-  } else {
-    // Show landing page for non-authenticated users (handled by useEffect)
-    return <Redirect href="/landing" />;
-  }
+  return (
+    <>
+      <AppBootScreen visible={!isReady} />
+      {isReady && session && session.user && <Redirect href="/(tabs)/home" />}
+    </>
+  );
 }

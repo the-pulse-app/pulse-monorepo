@@ -7,14 +7,15 @@ import {
   SoldQuantityBySellable,
   FindOrganizerOrdersFilters,
   OrganizerOrdersPaginatedResult,
+  SaveOrderWithItemsParams,
+  OrderWritePayload,
+  OrderRecord,
 } from '@/order/application/types/order.types';
-import { OrderItemDto } from '@/order/presentation/dtos/create-order.dto';
 
 export abstract class OrderRepositoryInterface {
-  abstract save(order: Partial<Order>): Promise<Order>;
+  abstract save(order: OrderWritePayload): Promise<OrderRecord>;
   abstract saveWithItems(
-    order: Partial<Order>,
-    items: OrderItemDto[],
+    params: SaveOrderWithItemsParams,
   ): Promise<OrderWithItems>;
   abstract findById(id: string): Promise<OrderWithItems | null>;
   abstract findByIdForOrganizer(

@@ -10,7 +10,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { getOrderControllerFindOrderQueryOptions } from '@pulse/api-client/react';
-import {  colors, spacing, Text, useTheme } from '../../design-system';
+import { colors, spacing, Text, useTheme } from '../../design-system';
 import { OrderSummary } from '../../components/OrderSummary';
 import { QRActionButton } from '../../components/QRActionButton';
 import { QRGalleryModal } from '../../components/QRGalleryModal';
@@ -57,7 +57,6 @@ export default function OrderDetails() {
 
     loadCachedOrder();
   }, [orderId]);
-
 
   const order = orderResponse ?? cachedOrder;
   const bankTransferInstructionsMarkdown =
@@ -284,7 +283,8 @@ export default function OrderDetails() {
             </View>
           </View>
 
-          {order.paymentMethod === 'bank_transfer' ? (
+          {order.paymentMethod === 'bank_transfer' &&
+          order.externalTotal > 0 ? (
             <View style={styles.section}>
               <BankTransferDetails
                 orderId={order.id}
