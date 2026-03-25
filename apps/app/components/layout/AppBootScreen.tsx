@@ -4,46 +4,72 @@ import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
+  withDelay,
+  withSequence,
+  withRepeat,
+  withSpring,
   Easing,
+  interpolate,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { colors } from '../../design-system';
 
-const FADE_OUT_DURATION = 400;
+const FADE_OUT_DURATION = 450;
 
 interface AppBootScreenProps {
   visible?: boolean;
 }
 
 export default function AppBootScreen({ visible = true }: AppBootScreenProps) {
-  const opacity = useSharedValue(1);
+  const screenOpacity = useSharedValue(1);
+  const logoEntrance = useSharedValue(0);
+  const glowPulse = useSharedValue(0);
   const [removed, setRemoved] = React.useState(false);
 
+  // Entrance animation on mount
+  React.useEffect(() => {
+    // Logo fades in + slides up with spring
+    logoEntrance.value = withDelay(
+      150,
+      withSpring(1, { damping: 18, stiffness: 90, mass: 0.8 }),
+    );
+  }, []);
+
+  // Fade-out when loading completes
   React.useEffect(() => {
     if (!visible) {
-      opacity.value = withTiming(0, {
+      screenOpacity.value = withTiming(0, {
         duration: FADE_OUT_DURATION,
-        easing: Easing.out(Easing.ease),
+        easing: Easing.in(Easing.ease),
       });
       const timeout = setTimeout(() => setRemoved(true), FADE_OUT_DURATION);
       return () => clearTimeout(timeout);
     }
   }, [visible]);
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
+  const screenStyle = useAnimatedStyle(() => ({
+    opacity: screenOpacity.value,
+  }));
+
+  const logoStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(logoEntrance.value, [0, 0.5, 1], [0, 0.6, 1]),
+    transform: [
+      { translateY: interpolate(logoEntrance.value, [0, 1], [18, 0]) },
+      { scale: interpolate(logoEntrance.value, [0, 1], [0.92, 1]) },
+    ],
   }));
 
   if (removed) return null;
 
   return (
     <Animated.View
-      style={[styles.container, animatedStyle]}
+      style={[styles.container, screenStyle]}
       pointerEvents={visible ? 'auto' : 'none'}
       accessible
       accessibilityLabel="Loading"
     >
-      <View style={styles.logoWrap}>
+      {/* Logo with entrance animation */}
+      <Animated.View style={[styles.logoWrap, logoStyle]}>
         <Svg width={204} height={29} viewBox="0 0 204 29" fill="none">
           <Path
             d="M0 28.8014C0 28.8014 8.17118 29.9725 10.397 26.4558L17.0144 15.9857C18.129 14.2223 20.0653 13.1544 22.1514 13.1544H37.4823C41.6444 13.1544 45.018 9.78076 45.018 5.61865H17.7929C15.84 5.61865 14.0234 6.62009 12.9787 8.27029L0 28.8014Z"
@@ -62,7 +88,7 @@ export default function AppBootScreen({ visible = true }: AppBootScreenProps) {
             fill={colors.primary[500]}
           />
         </Svg>
-      </View>
+      </Animated.View>
     </Animated.View>
   );
 }
