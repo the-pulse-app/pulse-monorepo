@@ -189,8 +189,16 @@ export class ActivityController {
     @Param('id') id: string,
   ): Promise<ActivityResponseDto | null> {
     const result = await this.findActivityUseCase.findById(id);
-    return result.activity
-      ? ActivitySerializer.toResponseDto(result.activity)
-      : null;
+    if (!result.activity) {
+      return null;
+    }
+
+    const activity = ActivitySerializer.toResponseDto(result.activity);
+    const rates = await this.serviceChargeService.getRatesByActivityId(id);
+
+    return {
+      ...activity,
+      hasLinkedMercadoPagoAccount: rates.hasLinkedMercadoPagoAccount,
+    };
   }
 }

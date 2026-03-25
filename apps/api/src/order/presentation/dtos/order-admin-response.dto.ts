@@ -76,6 +76,12 @@ export class OrdersAdminRowDto {
   total: number;
 
   @ApiProperty()
+  creditsUsed: number;
+
+  @ApiProperty()
+  externalTotal: number;
+
+  @ApiProperty()
   itemsCount: number;
 
   @ApiProperty({ type: () => OrdersAdminUserDto })
@@ -247,6 +253,18 @@ export class OrdersAdminDetailResponseDto {
 
   @ApiProperty()
   total: number;
+
+  @ApiProperty()
+  creditsUsed: number;
+
+  @ApiProperty()
+  externalSubtotal: number;
+
+  @ApiProperty()
+  externalService: number;
+
+  @ApiProperty()
+  externalTotal: number;
 
   @ApiProperty({ enum: PaymentAccountType })
   paymentAccountType: PaymentAccountType;

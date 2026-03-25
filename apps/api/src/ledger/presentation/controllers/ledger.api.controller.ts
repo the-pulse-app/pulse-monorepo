@@ -31,7 +31,7 @@ export class LedgerController {
   ): Promise<LedgerBalanceResponseDto> {
     const customerProfile = user.profiles?.customer;
 
-    if (!customerProfile?.ledgerId) {
+    if (!customerProfile?.ledgerId || customerProfile.unassignedAt) {
       return {
         ledgerId: customerProfile?.ledgerId ?? null,
         balance: 0,

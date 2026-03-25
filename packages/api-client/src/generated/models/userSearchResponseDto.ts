@@ -8,6 +8,7 @@ import type { UserSearchResponseDtoName } from './userSearchResponseDtoName';
 import type { UserSearchResponseDtoAvatar } from './userSearchResponseDtoAvatar';
 import type { UserSearchResponseDtoType } from './userSearchResponseDtoType';
 import type { UserSearchResponseDtoCompanyId } from './userSearchResponseDtoCompanyId';
+import type { UserSearchResponseDtoUnassignedAt } from './userSearchResponseDtoUnassignedAt';
 
 export interface UserSearchResponseDto {
   profileId: string;
@@ -20,4 +21,6 @@ export interface UserSearchResponseDto {
   type: UserSearchResponseDtoType;
   /** @nullable */
   companyId: UserSearchResponseDtoCompanyId;
+  /** @nullable */
+  unassignedAt: UserSearchResponseDtoUnassignedAt;
 }

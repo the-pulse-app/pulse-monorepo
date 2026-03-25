@@ -144,6 +144,44 @@ export class ServiceChargeService {
     };
   }
 
+  async calculateFromTotal(
+    activityId: string,
+    total: number,
+    context: ServiceChargeContext,
+  ): Promise<ServiceChargeAmounts> {
+    const rates = await this.getRatesByActivityId(activityId);
+    const appliedRate =
+      context === 'bank_transfer'
+        ? rates.bankTransferRate
+        : context === 'marketplace'
+          ? rates.marketplaceRate
+          : rates.platformRate;
+    const service = Math.round(total * appliedRate);
+
+    return {
+      subtotal: Math.max(total - service, 0),
+      service,
+      total,
+      appliedRate,
+    };
+  }
+
+  async calculateFromTotalWithAppliedContext(
+    activityId: string,
+    total: number,
+    paymentMethod: PaymentMethod = PaymentMethod.MERCADOPAGO,
+  ): Promise<ServiceChargeAmounts> {
+    const rates = await this.getRatesByActivityId(activityId, paymentMethod);
+    const service = Math.round(total * rates.appliedRate);
+
+    return {
+      subtotal: Math.max(total - service, 0),
+      service,
+      total,
+      appliedRate: rates.appliedRate,
+    };
+  }
+
   private rateToBps(rate: number): number {
     return Math.round(rate * 10_000);
   }

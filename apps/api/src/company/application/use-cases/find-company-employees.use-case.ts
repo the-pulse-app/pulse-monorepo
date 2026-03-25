@@ -24,6 +24,7 @@ export class FindCompanyEmployeesUseCase {
       avatar: profile.avatar,
       type: profile.type,
       companyId: profile.companyId,
+      unassignedAt: profile.unassignedAt ?? null,
     }));
   }
 }

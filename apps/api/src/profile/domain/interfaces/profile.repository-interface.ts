@@ -31,6 +31,7 @@ export abstract class ProfileRepositoryInterface {
       avatar: string | null;
       type: UserProfile['type'];
       companyId: string | null;
+      unassignedAt: Date | null;
     }>
   >;
   abstract delete(id: string): Promise<void>;

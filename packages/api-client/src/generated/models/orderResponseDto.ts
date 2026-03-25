@@ -29,6 +29,14 @@ export interface OrderResponseDto {
   date: string;
   /** Order status */
   status: string;
+  /** Number of Pulse credits applied to the order */
+  creditsUsed: number;
+  /** Remaining subtotal charged externally after credits */
+  externalSubtotal: number;
+  /** Service charged on the remaining external subtotal */
+  externalService: number;
+  /** Final amount paid through the external processor */
+  externalTotal: number;
   /** Payment account type used for checkout */
   paymentAccountType: string;
   /** Payment method selected for this order */

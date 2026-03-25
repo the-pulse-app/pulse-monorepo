@@ -104,18 +104,20 @@ export default function Wallet() {
     Platform.OS === 'web' ? spacing[6] : insets.top + spacing[4];
   const modalTopPadding =
     Platform.OS === 'web' ? spacing[6] : insets.top + spacing[3];
-  const hasLedger = Boolean(userProfile?.ledgerId);
+  const hasActiveLedger = Boolean(
+    userProfile?.ledgerId && !userProfile?.unassignedAt,
+  );
 
   const { data: upcomingActivitiesData, isPending: upcomingLoading } =
     useActivityControllerFindUpcomingActivities(undefined, {
       query: {
-        enabled: Boolean(session && hasLedger),
+        enabled: Boolean(session && hasActiveLedger),
       },
     });
   const { data: ledgerData, isPending: ledgerLoading } =
     useLedgerControllerGetMyLedger({
       query: {
-        enabled: Boolean(session && hasLedger),
+        enabled: Boolean(session && hasActiveLedger),
       },
     });
 
@@ -136,7 +138,7 @@ export default function Wallet() {
     router.push(`/activity/${activityId}`);
   };
 
-  if (session && !profileLoading && !hasLedger) {
+  if (session && !profileLoading && !hasActiveLedger) {
     return (
       <View style={[styles.container, { paddingTop: topPadding }]}>
         <ScrollView

@@ -1,4 +1,4 @@
-export { default as usePlatform } from "./hooks/usePlatform";
+export { default as usePlatform } from './hooks/usePlatform';
 export {
   default as dateUtil,
   parseToGmt3,
@@ -7,4 +7,10 @@ export {
   formatDayMonthTime,
   formatTimeDayMonthLong,
   formatISODateGmt3,
-} from "./date";
+} from './date';
+export {
+  CREDIT_VALUE_IN_PESOS,
+  creditsToPesos,
+  pesosToCredits,
+  formatCredits,
+} from './credits';

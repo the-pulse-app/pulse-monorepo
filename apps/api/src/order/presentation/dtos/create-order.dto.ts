@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsNotEmpty,
-  IsString,
   IsNumber,
   IsOptional,
   IsUUID,
@@ -45,7 +44,8 @@ export class OrderItemDto {
 
 export class CreateOrderRequestDto {
   @ApiProperty({
-    description: 'Order amount in cents',
+    description:
+      'Organizer net amount after deducting the internal service fee',
     example: 2000,
   })
   @IsNotEmpty()
@@ -54,7 +54,7 @@ export class CreateOrderRequestDto {
   subtotal: number;
 
   @ApiProperty({
-    description: 'Service fee amount in cents',
+    description: 'Internal service fee deducted from the customer-facing total',
     example: 300,
   })
   @IsNotEmpty()
@@ -63,13 +63,23 @@ export class CreateOrderRequestDto {
   service: number;
 
   @ApiProperty({
-    description: 'Total order amount in cents',
+    description: 'Customer-facing fixed total selected in checkout',
     example: 2300,
   })
   @IsNotEmpty()
   @IsNumber()
   @Min(1)
   total: number;
+
+  @ApiProperty({
+    description: 'Number of Pulse credits to apply to this order',
+    example: 2,
+    required: false,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(1)
+  creditsUsed?: number;
 
   @ApiProperty({
     description: 'Payment method to initiate the checkout flow',

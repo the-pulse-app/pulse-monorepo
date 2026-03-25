@@ -233,10 +233,20 @@ export class OrderController {
     @CurrentUser() user: RequestUser,
   ): Promise<CreateOrderResponseDto> {
     // Ensure the order is created for the authenticated user
-    const id = user.profiles.customer.id;
-    const orderData: CreateOrderRequestDto & { userId: string } = {
+    const customerProfile = user.profiles.customer;
+    const orderData: CreateOrderRequestDto & {
+      userId: string;
+      customerLedgerId?: string | null;
+      customerCompanyId?: string | null;
+    } = {
       ...createOrderDto,
-      userId: id,
+      userId: customerProfile.id,
+      customerLedgerId: customerProfile.unassignedAt
+        ? null
+        : (customerProfile.ledgerId ?? null),
+      customerCompanyId: customerProfile.unassignedAt
+        ? null
+        : (customerProfile.companyId ?? null),
     };
 
     const result = await this.createOrderUseCase.execute(orderData);

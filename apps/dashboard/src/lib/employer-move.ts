@@ -4,6 +4,7 @@ import type {
   LedgerEntryResponseDto,
   UserSearchResponseDto,
 } from '@pulse/api-client/react';
+import { pesosToCredits } from '@/utils/credits';
 
 export type EmployerEmployeeStatus = 'Healthy' | 'Low' | 'At risk';
 
@@ -136,13 +137,32 @@ export function buildEmployerEmployees(
 }
 
 export function getExperienceCredits(activity: ActivityResponseDto) {
-  const firstSellable = activity.sellables[0];
-  if (!firstSellable) {
+  const cheapestPaidAccess = activity.sellables
+    .filter(
+      (sellable) => sellable.type === 'access' && !sellable.isClaimableFree,
+    )
+    .reduce<ActivityResponseDto['sellables'][number] | null>(
+      (cheapest, sellable) => {
+        const price = Number(sellable.price);
+        if (!Number.isFinite(price)) {
+          return cheapest;
+        }
+
+        if (!cheapest) {
+          return sellable;
+        }
+
+        return price < Number(cheapest.price) ? sellable : cheapest;
+      },
+      null,
+    );
+
+  if (!cheapestPaidAccess) {
     return null;
   }
 
-  const price = Number(firstSellable.price);
-  return Number.isFinite(price) ? price : null;
+  const price = Number(cheapestPaidAccess.price);
+  return Number.isFinite(price) ? pesosToCredits(price, 'display') : null;
 }
 
 export function getExperienceCapacity(activity: ActivityResponseDto) {

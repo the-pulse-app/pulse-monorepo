@@ -24,6 +24,10 @@ export interface OrdersAdminDetailResponseDto {
   subtotal: number;
   service: number;
   total: number;
+  creditsUsed: number;
+  externalSubtotal: number;
+  externalService: number;
+  externalTotal: number;
   paymentAccountType: OrdersAdminDetailResponseDtoPaymentAccountType;
   /** @nullable */
   paymentAccountId: string | null;

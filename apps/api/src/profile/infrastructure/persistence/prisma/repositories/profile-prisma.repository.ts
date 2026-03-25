@@ -99,6 +99,7 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
       avatar: string | null;
       type: UserProfile['type'];
       companyId: string | null;
+      unassignedAt: Date | null;
     }>
   > {
     const pattern = `%${opts.query.replace(/[%_]/g, '\\$&')}%`;
@@ -120,6 +121,7 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
         avatar: string | null;
         type: UserProfile['type'];
         companyId: string | null;
+        unassignedAt: Date | null;
       }>
     >(Prisma.sql`
       SELECT
@@ -129,7 +131,8 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
         up.name,
         up.avatar,
         up.type,
-        up.company_id AS "companyId"
+        up.company_id AS "companyId",
+        up.unassigned_at AS "unassignedAt"
       FROM public.auth_users_view au
       JOIN public.user_profiles up ON up.user_id = au.id
       WHERE (

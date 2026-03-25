@@ -15,6 +15,7 @@ import { useTheme, Text, spacing, colors } from '../design-system';
 import Button from '../components/ui/Button';
 import { formatTimeDayMonthLong } from '../utils';
 import { BankTransferDetails } from '../components/BankTransferDetails';
+import { formatCredits } from '../utils/credits';
 
 export default function Feedback() {
   const router = useRouter();
@@ -37,7 +38,11 @@ export default function Feedback() {
     queryKey: ['order', orderId],
     queryFn: () => orderControllerFindOrder(orderId!),
     enabled: !!orderId,
-    refetchInterval: isBankTransferFromParams ? false : isPolling ? 3000 : false,
+    refetchInterval: isBankTransferFromParams
+      ? false
+      : isPolling
+        ? 3000
+        : false,
     refetchOnWindowFocus: false,
   });
   const isBankTransfer =
@@ -68,6 +73,8 @@ export default function Feedback() {
     typeof orderData?.activity?.bankTransferInstructionsMarkdown === 'string'
       ? orderData.activity.bankTransferInstructionsMarkdown
       : null;
+  const creditsUsed = orderData?.creditsUsed || 0;
+  const externalTotal = orderData?.externalTotal || 0;
 
   const renderLoadingState = () => (
     <View style={styles.content}>
@@ -86,7 +93,11 @@ export default function Feedback() {
   const renderBankTransferPendingState = () => (
     <View style={styles.content}>
       <View style={styles.loadingIcon}>
-        <Ionicons name="time-outline" size={40} color={theme.colors.primary[500]} />
+        <Ionicons
+          name="time-outline"
+          size={40}
+          color={theme.colors.primary[500]}
+        />
       </View>
       <Text variant="h2" color="inverse" style={styles.loadingTitle}>
         ORDEN PENDIENTE
@@ -118,7 +129,9 @@ export default function Feedback() {
         <Ionicons name="flash" size={40} color={theme.colors.primary[500]} />
       </View>
       <Text variant="h2" color="inverse" style={styles.successTitle}>
-        COMPRA EXITOSA
+        {creditsUsed > 0 && externalTotal === 0
+          ? 'CANJE EXITOSO'
+          : 'COMPRA EXITOSA'}
       </Text>
       {(() => {
         const extendedOrder = orderData as unknown as {
@@ -129,20 +142,24 @@ export default function Feedback() {
         };
 
         const activityTitle = extendedOrder?.activity?.title;
-        const slot = extendedOrder?.items?.find((item) => item.scheduleSlot)
-          ?.scheduleSlot;
+        const slot = extendedOrder?.items?.find(
+          (item) => item.scheduleSlot,
+        )?.scheduleSlot;
 
         return (
           <View style={styles.successContext}>
-            <Text variant="body1" color="inverse" style={styles.successSubtitle}>
+            <Text
+              variant="body1"
+              color="inverse"
+              style={styles.successSubtitle}
+            >
               {activityTitle
                 ? `¡Confirmado! Te espera ${activityTitle}`
                 : 'Tu próxima aventura te espera'}
             </Text>
             {slot?.startDate && slot?.endDate && (
               <Text variant="body2" color="inverse" style={styles.successSlot}>
-                Horario:{' '}
-                {formatTimeDayMonthLong(slot.startDate)} ·{' '}
+                Horario: {formatTimeDayMonthLong(slot.startDate)} ·{' '}
                 {formatTimeDayMonthLong(slot.endDate)}
               </Text>
             )}
@@ -190,6 +207,16 @@ export default function Feedback() {
                 ${orderData.subtotal?.toFixed(2) || '0.00'}
               </Text>
             </View>
+            {(orderData.creditsUsed || 0) > 0 && (
+              <View style={styles.totalRow}>
+                <Text variant="body2" color="inverse">
+                  Créditos usados:
+                </Text>
+                <Text variant="body2" color="inverse">
+                  -{formatCredits(orderData.creditsUsed || 0)}
+                </Text>
+              </View>
+            )}
             <View style={styles.totalRow}>
               <Text variant="body2" color="inverse">
                 Tarifa de servicio:
@@ -200,10 +227,16 @@ export default function Feedback() {
             </View>
             <View style={[styles.totalRow, styles.finalTotal]}>
               <Text variant="h2" color="inverse">
-                Total pagado:
+                {orderData.externalTotal > 0 && orderData.creditsUsed > 0
+                  ? 'Pagado ahora:'
+                  : 'Total:'}
               </Text>
               <Text variant="h2" color="inverse">
-                ${orderData.total?.toFixed(2) || '0.00'}
+                $
+                {(orderData.externalTotal > 0 && orderData.creditsUsed > 0
+                  ? orderData.externalTotal || 0
+                  : orderData.total || 0
+                ).toFixed(2)}
               </Text>
             </View>
           </View>
@@ -252,10 +285,10 @@ export default function Feedback() {
         {isBankTransfer && orderData
           ? renderBankTransferPendingState()
           : isLoading || isPending || isOrderPending
-          ? renderLoadingState()
-          : error
-            ? renderErrorState()
-            : renderSuccessState()}
+            ? renderLoadingState()
+            : error
+              ? renderErrorState()
+              : renderSuccessState()}
       </ScrollView>
 
       {/* Bottom actions */}
