@@ -381,4 +381,5 @@ export * from './userSearchResponseDtoAvatar';
 export * from './userSearchResponseDtoCompanyId';
 export * from './userSearchResponseDtoName';
 export * from './userSearchResponseDtoType';
+export * from './userSearchResponseDtoUnassignedAt';
 export * from './weeklyTimeRangeDto';
