@@ -111,9 +111,12 @@ model AuthUser {
 
 model UserProfile {
   id        String            @id @default(uuid()) @db.Uuid
-  userId    String            @map("user_id") @db.Uuid
+  userId    String?           @map("user_id") @db.Uuid
   ledgerId  String?           @unique @map("ledger_id") @db.Uuid
   companyId String?           @map("company_id") @db.Uuid
+  inviteEmail String?         @map("invite_email")
+  invitedByUserId String?     @map("invited_by_user_id") @db.Uuid
+  claimedAt DateTime?         @map("claimed_at")
   unassignedAt DateTime?      @map("unassigned_at")
   status    UserProfileStatus @default(pending)
   type      UserProfileType   @default(customer)
@@ -144,7 +147,7 @@ model UserProfile {
   mpOauthExpiresAt DateTime? @map("mp_oauth_expires_at")
   mpIntegrationStatus MPIntegrationStatus @default(pending) @map("mp_integration_status")
 
-  user AuthUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user AuthUser? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Relations (userId references auth.users.id but without foreign key constraint)
   memberships      Membership[]
@@ -165,6 +168,7 @@ model UserProfile {
   @@index([ledgerId])
   @@index([companyId])
   @@index([companyId, unassignedAt])
+  @@index([inviteEmail])
   @@map("user_profiles")
 }
 
