@@ -93,7 +93,10 @@ export class MPOAuthController {
 
     try {
       await this.mpOAuthService.handleOAuthCallback(query.code, query.state);
-      return res.redirect(dashboardUrl);
+      const successUrl = new URL(dashboardUrl, 'http://localhost');
+      successUrl.searchParams.set('mp_oauth', 'success');
+
+      return res.redirect(successUrl.toString());
     } catch (error) {
       const url = new URL(dashboardUrl, 'http://localhost');
       url.searchParams.set('mp_oauth', 'error');
