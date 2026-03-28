@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useAuth } from '../contexts/AuthContext';
 import {
   useProfileAdminControllerGetMyProfile,
@@ -36,9 +36,11 @@ import {
   Calendar,
   ChevronDown,
 } from 'lucide-react';
+import { MpOAuthFeedbackDialog } from '../components/MpOAuthFeedbackDialog';
 
 export function Dashboard() {
   const navigate = useNavigate();
+  const { mp_oauth, reason } = useSearch({ from: '/' });
   const { user, loading } = useAuth();
   const {
     data: profileData,
@@ -117,6 +119,22 @@ export function Dashboard() {
     isOnboardingOpen,
     navigate,
   ]);
+
+  const [mpOAuthStatus, setMpOAuthStatus] = useState<
+    'success' | 'error' | null
+  >(mp_oauth === 'success' || mp_oauth === 'error' ? mp_oauth : null);
+  const [mpOAuthReason] = useState(reason);
+
+  // Clean up URL params immediately so they don't linger
+  useEffect(() => {
+    if (mp_oauth) {
+      navigate({ to: '/', search: {}, replace: true });
+    }
+  }, [mp_oauth, navigate]);
+
+  const handleDismissMpOAuth = () => {
+    setMpOAuthStatus(null);
+  };
 
   const handleOnboardingComplete = async () => {
     setIsOnboardingOpen(false);
@@ -338,6 +356,13 @@ export function Dashboard() {
           </div>
         )}
       </div>
+
+      {/* MercadoPago OAuth Feedback */}
+      <MpOAuthFeedbackDialog
+        status={mpOAuthStatus}
+        reason={mpOAuthReason}
+        onDismiss={handleDismissMpOAuth}
+      />
 
       {/* Onboarding Modal for Desktop */}
       {isOnboardingOpen && (
