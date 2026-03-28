@@ -5,7 +5,6 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import {
   Activity,
   ArrowRight,
-  CalendarDays,
   ChevronDown,
   ClipboardList,
   QrCode,
@@ -13,8 +12,6 @@ import {
   ShoppingCart,
   Users,
   X,
-  Check,
-  Star,
   Mountain,
   Zap,
   Shield,
@@ -59,24 +56,6 @@ const features = [
     screenshotLabel: 'Mobile QR scanner interface',
     align: 'right' as const,
   },
-  {
-    eyebrow: 'Organizá tu agenda',
-    title: 'Calendario y Reservas',
-    description:
-      'Vista de calendario con todas tus experiencias programadas, capacidad disponible y reservas confirmadas.',
-    icon: CalendarDays,
-    screenshotLabel: 'Calendar view with color-coded events',
-    align: 'left' as const,
-  },
-  {
-    eyebrow: 'Decisiones con datos',
-    title: 'Analíticas e Informes',
-    description:
-      'Revenue total, experiencias activas, participantes, valoración promedio — entendé tu negocio con datos reales desde tu panel.',
-    icon: BarChart3,
-    screenshotLabel: 'Analytics dashboard with KPI cards and charts',
-    align: 'right' as const,
-  },
 ];
 
 const steps = [
@@ -105,11 +84,6 @@ const steps = [
 
 const faqs = [
   {
-    question: '¿Cuánto cuesta Pulse?',
-    answer:
-      'Pulse es gratis para empezar. El plan Pro tiene un costo mensual accesible pensado para organizadores que quieren escalar.',
-  },
-  {
     question: '¿Qué métodos de pago aceptan mis clientes?',
     answer:
       'Transferencia bancaria y MercadoPago. Vos controlás qué opciones habilitar.',
@@ -128,39 +102,6 @@ const faqs = [
     question: '¿Necesito conocimientos técnicos?',
     answer:
       'No. Pulse está diseñado para que cualquier organizador pueda publicar y vender en minutos.',
-  },
-];
-
-const pricingPlans = [
-  {
-    name: 'Gratis',
-    price: '$0',
-    period: '/mes',
-    description: 'Para organizadores que están empezando',
-    features: [
-      'Hasta 3 actividades activas',
-      'Gestión básica de órdenes',
-      'Scanner QR de check-in',
-      'Perfil de organizador',
-    ],
-    cta: 'Empezá gratis',
-    highlighted: false,
-  },
-  {
-    name: 'Pro',
-    price: '$4.990',
-    period: '/mes',
-    description: 'Para organizadores que quieren escalar',
-    features: [
-      'Actividades ilimitadas',
-      'Analíticas avanzadas',
-      'Gestión de embajadores',
-      'Mensajería con clientes',
-      'Soporte prioritario',
-      'Calendario y reservas',
-    ],
-    cta: 'Comenzar con Pro',
-    highlighted: true,
   },
 ];
 
@@ -257,12 +198,6 @@ export default function NewLandingPage() {
               className="hidden text-sm text-white/70 transition hover:text-white md:inline"
             >
               Cómo funciona
-            </a>
-            <a
-              href="#pricing"
-              className="hidden text-sm text-white/70 transition hover:text-white md:inline"
-            >
-              Precios
             </a>
             <a
               href="#faq"
@@ -554,79 +489,6 @@ export default function NewLandingPage() {
           </div>
         </section>
 
-        {/* Pricing */}
-        <section id="pricing" className="px-4 py-24 sm:px-6 lg:px-12">
-          <div className="mx-auto max-w-7xl">
-            <div className="mx-auto mb-16 max-w-3xl text-center">
-              <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#CDDC2A]">
-                Precios
-              </p>
-              <h2
-                className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-5xl"
-                style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
-              >
-                SIMPLE Y TRANSPARENTE
-              </h2>
-              <p className="mt-5 text-lg leading-8 text-[#c4c4c4]">
-                Empezá gratis. Escalá cuando estés listo.
-              </p>
-            </div>
-
-            <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-              {pricingPlans.map((plan) => (
-                <div
-                  key={plan.name}
-                  className={`relative overflow-hidden rounded-[1.5rem] p-8 ${
-                    plan.highlighted
-                      ? 'border border-[#CDDC2A]/30 bg-[#141414] shadow-[0_0_60px_rgba(205,220,42,0.06)]'
-                      : 'border border-white/[0.08] bg-[#141414]'
-                  }`}
-                >
-                  {plan.highlighted && (
-                    <div className="absolute right-4 top-4">
-                      <div className="flex items-center gap-1 rounded-full bg-[#CDDC2A]/10 px-3 py-1 text-xs font-bold text-[#CDDC2A]">
-                        <Star className="h-3 w-3" />
-                        Popular
-                      </div>
-                    </div>
-                  )}
-                  <h3 className="text-xl font-bold">{plan.name}</h3>
-                  <p className="mt-1 text-sm text-white/50">
-                    {plan.description}
-                  </p>
-                  <div className="mt-6 flex items-baseline gap-1">
-                    <span className="text-4xl font-black tracking-tight">
-                      {plan.price}
-                    </span>
-                    <span className="text-sm text-white/40">{plan.period}</span>
-                  </div>
-                  <ul className="mt-8 space-y-3">
-                    {plan.features.map((feat) => (
-                      <li
-                        key={feat}
-                        className="flex items-center gap-3 text-sm text-[#c4c4c4]"
-                      >
-                        <Check className="h-4 w-4 shrink-0 text-[#CDDC2A]" />
-                        {feat}
-                      </li>
-                    ))}
-                  </ul>
-                  <button
-                    onClick={() => setShowAuth(true)}
-                    className={`mt-8 w-full cursor-pointer rounded-full py-3 text-sm font-semibold transition hover:scale-[1.01] ${
-                      plan.highlighted
-                        ? 'bg-[#CDDC2A] text-[#0c0c0c] hover:shadow-[0_8px_32px_rgba(205,220,42,0.35)]'
-                        : 'border-2 border-[#CDDC2A] text-[#CDDC2A] hover:bg-[rgba(205,220,42,0.08)]'
-                    }`}
-                  >
-                    {plan.cta}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* FAQ */}
         <section
           id="faq"
@@ -752,9 +614,6 @@ export default function NewLandingPage() {
               </a>
               <a href="#how-it-works" className="transition hover:text-white">
                 Cómo funciona
-              </a>
-              <a href="#pricing" className="transition hover:text-white">
-                Precios
               </a>
               <a href="#faq" className="transition hover:text-white">
                 FAQ
