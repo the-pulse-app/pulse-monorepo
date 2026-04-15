@@ -12,10 +12,17 @@ export abstract class ProfileRepositoryInterface {
   abstract find(
     where: Prisma.UserProfileWhereInput,
   ): Promise<UserProfile | null>;
+  abstract findMany(
+    where: Prisma.UserProfileWhereInput,
+  ): Promise<UserProfile[]>;
   abstract findByEmailExact(
     email: string,
     type?: UserProfile['type'],
   ): Promise<UserProfile | null>;
+  abstract claimPendingInvite(params: {
+    profileId: string;
+    userId: string;
+  }): Promise<UserProfile | null>;
   abstract searchUsers(opts: {
     query: string;
     limit: number;

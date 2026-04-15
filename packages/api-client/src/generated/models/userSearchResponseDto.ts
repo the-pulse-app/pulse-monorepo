@@ -4,23 +4,32 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { UserSearchResponseDtoUserId } from './userSearchResponseDtoUserId';
 import type { UserSearchResponseDtoName } from './userSearchResponseDtoName';
 import type { UserSearchResponseDtoAvatar } from './userSearchResponseDtoAvatar';
 import type { UserSearchResponseDtoType } from './userSearchResponseDtoType';
+import type { UserSearchResponseDtoStatus } from './userSearchResponseDtoStatus';
 import type { UserSearchResponseDtoCompanyId } from './userSearchResponseDtoCompanyId';
 import type { UserSearchResponseDtoUnassignedAt } from './userSearchResponseDtoUnassignedAt';
+import type { UserSearchResponseDtoClaimedAt } from './userSearchResponseDtoClaimedAt';
 
 export interface UserSearchResponseDto {
   profileId: string;
-  userId: string;
+  /** @nullable */
+  userId: UserSearchResponseDtoUserId;
   email: string;
   /** @nullable */
   name: UserSearchResponseDtoName;
   /** @nullable */
   avatar: UserSearchResponseDtoAvatar;
   type: UserSearchResponseDtoType;
+  status: UserSearchResponseDtoStatus;
   /** @nullable */
   companyId: UserSearchResponseDtoCompanyId;
   /** @nullable */
   unassignedAt: UserSearchResponseDtoUnassignedAt;
+  /** Whether the row is still an invite and has not been claimed */
+  isInvitePending: boolean;
+  /** @nullable */
+  claimedAt: UserSearchResponseDtoClaimedAt;
 }

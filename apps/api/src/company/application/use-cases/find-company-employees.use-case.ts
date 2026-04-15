@@ -18,13 +18,17 @@ export class FindCompanyEmployeesUseCase {
 
     return profiles.map((profile: any) => ({
       profileId: profile.id,
-      userId: profile.userId,
-      email: profile.user?.email ?? '',
+      userId: profile.userId ?? null,
+      email: profile.user?.email ?? profile.inviteEmail ?? '',
       name: profile.name,
       avatar: profile.avatar,
       type: profile.type,
+      status: profile.status,
       companyId: profile.companyId,
       unassignedAt: profile.unassignedAt ?? null,
+      isInvitePending:
+        !profile.userId && !!profile.inviteEmail && !profile.claimedAt,
+      claimedAt: profile.claimedAt ?? null,
     }));
   }
 }

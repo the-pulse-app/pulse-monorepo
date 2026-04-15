@@ -166,11 +166,15 @@ export class ProfileAdminController {
   })
   async getMyProfile(@Req() req: Request & { user: RequestUser }) {
     const user = req.user;
-    return this.findProfileUseCase.execute(user.id, [
-      UserProfileType.organizer,
-      UserProfileType.admin,
-      UserProfileType.employer,
-    ]);
+    return this.findProfileUseCase.execute(
+      user.id,
+      [
+        UserProfileType.organizer,
+        UserProfileType.admin,
+        UserProfileType.employer,
+      ],
+      user.email,
+    );
   }
 
   @Get('profile/:id')

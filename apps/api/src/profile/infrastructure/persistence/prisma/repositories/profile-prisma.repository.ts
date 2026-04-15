@@ -65,6 +65,15 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
     });
   }
 
+  async findMany(where: Prisma.UserProfileWhereInput): Promise<UserProfile[]> {
+    return this.prisma.userProfile.findMany({
+      where,
+      include: {
+        user: true,
+      },
+    });
+  }
+
   async findByEmailExact(
     email: string,
     type?: UserProfile['type'],
@@ -81,6 +90,39 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
       include: {
         user: true,
       },
+    });
+  }
+
+  async claimPendingInvite(params: {
+    profileId: string;
+    userId: string;
+  }): Promise<UserProfile | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.userProfile.updateMany({
+        where: {
+          id: params.profileId,
+          userId: null,
+          claimedAt: null,
+          status: 'pending',
+        },
+        data: {
+          userId: params.userId,
+          claimedAt: new Date(),
+          status: 'active',
+        },
+      });
+
+      if (updated.count === 0) {
+        return tx.userProfile.findUnique({
+          where: { id: params.profileId },
+          include: { user: true },
+        });
+      }
+
+      return tx.userProfile.findUnique({
+        where: { id: params.profileId },
+        include: { user: true },
+      });
     });
   }
 

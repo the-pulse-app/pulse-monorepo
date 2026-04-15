@@ -3,6 +3,10 @@ import {
   getLedgerAdminControllerGetCompanyLedgerQueryKey,
   getUserAdminControllerSearchQueryKey,
   useCompanyAdminControllerAssignCurrentEmployerEmployee,
+  useCompanyAdminControllerBulkCreateInvites,
+  useCompanyAdminControllerCreateInvite,
+  useCompanyAdminControllerResendInvite,
+  useCompanyAdminControllerRevokeInvite,
   useUserAdminControllerSearch,
 } from '@pulse/api-client/react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -12,6 +16,7 @@ import { ChevronDown, Search, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { PageHeader } from '@/components/PageHeader';
+import { ProfileInviteDialog } from '@/components/ProfileInviteDialog';
 import {
   Collapsible,
   CollapsibleContent,
@@ -47,6 +52,11 @@ export function Employees() {
 
   const assignEmployee =
     useCompanyAdminControllerAssignCurrentEmployerEmployee();
+  const createInvite = useCompanyAdminControllerCreateInvite();
+  const bulkCreateInvites = useCompanyAdminControllerBulkCreateInvites();
+  const resendInvite = useCompanyAdminControllerResendInvite();
+  const revokeInvite = useCompanyAdminControllerRevokeInvite();
+  const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
 
   const canSearch = deferredSearch.length >= 3;
   const searchQuery = useUserAdminControllerSearch(
@@ -97,14 +107,25 @@ export function Employees() {
         pathname={location.pathname}
         actions={
           !isAdmin ? (
-            <Button
-              type="button"
-              onClick={() => setIsAddOpen(true)}
-              className="rounded-full bg-primary px-5 text-black hover:bg-primary/90"
-            >
-              <UserPlus className="mr-2 h-4 w-4" />
-              Agregar empleado
-            </Button>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsAddOpen(true)}
+                className="rounded-full border-white/10 bg-transparent px-5 text-white hover:bg-white/5"
+              >
+                <Search className="mr-2 h-4 w-4" />
+                Asignar existente
+              </Button>
+              <Button
+                type="button"
+                onClick={() => setIsInviteDialogOpen(true)}
+                className="rounded-full bg-primary px-5 text-black hover:bg-primary/90"
+              >
+                <UserPlus className="mr-2 h-4 w-4" />
+                Invitar empleado
+              </Button>
+            </div>
           ) : null
         }
       />
@@ -176,6 +197,11 @@ export function Employees() {
                               <p className="truncate text-sm text-white/45">
                                 {employee.email}
                               </p>
+                              {employee.isInvitePending ? (
+                                <p className="mt-1 truncate text-xs text-amber-300">
+                                  Invitación pendiente
+                                </p>
+                              ) : null}
                               {isAdmin && employee.companyName ? (
                                 <p className="mt-1 truncate text-xs text-white/35">
                                   {employee.companyName}
@@ -183,7 +209,13 @@ export function Employees() {
                               ) : null}
                             </div>
                             <div className="sm:shrink-0">
-                              <StatusBadge status={employee.status} />
+                              {employee.isInvitePending ? (
+                                <div className="rounded-full bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-amber-300">
+                                  Pendiente
+                                </div>
+                              ) : (
+                                <StatusBadge status={employee.status} />
+                              )}
                             </div>
                           </div>
 
@@ -214,7 +246,59 @@ export function Employees() {
                     </div>
 
                     <CollapsibleContent className="mt-4 border-t border-white/10 pt-4">
-                      {employee.history.length ? (
+                      {employee.isInvitePending ? (
+                        <div className="flex flex-wrap gap-3">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="border-white/10 bg-transparent text-white hover:bg-white/5"
+                            disabled={resendInvite.isPending}
+                            onClick={async () => {
+                              try {
+                                await resendInvite.mutateAsync({
+                                  companyId: 'current',
+                                  profileId: employee.id,
+                                  params: { inviteType: 'employee' },
+                                });
+                                toast.success('Invitación reenviada');
+                              } catch (error) {
+                                toast.error(
+                                  error instanceof Error
+                                    ? error.message
+                                    : 'No se pudo reenviar la invitación',
+                                );
+                              }
+                            }}
+                          >
+                            Reenviar invitación
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="border-red-500/20 bg-red-500/10 text-red-200 hover:bg-red-500/15"
+                            disabled={revokeInvite.isPending}
+                            onClick={async () => {
+                              try {
+                                await revokeInvite.mutateAsync({
+                                  companyId: 'current',
+                                  profileId: employee.id,
+                                  params: { inviteType: 'employee' },
+                                });
+                                await refreshEmployerData();
+                                toast.success('Invitación revocada');
+                              } catch (error) {
+                                toast.error(
+                                  error instanceof Error
+                                    ? error.message
+                                    : 'No se pudo revocar la invitación',
+                                );
+                              }
+                            }}
+                          >
+                            Revocar
+                          </Button>
+                        </div>
+                      ) : employee.history.length ? (
                         <div className="space-y-2">
                           {employee.history.map((entry) => (
                             <div
@@ -257,6 +341,54 @@ export function Employees() {
           </SurfaceCard>
         )}
       </div>
+
+      <ProfileInviteDialog
+        open={!isAdmin && isInviteDialogOpen}
+        onOpenChange={setIsInviteDialogOpen}
+        title="Invitar empleados"
+        description="Crea invitaciones por email o sube un CSV para esta empresa."
+        sections={[
+          {
+            id: 'employee',
+            title: 'Employees',
+            description:
+              'Crea un perfil customer pendiente con empresa y ledger reservados.',
+            emailPlaceholder: 'persona@empresa.com',
+            submitLabel: 'Enviar invitación',
+            submitPending: createInvite.isPending,
+            uploadPending: bulkCreateInvites.isPending,
+            submitSuccessMessage: 'Invitación enviada',
+            uploadSuccessMessage: 'CSV procesado',
+            submitErrorMessage: 'No se pudo enviar la invitación',
+            uploadErrorMessage: 'No se pudo procesar el CSV',
+            onSubmit: async (payload) => {
+              await createInvite.mutateAsync({
+                companyId: 'current',
+                data: {
+                  ...payload,
+                  inviteType: 'employee',
+                },
+              });
+              await refreshEmployerData();
+            },
+            onUpload: async (file) => {
+              const response = await bulkCreateInvites.mutateAsync({
+                companyId: 'current',
+                data: { file },
+                params: { inviteType: 'employee' },
+              });
+              await refreshEmployerData();
+              const failed = response.results.filter(
+                (result) => result.outcome === 'failed',
+              ).length;
+              if (failed > 0) {
+                toast.success(`CSV procesado con ${failed} fila(s) fallidas`);
+                return;
+              }
+            },
+          },
+        ]}
+      />
 
       <Dialog open={!isAdmin && isAddOpen} onOpenChange={setIsAddOpen}>
         <DialogContent className="max-w-3xl rounded-[1.8rem] border-white/10 bg-[#0f0f0f] text-white">

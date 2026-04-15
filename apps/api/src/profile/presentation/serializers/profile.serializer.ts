@@ -18,8 +18,31 @@ export class ProfileSerializer implements Partial<UserProfile> {
   @ApiProperty({
     description: 'The ID of the auth user this profile belongs to',
     example: 'auth0|123456789',
+    nullable: true,
   })
-  userId: string;
+  userId: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    description: 'Normalized invite email used before the profile is claimed',
+    nullable: true,
+  })
+  inviteEmail?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    description: 'Auth user who created the invite profile',
+    nullable: true,
+  })
+  invitedByUserId?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
+    description: 'When the invite profile was claimed',
+    nullable: true,
+  })
+  claimedAt?: Date | null;
 
   @ApiPropertyOptional({
     type: String,

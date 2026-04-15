@@ -19,11 +19,11 @@ export interface OrderResponseDto {
   userId: string;
   /** Activity ID */
   activityId: string;
-  /** Order amount */
+  /** Organizer net amount after deducting the internal service fee */
   subtotal: number;
-  /** Service description */
+  /** Internal service fee deducted from the customer-facing total */
   service: number;
-  /** Total order amount */
+  /** Customer-facing fixed total selected in checkout */
   total: number;
   /** Order date */
   date: string;
@@ -31,9 +31,9 @@ export interface OrderResponseDto {
   status: string;
   /** Number of Pulse credits applied to the order */
   creditsUsed: number;
-  /** Remaining subtotal charged externally after credits */
+  /** Remaining organizer net amount charged externally after credits */
   externalSubtotal: number;
-  /** Service charged on the remaining external subtotal */
+  /** Internal service fee deducted from the remaining external total */
   externalService: number;
   /** Final amount paid through the external processor */
   externalTotal: number;

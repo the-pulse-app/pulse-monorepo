@@ -1,4 +1,5 @@
 import {
+  useCompanyAdminControllerBulkCreateInvites,
   getCompanyAdminControllerFindEmployeesQueryKey,
   getCompanyAdminControllerFindEmployersQueryKey,
   getCompanyAdminControllerFindAllQueryKey,
@@ -7,11 +8,14 @@ import {
   getUserAdminControllerSearchQueryKey,
   useCompanyAdminControllerAssignEmployee,
   useCompanyAdminControllerAssignEmployer,
+  useCompanyAdminControllerCreateInvite,
   useCompanyAdminControllerCreate,
   useCompanyAdminControllerFindAll,
   useCompanyAdminControllerFindEmployees,
   useCompanyAdminControllerFindEmployers,
   useCompanyAdminControllerFindOne,
+  useCompanyAdminControllerResendInvite,
+  useCompanyAdminControllerRevokeInvite,
   useCompanyAdminControllerUnassignEmployee,
   useCompanyAdminControllerUnassignEmployer,
   useCompanyAdminControllerUpdate,
@@ -34,6 +38,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/PageHeader';
+import { ProfileInviteDialog } from '@/components/ProfileInviteDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -430,6 +435,9 @@ export function Companies() {
   const [editForm, setEditForm] = useState<CompanyFormState>(emptyCreateForm());
   const [fundingForm, setFundingForm] =
     useState<FundingFormState>(emptyFundingForm());
+  const [inviteDialogMode, setInviteDialogMode] = useState<
+    'employee' | 'employer' | 'both' | null
+  >(null);
   const [profileSearch, setProfileSearch] = useState('');
   const deferredProfileSearch = useDeferredValue(profileSearch.trim());
   const selectedCompanyId =
@@ -489,6 +497,10 @@ export function Companies() {
 
   const createCompany = useCompanyAdminControllerCreate();
   const updateCompany = useCompanyAdminControllerUpdate();
+  const createInvite = useCompanyAdminControllerCreateInvite();
+  const bulkCreateInvites = useCompanyAdminControllerBulkCreateInvites();
+  const resendInvite = useCompanyAdminControllerResendInvite();
+  const revokeInvite = useCompanyAdminControllerRevokeInvite();
   const assignEmployer = useCompanyAdminControllerAssignEmployer();
   const assignEmployee = useCompanyAdminControllerAssignEmployee();
   const unassignEmployer = useCompanyAdminControllerUnassignEmployer();
@@ -1027,9 +1039,21 @@ export function Companies() {
                                     empresa.
                                   </p>
                                 </div>
-                                <Badge className="rounded-full border-0 bg-sky-500/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-300">
-                                  {assignedEmployers.length}
-                                </Badge>
+                                <div className="flex items-center gap-2">
+                                  <Badge className="rounded-full border-0 bg-sky-500/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-300">
+                                    {assignedEmployers.length}
+                                  </Badge>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="border-white/10 bg-transparent text-white hover:bg-white/5"
+                                    onClick={() =>
+                                      setInviteDialogMode('employer')
+                                    }
+                                  >
+                                    Invitar employer
+                                  </Button>
+                                </div>
                               </div>
 
                               {assignedEmployersQuery.isPending ? (
@@ -1054,47 +1078,137 @@ export function Companies() {
                                   </TableHeader>
                                   <TableBody>
                                     {assignedEmployers.map((profile) => (
-                                      <TableRow key={profile.id}>
+                                      <TableRow key={profile.profileId}>
                                         <TableCell className="font-medium">
-                                          {profile.name || profile.email}
+                                          <div className="flex items-center gap-2">
+                                            <span>
+                                              {profile.name || profile.email}
+                                            </span>
+                                            {profile.isInvitePending ? (
+                                              <Badge className="rounded-full border-0 bg-amber-500/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-300">
+                                                Pendiente
+                                              </Badge>
+                                            ) : null}
+                                          </div>
                                         </TableCell>
                                         <TableCell>{profile.email}</TableCell>
                                         <TableCell className="text-right">
-                                          <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="h-8 w-8 text-white/65 hover:bg-white/10 hover:text-white"
-                                            disabled={
-                                              unassignEmployer.isPending
-                                            }
-                                            onClick={async () => {
-                                              try {
-                                                await unassignEmployer.mutateAsync(
-                                                  {
-                                                    id: selectedCompany.id,
-                                                    profileId:
-                                                      profile.profileId,
-                                                  },
-                                                );
-                                                await refreshCompanyViews(
-                                                  selectedCompany.id,
-                                                );
-                                                await refreshSearch();
-                                                toast.success(
-                                                  'Employer removido de la empresa',
-                                                );
-                                              } catch (error) {
-                                                toast.error(
-                                                  getCompanyPageErrorMessage(
-                                                    error,
-                                                    'No se pudo remover el employer',
-                                                  ),
-                                                );
-                                              }
-                                            }}
-                                          >
-                                            <X className="h-4 w-4" />
-                                          </Button>
+                                          <div className="flex justify-end gap-2">
+                                            {profile.isInvitePending ? (
+                                              <>
+                                                <Button
+                                                  variant="outline"
+                                                  className="border-white/10 bg-transparent text-white hover:bg-white/5"
+                                                  disabled={
+                                                    resendInvite.isPending
+                                                  }
+                                                  onClick={async () => {
+                                                    try {
+                                                      await resendInvite.mutateAsync(
+                                                        {
+                                                          companyId:
+                                                            selectedCompany.id,
+                                                          profileId:
+                                                            profile.profileId,
+                                                          params: {
+                                                            inviteType:
+                                                              'employer',
+                                                          },
+                                                        },
+                                                      );
+                                                      toast.success(
+                                                        'Invitación reenviada',
+                                                      );
+                                                    } catch (error) {
+                                                      toast.error(
+                                                        getCompanyPageErrorMessage(
+                                                          error,
+                                                          'No se pudo reenviar la invitación',
+                                                        ),
+                                                      );
+                                                    }
+                                                  }}
+                                                >
+                                                  Reenviar
+                                                </Button>
+                                                <Button
+                                                  variant="ghost"
+                                                  size="icon"
+                                                  className="h-8 w-8 text-white/65 hover:bg-white/10 hover:text-white"
+                                                  disabled={
+                                                    revokeInvite.isPending
+                                                  }
+                                                  onClick={async () => {
+                                                    try {
+                                                      await revokeInvite.mutateAsync(
+                                                        {
+                                                          companyId:
+                                                            selectedCompany.id,
+                                                          profileId:
+                                                            profile.profileId,
+                                                          params: {
+                                                            inviteType:
+                                                              'employer',
+                                                          },
+                                                        },
+                                                      );
+                                                      await refreshCompanyViews(
+                                                        selectedCompany.id,
+                                                      );
+                                                      toast.success(
+                                                        'Invitación revocada',
+                                                      );
+                                                    } catch (error) {
+                                                      toast.error(
+                                                        getCompanyPageErrorMessage(
+                                                          error,
+                                                          'No se pudo revocar la invitación',
+                                                        ),
+                                                      );
+                                                    }
+                                                  }}
+                                                >
+                                                  <X className="h-4 w-4" />
+                                                </Button>
+                                              </>
+                                            ) : (
+                                              <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-8 w-8 text-white/65 hover:bg-white/10 hover:text-white"
+                                                disabled={
+                                                  unassignEmployer.isPending
+                                                }
+                                                onClick={async () => {
+                                                  try {
+                                                    await unassignEmployer.mutateAsync(
+                                                      {
+                                                        id: selectedCompany.id,
+                                                        profileId:
+                                                          profile.profileId,
+                                                      },
+                                                    );
+                                                    await refreshCompanyViews(
+                                                      selectedCompany.id,
+                                                    );
+                                                    await refreshSearch();
+                                                    toast.success(
+                                                      'Employer removido de la empresa',
+                                                    );
+                                                  } catch (error) {
+                                                    toast.error(
+                                                      getCompanyPageErrorMessage(
+                                                        error,
+                                                        'No se pudo remover el employer',
+                                                      ),
+                                                    );
+                                                  }
+                                                }}
+                                              >
+                                                <X className="h-4 w-4" />
+                                              </Button>
+                                            )}
+                                          </div>
                                         </TableCell>
                                       </TableRow>
                                     ))}
@@ -1119,9 +1233,21 @@ export function Companies() {
                                     Customers ya vinculados a esta empresa.
                                   </p>
                                 </div>
-                                <Badge className="rounded-full border-0 bg-emerald-500/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
-                                  {assignedEmployees.length}
-                                </Badge>
+                                <div className="flex items-center gap-2">
+                                  <Badge className="rounded-full border-0 bg-emerald-500/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
+                                    {assignedEmployees.length}
+                                  </Badge>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="border-white/10 bg-transparent text-white hover:bg-white/5"
+                                    onClick={() =>
+                                      setInviteDialogMode('employee')
+                                    }
+                                  >
+                                    Invitar employee
+                                  </Button>
+                                </div>
                               </div>
 
                               {assignedEmployeesQuery.isPending ? (
@@ -1146,47 +1272,137 @@ export function Companies() {
                                   </TableHeader>
                                   <TableBody>
                                     {assignedEmployees.map((profile) => (
-                                      <TableRow key={profile.id}>
+                                      <TableRow key={profile.profileId}>
                                         <TableCell className="font-medium">
-                                          {profile.name || profile.email}
+                                          <div className="flex items-center gap-2">
+                                            <span>
+                                              {profile.name || profile.email}
+                                            </span>
+                                            {profile.isInvitePending ? (
+                                              <Badge className="rounded-full border-0 bg-amber-500/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-300">
+                                                Pendiente
+                                              </Badge>
+                                            ) : null}
+                                          </div>
                                         </TableCell>
                                         <TableCell>{profile.email}</TableCell>
                                         <TableCell className="text-right">
-                                          <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="h-8 w-8 text-white/65 hover:bg-white/10 hover:text-white"
-                                            disabled={
-                                              unassignEmployee.isPending
-                                            }
-                                            onClick={async () => {
-                                              try {
-                                                await unassignEmployee.mutateAsync(
-                                                  {
-                                                    id: selectedCompany.id,
-                                                    profileId:
-                                                      profile.profileId,
-                                                  },
-                                                );
-                                                await refreshCompanyViews(
-                                                  selectedCompany.id,
-                                                );
-                                                await refreshSearch();
-                                                toast.success(
-                                                  'Employee removido de la empresa',
-                                                );
-                                              } catch (error) {
-                                                toast.error(
-                                                  getCompanyPageErrorMessage(
-                                                    error,
-                                                    'No se pudo remover el employee',
-                                                  ),
-                                                );
-                                              }
-                                            }}
-                                          >
-                                            <X className="h-4 w-4" />
-                                          </Button>
+                                          <div className="flex justify-end gap-2">
+                                            {profile.isInvitePending ? (
+                                              <>
+                                                <Button
+                                                  variant="outline"
+                                                  className="border-white/10 bg-transparent text-white hover:bg-white/5"
+                                                  disabled={
+                                                    resendInvite.isPending
+                                                  }
+                                                  onClick={async () => {
+                                                    try {
+                                                      await resendInvite.mutateAsync(
+                                                        {
+                                                          companyId:
+                                                            selectedCompany.id,
+                                                          profileId:
+                                                            profile.profileId,
+                                                          params: {
+                                                            inviteType:
+                                                              'employee',
+                                                          },
+                                                        },
+                                                      );
+                                                      toast.success(
+                                                        'Invitación reenviada',
+                                                      );
+                                                    } catch (error) {
+                                                      toast.error(
+                                                        getCompanyPageErrorMessage(
+                                                          error,
+                                                          'No se pudo reenviar la invitación',
+                                                        ),
+                                                      );
+                                                    }
+                                                  }}
+                                                >
+                                                  Reenviar
+                                                </Button>
+                                                <Button
+                                                  variant="ghost"
+                                                  size="icon"
+                                                  className="h-8 w-8 text-white/65 hover:bg-white/10 hover:text-white"
+                                                  disabled={
+                                                    revokeInvite.isPending
+                                                  }
+                                                  onClick={async () => {
+                                                    try {
+                                                      await revokeInvite.mutateAsync(
+                                                        {
+                                                          companyId:
+                                                            selectedCompany.id,
+                                                          profileId:
+                                                            profile.profileId,
+                                                          params: {
+                                                            inviteType:
+                                                              'employee',
+                                                          },
+                                                        },
+                                                      );
+                                                      await refreshCompanyViews(
+                                                        selectedCompany.id,
+                                                      );
+                                                      toast.success(
+                                                        'Invitación revocada',
+                                                      );
+                                                    } catch (error) {
+                                                      toast.error(
+                                                        getCompanyPageErrorMessage(
+                                                          error,
+                                                          'No se pudo revocar la invitación',
+                                                        ),
+                                                      );
+                                                    }
+                                                  }}
+                                                >
+                                                  <X className="h-4 w-4" />
+                                                </Button>
+                                              </>
+                                            ) : (
+                                              <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-8 w-8 text-white/65 hover:bg-white/10 hover:text-white"
+                                                disabled={
+                                                  unassignEmployee.isPending
+                                                }
+                                                onClick={async () => {
+                                                  try {
+                                                    await unassignEmployee.mutateAsync(
+                                                      {
+                                                        id: selectedCompany.id,
+                                                        profileId:
+                                                          profile.profileId,
+                                                      },
+                                                    );
+                                                    await refreshCompanyViews(
+                                                      selectedCompany.id,
+                                                    );
+                                                    await refreshSearch();
+                                                    toast.success(
+                                                      'Employee removido de la empresa',
+                                                    );
+                                                  } catch (error) {
+                                                    toast.error(
+                                                      getCompanyPageErrorMessage(
+                                                        error,
+                                                        'No se pudo remover el employee',
+                                                      ),
+                                                    );
+                                                  }
+                                                }}
+                                              >
+                                                <X className="h-4 w-4" />
+                                              </Button>
+                                            )}
+                                          </div>
                                         </TableCell>
                                       </TableRow>
                                     ))}
@@ -1473,6 +1689,97 @@ export function Companies() {
                     </div>
                   </DialogContent>
                 </Dialog>
+
+                <ProfileInviteDialog
+                  open={inviteDialogMode !== null}
+                  onOpenChange={(open) => {
+                    if (!open) {
+                      setInviteDialogMode(null);
+                    }
+                  }}
+                  title="Invitar perfiles"
+                  description={`Envía invitaciones por email para ${selectedCompany.name}.`}
+                  sections={[
+                    ...(inviteDialogMode !== 'employee'
+                      ? [
+                          {
+                            id: 'employer',
+                            title: 'Employers',
+                            description:
+                              'Crea un perfil employer pendiente y envía el acceso por email.',
+                            emailPlaceholder: 'employer@empresa.com',
+                            submitLabel: 'Enviar invitación',
+                            submitPending: createInvite.isPending,
+                            uploadPending: bulkCreateInvites.isPending,
+                            submitSuccessMessage:
+                              'Invitación de employer enviada',
+                            uploadSuccessMessage: 'CSV de employers procesado',
+                            submitErrorMessage:
+                              'No se pudo enviar la invitación de employer',
+                            uploadErrorMessage:
+                              'No se pudo procesar el CSV de employers',
+                            onSubmit: async (payload) => {
+                              await createInvite.mutateAsync({
+                                companyId: selectedCompany.id,
+                                data: {
+                                  ...payload,
+                                  inviteType: 'employer',
+                                },
+                              });
+                              await refreshCompanyViews(selectedCompany.id);
+                            },
+                            onUpload: async (file) => {
+                              await bulkCreateInvites.mutateAsync({
+                                companyId: selectedCompany.id,
+                                data: { file },
+                                params: { inviteType: 'employer' },
+                              });
+                              await refreshCompanyViews(selectedCompany.id);
+                            },
+                          },
+                        ]
+                      : []),
+                    ...(inviteDialogMode !== 'employer'
+                      ? [
+                          {
+                            id: 'employee',
+                            title: 'Employees',
+                            description:
+                              'Crea un perfil customer pendiente con empresa y ledger reservados.',
+                            emailPlaceholder: 'empleado@empresa.com',
+                            submitLabel: 'Enviar invitación',
+                            submitPending: createInvite.isPending,
+                            uploadPending: bulkCreateInvites.isPending,
+                            submitSuccessMessage:
+                              'Invitación de employee enviada',
+                            uploadSuccessMessage: 'CSV de employees procesado',
+                            submitErrorMessage:
+                              'No se pudo enviar la invitación de employee',
+                            uploadErrorMessage:
+                              'No se pudo procesar el CSV de employees',
+                            onSubmit: async (payload) => {
+                              await createInvite.mutateAsync({
+                                companyId: selectedCompany.id,
+                                data: {
+                                  ...payload,
+                                  inviteType: 'employee',
+                                },
+                              });
+                              await refreshCompanyViews(selectedCompany.id);
+                            },
+                            onUpload: async (file) => {
+                              await bulkCreateInvites.mutateAsync({
+                                companyId: selectedCompany.id,
+                                data: { file },
+                                params: { inviteType: 'employee' },
+                              });
+                              await refreshCompanyViews(selectedCompany.id);
+                            },
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
               </>
             ) : (
               <div className="px-8 py-12 text-center text-white/55">

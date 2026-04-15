@@ -76,10 +76,10 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
       where: {
         companyId,
         type: 'employer',
-        user: {
-          is: {},
-        },
         unassignedAt: null,
+        status: {
+          in: ['active', 'pending'],
+        },
       },
       orderBy: { createdAt: 'asc' },
       include: {
@@ -93,10 +93,10 @@ export class CompanyPrismaRepository implements CompanyRepositoryInterface {
       where: {
         companyId,
         type: 'customer',
-        user: {
-          is: {},
-        },
         unassignedAt: null,
+        status: {
+          in: ['active', 'pending'],
+        },
       },
       orderBy: { createdAt: 'asc' },
       include: {

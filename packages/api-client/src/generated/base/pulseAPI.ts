@@ -20,10 +20,15 @@ import type {
   AuthUserResponseDto,
   BankTransferReceiptUploadResponseDto,
   BankTransferSignedUrlResponseDto,
+  BulkCompanyProfileInviteResponseDto,
   CategoryListResponseDto,
   CategoryResponseDto,
   ClaimFreeTicketRequestDto,
   ClaimFreeTicketStatusResponseDto,
+  CompanyAdminControllerBulkCreateInvitesBody,
+  CompanyAdminControllerBulkCreateInvitesParams,
+  CompanyAdminControllerResendInviteParams,
+  CompanyAdminControllerRevokeInviteParams,
   CompanyCreditDistributionResponseDto,
   CompanyLedgerResponseDto,
   CompanySerializer,
@@ -34,6 +39,7 @@ import type {
   CreateCategoryRequestDto,
   CreateCategoryResponseDto,
   CreateCompanyDto,
+  CreateCompanyProfileInviteDto,
   CreateOrderRequestDto,
   CreateOrderResponseDto,
   CreateOrganizationDto,
@@ -1330,6 +1336,71 @@ export const getPulseAPI = () => {
   };
 
   /**
+   * @summary Create an invite profile for a managed company
+   */
+  const companyAdminControllerCreateInvite = (
+    companyId: string,
+    createCompanyProfileInviteDto: CreateCompanyProfileInviteDto,
+  ) => {
+    return client<ProfileSerializer>({
+      url: `/companies-admin/${companyId}/invites`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createCompanyProfileInviteDto,
+    });
+  };
+
+  /**
+   * @summary Bulk create invite profiles from CSV
+   */
+  const companyAdminControllerBulkCreateInvites = (
+    companyId: string,
+    companyAdminControllerBulkCreateInvitesBody: CompanyAdminControllerBulkCreateInvitesBody,
+    params: CompanyAdminControllerBulkCreateInvitesParams,
+  ) => {
+    const formData = new FormData();
+    formData.append(`file`, companyAdminControllerBulkCreateInvitesBody.file);
+
+    return client<BulkCompanyProfileInviteResponseDto>({
+      url: `/companies-admin/${companyId}/invites/bulk`,
+      method: 'POST',
+      headers: { 'Content-Type': 'multipart/form-data' },
+      data: formData,
+      params,
+    });
+  };
+
+  /**
+   * @summary Resend an invite email for a managed company
+   */
+  const companyAdminControllerResendInvite = (
+    companyId: string,
+    profileId: string,
+    params: CompanyAdminControllerResendInviteParams,
+  ) => {
+    return client<void>({
+      url: `/companies-admin/${companyId}/invites/${profileId}/resend`,
+      method: 'POST',
+      params,
+    });
+  };
+
+  /**
+   * @summary Revoke an invite profile for a managed company
+   */
+  const companyAdminControllerRevokeInvite = (
+    companyId: string,
+    profileId: string,
+    params: CompanyAdminControllerRevokeInviteParams,
+  ) => {
+    return client<void>({
+      url: `/companies-admin/${companyId}/invites/${profileId}`,
+      method: 'DELETE',
+      params,
+    });
+  };
+
+  /**
    * @summary Unassign customer profile from company
    */
   const companyAdminControllerUnassignEmployee = (
@@ -1347,7 +1418,7 @@ export const getPulseAPI = () => {
    */
   const companyAdminControllerFindCurrentEmployerEmployees = () => {
     return client<UserSearchResponseDto[]>({
-      url: `/companies-employer/current/employees`,
+      url: `/companies-admin/current/employees`,
       method: 'GET',
     });
   };
@@ -1359,7 +1430,7 @@ export const getPulseAPI = () => {
     assignCompanyEmployeeDto: AssignCompanyEmployeeDto,
   ) => {
     return client<ProfileSerializer>({
-      url: `/companies-employer/current/employees`,
+      url: `/companies-admin/current/employees`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       data: assignCompanyEmployeeDto,
@@ -1520,6 +1591,10 @@ export const getPulseAPI = () => {
     companyAdminControllerFindEmployees,
     companyAdminControllerAssignEmployee,
     companyAdminControllerUnassignEmployer,
+    companyAdminControllerCreateInvite,
+    companyAdminControllerBulkCreateInvites,
+    companyAdminControllerResendInvite,
+    companyAdminControllerRevokeInvite,
     companyAdminControllerUnassignEmployee,
     companyAdminControllerFindCurrentEmployerEmployees,
     companyAdminControllerAssignCurrentEmployerEmployee,
@@ -2233,6 +2308,34 @@ export type CompanyAdminControllerUnassignEmployerResult = NonNullable<
   Awaited<
     ReturnType<
       ReturnType<typeof getPulseAPI>['companyAdminControllerUnassignEmployer']
+    >
+  >
+>;
+export type CompanyAdminControllerCreateInviteResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerCreateInvite']
+    >
+  >
+>;
+export type CompanyAdminControllerBulkCreateInvitesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerBulkCreateInvites']
+    >
+  >
+>;
+export type CompanyAdminControllerResendInviteResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerResendInvite']
+    >
+  >
+>;
+export type CompanyAdminControllerRevokeInviteResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerRevokeInvite']
     >
   >
 >;

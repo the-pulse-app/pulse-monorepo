@@ -31,10 +31,15 @@ import type {
   AuthUserResponseDto,
   BankTransferReceiptUploadResponseDto,
   BankTransferSignedUrlResponseDto,
+  BulkCompanyProfileInviteResponseDto,
   CategoryListResponseDto,
   CategoryResponseDto,
   ClaimFreeTicketRequestDto,
   ClaimFreeTicketStatusResponseDto,
+  CompanyAdminControllerBulkCreateInvitesBody,
+  CompanyAdminControllerBulkCreateInvitesParams,
+  CompanyAdminControllerResendInviteParams,
+  CompanyAdminControllerRevokeInviteParams,
   CompanyCreditDistributionResponseDto,
   CompanyLedgerResponseDto,
   CompanySerializer,
@@ -45,6 +50,7 @@ import type {
   CreateCategoryRequestDto,
   CreateCategoryResponseDto,
   CreateCompanyDto,
+  CreateCompanyProfileInviteDto,
   CreateOrderRequestDto,
   CreateOrderResponseDto,
   CreateOrganizationDto,
@@ -8840,6 +8846,411 @@ export const useCompanyAdminControllerUnassignEmployer = <
 };
 
 /**
+ * @summary Create an invite profile for a managed company
+ */
+export const companyAdminControllerCreateInvite = (
+  companyId: string,
+  createCompanyProfileInviteDto: CreateCompanyProfileInviteDto,
+  signal?: AbortSignal,
+) => {
+  return client<ProfileSerializer>({
+    url: `/companies-admin/${companyId}/invites`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: createCompanyProfileInviteDto,
+    signal,
+  });
+};
+
+export const getCompanyAdminControllerCreateInviteMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerCreateInvite>>,
+    TError,
+    { companyId: string; data: CreateCompanyProfileInviteDto },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof companyAdminControllerCreateInvite>>,
+  TError,
+  { companyId: string; data: CreateCompanyProfileInviteDto },
+  TContext
+> => {
+  const mutationKey = ['companyAdminControllerCreateInvite'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof companyAdminControllerCreateInvite>>,
+    { companyId: string; data: CreateCompanyProfileInviteDto }
+  > = (props) => {
+    const { companyId, data } = props ?? {};
+
+    return companyAdminControllerCreateInvite(companyId, data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompanyAdminControllerCreateInviteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof companyAdminControllerCreateInvite>>
+>;
+export type CompanyAdminControllerCreateInviteMutationBody =
+  CreateCompanyProfileInviteDto;
+export type CompanyAdminControllerCreateInviteMutationError = unknown;
+
+/**
+ * @summary Create an invite profile for a managed company
+ */
+export const useCompanyAdminControllerCreateInvite = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerCreateInvite>>,
+    TError,
+    { companyId: string; data: CreateCompanyProfileInviteDto },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof companyAdminControllerCreateInvite>>,
+  TError,
+  { companyId: string; data: CreateCompanyProfileInviteDto },
+  TContext
+> => {
+  const mutationOptions =
+    getCompanyAdminControllerCreateInviteMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary Bulk create invite profiles from CSV
+ */
+export const companyAdminControllerBulkCreateInvites = (
+  companyId: string,
+  companyAdminControllerBulkCreateInvitesBody: CompanyAdminControllerBulkCreateInvitesBody,
+  params: CompanyAdminControllerBulkCreateInvitesParams,
+  signal?: AbortSignal,
+) => {
+  const formData = new FormData();
+  formData.append(`file`, companyAdminControllerBulkCreateInvitesBody.file);
+
+  return client<BulkCompanyProfileInviteResponseDto>({
+    url: `/companies-admin/${companyId}/invites/bulk`,
+    method: 'POST',
+    headers: { 'Content-Type': 'multipart/form-data' },
+    data: formData,
+    params,
+    signal,
+  });
+};
+
+export const getCompanyAdminControllerBulkCreateInvitesMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerBulkCreateInvites>>,
+    TError,
+    {
+      companyId: string;
+      data: CompanyAdminControllerBulkCreateInvitesBody;
+      params: CompanyAdminControllerBulkCreateInvitesParams;
+    },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof companyAdminControllerBulkCreateInvites>>,
+  TError,
+  {
+    companyId: string;
+    data: CompanyAdminControllerBulkCreateInvitesBody;
+    params: CompanyAdminControllerBulkCreateInvitesParams;
+  },
+  TContext
+> => {
+  const mutationKey = ['companyAdminControllerBulkCreateInvites'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof companyAdminControllerBulkCreateInvites>>,
+    {
+      companyId: string;
+      data: CompanyAdminControllerBulkCreateInvitesBody;
+      params: CompanyAdminControllerBulkCreateInvitesParams;
+    }
+  > = (props) => {
+    const { companyId, data, params } = props ?? {};
+
+    return companyAdminControllerBulkCreateInvites(companyId, data, params);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompanyAdminControllerBulkCreateInvitesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof companyAdminControllerBulkCreateInvites>>
+>;
+export type CompanyAdminControllerBulkCreateInvitesMutationBody =
+  CompanyAdminControllerBulkCreateInvitesBody;
+export type CompanyAdminControllerBulkCreateInvitesMutationError = unknown;
+
+/**
+ * @summary Bulk create invite profiles from CSV
+ */
+export const useCompanyAdminControllerBulkCreateInvites = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerBulkCreateInvites>>,
+    TError,
+    {
+      companyId: string;
+      data: CompanyAdminControllerBulkCreateInvitesBody;
+      params: CompanyAdminControllerBulkCreateInvitesParams;
+    },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof companyAdminControllerBulkCreateInvites>>,
+  TError,
+  {
+    companyId: string;
+    data: CompanyAdminControllerBulkCreateInvitesBody;
+    params: CompanyAdminControllerBulkCreateInvitesParams;
+  },
+  TContext
+> => {
+  const mutationOptions =
+    getCompanyAdminControllerBulkCreateInvitesMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary Resend an invite email for a managed company
+ */
+export const companyAdminControllerResendInvite = (
+  companyId: string,
+  profileId: string,
+  params: CompanyAdminControllerResendInviteParams,
+  signal?: AbortSignal,
+) => {
+  return client<void>({
+    url: `/companies-admin/${companyId}/invites/${profileId}/resend`,
+    method: 'POST',
+    params,
+    signal,
+  });
+};
+
+export const getCompanyAdminControllerResendInviteMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerResendInvite>>,
+    TError,
+    {
+      companyId: string;
+      profileId: string;
+      params: CompanyAdminControllerResendInviteParams;
+    },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof companyAdminControllerResendInvite>>,
+  TError,
+  {
+    companyId: string;
+    profileId: string;
+    params: CompanyAdminControllerResendInviteParams;
+  },
+  TContext
+> => {
+  const mutationKey = ['companyAdminControllerResendInvite'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof companyAdminControllerResendInvite>>,
+    {
+      companyId: string;
+      profileId: string;
+      params: CompanyAdminControllerResendInviteParams;
+    }
+  > = (props) => {
+    const { companyId, profileId, params } = props ?? {};
+
+    return companyAdminControllerResendInvite(companyId, profileId, params);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompanyAdminControllerResendInviteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof companyAdminControllerResendInvite>>
+>;
+
+export type CompanyAdminControllerResendInviteMutationError = unknown;
+
+/**
+ * @summary Resend an invite email for a managed company
+ */
+export const useCompanyAdminControllerResendInvite = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerResendInvite>>,
+    TError,
+    {
+      companyId: string;
+      profileId: string;
+      params: CompanyAdminControllerResendInviteParams;
+    },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof companyAdminControllerResendInvite>>,
+  TError,
+  {
+    companyId: string;
+    profileId: string;
+    params: CompanyAdminControllerResendInviteParams;
+  },
+  TContext
+> => {
+  const mutationOptions =
+    getCompanyAdminControllerResendInviteMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary Revoke an invite profile for a managed company
+ */
+export const companyAdminControllerRevokeInvite = (
+  companyId: string,
+  profileId: string,
+  params: CompanyAdminControllerRevokeInviteParams,
+) => {
+  return client<void>({
+    url: `/companies-admin/${companyId}/invites/${profileId}`,
+    method: 'DELETE',
+    params,
+  });
+};
+
+export const getCompanyAdminControllerRevokeInviteMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerRevokeInvite>>,
+    TError,
+    {
+      companyId: string;
+      profileId: string;
+      params: CompanyAdminControllerRevokeInviteParams;
+    },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof companyAdminControllerRevokeInvite>>,
+  TError,
+  {
+    companyId: string;
+    profileId: string;
+    params: CompanyAdminControllerRevokeInviteParams;
+  },
+  TContext
+> => {
+  const mutationKey = ['companyAdminControllerRevokeInvite'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof companyAdminControllerRevokeInvite>>,
+    {
+      companyId: string;
+      profileId: string;
+      params: CompanyAdminControllerRevokeInviteParams;
+    }
+  > = (props) => {
+    const { companyId, profileId, params } = props ?? {};
+
+    return companyAdminControllerRevokeInvite(companyId, profileId, params);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompanyAdminControllerRevokeInviteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof companyAdminControllerRevokeInvite>>
+>;
+
+export type CompanyAdminControllerRevokeInviteMutationError = unknown;
+
+/**
+ * @summary Revoke an invite profile for a managed company
+ */
+export const useCompanyAdminControllerRevokeInvite = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof companyAdminControllerRevokeInvite>>,
+    TError,
+    {
+      companyId: string;
+      profileId: string;
+      params: CompanyAdminControllerRevokeInviteParams;
+    },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof companyAdminControllerRevokeInvite>>,
+  TError,
+  {
+    companyId: string;
+    profileId: string;
+    params: CompanyAdminControllerRevokeInviteParams;
+  },
+  TContext
+> => {
+  const mutationOptions =
+    getCompanyAdminControllerRevokeInviteMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
  * @summary Unassign customer profile from company
  */
 export const companyAdminControllerUnassignEmployee = (
@@ -8927,7 +9338,7 @@ export const companyAdminControllerFindCurrentEmployerEmployees = (
   signal?: AbortSignal,
 ) => {
   return client<UserSearchResponseDto[]>({
-    url: `/companies-employer/current/employees`,
+    url: `/companies-admin/current/employees`,
     method: 'GET',
     signal,
   });
@@ -8935,7 +9346,7 @@ export const companyAdminControllerFindCurrentEmployerEmployees = (
 
 export const getCompanyAdminControllerFindCurrentEmployerEmployeesQueryKey =
   () => {
-    return [`/companies-employer/current/employees`] as const;
+    return [`/companies-admin/current/employees`] as const;
   };
 
 export const getCompanyAdminControllerFindCurrentEmployerEmployeesQueryOptions =
@@ -9022,7 +9433,7 @@ export const companyAdminControllerAssignCurrentEmployerEmployee = (
   signal?: AbortSignal,
 ) => {
   return client<ProfileSerializer>({
-    url: `/companies-employer/current/employees`,
+    url: `/companies-admin/current/employees`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: assignCompanyEmployeeDto,

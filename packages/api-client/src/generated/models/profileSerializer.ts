@@ -4,6 +4,7 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { ProfileSerializerUserId } from './profileSerializerUserId';
 import type { ProfileSerializerType } from './profileSerializerType';
 import type { ProfileSerializerStatus } from './profileSerializerStatus';
 import type { ProfileSerializerDocumentType } from './profileSerializerDocumentType';
@@ -14,8 +15,26 @@ import type { ProfileSerializerMedicalCertificateStatus } from './profileSeriali
 export interface ProfileSerializer {
   /** The unique identifier of the profile */
   id: string;
-  /** The ID of the auth user this profile belongs to */
-  userId: string;
+  /**
+   * The ID of the auth user this profile belongs to
+   * @nullable
+   */
+  userId: ProfileSerializerUserId;
+  /**
+   * Normalized invite email used before the profile is claimed
+   * @nullable
+   */
+  inviteEmail?: string | null;
+  /**
+   * Auth user who created the invite profile
+   * @nullable
+   */
+  invitedByUserId?: string | null;
+  /**
+   * When the invite profile was claimed
+   * @nullable
+   */
+  claimedAt?: string | null;
   /**
    * Stable logical ledger ID for Pulse MOVE accounting
    * @nullable

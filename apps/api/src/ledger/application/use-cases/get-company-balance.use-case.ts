@@ -20,15 +20,13 @@ export class GetCompanyBalanceUseCase {
       throw new NotFoundException('No encontramos la empresa');
     }
 
-    const [balanceEntries, historyEntries] = await Promise.all([
-      this.ledgerRepository.findByLedgerId(company.ledgerId),
-      this.ledgerRepository.findByCompanyId(companyId),
-    ]);
+    const companyEntries =
+      await this.ledgerRepository.findByCompanyId(companyId);
 
     return {
       companyId,
-      balance: this.ledgerDomainService.calculateCompanyBalance(balanceEntries),
-      entries: historyEntries,
+      balance: this.ledgerDomainService.calculateCompanyBalance(companyEntries),
+      entries: companyEntries,
     };
   }
 }

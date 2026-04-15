@@ -19,6 +19,12 @@ export class DeleteProfileUseCase {
       );
     }
 
+    if (!profile.userId) {
+      throw new NotFoundException(
+        'No podemos eliminar una invitación pendiente desde este flujo',
+      );
+    }
+
     if (profile.status !== UserProfileStatus.deleted) {
       await this.profileRepository.update(profile.id, {
         status: UserProfileStatus.deleted,

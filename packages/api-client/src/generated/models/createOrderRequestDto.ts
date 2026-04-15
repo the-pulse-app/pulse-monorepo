@@ -8,11 +8,11 @@ import type { CreateOrderRequestDtoPaymentMethod } from './createOrderRequestDto
 import type { OrderItemDto } from './orderItemDto';
 
 export interface CreateOrderRequestDto {
-  /** Order amount in cents */
+  /** Organizer net amount after deducting the internal service fee */
   subtotal: number;
-  /** Service fee amount in cents */
+  /** Internal service fee deducted from the customer-facing total */
   service: number;
-  /** Total order amount in cents */
+  /** Customer-facing fixed total selected in checkout */
   total: number;
   /** Number of Pulse credits to apply to this order */
   creditsUsed?: number;

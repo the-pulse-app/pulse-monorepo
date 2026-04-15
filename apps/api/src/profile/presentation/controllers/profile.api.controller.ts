@@ -131,11 +131,15 @@ export class ProfileController {
   })
   @Get()
   getMyProfile(@Req() req: Request & { user: RequestUser }) {
-    return this.findProfileUseCase.execute(req.user.id, [
-      UserProfileType.customer,
-      UserProfileType.ambassador,
-      UserProfileType.employer,
-    ]);
+    return this.findProfileUseCase.execute(
+      req.user.id,
+      [
+        UserProfileType.customer,
+        UserProfileType.ambassador,
+        UserProfileType.employer,
+      ],
+      req.user.email,
+    );
   }
 
   @Put()

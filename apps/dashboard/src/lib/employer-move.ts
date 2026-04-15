@@ -12,6 +12,7 @@ export type EmployerEmployeeView = {
   id: string;
   name: string;
   email: string;
+  isInvitePending: boolean;
   avatar: string | null;
   companyId: string | null;
   companyName: string | null;
@@ -119,6 +120,7 @@ export function buildEmployerEmployees(
         id: employee.profileId,
         name: employee.name || employee.email,
         email: employee.email,
+        isInvitePending: employee.isInvitePending,
         avatar: employee.avatar ?? null,
         companyId: employee.companyId ?? null,
         companyName: employee.companyId

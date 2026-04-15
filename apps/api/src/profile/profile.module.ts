@@ -14,6 +14,7 @@ import { SupabaseAuthGuard } from '@/auth/guards/supabase-auth.guard';
 import { SupabaseService } from '@/supabase/supabase.service';
 import { UserController } from './presentation/controllers/user.api.controller';
 import { SearchUserByEmailUseCase } from './application/use-cases/search-user-by-email.use-case';
+import { ClaimInviteProfileUseCase } from './application/use-cases/claim-invite-profile.use-case';
 import { ImpersonationService } from '@/auth/impersonation.service';
 import { UploadsModule } from '@/uploads/uploads.module';
 import { UploadMedicalCertificateUseCase } from './application/use-cases/upload-medical-certificate.use-case';
@@ -54,6 +55,7 @@ export class ProfileModule {
         SupabaseService,
         ImpersonationService,
         SearchUserByEmailUseCase,
+        ClaimInviteProfileUseCase,
         UploadMedicalCertificateUseCase,
       ],
       exports: [

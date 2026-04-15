@@ -47,8 +47,11 @@ export class SearchUserByEmailUseCase {
       name: r.name ?? null,
       avatar: r.avatar ?? null,
       type: r.type,
+      status: 'active' as const,
       companyId: r.companyId ?? null,
       unassignedAt: r.unassignedAt ?? null,
+      isInvitePending: false,
+      claimedAt: null,
     }));
   }
 }

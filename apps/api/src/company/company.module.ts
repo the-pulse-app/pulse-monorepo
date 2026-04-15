@@ -9,8 +9,12 @@ import { UpdateCompanyUseCase } from '@/company/application/use-cases/update-com
 import { DeleteCompanyUseCase } from '@/company/application/use-cases/delete-company.use-case';
 import { FindCompanyEmployersUseCase } from '@/company/application/use-cases/find-company-employers.use-case';
 import { FindCompanyEmployeesUseCase } from '@/company/application/use-cases/find-company-employees.use-case';
+import { CreateCompanyProfileInviteUseCase } from '@/company/application/use-cases/create-company-profile-invite.use-case';
+import { BulkCreateCompanyProfileInvitesUseCase } from '@/company/application/use-cases/bulk-create-company-profile-invites.use-case';
 import { AssignEmployerToCompanyUseCase } from '@/company/application/use-cases/assign-employer-to-company.use-case';
 import { AssignEmployeeToCompanyUseCase } from '@/company/application/use-cases/assign-employee-to-company.use-case';
+import { ResendCompanyProfileInviteUseCase } from '@/company/application/use-cases/resend-company-profile-invite.use-case';
+import { RevokeCompanyProfileInviteUseCase } from '@/company/application/use-cases/revoke-company-profile-invite.use-case';
 import { UnassignEmployerFromCompanyUseCase } from '@/company/application/use-cases/unassign-employer-from-company.use-case';
 import { UnassignEmployeeFromCompanyUseCase } from '@/company/application/use-cases/unassign-employee-from-company.use-case';
 import { ResolveEmployerCompanyUseCase } from '@/company/application/use-cases/resolve-employer-company.use-case';
@@ -37,8 +41,12 @@ import { LedgerModule } from '@/ledger/ledger.module';
     DeleteCompanyUseCase,
     FindCompanyEmployersUseCase,
     FindCompanyEmployeesUseCase,
+    CreateCompanyProfileInviteUseCase,
+    BulkCreateCompanyProfileInvitesUseCase,
     AssignEmployerToCompanyUseCase,
     AssignEmployeeToCompanyUseCase,
+    ResendCompanyProfileInviteUseCase,
+    RevokeCompanyProfileInviteUseCase,
     UnassignEmployerFromCompanyUseCase,
     UnassignEmployeeFromCompanyUseCase,
     ResolveEmployerCompanyUseCase,
@@ -57,8 +65,12 @@ import { LedgerModule } from '@/ledger/ledger.module';
     DeleteCompanyUseCase,
     FindCompanyEmployersUseCase,
     FindCompanyEmployeesUseCase,
+    CreateCompanyProfileInviteUseCase,
+    BulkCreateCompanyProfileInvitesUseCase,
     AssignEmployerToCompanyUseCase,
     AssignEmployeeToCompanyUseCase,
+    ResendCompanyProfileInviteUseCase,
+    RevokeCompanyProfileInviteUseCase,
     UnassignEmployerFromCompanyUseCase,
     UnassignEmployeeFromCompanyUseCase,
     ResolveEmployerCompanyUseCase,
