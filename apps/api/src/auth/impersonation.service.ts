@@ -48,6 +48,12 @@ export class ImpersonationService {
       );
     }
 
+    if (!organizerProfile.userId) {
+      throw new BadRequestException(
+        'El perfil de organizador todavía no está vinculado a una cuenta',
+      );
+    }
+
     const secret = this.getImpersonationSecret();
 
     const tokenPayload: ImpersonationTokenPayload = {
