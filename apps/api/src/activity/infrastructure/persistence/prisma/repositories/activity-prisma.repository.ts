@@ -277,6 +277,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     filters: ActivityFilters,
   ): Promise<ActivityWithRelations[]> {
     const where: Prisma.ActivityWhereInput = {};
+    const now = new Date();
 
     if (filters.organizerId) {
       where.organizerId = filters.organizerId;
@@ -303,7 +304,6 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     }
 
     if (filters.upcoming === true) {
-      const now = new Date();
       where.OR = [
         { startDate: { gt: now } },
         { schedules: { some: { endDate: { gt: now } } } },
@@ -325,6 +325,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         schedules: {
           include: {
             scheduleSlots: {
+              where: {
+                startDate: { gt: now },
+                isActive: true,
+                availableOccupancy: { gt: 0 },
+              },
               orderBy: { startDate: 'asc' },
               take: 1,
             },

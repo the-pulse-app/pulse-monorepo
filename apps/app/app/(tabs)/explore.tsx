@@ -75,14 +75,22 @@ export default function Explore() {
     return params;
   }, [debouncedSelections]);
 
+  const activityQueryParams = useMemo(
+    () => ({
+      ...queryParams,
+      upcoming: true,
+    }),
+    [queryParams],
+  );
+
   const {
     data: activitiesData,
     isPending: activitiesLoading,
     refetch,
     isRefetching,
   } = useQuery({
-    queryKey: getActivityControllerFindActivitiesQueryKey(queryParams),
-    queryFn: () => activityControllerFindActivities(queryParams),
+    queryKey: getActivityControllerFindActivitiesQueryKey(activityQueryParams),
+    queryFn: () => activityControllerFindActivities(activityQueryParams),
   });
 
   // Consolidated filter handler

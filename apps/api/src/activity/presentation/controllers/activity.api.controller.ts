@@ -1,4 +1,11 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseBoolPipe,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -69,7 +76,8 @@ export class ActivityController {
     @Query('organizerId') organizerId?: string,
     @Query('categoryId') categoryId?: string,
     @Query('status') status?: string,
-    @Query('upcoming') upcoming?: boolean,
+    @Query('upcoming', new ParseBoolPipe({ optional: true }))
+    upcoming?: boolean,
     @Query('activityTypeId') activityTypeId?: string,
   ): Promise<ActivityListResponseDto> {
     const categoryIds = categoryId
