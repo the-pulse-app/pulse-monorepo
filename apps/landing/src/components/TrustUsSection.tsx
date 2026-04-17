@@ -1,15 +1,11 @@
-const partnerImageModules = import.meta.glob(
-  '../assets/partners/*.{png,jpg,jpeg,svg,webp,avif}',
-  {
-    eager: true,
-    import: 'default',
-  },
-) as Record<string, string>;
+const partnerImagePaths = Object.keys(
+  import.meta.glob('/public/partners/*.{png,jpg,jpeg,svg,webp,avif}'),
+);
 
-const partnerImages = Object.entries(partnerImageModules)
-  .sort(([leftPath], [rightPath]) => leftPath.localeCompare(rightPath))
-  .map(([path, src]) => ({
-    src,
+const partnerImages = partnerImagePaths
+  .sort((leftPath, rightPath) => leftPath.localeCompare(rightPath))
+  .map((path) => ({
+    src: path.replace(/^\/public/, ''),
     alt: path
       .split('/')
       .pop()

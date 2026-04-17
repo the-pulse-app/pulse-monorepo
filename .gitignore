@@ -44,3 +44,5 @@ packages/api-client/dist/**
 
 apps/lovable-move
 apps/design-system
+
+apps/app/ios
