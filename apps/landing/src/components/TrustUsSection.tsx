@@ -1,26 +1,35 @@
-// Partner images
-const partnerImages = [
-  '/partners/image 89.png',
-  '/partners/image 90.png',
-  '/partners/image 91.png',
-  '/partners/image 94.png',
-  '/partners/image 95.png',
-  '/partners/image 96.png',
-  '/partners/image 97.png',
-  '/partners/image 99.png',
-  '/partners/image 100.png',
-  '/partners/image 101.png',
-  '/partners/image 102.png',
-  '/partners/image 103.png',
-  '/partners/image 104.png',
-  '/partners/image 127.png',
-];
+const partnerImageModules = import.meta.glob(
+  '../assets/partners/*.{png,jpg,jpeg,svg,webp,avif}',
+  {
+    eager: true,
+    import: 'default',
+  },
+) as Record<string, string>;
+
+const partnerImages = Object.entries(partnerImageModules)
+  .sort(([leftPath], [rightPath]) => leftPath.localeCompare(rightPath))
+  .map(([path, src]) => ({
+    src,
+    alt: path
+      .split('/')
+      .pop()
+      ?.replace(/(\.[a-z0-9]+)+$/i, '')
+      .replace(/[_-]+/g, ' ')
+      .replace(/[()]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim(),
+  }))
+  .filter((image): image is { src: string; alt: string } => Boolean(image.alt));
 
 export function TrustUsSection() {
+  if (partnerImages.length === 0) {
+    return null;
+  }
+
   return (
-    <div className="bg-black text-white py-20 mb-4 md:py-32">
+    <div className="bg-black text-white py-20 mb-4 md:py-28">
       {/* Section title */}
-      <div className="text-center mb-8 md:mb-12 px-4">
+      <div className="text-center mb-12 md:mb-16 px-4">
         <h2
           className="font-bold uppercase"
           style={{
@@ -30,35 +39,29 @@ export function TrustUsSection() {
             letterSpacing: '0.02em',
           }}
         >
-          +30 EMPRESAS CONFÍAN EN NOSOTROS
+          EMPRESAS QUE CONFÍAN EN NOSOTROS
         </h2>
       </div>
 
       {/* Partners Grid */}
       <div className="container mx-auto px-4 md:px-8">
-        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4 md:gap-6 lg:gap-8 items-center justify-items-center">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-10 md:gap-x-12 lg:gap-x-16">
           {partnerImages.map((image, index) => (
             <div
-              key={index}
-              className="group relative w-full aspect-square max-w-[120px] flex items-center justify-center p-3 md:p-4
-                         bg-white/5 backdrop-blur-sm rounded-xl border border-white/10
-                         hover:bg-white/10 hover:border-white/20 hover:scale-105
-                         transition-all duration-300 ease-out"
+              key={image.src}
+              className="group flex h-10 items-center justify-center md:h-12 lg:h-14"
             >
               <img
-                src={image}
-                alt={`Partner ${index + 1}`}
-                className="w-full h-full object-contain opacity-70
-                           group-hover:opacity-100 transition-all duration-300
-                           filter brightness-110 contrast-120"
+                src={image.src}
+                alt={image.alt}
+                className="h-full w-auto max-w-[110px] object-contain opacity-60 transition-all duration-300 ease-out
+                           [filter:grayscale(1)_brightness(0)_invert(1)]
+                           group-hover:scale-[1.04] group-hover:opacity-100
+                           md:max-w-[130px] lg:max-w-[150px]"
                 loading="lazy"
                 onError={(e) => {
                   e.currentTarget.style.display = 'none';
                 }}
-              />
-              <div
-                className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent
-                              rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
               />
             </div>
           ))}
