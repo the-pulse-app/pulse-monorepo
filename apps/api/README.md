@@ -97,6 +97,7 @@ npm run db:check:migrations
 ```
 
 This check:
+
 - Fails if the schema changed without a new migration file.
 - Warns if new migrations contain potentially destructive SQL (DROP, etc.).
 - Optionally diffs the live DB to the schema when `SUPABASE_DB_URL` is set.
@@ -137,3 +138,12 @@ This avoids applying partial or out-of-order scripts. If you prefer, we can form
 ## Project setup
 
 > **Note:** Please refer to the main `README.md` in the root folder for instructions on how to run this project (including backend and frontend together, environment setup, and any non-API-specific commands).
+
+## Email previews
+
+Verified locally:
+
+```bash
+npm --workspace apps/api run sync:email-templates
+npm --workspace apps/api run preview:emails onboarding-customer
+```
