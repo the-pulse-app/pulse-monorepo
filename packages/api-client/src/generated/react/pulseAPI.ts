@@ -60,12 +60,15 @@ import type {
   CreateScheduleResponseDto,
   CreateSellableRequestDto,
   CreateSellableResponseDto,
+  DashboardAdminControllerGetEmailTemplatePreviewParams,
   DashboardKpisResponseDto,
   DeleteActivityResponseDto,
   DeleteScheduleResponseDto,
   DeleteScheduleSlotResponseDto,
   DistributeCompanyCreditsDto,
   EmailAuthDto,
+  EmailTemplateListResponseDto,
+  EmailTemplatePreviewResponseDto,
   ErrorResponseDto,
   LedgerAdminControllerGetCompanyLedgerParams,
   LedgerBalanceResponseDto,
@@ -9914,6 +9917,199 @@ export function useDashboardAdminControllerGetKpis<
   >;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getDashboardAdminControllerGetKpisQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary List available admin email previews
+ */
+export const dashboardAdminControllerListEmailTemplates = (
+  signal?: AbortSignal,
+) => {
+  return client<EmailTemplateListResponseDto>({
+    url: `/dashboard-admin/email-templates`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getDashboardAdminControllerListEmailTemplatesQueryKey = () => {
+  return [`/dashboard-admin/email-templates`] as const;
+};
+
+export const getDashboardAdminControllerListEmailTemplatesQueryOptions = <
+  TData = Awaited<
+    ReturnType<typeof dashboardAdminControllerListEmailTemplates>
+  >,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof dashboardAdminControllerListEmailTemplates>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getDashboardAdminControllerListEmailTemplatesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof dashboardAdminControllerListEmailTemplates>>
+  > = ({ signal }) => dashboardAdminControllerListEmailTemplates(signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof dashboardAdminControllerListEmailTemplates>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type DashboardAdminControllerListEmailTemplatesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof dashboardAdminControllerListEmailTemplates>>
+>;
+export type DashboardAdminControllerListEmailTemplatesQueryError = unknown;
+
+/**
+ * @summary List available admin email previews
+ */
+
+export function useDashboardAdminControllerListEmailTemplates<
+  TData = Awaited<
+    ReturnType<typeof dashboardAdminControllerListEmailTemplates>
+  >,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof dashboardAdminControllerListEmailTemplates>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions =
+    getDashboardAdminControllerListEmailTemplatesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary Render one admin email preview
+ */
+export const dashboardAdminControllerGetEmailTemplatePreview = (
+  templateId: string,
+  params?: DashboardAdminControllerGetEmailTemplatePreviewParams,
+  signal?: AbortSignal,
+) => {
+  return client<EmailTemplatePreviewResponseDto>({
+    url: `/dashboard-admin/email-templates/${templateId}/preview`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getDashboardAdminControllerGetEmailTemplatePreviewQueryKey = (
+  templateId?: string,
+  params?: DashboardAdminControllerGetEmailTemplatePreviewParams,
+) => {
+  return [
+    `/dashboard-admin/email-templates/${templateId}/preview`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getDashboardAdminControllerGetEmailTemplatePreviewQueryOptions = <
+  TData = Awaited<
+    ReturnType<typeof dashboardAdminControllerGetEmailTemplatePreview>
+  >,
+  TError = unknown,
+>(
+  templateId: string,
+  params?: DashboardAdminControllerGetEmailTemplatePreviewParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<
+        ReturnType<typeof dashboardAdminControllerGetEmailTemplatePreview>
+      >,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getDashboardAdminControllerGetEmailTemplatePreviewQueryKey(
+      templateId,
+      params,
+    );
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof dashboardAdminControllerGetEmailTemplatePreview>>
+  > = ({ signal }) =>
+    dashboardAdminControllerGetEmailTemplatePreview(templateId, params, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!templateId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof dashboardAdminControllerGetEmailTemplatePreview>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type DashboardAdminControllerGetEmailTemplatePreviewQueryResult =
+  NonNullable<
+    Awaited<ReturnType<typeof dashboardAdminControllerGetEmailTemplatePreview>>
+  >;
+export type DashboardAdminControllerGetEmailTemplatePreviewQueryError = unknown;
+
+/**
+ * @summary Render one admin email preview
+ */
+
+export function useDashboardAdminControllerGetEmailTemplatePreview<
+  TData = Awaited<
+    ReturnType<typeof dashboardAdminControllerGetEmailTemplatePreview>
+  >,
+  TError = unknown,
+>(
+  templateId: string,
+  params?: DashboardAdminControllerGetEmailTemplatePreviewParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<
+        ReturnType<typeof dashboardAdminControllerGetEmailTemplatePreview>
+      >,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions =
+    getDashboardAdminControllerGetEmailTemplatePreviewQueryOptions(
+      templateId,
+      params,
+      options,
+    );
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

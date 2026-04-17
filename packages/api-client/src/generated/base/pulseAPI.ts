@@ -49,12 +49,15 @@ import type {
   CreateScheduleResponseDto,
   CreateSellableRequestDto,
   CreateSellableResponseDto,
+  DashboardAdminControllerGetEmailTemplatePreviewParams,
   DashboardKpisResponseDto,
   DeleteActivityResponseDto,
   DeleteScheduleResponseDto,
   DeleteScheduleSlotResponseDto,
   DistributeCompanyCreditsDto,
   EmailAuthDto,
+  EmailTemplateListResponseDto,
+  EmailTemplatePreviewResponseDto,
   LedgerAdminControllerGetCompanyLedgerParams,
   LedgerBalanceResponseDto,
   LedgerEntryResponseDto,
@@ -1486,6 +1489,30 @@ export const getPulseAPI = () => {
     });
   };
 
+  /**
+   * @summary List available admin email previews
+   */
+  const dashboardAdminControllerListEmailTemplates = () => {
+    return client<EmailTemplateListResponseDto>({
+      url: `/dashboard-admin/email-templates`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Render one admin email preview
+   */
+  const dashboardAdminControllerGetEmailTemplatePreview = (
+    templateId: string,
+    params?: DashboardAdminControllerGetEmailTemplatePreviewParams,
+  ) => {
+    return client<EmailTemplatePreviewResponseDto>({
+      url: `/dashboard-admin/email-templates/${templateId}/preview`,
+      method: 'GET',
+      params,
+    });
+  };
+
   return {
     appControllerGetStatus,
     appControllerSubscribeToWaitlist,
@@ -1603,6 +1630,8 @@ export const getPulseAPI = () => {
     reviewControllerFindById,
     reviewsAdminControllerSendReviewNotificationsNow,
     dashboardAdminControllerGetKpis,
+    dashboardAdminControllerListEmailTemplates,
+    dashboardAdminControllerGetEmailTemplatePreview,
   };
 };
 export type AppControllerGetStatusResult = NonNullable<
@@ -2391,6 +2420,24 @@ export type DashboardAdminControllerGetKpisResult = NonNullable<
   Awaited<
     ReturnType<
       ReturnType<typeof getPulseAPI>['dashboardAdminControllerGetKpis']
+    >
+  >
+>;
+export type DashboardAdminControllerListEmailTemplatesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['dashboardAdminControllerListEmailTemplates']
+    >
+  >
+>;
+export type DashboardAdminControllerGetEmailTemplatePreviewResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['dashboardAdminControllerGetEmailTemplatePreview']
     >
   >
 >;

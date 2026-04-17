@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>Nueva venta — Pulse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com/" />
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <!--[if mso]>
+      <style>
+        * {
+          font-family: Arial, sans-serif !important;
+        }
+      </style>
+    <![endif]-->
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background-color: #0c0c0c;
+      color: #ffffff;
+      font-family: 'Inter', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    "
+  >
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="background-color: #0c0c0c"
+    >
+      <tr>
+        <td align="center" style="padding: 24px 16px">
+          <table
+            role="presentation"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            style="max-width: 600px; width: 100%"
+          >
+            <!-- Header -->
+            <tr>
+              <td style="padding: 24px 0 32px 0">
+                <img
+                  src="https://landing.thepulseapp.com.ar/logo.svg"
+                  alt="Pulse"
+                  width="116"
+                  style="display: block; width: 116px; height: auto"
+                />
+              </td>
+            </tr>
+
+            <!-- Alert Badge — Orange (this is an alert/urgency use case) -->
+            <tr>
+              <td align="center" style="padding: 0 0 16px 0">
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td
+                      style="
+                        background-color: rgba(242, 105, 34, 0.12);
+                        border-radius: 48px;
+                        padding: 10px 24px;
+                      "
+                    >
+                      <span
+                        style="
+                          font-family: 'Inter', Arial, sans-serif;
+                          font-size: 13px;
+                          font-weight: 700;
+                          color: #f26922;
+                          text-transform: uppercase;
+                          letter-spacing: 0.08em;
+                        "
+                      >
+                        &#128176; NUEVA VENTA
+                      </span>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Heading -->
+            <tr>
+              <td align="center" style="padding: 0 0 32px 0">
+                <p
+                  style="
+                    margin: 0;
+                    font-family: 'Barlow Condensed', Impact, sans-serif;
+                    font-size: 28px;
+                    font-weight: 800;
+                    text-transform: uppercase;
+                    letter-spacing: -0.02em;
+                    color: #ffffff;
+                    line-height: 1.1;
+                  "
+                >
+                  TENÉS UNA NUEVA RESERVA EN<br />
+                  <span style="color: #cddc2a">{{activity.title}}</span>
+                </p>
+              </td>
+            </tr>
+
+            <!-- Buyer Info -->
+            <tr>
+              <td style="padding: 0 0 16px 0">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  style="background-color: #141414; border-radius: 14px"
+                >
+                  <tr>
+                    <td style="padding: 20px 24px">
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="width: 100%"
+                      >
+                        <tr>
+                          <td style="vertical-align: middle; width: 44px">
+                            <!-- Avatar placeholder -->
+                            <div
+                              style="
+                                width: 40px;
+                                height: 40px;
+                                background-color: #201f1f;
+                                border-radius: 50%;
+                                text-align: center;
+                                line-height: 40px;
+                                font-family:
+                                  'Barlow Condensed', Impact, sans-serif;
+                                font-size: 18px;
+                                font-weight: 700;
+                                color: #cddc2a;
+                              "
+                            >
+                              {{buyer.initial}}
+                            </div>
+                          </td>
+                          <td
+                            style="vertical-align: middle; padding-left: 14px"
+                          >
+                            <p
+                              style="
+                                margin: 0 0 2px 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 15px;
+                                font-weight: 700;
+                                color: #ffffff;
+                              "
+                            >
+                              {{buyer.name}}
+                            </p>
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 13px;
+                                color: #888888;
+                              "
+                            >
+                              {{buyer.email}}
+                            </p>
+                          </td>
+                          <td align="right" style="vertical-align: middle">
+                            <!-- Status Badge -->
+                            {{#if order.isApproved}}
+                            <span
+                              style="
+                                display: inline-block;
+                                background-color: rgba(205, 220, 42, 0.12);
+                                border-radius: 8px;
+                                padding: 5px 12px;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 11px;
+                                font-weight: 700;
+                                color: #cddc2a;
+                                text-transform: uppercase;
+                                letter-spacing: 0.06em;
+                              "
+                            >
+                              Aprobado
+                            </span>
+                            {{else}}
+                            <span
+                              style="
+                                display: inline-block;
+                                background-color: rgba(242, 105, 34, 0.12);
+                                border-radius: 8px;
+                                padding: 5px 12px;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 11px;
+                                font-weight: 700;
+                                color: #f26922;
+                                text-transform: uppercase;
+                                letter-spacing: 0.06em;
+                              "
+                            >
+                              Pendiente
+                            </span>
+                            {{/if}}
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Sale Summary Card -->
+            <tr>
+              <td style="padding: 0 0 16px 0">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  style="background-color: #141414; border-radius: 14px"
+                >
+                  <tr>
+                    <td style="padding: 24px">
+                      <p
+                        style="
+                          margin: 0 0 20px 0;
+                          font-family: 'Barlow Condensed', Impact, sans-serif;
+                          font-size: 18px;
+                          font-weight: 700;
+                          text-transform: uppercase;
+                          letter-spacing: 0.05em;
+                          color: #ffffff;
+                        "
+                      >
+                        DETALLE DE LA VENTA
+                      </p>
+
+                      <!-- Line Items -->
+                      {{#each order.items}}
+                      <table
+                        role="presentation"
+                        width="100%"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="margin-bottom: 6px"
+                      >
+                        <tr>
+                          <td
+                            style="
+                              font-family: 'Inter', Arial, sans-serif;
+                              font-size: 14px;
+                              color: #c4c4c4;
+                              padding: 5px 0;
+                            "
+                          >
+                            {{this.sellable.name}} x{{this.quantity}}
+                          </td>
+                          <td
+                            align="right"
+                            style="
+                              font-family: 'DM Mono', monospace;
+                              font-size: 14px;
+                              color: #ffffff;
+                              padding: 5px 0;
+                            "
+                          >
+                            ${{this.totalPrice}}
+                          </td>
+                        </tr>
+                      </table>
+                      {{/each}}
+
+                      <!-- Divider -->
+                      <div
+                        style="
+                          height: 1px;
+                          background-color: rgba(255, 255, 255, 0.08);
+                          margin: 14px 0;
+                        "
+                      ></div>
+
+                      <!-- Total -->
+                      <table
+                        role="presentation"
+                        width="100%"
+                        cellpadding="0"
+                        cellspacing="0"
+                      >
+                        <tr>
+                          <td
+                            style="
+                              font-family:
+                                'Barlow Condensed', Impact, sans-serif;
+                              font-size: 18px;
+                              font-weight: 700;
+                              text-transform: uppercase;
+                              color: #ffffff;
+                              padding: 4px 0;
+                            "
+                          >
+                            TOTAL
+                          </td>
+                          <td
+                            align="right"
+                            style="
+                              font-family:
+                                'Barlow Condensed', Impact, sans-serif;
+                              font-size: 24px;
+                              font-weight: 800;
+                              color: #cddc2a;
+                              padding: 4px 0;
+                            "
+                          >
+                            ${{order.total}}
+                          </td>
+                        </tr>
+                      </table>
+
+                      <!-- Payment Method -->
+                      <div style="margin-top: 14px">
+                        <span
+                          style="
+                            display: inline-block;
+                            background-color: #201f1f;
+                            border-radius: 8px;
+                            padding: 6px 14px;
+                            font-family: 'Inter', Arial, sans-serif;
+                            font-size: 12px;
+                            font-weight: 600;
+                            color: #c4c4c4;
+                          "
+                        >
+                          {{order.paymentMethod}}
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Activity Stats Row -->
+            <tr>
+              <td style="padding: 0 0 24px 0">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  style="background-color: #141414; border-radius: 14px"
+                >
+                  <tr>
+                    <td style="padding: 20px 24px">
+                      <table
+                        role="presentation"
+                        width="100%"
+                        cellpadding="0"
+                        cellspacing="0"
+                      >
+                        <tr>
+                          <td align="center" style="width: 33%">
+                            <p
+                              style="
+                                margin: 0;
+                                font-family:
+                                  'Barlow Condensed', Impact, sans-serif;
+                                font-size: 24px;
+                                font-weight: 800;
+                                color: #8fdaff;
+                              "
+                            >
+                              {{activity.soldCount}}
+                            </p>
+                            <p
+                              style="
+                                margin: 4px 0 0 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 10px;
+                                color: #888888;
+                                text-transform: uppercase;
+                                letter-spacing: 0.08em;
+                              "
+                            >
+                              Vendidos
+                            </p>
+                          </td>
+                          <td align="center" style="width: 33%">
+                            <p
+                              style="
+                                margin: 0;
+                                font-family:
+                                  'Barlow Condensed', Impact, sans-serif;
+                                font-size: 24px;
+                                font-weight: 800;
+                                color: #8fdaff;
+                              "
+                            >
+                              {{activity.remainingSlots}}
+                            </p>
+                            <p
+                              style="
+                                margin: 4px 0 0 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 10px;
+                                color: #888888;
+                                text-transform: uppercase;
+                                letter-spacing: 0.08em;
+                              "
+                            >
+                              Cupos restantes
+                            </p>
+                          </td>
+                          <td align="center" style="width: 33%">
+                            <p
+                              style="
+                                margin: 0;
+                                font-family:
+                                  'Barlow Condensed', Impact, sans-serif;
+                                font-size: 24px;
+                                font-weight: 800;
+                                color: #8fdaff;
+                              "
+                            >
+                              ${{activity.totalRevenue}}
+                            </p>
+                            <p
+                              style="
+                                margin: 4px 0 0 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 10px;
+                                color: #888888;
+                                text-transform: uppercase;
+                                letter-spacing: 0.08em;
+                              "
+                            >
+                              Recaudado
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- CTA -->
+            <tr>
+              <td align="center" style="padding: 0 0 40px 0">
+                <a
+                  href="{{orderDetailUrl}}"
+                  target="_blank"
+                  style="
+                    display: inline-block;
+                    width: 100%;
+                    max-width: 400px;
+                    background-color: #cddc2a;
+                    color: #0c0c0c;
+                    font-family: 'Barlow Condensed', Impact, sans-serif;
+                    font-size: 16px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.08em;
+                    text-decoration: none;
+                    text-align: center;
+                    padding: 16px 32px;
+                    border-radius: 48px;
+                  "
+                >
+                  VER ORDEN EN DETALLE
+                </a>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td
+                style="
+                  padding: 32px 0 0 0;
+                  border-top: 1px solid rgba(255, 255, 255, 0.06);
+                "
+              >
+                <p
+                  style="
+                    margin: 0 0 8px 0;
+                    font-family: 'Inter', Arial, sans-serif;
+                    font-size: 12px;
+                    color: #888888;
+                    line-height: 1.6;
+                  "
+                >
+                  ¿Necesitás ayuda? Respondé este email o contactanos desde la
+                  app.
+                </p>
+                <p
+                  style="
+                    margin: 0 0 8px 0;
+                    font-family: 'Inter', Arial, sans-serif;
+                    font-size: 11px;
+                    color: #555555;
+                  "
+                >
+                  <a
+                    href="{{unsubscribeUrl}}"
+                    style="color: #555555; text-decoration: underline"
+                    >Configurar notificaciones</a
+                  >
+                </p>
+                <p
+                  style="
+                    margin: 0;
+                    font-family: 'Inter', Arial, sans-serif;
+                    font-size: 11px;
+                    color: #555555;
+                  "
+                >
+                  &copy; 2026 Pulse. Todos los derechos reservados.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

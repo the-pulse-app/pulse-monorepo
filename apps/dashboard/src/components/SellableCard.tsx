@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge';
-import { DollarSign } from 'lucide-react';
+import { DollarSign, Eye, EyeOff } from 'lucide-react';
 
 interface SellableCardProps {
   sellable: {
@@ -17,6 +17,8 @@ interface SellableCardProps {
 }
 
 export function SellableCard({ sellable, onEdit }: SellableCardProps) {
+  const visibilityLabel = sellable.visible ? 'Visible' : 'Oculto';
+
   return (
     <div
       className="border rounded-lg p-4 hover:border-primary/50 transition-colors cursor-pointer"
@@ -55,9 +57,22 @@ export function SellableCard({ sellable, onEdit }: SellableCardProps) {
         </div>
 
         {/* Type badge */}
-        <Badge variant="secondary" className="text-xs">
-          {sellable.type}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Badge variant="secondary" className="text-xs">
+            {sellable.type}
+          </Badge>
+          <Badge
+            variant={sellable.visible ? 'default' : 'outline'}
+            className="ml-auto text-xs"
+          >
+            {sellable.visible ? (
+              <Eye className="mr-1 h-3 w-3" />
+            ) : (
+              <EyeOff className="mr-1 h-3 w-3" />
+            )}
+            {visibilityLabel}
+          </Badge>
+        </div>
       </div>
     </div>
   );

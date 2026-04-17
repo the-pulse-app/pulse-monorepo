@@ -11,6 +11,7 @@ export class ActivityAdminSerializer {
     activity: ActivityWithAggregations,
   ): ActivityAdminResponseDto {
     const baseActivity = ActivitySerializer.toResponseDto(activity, {
+      includeHiddenSellables: true,
       useNextSlotDate: false,
     });
 

@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>Bienvenido a Pulse — Organizador</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com/" />
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <!--[if mso]>
+      <style>
+        * {
+          font-family: Arial, sans-serif !important;
+        }
+      </style>
+    <![endif]-->
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background-color: #0c0c0c;
+      color: #ffffff;
+      font-family: 'Inter', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    "
+  >
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="background-color: #0c0c0c"
+    >
+      <tr>
+        <td align="center" style="padding: 24px 16px">
+          <table
+            role="presentation"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            style="max-width: 600px; width: 100%"
+          >
+            <!-- Header -->
+            <tr>
+              <td style="padding: 24px 0 32px 0">
+                <img
+                  src="https://landing.thepulseapp.com.ar/logo.svg"
+                  alt="Pulse"
+                  width="116"
+                  style="display: block; width: 116px; height: auto"
+                />
+              </td>
+            </tr>
+
+            <!-- Hero -->
+            <tr>
+              <td align="center" style="padding: 0 0 32px 0">
+                <div
+                  style="
+                    width: 80px;
+                    height: 4px;
+                    background: linear-gradient(
+                      90deg,
+                      transparent,
+                      #cddc2a,
+                      transparent
+                    );
+                    border-radius: 4px;
+                    margin: 0 auto 28px auto;
+                  "
+                ></div>
+                <p
+                  style="
+                    margin: 0 0 12px 0;
+                    font-family: 'Barlow Condensed', Impact, sans-serif;
+                    font-size: 36px;
+                    font-weight: 800;
+                    text-transform: uppercase;
+                    letter-spacing: -0.02em;
+                    color: #ffffff;
+                    line-height: 1.05;
+                  "
+                >
+                  BIENVENIDO<br />
+                  <span style="color: #cddc2a">A PULSE</span>
+                </p>
+                <p
+                  style="
+                    margin: 0;
+                    font-family: 'Inter', Arial, sans-serif;
+                    font-size: 15px;
+                    color: #c4c4c4;
+                    line-height: 1.6;
+                  "
+                >
+                  Tu plataforma para organizar aventuras está lista
+                </p>
+              </td>
+            </tr>
+
+            <!-- Greeting -->
+            <tr>
+              <td style="padding: 0 0 24px 0">
+                <p
+                  style="
+                    margin: 0;
+                    font-family: 'Inter', Arial, sans-serif;
+                    font-size: 15px;
+                    color: #c4c4c4;
+                    line-height: 1.7;
+                  "
+                >
+                  Hola
+                  <strong style="color: #ffffff">{{organizer.name}}</strong>, tu
+                  cuenta de organizador fue creada exitosamente. Ya podés
+                  empezar a publicar actividades y recibir reservas.
+                </p>
+              </td>
+            </tr>
+
+            <!-- 3 Steps Card -->
+            <tr>
+              <td style="padding: 0 0 16px 0">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  style="background-color: #141414; border-radius: 14px"
+                >
+                  <tr>
+                    <td style="padding: 28px 24px">
+                      <p
+                        style="
+                          margin: 0 0 24px 0;
+                          font-family: 'Barlow Condensed', Impact, sans-serif;
+                          font-size: 18px;
+                          font-weight: 700;
+                          text-transform: uppercase;
+                          letter-spacing: 0.05em;
+                          color: #ffffff;
+                        "
+                      >
+                        TUS PRÓXIMOS PASOS
+                      </p>
+
+                      <!-- Step 1 -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="margin-bottom: 20px; width: 100%"
+                      >
+                        <tr>
+                          <td style="vertical-align: top; width: 44px">
+                            <div
+                              style="
+                                width: 36px;
+                                height: 36px;
+                                background-color: #cddc2a;
+                                border-radius: 50%;
+                                text-align: center;
+                                line-height: 36px;
+                                font-family:
+                                  'Barlow Condensed', Impact, sans-serif;
+                                font-size: 16px;
+                                font-weight: 800;
+                                color: #0c0c0c;
+                              "
+                            >
+                              01
+                            </div>
+                          </td>
+                          <td style="vertical-align: top; padding-left: 12px">
+                            <p
+                              style="
+                                margin: 0 0 2px 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 14px;
+                                font-weight: 700;
+                                color: #ffffff;
+                              "
+                            >
+                              Completá tu perfil
+                            </p>
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 13px;
+                                color: #c4c4c4;
+                                line-height: 1.5;
+                              "
+                            >
+                              Agregá tu logo, datos de contacto y métodos de
+                              pago
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <!-- Step 2 -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="margin-bottom: 20px; width: 100%"
+                      >
+                        <tr>
+                          <td style="vertical-align: top; width: 44px">
+                            <div
+                              style="
+                                width: 36px;
+                                height: 36px;
+                                background-color: rgba(205, 220, 42, 0.15);
+                                border: 2px solid #cddc2a;
+                                border-radius: 50%;
+                                text-align: center;
+                                line-height: 32px;
+                                font-family:
+                                  'Barlow Condensed', Impact, sans-serif;
+                                font-size: 16px;
+                                font-weight: 800;
+                                color: #cddc2a;
+                              "
+                            >
+                              02
+                            </div>
+                          </td>
+                          <td style="vertical-align: top; padding-left: 12px">
+                            <p
+                              style="
+                                margin: 0 0 2px 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 14px;
+                                font-weight: 700;
+                                color: #ffffff;
+                              "
+                            >
+                              Creá tu primera actividad
+                            </p>
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 13px;
+                                color: #c4c4c4;
+                                line-height: 1.5;
+                              "
+                            >
+                              Título, fotos, horarios, precios y cupos — todo en
+                              minutos
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <!-- Step 3 -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="width: 100%"
+                      >
+                        <tr>
+                          <td style="vertical-align: top; width: 44px">
+                            <div
+                              style="
+                                width: 36px;
+                                height: 36px;
+                                background-color: rgba(205, 220, 42, 0.15);
+                                border: 2px solid #cddc2a;
+                                border-radius: 50%;
+                                text-align: center;
+                                line-height: 32px;
+                                font-family:
+                                  'Barlow Condensed', Impact, sans-serif;
+                                font-size: 16px;
+                                font-weight: 800;
+                                color: #cddc2a;
+                              "
+                            >
+                              03
+                            </div>
+                          </td>
+                          <td style="vertical-align: top; padding-left: 12px">
+                            <p
+                              style="
+                                margin: 0 0 2px 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 14px;
+                                font-weight: 700;
+                                color: #ffffff;
+                              "
+                            >
+                              Compartí y vendé
+                            </p>
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 13px;
+                                color: #c4c4c4;
+                                line-height: 1.5;
+                              "
+                            >
+                              Publicá el link y empezá a recibir reservas
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Stats Teaser Card -->
+            <tr>
+              <td style="padding: 0 0 24px 0">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  style="background-color: #141414; border-radius: 14px"
+                >
+                  <tr>
+                    <td style="padding: 24px">
+                      <table
+                        role="presentation"
+                        width="100%"
+                        cellpadding="0"
+                        cellspacing="0"
+                      >
+                        <tr>
+                          <td align="center" style="width: 33%">
+                            <p
+                              style="
+                                margin: 0;
+                                font-family:
+                                  'Barlow Condensed', Impact, sans-serif;
+                                font-size: 28px;
+                                font-weight: 800;
+                                color: #ffffff;
+                              "
+                            >
+                              0
+                            </p>
+                            <p
+                              style="
+                                margin: 4px 0 0 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 11px;
+                                color: #888888;
+                                text-transform: uppercase;
+                                letter-spacing: 0.08em;
+                              "
+                            >
+                              Actividades
+                            </p>
+                          </td>
+                          <td align="center" style="width: 33%">
+                            <p
+                              style="
+                                margin: 0;
+                                font-family:
+                                  'Barlow Condensed', Impact, sans-serif;
+                                font-size: 28px;
+                                font-weight: 800;
+                                color: #ffffff;
+                              "
+                            >
+                              0
+                            </p>
+                            <p
+                              style="
+                                margin: 4px 0 0 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 11px;
+                                color: #888888;
+                                text-transform: uppercase;
+                                letter-spacing: 0.08em;
+                              "
+                            >
+                              Órdenes
+                            </p>
+                          </td>
+                          <td align="center" style="width: 33%">
+                            <p
+                              style="
+                                margin: 0;
+                                font-family:
+                                  'Barlow Condensed', Impact, sans-serif;
+                                font-size: 28px;
+                                font-weight: 800;
+                                color: #ffffff;
+                              "
+                            >
+                              $0
+                            </p>
+                            <p
+                              style="
+                                margin: 4px 0 0 0;
+                                font-family: 'Inter', Arial, sans-serif;
+                                font-size: 11px;
+                                color: #888888;
+                                text-transform: uppercase;
+                                letter-spacing: 0.08em;
+                              "
+                            >
+                              Revenue
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+                      <p
+                        style="
+                          margin: 16px 0 0 0;
+                          text-align: center;
+                          font-family: 'Inter', Arial, sans-serif;
+                          font-size: 13px;
+                          color: #cddc2a;
+                          font-weight: 600;
+                        "
+                      >
+                        Empezá a llenar estos números &#8594;
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- CTA -->
+            <tr>
+              <td align="center" style="padding: 0 0 40px 0">
+                <a
+                  href="{{dashboardUrl}}"
+                  target="_blank"
+                  style="
+                    display: inline-block;
+                    width: 100%;
+                    max-width: 400px;
+                    background-color: #cddc2a;
+                    color: #0c0c0c;
+                    font-family: 'Barlow Condensed', Impact, sans-serif;
+                    font-size: 16px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.08em;
+                    text-decoration: none;
+                    text-align: center;
+                    padding: 16px 32px;
+                    border-radius: 48px;
+                  "
+                >
+                  IR A MI DASHBOARD
+                </a>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td
+                style="
+                  padding: 32px 0 0 0;
+                  border-top: 1px solid rgba(255, 255, 255, 0.06);
+                "
+              >
+                <p
+                  style="
+                    margin: 0 0 8px 0;
+                    font-family: 'Inter', Arial, sans-serif;
+                    font-size: 12px;
+                    color: #888888;
+                    line-height: 1.6;
+                  "
+                >
+                  ¿Necesitás ayuda? Respondé este email o contactanos desde la
+                  app.
+                </p>
+                <p
+                  style="
+                    margin: 0 0 8px 0;
+                    font-family: 'Inter', Arial, sans-serif;
+                    font-size: 11px;
+                    color: #555555;
+                  "
+                >
+                  <a
+                    href="{{unsubscribeUrl}}"
+                    style="color: #555555; text-decoration: underline"
+                    >Desuscribirme</a
+                  >
+                </p>
+                <p
+                  style="
+                    margin: 0;
+                    font-family: 'Inter', Arial, sans-serif;
+                    font-size: 11px;
+                    color: #555555;
+                  "
+                >
+                  &copy; 2026 Pulse. Todos los derechos reservados.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

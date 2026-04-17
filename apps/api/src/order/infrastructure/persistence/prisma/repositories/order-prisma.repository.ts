@@ -160,10 +160,18 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
           include: {
             sellable: true,
             scheduleSlot: true,
+            scanner: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
           },
         },
         activity: {
           include: {
+            category: true,
+            location: true,
             organizer: {
               include: {
                 organization: true,
@@ -171,8 +179,22 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
             },
           },
         },
-        user: true,
-        ambassador: true,
+        user: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                email: true,
+              },
+            },
+          },
+        },
+        ambassador: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         payments: true,
         paymentAccount: true,
       },

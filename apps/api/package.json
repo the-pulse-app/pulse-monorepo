@@ -6,12 +6,13 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
-    "build": "nest build",
+    "sync:email-templates": "node scripts/sync-email-template-registry.js",
+    "build": "npm run sync:email-templates && nest build",
     "format": "prettier --write . --ignore-unknown",
     "format:check": "prettier --check . --ignore-unknown",
     "style:prettier": "npm run format",
-    "start": "nest start",
-    "dev": "npm run db:generate && nest start --watch",
+    "start": "npm run sync:email-templates && nest start",
+    "dev": "npm run sync:email-templates && npm run db:generate && nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
@@ -28,7 +29,8 @@
     "db:check:migrations": "bash scripts/check-supabase-migrations.sh",
     "postinstall": "npm run db:generate",
     "db:backfill:order-item-user-id": "ts-node prisma/backfill-order-item-user-id.ts",
-    "seed:categories": "ts-node -r tsconfig-paths/register src/scripts/seed-categories.ts"
+    "seed:categories": "ts-node -r tsconfig-paths/register src/scripts/seed-categories.ts",
+    "preview:emails": "npm run sync:email-templates && ts-node -r tsconfig-paths/register src/scripts/preview-email-templates.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

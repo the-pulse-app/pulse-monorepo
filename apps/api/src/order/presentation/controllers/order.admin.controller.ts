@@ -248,6 +248,11 @@ export class OrderAdminController {
   ): Promise<OrdersAdminDetailResponseDto> {
     const organizerId = resolveEffectiveOrganizerId(currentUser);
 
+    if (currentUser.hasAdmin && !currentUser.isImpersonating) {
+      const order = await this.findOrderUseCase.execute(id);
+      return OrderSerializer.toAdminDetailResponseDto(order);
+    }
+
     if (!organizerId) {
       throw new NotFoundException('No encontramos la orden');
     }

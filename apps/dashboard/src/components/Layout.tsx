@@ -16,6 +16,7 @@ import {
   Type,
   Building2,
   Building,
+  Mail,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useImpersonation } from '@/contexts/ImpersonationContext';
@@ -124,6 +125,11 @@ const adminNavigation: NavigationItem[] = [
     title: 'Tipos de Actividad',
     url: '/activity-types',
     icon: Type,
+  },
+  {
+    title: 'Emails',
+    url: '/emails',
+    icon: Mail,
   },
 ];
 

@@ -7,6 +7,10 @@ import { SupabaseModule } from '@/supabase/supabase.module';
 
 import { DashboardAdminController } from '@/dashboard/presentation/controllers/dashboard.admin.controller';
 import { GetDashboardKpisUseCase } from '@/dashboard/application/use-cases/get-dashboard-kpis.use-case';
+import { ListEmailTemplatesUseCase } from '@/dashboard/application/use-cases/list-email-templates.use-case';
+import { GetEmailTemplatePreviewUseCase } from '@/dashboard/application/use-cases/get-email-template-preview.use-case';
+import { EmailTemplatePreviewGatewayInterface } from '@/dashboard/domain/interfaces/email-template-preview-gateway.interface';
+import { EmailTemplatePreviewService } from '@/infrastructure/email/email-template-preview.service';
 
 @Module({
   imports: [
@@ -17,6 +21,14 @@ import { GetDashboardKpisUseCase } from '@/dashboard/application/use-cases/get-d
     SupabaseModule,
   ],
   controllers: [DashboardAdminController],
-  providers: [GetDashboardKpisUseCase],
+  providers: [
+    GetDashboardKpisUseCase,
+    ListEmailTemplatesUseCase,
+    GetEmailTemplatePreviewUseCase,
+    {
+      provide: EmailTemplatePreviewGatewayInterface,
+      useClass: EmailTemplatePreviewService,
+    },
+  ],
 })
 export class DashboardModule {}

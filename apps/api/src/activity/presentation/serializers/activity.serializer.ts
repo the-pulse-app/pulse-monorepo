@@ -22,9 +22,13 @@ import { SellableSerializer } from '@/sellable/presentation/serializers/sellable
 export class ActivitySerializer {
   static toResponseDto(
     activity: ActivityWithRelations,
-    options: { useNextSlotDate?: boolean } = {},
+    options: {
+      useNextSlotDate?: boolean;
+      includeHiddenSellables?: boolean;
+    } = {},
   ): ActivityResponseDto {
     const useNextSlotDate = options.useNextSlotDate ?? true;
+    const includeHiddenSellables = options.includeHiddenSellables ?? false;
     const nextSlotStartDate = useNextSlotDate
       ? this.getNextAvailableSlotStartDate(activity)
       : null;
@@ -109,7 +113,7 @@ export class ActivitySerializer {
         : null,
       hasLinkedMercadoPagoAccount: false,
       sellables: activity.sellables
-        .filter((sellable) => sellable.visible)
+        .filter((sellable) => includeHiddenSellables || sellable.visible)
         .map((sellable) => SellableSerializer.toResponseDto(sellable)),
       schedules,
       locationName: activity.locationName,
