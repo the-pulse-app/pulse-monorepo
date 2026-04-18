@@ -69,7 +69,7 @@ function parseCsvRows(csv: string): Array<{
       relax_column_count: true,
       skip_empty_lines: true,
       trim: true,
-    }) as string[][];
+    });
 
     if (rawRows.length === 0) {
       return [];

@@ -147,3 +147,27 @@ Verified locally:
 npm --workspace apps/api run sync:email-templates
 npm --workspace apps/api run preview:emails onboarding-customer
 ```
+
+## Email sending
+
+Pulse now has a minimal SMTP email module for Brevo relay under `src/email`.
+
+Required env vars:
+
+```bash
+EMAIL_USER=your-brevo-smtp-user
+EMAIL_PASSWORD=your-brevo-smtp-password
+EMAIL_FROM=no-reply@your-domain.com
+```
+
+Optional env vars:
+
+```bash
+EMAIL_FROM_NAME=Pulse
+EMAIL_HOST=smtp-relay.brevo.com
+EMAIL_PORT=587
+```
+
+Current first consumer:
+
+- `DistributeCompanyCreditsUseCase` sends the `onboarding-customer` template with the `credits` scenario after a successful credit distribution to claimed employees with a real user email.

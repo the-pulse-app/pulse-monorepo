@@ -18,6 +18,7 @@ import { LoggerModule } from '@/logger/logger.module';
 import { ReviewModule } from './reviews/review.module';
 import { DashboardModule } from '@/dashboard/dashboard.module';
 import { CompanyModule } from '@/company/company.module';
+import { EmailModule } from '@/email/email.module';
 import { LedgerModule } from '@/ledger/ledger.module';
 
 @Module({
@@ -36,6 +37,7 @@ import { LedgerModule } from '@/ledger/ledger.module';
     OrderModule,
     ScheduleModule,
     ConfigModule.forRoot({ isGlobal: true }),
+    EmailModule,
     ReviewModule,
     DashboardModule,
     CompanyModule,
