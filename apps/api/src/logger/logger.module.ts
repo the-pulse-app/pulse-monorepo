@@ -51,7 +51,7 @@ import { LoggerModule as PinoLoggerModule } from 'nestjs-pino';
           if (res.statusCode >= 400 && res.statusCode < 500) {
             return 'warn';
           } else if (res.statusCode >= 500 || err) {
-            return 'error';
+            return 'silent';
           } else if (res.statusCode >= 300 && res.statusCode < 400) {
             return 'silent';
           }
