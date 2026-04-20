@@ -4,14 +4,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { UserProfileType } from '@prisma/client';
-import { AuthService } from '@/auth/auth.service';
+// import { CompanyEmailService } from '@/company/application/services/company-email.service';
+// import { CompanyRepositoryInterface } from '@/company/domain/interfaces/company.repository-interface';
 import { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
 
 @Injectable()
 export class ResendCompanyProfileInviteUseCase {
   constructor(
     private readonly profileRepository: ProfileRepositoryInterface,
-    private readonly authService: AuthService,
+    // private readonly companyRepository: CompanyRepositoryInterface,
+    // private readonly companyEmailService: CompanyEmailService,
   ) {}
 
   async execute(params: {
@@ -39,7 +41,18 @@ export class ResendCompanyProfileInviteUseCase {
       throw new BadRequestException('La invitación ya fue reclamada');
     }
 
-    await this.authService.sendMagicLink(profile.inviteEmail);
+    // if (params.inviteType === 'employee') {
+    //   const company = await this.companyRepository.findById(params.companyId);
+
+    //   if (company) {
+    //     await this.companyEmailService.sendEmployeeInvitation({
+    //       company,
+    //       email: profile.inviteEmail,
+    //       profileId: profile.id,
+    //     });
+    //   }
+    // }
+
     return { message: 'Invitación reenviada' };
   }
 }

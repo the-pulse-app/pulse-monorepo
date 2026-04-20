@@ -9,7 +9,7 @@ import {
   UserProfileType,
 } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
-import { AuthService } from '@/auth/auth.service';
+// import { CompanyEmailService } from '@/company/application/services/company-email.service';
 import { CompanyRepositoryInterface } from '@/company/domain/interfaces/company.repository-interface';
 import { CompanyDomainService } from '@/company/domain/services/company.domain-service';
 import { CreateCompanyProfileInviteDto } from '@/company/presentation/dtos/create-company-profile-invite.dto';
@@ -22,7 +22,7 @@ export class CreateCompanyProfileInviteUseCase {
     private readonly companyRepository: CompanyRepositoryInterface,
     private readonly companyDomainService: CompanyDomainService,
     private readonly profileRepository: ProfileRepositoryInterface,
-    private readonly authService: AuthService,
+    // private readonly companyEmailService: CompanyEmailService,
   ) {}
 
   async execute(params: {
@@ -33,6 +33,10 @@ export class CreateCompanyProfileInviteUseCase {
   }): Promise<UserProfile> {
     const company = await this.companyRepository.findById(params.companyId);
     this.companyDomainService.validateCompanyUpdate(company);
+
+    // if (!company) {
+    //   throw new BadRequestException('No encontramos la empresa');
+    // }
 
     const email = normalizeEmail(params.data.email);
     const targetType =
@@ -50,7 +54,14 @@ export class CreateCompanyProfileInviteUseCase {
     });
 
     if (existingPending) {
-      await this.authService.sendMagicLink(email);
+      // if (params.inviteType === 'employee') {
+      //   await this.companyEmailService.sendEmployeeInvitation({
+      //     company,
+      //     email,
+      //     profileId: existingPending.id,
+      //   });
+      // }
+
       return existingPending;
     }
 
@@ -92,7 +103,14 @@ export class CreateCompanyProfileInviteUseCase {
       ...(params.inviteType === 'employee' ? { ledgerId: uuidv4() } : {}),
     });
 
-    await this.authService.sendMagicLink(email);
+    // if (params.inviteType === 'employee') {
+    //   await this.companyEmailService.sendEmployeeInvitation({
+    //     company,
+    //     email,
+    //     profileId: profile.id,
+    //   });
+    // }
+
     return profile;
   }
 }
