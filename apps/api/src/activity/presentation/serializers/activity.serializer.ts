@@ -25,16 +25,22 @@ export class ActivitySerializer {
     options: {
       useNextSlotDate?: boolean;
       includeHiddenSellables?: boolean;
+      includePastSchedules?: boolean;
     } = {},
   ): ActivityResponseDto {
     const useNextSlotDate = options.useNextSlotDate ?? true;
     const includeHiddenSellables = options.includeHiddenSellables ?? false;
+    const includePastSchedules = options.includePastSchedules ?? false;
     const nextSlotStartDate = useNextSlotDate
       ? this.getNextAvailableSlotStartDate(activity)
       : null;
-    const schedules = activity.schedules?.map((schedule) =>
-      this.mapSchedule(schedule),
-    );
+    const schedules = activity.schedules
+      ?.map((schedule) =>
+        this.mapSchedule(schedule, {
+          includePastSchedules,
+        }),
+      )
+      .filter((schedule): schedule is ScheduleResponseDto => schedule !== null);
 
     return {
       id: activity.id,
@@ -122,7 +128,19 @@ export class ActivitySerializer {
 
   private static mapSchedule(
     schedule: NonNullable<ActivityWithRelations['schedules']>[number],
-  ): ScheduleResponseDto {
+    options: {
+      includePastSchedules: boolean;
+    },
+  ): ScheduleResponseDto | null {
+    const scheduleSlots = this.getVisibleScheduleSlots(
+      schedule.scheduleSlots ?? [],
+      options.includePastSchedules,
+    );
+
+    if (!options.includePastSchedules && scheduleSlots.length === 0) {
+      return null;
+    }
+
     return {
       id: schedule.id,
       activityId: schedule.activityId,
@@ -138,9 +156,7 @@ export class ActivitySerializer {
       recurrenceConfig: schedule.recurrenceConfig ?? null,
       createdAt: schedule.createdAt,
       updatedAt: schedule.updatedAt,
-      slots: schedule.scheduleSlots
-        ? schedule.scheduleSlots.map((slot) => this.mapScheduleSlot(slot))
-        : [],
+      slots: scheduleSlots.map((slot) => this.mapScheduleSlot(slot)),
     };
   }
 
@@ -179,6 +195,20 @@ export class ActivitySerializer {
       .sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
 
     return upcomingSlots[0]?.startDate ?? null;
+  }
+
+  private static getVisibleScheduleSlots(
+    scheduleSlots: NonNullable<
+      NonNullable<ActivityWithRelations['schedules']>[number]['scheduleSlots']
+    >,
+    includePastSchedules: boolean,
+  ) {
+    if (includePastSchedules) {
+      return scheduleSlots;
+    }
+
+    const now = new Date();
+    return scheduleSlots.filter((slot) => slot.startDate > now);
   }
 
   static toListResponseDto(

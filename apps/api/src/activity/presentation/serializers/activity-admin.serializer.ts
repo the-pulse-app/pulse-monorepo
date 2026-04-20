@@ -12,6 +12,7 @@ export class ActivityAdminSerializer {
   ): ActivityAdminResponseDto {
     const baseActivity = ActivitySerializer.toResponseDto(activity, {
       includeHiddenSellables: true,
+      includePastSchedules: true,
       useNextSlotDate: false,
     });
 
