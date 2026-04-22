@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../../prisma/prisma.service';
-import { OrganizationRepositoryInterface } from '../../../../domain/interfaces/organization.repository-interface';
+import {
+  OrganizationRepositoryInterface,
+  OrganizationWithCategory,
+} from '../../../../domain/interfaces/organization.repository-interface';
 import { Prisma, Organization } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -22,6 +25,15 @@ export class OrganizationPrismaRepository
   async findById(id: string): Promise<Organization | null> {
     return this.prisma.organization.findUnique({
       where: { id },
+    });
+  }
+
+  async findByIdWithCategory(
+    id: string,
+  ): Promise<OrganizationWithCategory | null> {
+    return this.prisma.organization.findUnique({
+      where: { id },
+      include: { favoriteCategory: true },
     });
   }
 

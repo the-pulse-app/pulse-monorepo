@@ -73,6 +73,7 @@ import type {
   OrderResponseDto,
   OrdersAdminDetailResponseDto,
   OrdersAdminListResponseDto,
+  OrganizationProfileResponseDto,
   OrganizationSerializer,
   ProfileControllerUploadMyMedicalCertificateBody,
   ProfileMedicalCertificateUploadResponseDto,
@@ -443,6 +444,273 @@ export const getPulseAPI = () => {
   };
 
   /**
+   * @summary Create a company
+   */
+  const companyAdminControllerCreate = (createCompanyDto: CreateCompanyDto) => {
+    return client<CompanySerializer>({
+      url: `/companies-admin`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createCompanyDto,
+    });
+  };
+
+  /**
+   * @summary List companies
+   */
+  const companyAdminControllerFindAll = () => {
+    return client<CompanySerializer[]>({
+      url: `/companies-admin`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Get company by ID
+   */
+  const companyAdminControllerFindOne = (id: string) => {
+    return client<CompanySerializer>({
+      url: `/companies-admin/${id}`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Update company by ID
+   */
+  const companyAdminControllerUpdate = (
+    id: string,
+    updateCompanyDto: UpdateCompanyDto,
+  ) => {
+    return client<CompanySerializer>({
+      url: `/companies-admin/${id}`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateCompanyDto,
+    });
+  };
+
+  /**
+   * @summary Delete company by ID
+   */
+  const companyAdminControllerDelete = (id: string) => {
+    return client<void>({ url: `/companies-admin/${id}`, method: 'DELETE' });
+  };
+
+  /**
+   * @summary List employer profiles assigned to company
+   */
+  const companyAdminControllerFindEmployers = (id: string) => {
+    return client<UserSearchResponseDto[]>({
+      url: `/companies-admin/${id}/employers`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Assign employer profile to company
+   */
+  const companyAdminControllerAssignEmployer = (
+    id: string,
+    assignCompanyEmployeeDto: AssignCompanyEmployeeDto,
+  ) => {
+    return client<ProfileSerializer>({
+      url: `/companies-admin/${id}/employers`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: assignCompanyEmployeeDto,
+    });
+  };
+
+  /**
+   * @summary List customer profiles assigned to company
+   */
+  const companyAdminControllerFindEmployees = (id: string) => {
+    return client<UserSearchResponseDto[]>({
+      url: `/companies-admin/${id}/employees`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Assign customer profile to company
+   */
+  const companyAdminControllerAssignEmployee = (
+    id: string,
+    assignCompanyEmployeeDto: AssignCompanyEmployeeDto,
+  ) => {
+    return client<ProfileSerializer>({
+      url: `/companies-admin/${id}/employees`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: assignCompanyEmployeeDto,
+    });
+  };
+
+  /**
+   * @summary Unassign employer profile from company
+   */
+  const companyAdminControllerUnassignEmployer = (
+    id: unknown,
+    profileId: string,
+  ) => {
+    return client<ProfileSerializer>({
+      url: `/companies-admin/${id}/employers/${profileId}`,
+      method: 'DELETE',
+    });
+  };
+
+  /**
+   * @summary Create an invite profile for a managed company
+   */
+  const companyAdminControllerCreateInvite = (
+    companyId: string,
+    createCompanyProfileInviteDto: CreateCompanyProfileInviteDto,
+  ) => {
+    return client<ProfileSerializer>({
+      url: `/companies-admin/${companyId}/invites`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createCompanyProfileInviteDto,
+    });
+  };
+
+  /**
+   * @summary Bulk create invite profiles from CSV
+   */
+  const companyAdminControllerBulkCreateInvites = (
+    companyId: string,
+    companyAdminControllerBulkCreateInvitesBody: CompanyAdminControllerBulkCreateInvitesBody,
+    params: CompanyAdminControllerBulkCreateInvitesParams,
+  ) => {
+    const formData = new FormData();
+    formData.append(`file`, companyAdminControllerBulkCreateInvitesBody.file);
+
+    return client<BulkCompanyProfileInviteResponseDto>({
+      url: `/companies-admin/${companyId}/invites/bulk`,
+      method: 'POST',
+      headers: { 'Content-Type': 'multipart/form-data' },
+      data: formData,
+      params,
+    });
+  };
+
+  /**
+   * @summary Resend an invite email for a managed company
+   */
+  const companyAdminControllerResendInvite = (
+    companyId: string,
+    profileId: string,
+    params: CompanyAdminControllerResendInviteParams,
+  ) => {
+    return client<void>({
+      url: `/companies-admin/${companyId}/invites/${profileId}/resend`,
+      method: 'POST',
+      params,
+    });
+  };
+
+  /**
+   * @summary Revoke an invite profile for a managed company
+   */
+  const companyAdminControllerRevokeInvite = (
+    companyId: string,
+    profileId: string,
+    params: CompanyAdminControllerRevokeInviteParams,
+  ) => {
+    return client<void>({
+      url: `/companies-admin/${companyId}/invites/${profileId}`,
+      method: 'DELETE',
+      params,
+    });
+  };
+
+  /**
+   * @summary Unassign customer profile from company
+   */
+  const companyAdminControllerUnassignEmployee = (
+    id: unknown,
+    profileId: string,
+  ) => {
+    return client<ProfileSerializer>({
+      url: `/companies-admin/${id}/employees/${profileId}`,
+      method: 'DELETE',
+    });
+  };
+
+  /**
+   * @summary List customer profiles assigned to employer company
+   */
+  const companyAdminControllerFindCurrentEmployerEmployees = () => {
+    return client<UserSearchResponseDto[]>({
+      url: `/companies-admin/current/employees`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Assign customer profile to current employer company
+   */
+  const companyAdminControllerAssignCurrentEmployerEmployee = (
+    assignCompanyEmployeeDto: AssignCompanyEmployeeDto,
+  ) => {
+    return client<ProfileSerializer>({
+      url: `/companies-admin/current/employees`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: assignCompanyEmployeeDto,
+    });
+  };
+
+  /**
+   * @summary Get the current customer ledger
+   */
+  const ledgerControllerGetMyLedger = () => {
+    return client<LedgerBalanceResponseDto>({ url: `/ledger`, method: 'GET' });
+  };
+
+  /**
+   * @summary Get company ledger history for current employer
+   */
+  const ledgerAdminControllerGetCompanyLedger = (
+    params: LedgerAdminControllerGetCompanyLedgerParams,
+  ) => {
+    return client<CompanyLedgerResponseDto>({
+      url: `/ledger-admin`,
+      method: 'GET',
+      params,
+    });
+  };
+
+  /**
+   * @summary Create a confirmed manual company funding entry
+   */
+  const ledgerAdminControllerCreateCompanyFunding = (
+    manualCompanyFundingRequestDto: ManualCompanyFundingRequestDto,
+  ) => {
+    return client<LedgerEntryResponseDto>({
+      url: `/ledger-admin/funding`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: manualCompanyFundingRequestDto,
+    });
+  };
+
+  /**
+   * @summary Distribute company credits to employees
+   */
+  const ledgerAdminControllerDistributeCompanyCredits = (
+    distributeCompanyCreditsDto: DistributeCompanyCreditsDto,
+  ) => {
+    return client<CompanyCreditDistributionResponseDto>({
+      url: `/ledger-admin/distributions`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: distributeCompanyCreditsDto,
+    });
+  };
+
+  /**
    * @summary Create a new organization
    */
   const organizationControllerCreate = (
@@ -502,137 +770,51 @@ export const getPulseAPI = () => {
   };
 
   /**
-   * @summary Create a new category
+   * @summary Get public organization by ID
    */
-  const categoryAdminControllerCreateCategory = (
-    createCategoryRequestDto: CreateCategoryRequestDto,
+  const organizationApiControllerFindOne = (id: string) => {
+    return client<OrganizationProfileResponseDto>({
+      url: `/organizations/${id}`,
+      method: 'GET',
+    });
+  };
+
+  /**
+   * @summary Create a new review (auth required)
+   */
+  const reviewControllerCreate = (
+    createReviewRequestDto: CreateReviewRequestDto,
   ) => {
-    return client<CreateCategoryResponseDto>({
-      url: `/categories-admin`,
+    return client<ReviewResponseDto>({
+      url: `/reviews`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: createCategoryRequestDto,
+      data: createReviewRequestDto,
     });
   };
 
   /**
-   * @summary Get all categories
+   * @summary Get reviews (optionally filtered by activityId or organizerId)
    */
-  const categoryAdminControllerFindAllCategories = () => {
-    return client<CategoryListResponseDto>({
-      url: `/categories-admin`,
+  const reviewControllerFind = (params?: ReviewControllerFindParams) => {
+    return client<ReviewListResponseDto>({
+      url: `/reviews`,
       method: 'GET',
+      params,
     });
   };
 
   /**
-   * @summary Get category by ID
+   * @summary Get review by ID
    */
-  const categoryAdminControllerFindCategory = (id: string) => {
-    return client<CategoryResponseDto>({
-      url: `/categories-admin/${id}`,
-      method: 'GET',
-    });
+  const reviewControllerFindById = (id: string) => {
+    return client<ReviewResponseDto>({ url: `/reviews/${id}`, method: 'GET' });
   };
 
-  /**
-   * @summary Update category
-   */
-  const categoryAdminControllerUpdateCategory = (
-    id: string,
-    updateCategoryRequestDto: UpdateCategoryRequestDto,
-  ) => {
-    return client<UpdateCategoryResponseDto>({
-      url: `/categories-admin/${id}`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: updateCategoryRequestDto,
-    });
-  };
-
-  /**
-   * @summary Delete category
-   */
-  const categoryAdminControllerDeleteCategory = (id: string) => {
-    return client<void>({ url: `/categories-admin/${id}`, method: 'DELETE' });
-  };
-
-  /**
-   * @summary Get all categories
-   */
-  const categoryControllerFindAllCategories = () => {
-    return client<CategoryListResponseDto>({
-      url: `/categories`,
-      method: 'GET',
-    });
-  };
-
-  /**
-   * @summary Create a new activity type
-   */
-  const activityTypeAdminControllerCreateActivityType = (
-    createActivityTypeRequestDto: CreateActivityTypeRequestDto,
-  ) => {
-    return client<CreateActivityTypeResponseDto>({
-      url: `/activity-types-admin`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: createActivityTypeRequestDto,
-    });
-  };
-
-  /**
-   * @summary Get all activity types
-   */
-  const activityTypeAdminControllerFindAllActivityTypes = () => {
-    return client<ActivityTypeListResponseDto>({
-      url: `/activity-types-admin`,
-      method: 'GET',
-    });
-  };
-
-  /**
-   * @summary Get activity type by ID
-   */
-  const activityTypeAdminControllerFindActivityType = (id: string) => {
-    return client<ActivityTypeResponseDto>({
-      url: `/activity-types-admin/${id}`,
-      method: 'GET',
-    });
-  };
-
-  /**
-   * @summary Update activity type
-   */
-  const activityTypeAdminControllerUpdateActivityType = (
-    id: string,
-    updateActivityTypeRequestDto: UpdateActivityTypeRequestDto,
-  ) => {
-    return client<UpdateActivityTypeResponseDto>({
-      url: `/activity-types-admin/${id}`,
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: updateActivityTypeRequestDto,
-    });
-  };
-
-  /**
-   * @summary Delete activity type
-   */
-  const activityTypeAdminControllerDeleteActivityType = (id: string) => {
+  const reviewsAdminControllerSendReviewNotificationsNow = () => {
     return client<void>({
-      url: `/activity-types-admin/${id}`,
-      method: 'DELETE',
-    });
-  };
-
-  /**
-   * @summary Get all activity types
-   */
-  const activityTypeControllerFindAllActivityTypes = () => {
-    return client<ActivityTypeListResponseDto>({
-      url: `/activity-types`,
-      method: 'GET',
+      url: `/api/reviews-admin/send-review-notifications`,
+      method: 'POST',
     });
   };
 
@@ -1174,308 +1356,137 @@ export const getPulseAPI = () => {
   };
 
   /**
-   * @summary Get the current customer ledger
+   * @summary Create a new category
    */
-  const ledgerControllerGetMyLedger = () => {
-    return client<LedgerBalanceResponseDto>({ url: `/ledger`, method: 'GET' });
-  };
-
-  /**
-   * @summary Get company ledger history for current employer
-   */
-  const ledgerAdminControllerGetCompanyLedger = (
-    params: LedgerAdminControllerGetCompanyLedgerParams,
+  const categoryAdminControllerCreateCategory = (
+    createCategoryRequestDto: CreateCategoryRequestDto,
   ) => {
-    return client<CompanyLedgerResponseDto>({
-      url: `/ledger-admin`,
-      method: 'GET',
-      params,
-    });
-  };
-
-  /**
-   * @summary Create a confirmed manual company funding entry
-   */
-  const ledgerAdminControllerCreateCompanyFunding = (
-    manualCompanyFundingRequestDto: ManualCompanyFundingRequestDto,
-  ) => {
-    return client<LedgerEntryResponseDto>({
-      url: `/ledger-admin/funding`,
+    return client<CreateCategoryResponseDto>({
+      url: `/categories-admin`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: manualCompanyFundingRequestDto,
+      data: createCategoryRequestDto,
     });
   };
 
   /**
-   * @summary Distribute company credits to employees
+   * @summary Get all categories
    */
-  const ledgerAdminControllerDistributeCompanyCredits = (
-    distributeCompanyCreditsDto: DistributeCompanyCreditsDto,
-  ) => {
-    return client<CompanyCreditDistributionResponseDto>({
-      url: `/ledger-admin/distributions`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: distributeCompanyCreditsDto,
-    });
-  };
-
-  /**
-   * @summary Create a company
-   */
-  const companyAdminControllerCreate = (createCompanyDto: CreateCompanyDto) => {
-    return client<CompanySerializer>({
-      url: `/companies-admin`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: createCompanyDto,
-    });
-  };
-
-  /**
-   * @summary List companies
-   */
-  const companyAdminControllerFindAll = () => {
-    return client<CompanySerializer[]>({
-      url: `/companies-admin`,
+  const categoryAdminControllerFindAllCategories = () => {
+    return client<CategoryListResponseDto>({
+      url: `/categories-admin`,
       method: 'GET',
     });
   };
 
   /**
-   * @summary Get company by ID
+   * @summary Get category by ID
    */
-  const companyAdminControllerFindOne = (id: string) => {
-    return client<CompanySerializer>({
-      url: `/companies-admin/${id}`,
+  const categoryAdminControllerFindCategory = (id: string) => {
+    return client<CategoryResponseDto>({
+      url: `/categories-admin/${id}`,
       method: 'GET',
     });
   };
 
   /**
-   * @summary Update company by ID
+   * @summary Update category
    */
-  const companyAdminControllerUpdate = (
+  const categoryAdminControllerUpdateCategory = (
     id: string,
-    updateCompanyDto: UpdateCompanyDto,
+    updateCategoryRequestDto: UpdateCategoryRequestDto,
   ) => {
-    return client<CompanySerializer>({
-      url: `/companies-admin/${id}`,
-      method: 'PATCH',
+    return client<UpdateCategoryResponseDto>({
+      url: `/categories-admin/${id}`,
+      method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      data: updateCompanyDto,
+      data: updateCategoryRequestDto,
     });
   };
 
   /**
-   * @summary Delete company by ID
+   * @summary Delete category
    */
-  const companyAdminControllerDelete = (id: string) => {
-    return client<void>({ url: `/companies-admin/${id}`, method: 'DELETE' });
+  const categoryAdminControllerDeleteCategory = (id: string) => {
+    return client<void>({ url: `/categories-admin/${id}`, method: 'DELETE' });
   };
 
   /**
-   * @summary List employer profiles assigned to company
+   * @summary Get all categories
    */
-  const companyAdminControllerFindEmployers = (id: string) => {
-    return client<UserSearchResponseDto[]>({
-      url: `/companies-admin/${id}/employers`,
+  const categoryControllerFindAllCategories = () => {
+    return client<CategoryListResponseDto>({
+      url: `/categories`,
       method: 'GET',
     });
   };
 
   /**
-   * @summary Assign employer profile to company
+   * @summary Create a new activity type
    */
-  const companyAdminControllerAssignEmployer = (
-    id: string,
-    assignCompanyEmployeeDto: AssignCompanyEmployeeDto,
+  const activityTypeAdminControllerCreateActivityType = (
+    createActivityTypeRequestDto: CreateActivityTypeRequestDto,
   ) => {
-    return client<ProfileSerializer>({
-      url: `/companies-admin/${id}/employers`,
+    return client<CreateActivityTypeResponseDto>({
+      url: `/activity-types-admin`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      data: assignCompanyEmployeeDto,
+      data: createActivityTypeRequestDto,
     });
   };
 
   /**
-   * @summary List customer profiles assigned to company
+   * @summary Get all activity types
    */
-  const companyAdminControllerFindEmployees = (id: string) => {
-    return client<UserSearchResponseDto[]>({
-      url: `/companies-admin/${id}/employees`,
+  const activityTypeAdminControllerFindAllActivityTypes = () => {
+    return client<ActivityTypeListResponseDto>({
+      url: `/activity-types-admin`,
       method: 'GET',
     });
   };
 
   /**
-   * @summary Assign customer profile to company
+   * @summary Get activity type by ID
    */
-  const companyAdminControllerAssignEmployee = (
-    id: string,
-    assignCompanyEmployeeDto: AssignCompanyEmployeeDto,
-  ) => {
-    return client<ProfileSerializer>({
-      url: `/companies-admin/${id}/employees`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: assignCompanyEmployeeDto,
+  const activityTypeAdminControllerFindActivityType = (id: string) => {
+    return client<ActivityTypeResponseDto>({
+      url: `/activity-types-admin/${id}`,
+      method: 'GET',
     });
   };
 
   /**
-   * @summary Unassign employer profile from company
+   * @summary Update activity type
    */
-  const companyAdminControllerUnassignEmployer = (
-    id: unknown,
-    profileId: string,
+  const activityTypeAdminControllerUpdateActivityType = (
+    id: string,
+    updateActivityTypeRequestDto: UpdateActivityTypeRequestDto,
   ) => {
-    return client<ProfileSerializer>({
-      url: `/companies-admin/${id}/employers/${profileId}`,
+    return client<UpdateActivityTypeResponseDto>({
+      url: `/activity-types-admin/${id}`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateActivityTypeRequestDto,
+    });
+  };
+
+  /**
+   * @summary Delete activity type
+   */
+  const activityTypeAdminControllerDeleteActivityType = (id: string) => {
+    return client<void>({
+      url: `/activity-types-admin/${id}`,
       method: 'DELETE',
     });
   };
 
   /**
-   * @summary Create an invite profile for a managed company
+   * @summary Get all activity types
    */
-  const companyAdminControllerCreateInvite = (
-    companyId: string,
-    createCompanyProfileInviteDto: CreateCompanyProfileInviteDto,
-  ) => {
-    return client<ProfileSerializer>({
-      url: `/companies-admin/${companyId}/invites`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: createCompanyProfileInviteDto,
-    });
-  };
-
-  /**
-   * @summary Bulk create invite profiles from CSV
-   */
-  const companyAdminControllerBulkCreateInvites = (
-    companyId: string,
-    companyAdminControllerBulkCreateInvitesBody: CompanyAdminControllerBulkCreateInvitesBody,
-    params: CompanyAdminControllerBulkCreateInvitesParams,
-  ) => {
-    const formData = new FormData();
-    formData.append(`file`, companyAdminControllerBulkCreateInvitesBody.file);
-
-    return client<BulkCompanyProfileInviteResponseDto>({
-      url: `/companies-admin/${companyId}/invites/bulk`,
-      method: 'POST',
-      headers: { 'Content-Type': 'multipart/form-data' },
-      data: formData,
-      params,
-    });
-  };
-
-  /**
-   * @summary Resend an invite email for a managed company
-   */
-  const companyAdminControllerResendInvite = (
-    companyId: string,
-    profileId: string,
-    params: CompanyAdminControllerResendInviteParams,
-  ) => {
-    return client<void>({
-      url: `/companies-admin/${companyId}/invites/${profileId}/resend`,
-      method: 'POST',
-      params,
-    });
-  };
-
-  /**
-   * @summary Revoke an invite profile for a managed company
-   */
-  const companyAdminControllerRevokeInvite = (
-    companyId: string,
-    profileId: string,
-    params: CompanyAdminControllerRevokeInviteParams,
-  ) => {
-    return client<void>({
-      url: `/companies-admin/${companyId}/invites/${profileId}`,
-      method: 'DELETE',
-      params,
-    });
-  };
-
-  /**
-   * @summary Unassign customer profile from company
-   */
-  const companyAdminControllerUnassignEmployee = (
-    id: unknown,
-    profileId: string,
-  ) => {
-    return client<ProfileSerializer>({
-      url: `/companies-admin/${id}/employees/${profileId}`,
-      method: 'DELETE',
-    });
-  };
-
-  /**
-   * @summary List customer profiles assigned to employer company
-   */
-  const companyAdminControllerFindCurrentEmployerEmployees = () => {
-    return client<UserSearchResponseDto[]>({
-      url: `/companies-admin/current/employees`,
+  const activityTypeControllerFindAllActivityTypes = () => {
+    return client<ActivityTypeListResponseDto>({
+      url: `/activity-types`,
       method: 'GET',
-    });
-  };
-
-  /**
-   * @summary Assign customer profile to current employer company
-   */
-  const companyAdminControllerAssignCurrentEmployerEmployee = (
-    assignCompanyEmployeeDto: AssignCompanyEmployeeDto,
-  ) => {
-    return client<ProfileSerializer>({
-      url: `/companies-admin/current/employees`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: assignCompanyEmployeeDto,
-    });
-  };
-
-  /**
-   * @summary Create a new review (auth required)
-   */
-  const reviewControllerCreate = (
-    createReviewRequestDto: CreateReviewRequestDto,
-  ) => {
-    return client<ReviewResponseDto>({
-      url: `/reviews`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: createReviewRequestDto,
-    });
-  };
-
-  /**
-   * @summary Get reviews (optionally filtered by activityId)
-   */
-  const reviewControllerFind = (params?: ReviewControllerFindParams) => {
-    return client<ReviewListResponseDto>({
-      url: `/reviews`,
-      method: 'GET',
-      params,
-    });
-  };
-
-  /**
-   * @summary Get review by ID
-   */
-  const reviewControllerFindById = (id: string) => {
-    return client<ReviewResponseDto>({ url: `/reviews/${id}`, method: 'GET' });
-  };
-
-  const reviewsAdminControllerSendReviewNotificationsNow = () => {
-    return client<void>({
-      url: `/api/reviews-admin/send-review-notifications`,
-      method: 'POST',
     });
   };
 
@@ -1542,23 +1553,37 @@ export const getPulseAPI = () => {
     mPOAuthControllerRevokeMPAccount,
     uploadsControllerUploadImage,
     uploadsControllerUploadDocument,
+    companyAdminControllerCreate,
+    companyAdminControllerFindAll,
+    companyAdminControllerFindOne,
+    companyAdminControllerUpdate,
+    companyAdminControllerDelete,
+    companyAdminControllerFindEmployers,
+    companyAdminControllerAssignEmployer,
+    companyAdminControllerFindEmployees,
+    companyAdminControllerAssignEmployee,
+    companyAdminControllerUnassignEmployer,
+    companyAdminControllerCreateInvite,
+    companyAdminControllerBulkCreateInvites,
+    companyAdminControllerResendInvite,
+    companyAdminControllerRevokeInvite,
+    companyAdminControllerUnassignEmployee,
+    companyAdminControllerFindCurrentEmployerEmployees,
+    companyAdminControllerAssignCurrentEmployerEmployee,
+    ledgerControllerGetMyLedger,
+    ledgerAdminControllerGetCompanyLedger,
+    ledgerAdminControllerCreateCompanyFunding,
+    ledgerAdminControllerDistributeCompanyCredits,
     organizationControllerCreate,
     organizationControllerFindAll,
     organizationControllerFindOne,
     organizationControllerUpdate,
     organizationControllerFindMyOrganization,
-    categoryAdminControllerCreateCategory,
-    categoryAdminControllerFindAllCategories,
-    categoryAdminControllerFindCategory,
-    categoryAdminControllerUpdateCategory,
-    categoryAdminControllerDeleteCategory,
-    categoryControllerFindAllCategories,
-    activityTypeAdminControllerCreateActivityType,
-    activityTypeAdminControllerFindAllActivityTypes,
-    activityTypeAdminControllerFindActivityType,
-    activityTypeAdminControllerUpdateActivityType,
-    activityTypeAdminControllerDeleteActivityType,
-    activityTypeControllerFindAllActivityTypes,
+    organizationApiControllerFindOne,
+    reviewControllerCreate,
+    reviewControllerFind,
+    reviewControllerFindById,
+    reviewsAdminControllerSendReviewNotificationsNow,
     activityControllerFindActivities,
     activityControllerFindUpcomingActivities,
     activityControllerFindActivitiesByCategory,
@@ -1604,31 +1629,18 @@ export const getPulseAPI = () => {
     orderItemControllerGetMyActivityItems,
     orderItemControllerTransferOrderItem,
     orderItemControllerGetOrderItemTransfers,
-    ledgerControllerGetMyLedger,
-    ledgerAdminControllerGetCompanyLedger,
-    ledgerAdminControllerCreateCompanyFunding,
-    ledgerAdminControllerDistributeCompanyCredits,
-    companyAdminControllerCreate,
-    companyAdminControllerFindAll,
-    companyAdminControllerFindOne,
-    companyAdminControllerUpdate,
-    companyAdminControllerDelete,
-    companyAdminControllerFindEmployers,
-    companyAdminControllerAssignEmployer,
-    companyAdminControllerFindEmployees,
-    companyAdminControllerAssignEmployee,
-    companyAdminControllerUnassignEmployer,
-    companyAdminControllerCreateInvite,
-    companyAdminControllerBulkCreateInvites,
-    companyAdminControllerResendInvite,
-    companyAdminControllerRevokeInvite,
-    companyAdminControllerUnassignEmployee,
-    companyAdminControllerFindCurrentEmployerEmployees,
-    companyAdminControllerAssignCurrentEmployerEmployee,
-    reviewControllerCreate,
-    reviewControllerFind,
-    reviewControllerFindById,
-    reviewsAdminControllerSendReviewNotificationsNow,
+    categoryAdminControllerCreateCategory,
+    categoryAdminControllerFindAllCategories,
+    categoryAdminControllerFindCategory,
+    categoryAdminControllerUpdateCategory,
+    categoryAdminControllerDeleteCategory,
+    categoryControllerFindAllCategories,
+    activityTypeAdminControllerCreateActivityType,
+    activityTypeAdminControllerFindAllActivityTypes,
+    activityTypeAdminControllerFindActivityType,
+    activityTypeAdminControllerUpdateActivityType,
+    activityTypeAdminControllerDeleteActivityType,
+    activityTypeControllerFindAllActivityTypes,
     dashboardAdminControllerGetKpis,
     dashboardAdminControllerListEmailTemplates,
     dashboardAdminControllerGetEmailTemplatePreview,
@@ -1804,6 +1816,151 @@ export type UploadsControllerUploadDocumentResult = NonNullable<
     >
   >
 >;
+export type CompanyAdminControllerCreateResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['companyAdminControllerCreate']>
+  >
+>;
+export type CompanyAdminControllerFindAllResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['companyAdminControllerFindAll']>
+  >
+>;
+export type CompanyAdminControllerFindOneResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['companyAdminControllerFindOne']>
+  >
+>;
+export type CompanyAdminControllerUpdateResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['companyAdminControllerUpdate']>
+  >
+>;
+export type CompanyAdminControllerDeleteResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['companyAdminControllerDelete']>
+  >
+>;
+export type CompanyAdminControllerFindEmployersResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerFindEmployers']
+    >
+  >
+>;
+export type CompanyAdminControllerAssignEmployerResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerAssignEmployer']
+    >
+  >
+>;
+export type CompanyAdminControllerFindEmployeesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerFindEmployees']
+    >
+  >
+>;
+export type CompanyAdminControllerAssignEmployeeResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerAssignEmployee']
+    >
+  >
+>;
+export type CompanyAdminControllerUnassignEmployerResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerUnassignEmployer']
+    >
+  >
+>;
+export type CompanyAdminControllerCreateInviteResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerCreateInvite']
+    >
+  >
+>;
+export type CompanyAdminControllerBulkCreateInvitesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerBulkCreateInvites']
+    >
+  >
+>;
+export type CompanyAdminControllerResendInviteResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerResendInvite']
+    >
+  >
+>;
+export type CompanyAdminControllerRevokeInviteResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerRevokeInvite']
+    >
+  >
+>;
+export type CompanyAdminControllerUnassignEmployeeResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['companyAdminControllerUnassignEmployee']
+    >
+  >
+>;
+export type CompanyAdminControllerFindCurrentEmployerEmployeesResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        ReturnType<
+          typeof getPulseAPI
+        >['companyAdminControllerFindCurrentEmployerEmployees']
+      >
+    >
+  >;
+export type CompanyAdminControllerAssignCurrentEmployerEmployeeResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        ReturnType<
+          typeof getPulseAPI
+        >['companyAdminControllerAssignCurrentEmployerEmployee']
+      >
+    >
+  >;
+export type LedgerControllerGetMyLedgerResult = NonNullable<
+  Awaited<
+    ReturnType<ReturnType<typeof getPulseAPI>['ledgerControllerGetMyLedger']>
+  >
+>;
+export type LedgerAdminControllerGetCompanyLedgerResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['ledgerAdminControllerGetCompanyLedger']
+    >
+  >
+>;
+export type LedgerAdminControllerCreateCompanyFundingResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['ledgerAdminControllerCreateCompanyFunding']
+    >
+  >
+>;
+export type LedgerAdminControllerDistributeCompanyCreditsResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['ledgerAdminControllerDistributeCompanyCredits']
+    >
+  >
+>;
 export type OrganizationControllerCreateResult = NonNullable<
   Awaited<
     ReturnType<ReturnType<typeof getPulseAPI>['organizationControllerCreate']>
@@ -1831,102 +1988,34 @@ export type OrganizationControllerFindMyOrganizationResult = NonNullable<
     >
   >
 >;
-export type CategoryAdminControllerCreateCategoryResult = NonNullable<
+export type OrganizationApiControllerFindOneResult = NonNullable<
   Awaited<
     ReturnType<
-      ReturnType<typeof getPulseAPI>['categoryAdminControllerCreateCategory']
+      ReturnType<typeof getPulseAPI>['organizationApiControllerFindOne']
     >
   >
 >;
-export type CategoryAdminControllerFindAllCategoriesResult = NonNullable<
+export type ReviewControllerCreateResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerCreate']>>
+>;
+export type ReviewControllerFindResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerFind']>>
+>;
+export type ReviewControllerFindByIdResult = NonNullable<
   Awaited<
-    ReturnType<
-      ReturnType<typeof getPulseAPI>['categoryAdminControllerFindAllCategories']
-    >
+    ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerFindById']>
   >
 >;
-export type CategoryAdminControllerFindCategoryResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<typeof getPulseAPI>['categoryAdminControllerFindCategory']
-    >
-  >
->;
-export type CategoryAdminControllerUpdateCategoryResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<typeof getPulseAPI>['categoryAdminControllerUpdateCategory']
-    >
-  >
->;
-export type CategoryAdminControllerDeleteCategoryResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<typeof getPulseAPI>['categoryAdminControllerDeleteCategory']
-    >
-  >
->;
-export type CategoryControllerFindAllCategoriesResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<typeof getPulseAPI>['categoryControllerFindAllCategories']
-    >
-  >
->;
-export type ActivityTypeAdminControllerCreateActivityTypeResult = NonNullable<
-  Awaited<
-    ReturnType<
+export type ReviewsAdminControllerSendReviewNotificationsNowResult =
+  NonNullable<
+    Awaited<
       ReturnType<
-        typeof getPulseAPI
-      >['activityTypeAdminControllerCreateActivityType']
+        ReturnType<
+          typeof getPulseAPI
+        >['reviewsAdminControllerSendReviewNotificationsNow']
+      >
     >
-  >
->;
-export type ActivityTypeAdminControllerFindAllActivityTypesResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<
-        typeof getPulseAPI
-      >['activityTypeAdminControllerFindAllActivityTypes']
-    >
-  >
->;
-export type ActivityTypeAdminControllerFindActivityTypeResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<
-        typeof getPulseAPI
-      >['activityTypeAdminControllerFindActivityType']
-    >
-  >
->;
-export type ActivityTypeAdminControllerUpdateActivityTypeResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<
-        typeof getPulseAPI
-      >['activityTypeAdminControllerUpdateActivityType']
-    >
-  >
->;
-export type ActivityTypeAdminControllerDeleteActivityTypeResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<
-        typeof getPulseAPI
-      >['activityTypeAdminControllerDeleteActivityType']
-    >
-  >
->;
-export type ActivityTypeControllerFindAllActivityTypesResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<
-        typeof getPulseAPI
-      >['activityTypeControllerFindAllActivityTypes']
-    >
-  >
->;
+  >;
 export type ActivityControllerFindActivitiesResult = NonNullable<
   Awaited<
     ReturnType<
@@ -2250,172 +2339,102 @@ export type OrderItemControllerGetOrderItemTransfersResult = NonNullable<
     >
   >
 >;
-export type LedgerControllerGetMyLedgerResult = NonNullable<
-  Awaited<
-    ReturnType<ReturnType<typeof getPulseAPI>['ledgerControllerGetMyLedger']>
-  >
->;
-export type LedgerAdminControllerGetCompanyLedgerResult = NonNullable<
+export type CategoryAdminControllerCreateCategoryResult = NonNullable<
   Awaited<
     ReturnType<
-      ReturnType<typeof getPulseAPI>['ledgerAdminControllerGetCompanyLedger']
+      ReturnType<typeof getPulseAPI>['categoryAdminControllerCreateCategory']
     >
   >
 >;
-export type LedgerAdminControllerCreateCompanyFundingResult = NonNullable<
+export type CategoryAdminControllerFindAllCategoriesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['categoryAdminControllerFindAllCategories']
+    >
+  >
+>;
+export type CategoryAdminControllerFindCategoryResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['categoryAdminControllerFindCategory']
+    >
+  >
+>;
+export type CategoryAdminControllerUpdateCategoryResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['categoryAdminControllerUpdateCategory']
+    >
+  >
+>;
+export type CategoryAdminControllerDeleteCategoryResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['categoryAdminControllerDeleteCategory']
+    >
+  >
+>;
+export type CategoryControllerFindAllCategoriesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['categoryControllerFindAllCategories']
+    >
+  >
+>;
+export type ActivityTypeAdminControllerCreateActivityTypeResult = NonNullable<
   Awaited<
     ReturnType<
       ReturnType<
         typeof getPulseAPI
-      >['ledgerAdminControllerCreateCompanyFunding']
+      >['activityTypeAdminControllerCreateActivityType']
     >
   >
 >;
-export type LedgerAdminControllerDistributeCompanyCreditsResult = NonNullable<
+export type ActivityTypeAdminControllerFindAllActivityTypesResult = NonNullable<
   Awaited<
     ReturnType<
       ReturnType<
         typeof getPulseAPI
-      >['ledgerAdminControllerDistributeCompanyCredits']
+      >['activityTypeAdminControllerFindAllActivityTypes']
     >
   >
 >;
-export type CompanyAdminControllerCreateResult = NonNullable<
-  Awaited<
-    ReturnType<ReturnType<typeof getPulseAPI>['companyAdminControllerCreate']>
-  >
->;
-export type CompanyAdminControllerFindAllResult = NonNullable<
-  Awaited<
-    ReturnType<ReturnType<typeof getPulseAPI>['companyAdminControllerFindAll']>
-  >
->;
-export type CompanyAdminControllerFindOneResult = NonNullable<
-  Awaited<
-    ReturnType<ReturnType<typeof getPulseAPI>['companyAdminControllerFindOne']>
-  >
->;
-export type CompanyAdminControllerUpdateResult = NonNullable<
-  Awaited<
-    ReturnType<ReturnType<typeof getPulseAPI>['companyAdminControllerUpdate']>
-  >
->;
-export type CompanyAdminControllerDeleteResult = NonNullable<
-  Awaited<
-    ReturnType<ReturnType<typeof getPulseAPI>['companyAdminControllerDelete']>
-  >
->;
-export type CompanyAdminControllerFindEmployersResult = NonNullable<
+export type ActivityTypeAdminControllerFindActivityTypeResult = NonNullable<
   Awaited<
     ReturnType<
-      ReturnType<typeof getPulseAPI>['companyAdminControllerFindEmployers']
-    >
-  >
->;
-export type CompanyAdminControllerAssignEmployerResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<typeof getPulseAPI>['companyAdminControllerAssignEmployer']
-    >
-  >
->;
-export type CompanyAdminControllerFindEmployeesResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<typeof getPulseAPI>['companyAdminControllerFindEmployees']
-    >
-  >
->;
-export type CompanyAdminControllerAssignEmployeeResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<typeof getPulseAPI>['companyAdminControllerAssignEmployee']
-    >
-  >
->;
-export type CompanyAdminControllerUnassignEmployerResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<typeof getPulseAPI>['companyAdminControllerUnassignEmployer']
-    >
-  >
->;
-export type CompanyAdminControllerCreateInviteResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<typeof getPulseAPI>['companyAdminControllerCreateInvite']
-    >
-  >
->;
-export type CompanyAdminControllerBulkCreateInvitesResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<typeof getPulseAPI>['companyAdminControllerBulkCreateInvites']
-    >
-  >
->;
-export type CompanyAdminControllerResendInviteResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<typeof getPulseAPI>['companyAdminControllerResendInvite']
-    >
-  >
->;
-export type CompanyAdminControllerRevokeInviteResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<typeof getPulseAPI>['companyAdminControllerRevokeInvite']
-    >
-  >
->;
-export type CompanyAdminControllerUnassignEmployeeResult = NonNullable<
-  Awaited<
-    ReturnType<
-      ReturnType<typeof getPulseAPI>['companyAdminControllerUnassignEmployee']
-    >
-  >
->;
-export type CompanyAdminControllerFindCurrentEmployerEmployeesResult =
-  NonNullable<
-    Awaited<
       ReturnType<
-        ReturnType<
-          typeof getPulseAPI
-        >['companyAdminControllerFindCurrentEmployerEmployees']
-      >
+        typeof getPulseAPI
+      >['activityTypeAdminControllerFindActivityType']
     >
-  >;
-export type CompanyAdminControllerAssignCurrentEmployerEmployeeResult =
-  NonNullable<
-    Awaited<
-      ReturnType<
-        ReturnType<
-          typeof getPulseAPI
-        >['companyAdminControllerAssignCurrentEmployerEmployee']
-      >
-    >
-  >;
-export type ReviewControllerCreateResult = NonNullable<
-  Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerCreate']>>
->;
-export type ReviewControllerFindResult = NonNullable<
-  Awaited<ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerFind']>>
->;
-export type ReviewControllerFindByIdResult = NonNullable<
-  Awaited<
-    ReturnType<ReturnType<typeof getPulseAPI>['reviewControllerFindById']>
   >
 >;
-export type ReviewsAdminControllerSendReviewNotificationsNowResult =
-  NonNullable<
-    Awaited<
+export type ActivityTypeAdminControllerUpdateActivityTypeResult = NonNullable<
+  Awaited<
+    ReturnType<
       ReturnType<
-        ReturnType<
-          typeof getPulseAPI
-        >['reviewsAdminControllerSendReviewNotificationsNow']
-      >
+        typeof getPulseAPI
+      >['activityTypeAdminControllerUpdateActivityType']
     >
-  >;
+  >
+>;
+export type ActivityTypeAdminControllerDeleteActivityTypeResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['activityTypeAdminControllerDeleteActivityType']
+    >
+  >
+>;
+export type ActivityTypeControllerFindAllActivityTypesResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['activityTypeControllerFindAllActivityTypes']
+    >
+  >
+>;
 export type DashboardAdminControllerGetKpisResult = NonNullable<
   Awaited<
     ReturnType<

@@ -12,6 +12,6 @@ export interface CreateReviewRequestDto {
   comment: string;
   /** Media URLs (MVP: max 1 photo) */
   media?: string[];
-  /** Activity ID being reviewed */
+  /** Activity reference being reviewed (UUID or normalized title) */
   activityId: string;
 }

@@ -24,14 +24,16 @@ export class ReviewPrismaRepository implements ReviewRepositoryInterface {
   }
 
   findWithFilters(filters: ReviewFilters): Promise<ReviewWithRelations[]> {
-    const { activityId } = filters;
+    const { activityId, organizerId, limit } = filters;
 
     return this.prisma.review.findMany({
       where: {
         ...(activityId ? { activityId } : {}),
+        ...(organizerId ? { activity: { organizerId } } : {}),
       },
       orderBy: { createdAt: 'desc' },
       include: { user: true },
+      ...(limit ? { take: limit } : {}),
     });
   }
 

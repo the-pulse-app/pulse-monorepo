@@ -2,6 +2,8 @@ import { Prisma } from '@prisma/client';
 
 export type ReviewFilters = {
   activityId?: string;
+  organizerId?: string;
+  limit?: number;
 };
 
 export type ReviewWithRelations = Prisma.ReviewGetPayload<{

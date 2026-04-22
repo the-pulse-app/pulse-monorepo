@@ -877,7 +877,18 @@ export default function ActivityId() {
 
         {/* Host Information */}
         <View style={styles.hostSection}>
-          <View style={styles.hostInfo}>
+          <TouchableOpacity
+            style={styles.hostInfo}
+            onPress={() => {
+              const organizationId = (
+                activityData.organizer as { id?: string } | undefined
+              )?.id;
+              if (organizationId) {
+                router.push(`/organization/${organizationId}`);
+              }
+            }}
+            activeOpacity={0.7}
+          >
             {organizerAvatar && (
               <Image
                 source={{ uri: organizerAvatar }}
@@ -899,7 +910,7 @@ export default function ActivityId() {
                 {organizerName}
               </Text>
             </View>
-          </View>
+          </TouchableOpacity>
           <ContactActions organizer={activityData.organizer} />
         </View>
 

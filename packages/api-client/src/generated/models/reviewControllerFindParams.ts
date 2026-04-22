@@ -6,8 +6,12 @@
  */
 
 export type ReviewControllerFindParams = {
-/**
- * Filter by activity ID
- */
-activityId?: string;
+  /**
+   * Filter by activity reference (UUID or normalized title)
+   */
+  activityId?: string;
+  /**
+   * Filter by organizer (UserProfile) ID
+   */
+  organizerId?: string;
 };

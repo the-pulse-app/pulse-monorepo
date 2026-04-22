@@ -62,7 +62,9 @@ export class ReviewController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get reviews (optionally filtered by activityId)' })
+  @ApiOperation({
+    summary: 'Get reviews (optionally filtered by activityId or organizerId)',
+  })
   @ApiResponse({
     status: 200,
     description: 'Reviews retrieved successfully',
@@ -73,12 +75,21 @@ export class ReviewController {
     required: false,
     description: 'Filter by activity reference (UUID or normalized title)',
   })
+  @ApiQuery({
+    name: 'organizerId',
+    required: false,
+    description: 'Filter by organizer (UserProfile) ID',
+  })
   @UseGuards(SupabaseAuthGuard)
   @BypassAuth(true) // público
   async find(
     @Query('activityId') activityId?: string,
+    @Query('organizerId') organizerId?: string,
   ): Promise<ReviewListResponseDto | null> {
-    const result = await this.findReviewUseCase.findWithFilters({ activityId });
+    const result = await this.findReviewUseCase.findWithFilters({
+      activityId,
+      organizerId,
+    });
     return result.reviews
       ? ReviewSerializer.toListResponseDto(result.reviews)
       : null;
