@@ -8,12 +8,16 @@ import {
   UserProfileStatus,
   UserProfileType,
 } from '@prisma/client';
+import { ProfileLifecycleEmailService } from '@/profile/application/services/profile-lifecycle-email.service';
 import { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
 import { normalizeEmail } from '@/profile/application/profile-email.utils';
 
 @Injectable()
 export class ClaimInviteProfileUseCase {
-  constructor(private readonly profileRepository: ProfileRepositoryInterface) {}
+  constructor(
+    private readonly profileRepository: ProfileRepositoryInterface,
+    private readonly profileLifecycleEmailService: ProfileLifecycleEmailService,
+  ) {}
 
   async execute(params: {
     userId: string;
@@ -62,6 +66,7 @@ export class ClaimInviteProfileUseCase {
     }
 
     if (claimed.userId === params.userId) {
+      await this.profileLifecycleEmailService.sendWelcomeForProfile(claimed);
       return claimed;
     }
 

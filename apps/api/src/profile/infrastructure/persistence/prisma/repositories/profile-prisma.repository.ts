@@ -151,7 +151,7 @@ export class ProfilePrismaRepository implements ProfileRepositoryInterface {
         )})`
       : Prisma.empty;
     const excludeCompanyFilter = opts.excludeCompanyId
-      ? Prisma.sql`AND (up.company_id IS NULL OR up.company_id <> CAST(${opts.excludeCompanyId} AS uuid))`
+      ? Prisma.sql`AND (up.company_id IS NULL OR up.company_id <> CAST(${opts.excludeCompanyId} AS uuid) OR up.unassigned_at IS NOT NULL)`
       : Prisma.empty;
 
     const rows = await this.prisma.$queryRaw<

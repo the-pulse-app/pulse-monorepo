@@ -18,6 +18,7 @@ import { RevokeCompanyProfileInviteUseCase } from '@/company/application/use-cas
 import { UnassignEmployerFromCompanyUseCase } from '@/company/application/use-cases/unassign-employer-from-company.use-case';
 import { UnassignEmployeeFromCompanyUseCase } from '@/company/application/use-cases/unassign-employee-from-company.use-case';
 import { ResolveEmployerCompanyUseCase } from '@/company/application/use-cases/resolve-employer-company.use-case';
+import { CompanyEmailService } from '@/company/application/services/company-email.service';
 import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
 import { SupabaseModule } from '@/supabase/supabase.module';
@@ -50,6 +51,7 @@ import { LedgerModule } from '@/ledger/ledger.module';
     UnassignEmployerFromCompanyUseCase,
     UnassignEmployeeFromCompanyUseCase,
     ResolveEmployerCompanyUseCase,
+    CompanyEmailService,
     {
       provide: CompanyRepositoryInterface,
       useClass: CompanyPrismaRepository,
@@ -74,6 +76,7 @@ import { LedgerModule } from '@/ledger/ledger.module';
     UnassignEmployerFromCompanyUseCase,
     UnassignEmployeeFromCompanyUseCase,
     ResolveEmployerCompanyUseCase,
+    CompanyEmailService,
   ],
 })
 export class CompanyModule {}

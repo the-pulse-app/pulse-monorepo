@@ -45,17 +45,30 @@ describe('EmailService', () => {
     );
   });
 
-  it('rejects an unknown template id', async () => {
+  it('logs and continues for an unknown template id', async () => {
+    const loggerSpy = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+
     await expect(
       service.sendTemplate('does-not-exist', {
         to: 'lucia@example.com',
         subject: 'Test',
         data: {},
       }),
-    ).rejects.toThrow('No encontramos la plantilla de email');
+    ).resolves.toBeUndefined();
+
+    expect(sendHtmlMock).not.toHaveBeenCalled();
+    expect(loggerSpy).toHaveBeenCalledWith(
+      expect.stringContaining('email_template_send_failed'),
+    );
   });
 
-  it('rejects an unknown scenario id', async () => {
+  it('logs and continues for an unknown scenario id', async () => {
+    const loggerSpy = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+
     await expect(
       service.sendTemplate('onboarding-customer', {
         to: 'lucia@example.com',
@@ -63,7 +76,12 @@ describe('EmailService', () => {
         scenarioId: 'missing',
         data: {},
       }),
-    ).rejects.toThrow('No encontramos el escenario');
+    ).resolves.toBeUndefined();
+
+    expect(sendHtmlMock).not.toHaveBeenCalled();
+    expect(loggerSpy).toHaveBeenCalledWith(
+      expect.stringContaining('email_template_send_failed'),
+    );
   });
 
   it('logs and continues when the gateway fails', async () => {

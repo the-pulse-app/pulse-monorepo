@@ -135,7 +135,7 @@ export const emailTemplateSources: Record<string, string> = {
                         ¿QUÉ SIGNIFICA ESTO?
                       </p>
 
-                      <!-- Benefit 1: Credits -->
+                      <!-- Benefit 1: Access -->
                       <table
                         role="presentation"
                         cellpadding="0"
@@ -167,7 +167,7 @@ export const emailTemplateSources: Record<string, string> = {
                                 color: #ffffff;
                               "
                             >
-                              Tenés una cuenta con créditos
+                              Tenés acceso a Pulse
                             </p>
                             <p
                               style="
@@ -178,7 +178,7 @@ export const emailTemplateSources: Record<string, string> = {
                                 line-height: 1.5;
                               "
                             >
-                              Para usar en experiencias al aire libre
+                              Para activar tu cuenta y empezar cuando quieras
                             </p>
                           </td>
                         </tr>
@@ -233,7 +233,7 @@ export const emailTemplateSources: Record<string, string> = {
                         </tr>
                       </table>
 
-                      <!-- Benefit 3: Free -->
+                      <!-- Benefit 3: Company program -->
                       <table
                         role="presentation"
                         cellpadding="0"
@@ -265,7 +265,7 @@ export const emailTemplateSources: Record<string, string> = {
                                 color: #ffffff;
                               "
                             >
-                              Tu empresa cubre el costo
+                              Formás parte de su programa
                             </p>
                             <p
                               style="
@@ -276,7 +276,7 @@ export const emailTemplateSources: Record<string, string> = {
                                 line-height: 1.5;
                               "
                             >
-                              Vos solo elegís y disfrutás
+                              Recibirás novedades y beneficios desde Pulse
                             </p>
                           </td>
                         </tr>
@@ -326,7 +326,7 @@ export const emailTemplateSources: Record<string, string> = {
                           line-height: 1;
                         "
                       >
-                        {{ledger.credits}} créditos
+                        Acceso listo
                       </p>
                       <p
                         style="
@@ -336,7 +336,7 @@ export const emailTemplateSources: Record<string, string> = {
                           color: #c4c4c4;
                         "
                       >
-                        disponibles para usar
+                        para crear tu cuenta con este email
                       </p>
                       <p
                         style="
@@ -347,7 +347,8 @@ export const emailTemplateSources: Record<string, string> = {
                           line-height: 1.5;
                         "
                       >
-                        Los créditos se renuevan cada período según tu empresa.
+                        Una vez dentro, podrás completar tu perfil y explorar
+                        las experiencias disponibles.
                       </p>
                     </td>
                   </tr>
@@ -528,7 +529,7 @@ export const emailTemplateSources: Record<string, string> = {
                                 color: #ffffff;
                               "
                             >
-                              Reservá con créditos
+                              Completá tu perfil
                             </p>
                             <p
                               style="
@@ -539,7 +540,7 @@ export const emailTemplateSources: Record<string, string> = {
                                 line-height: 1.5;
                               "
                             >
-                              Usá tus créditos para inscribirte sin costo
+                              Dejá tu cuenta lista para empezar a usar Pulse
                             </p>
                           </td>
                         </tr>
@@ -573,7 +574,7 @@ export const emailTemplateSources: Record<string, string> = {
                     border-radius: 48px;
                   "
                 >
-                  CREAR MI CUENTA
+                  ACTIVAR MI CUENTA
                 </a>
               </td>
             </tr>

@@ -23,45 +23,63 @@ export class EmailService implements EmailServiceInterface {
     templateId: string,
     input: SendTemplateEmailInput,
   ): Promise<void> {
-    const definition = getEmailTemplatePreviewDefinition(templateId);
+    try {
+      const definition = getEmailTemplatePreviewDefinition(templateId);
 
-    if (!definition) {
-      throw new Error(`No encontramos la plantilla de email "${templateId}".`);
-    }
-
-    if (input.scenarioId) {
-      const scenario = getEmailTemplatePreviewScenario(
-        templateId,
-        input.scenarioId,
-      );
-
-      if (!scenario) {
+      if (!definition) {
         throw new Error(
-          `No encontramos el escenario "${input.scenarioId}" para la plantilla "${templateId}".`,
+          `No encontramos la plantilla de email "${templateId}".`,
         );
       }
-    }
 
-    const rawTemplate = getEmailTemplateSource(templateId);
+      if (input.scenarioId) {
+        const scenario = getEmailTemplatePreviewScenario(
+          templateId,
+          input.scenarioId,
+        );
 
-    if (!rawTemplate) {
-      throw new Error(
-        `No encontramos el contenido fuente de la plantilla "${templateId}".`,
+        if (!scenario) {
+          throw new Error(
+            `No encontramos el escenario "${input.scenarioId}" para la plantilla "${templateId}".`,
+          );
+        }
+      }
+
+      const rawTemplate = getEmailTemplateSource(templateId);
+
+      if (!rawTemplate) {
+        throw new Error(
+          `No encontramos el contenido fuente de la plantilla "${templateId}".`,
+        );
+      }
+
+      const html = renderEmailTemplate(rawTemplate, input.data);
+
+      await this.sendHtml({
+        to: input.to,
+        subject: input.subject,
+        html,
+        metadata: {
+          templateId,
+          scenarioId: input.scenarioId ?? null,
+          ...(input.metadata ?? {}),
+        },
+      });
+    } catch (error) {
+      this.logger.error(
+        JSON.stringify({
+          event: 'email_template_send_failed',
+          templateId,
+          to: input.to,
+          subject: input.subject,
+          metadata: {
+            scenarioId: input.scenarioId ?? null,
+            ...(input.metadata ?? {}),
+          },
+          error: resolveErrorMessage(error),
+        }),
       );
     }
-
-    const html = renderEmailTemplate(rawTemplate, input.data);
-
-    await this.sendHtml({
-      to: input.to,
-      subject: input.subject,
-      html,
-      metadata: {
-        templateId,
-        scenarioId: input.scenarioId ?? null,
-        ...(input.metadata ?? {}),
-      },
-    });
   }
 
   async sendHtml(input: SendHtmlEmailInput): Promise<void> {
@@ -82,4 +100,12 @@ export class EmailService implements EmailServiceInterface {
       );
     }
   }
+}
+
+function resolveErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return String(error);
 }

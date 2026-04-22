@@ -6,10 +6,14 @@ import {
   buildProfileCreateData,
   ProfilePersistenceOptions,
 } from '@/profile/application/profile-persistence.utils';
+import { ProfileLifecycleEmailService } from '@/profile/application/services/profile-lifecycle-email.service';
 
 @Injectable()
 export class CreateProfileUseCase {
-  constructor(private readonly profileRepository: ProfileRepositoryInterface) {}
+  constructor(
+    private readonly profileRepository: ProfileRepositoryInterface,
+    private readonly profileLifecycleEmailService: ProfileLifecycleEmailService,
+  ) {}
 
   async execute(
     userId: string,
@@ -26,10 +30,14 @@ export class CreateProfileUseCase {
     }
 
     // Create new profile
-    return this.profileRepository.create({
+    const profile = await this.profileRepository.create({
       user: { connect: { id: userId } },
       status: UserProfileStatus.active,
       ...buildProfileCreateData(data, options),
     });
+
+    await this.profileLifecycleEmailService.sendWelcomeForProfile(profile);
+
+    return profile;
   }
 }

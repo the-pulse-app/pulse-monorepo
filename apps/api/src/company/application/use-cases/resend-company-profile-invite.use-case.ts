@@ -4,16 +4,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { UserProfileType } from '@prisma/client';
-// import { CompanyEmailService } from '@/company/application/services/company-email.service';
-// import { CompanyRepositoryInterface } from '@/company/domain/interfaces/company.repository-interface';
+import { CompanyEmailService } from '@/company/application/services/company-email.service';
+import { CompanyRepositoryInterface } from '@/company/domain/interfaces/company.repository-interface';
 import { ProfileRepositoryInterface } from '@/profile/domain/interfaces/profile.repository-interface';
 
 @Injectable()
 export class ResendCompanyProfileInviteUseCase {
   constructor(
     private readonly profileRepository: ProfileRepositoryInterface,
-    // private readonly companyRepository: CompanyRepositoryInterface,
-    // private readonly companyEmailService: CompanyEmailService,
+    private readonly companyRepository: CompanyRepositoryInterface,
+    private readonly companyEmailService: CompanyEmailService,
   ) {}
 
   async execute(params: {
@@ -41,17 +41,17 @@ export class ResendCompanyProfileInviteUseCase {
       throw new BadRequestException('La invitación ya fue reclamada');
     }
 
-    // if (params.inviteType === 'employee') {
-    //   const company = await this.companyRepository.findById(params.companyId);
+    if (params.inviteType === 'employee') {
+      const company = await this.companyRepository.findById(params.companyId);
 
-    //   if (company) {
-    //     await this.companyEmailService.sendEmployeeInvitation({
-    //       company,
-    //       email: profile.inviteEmail,
-    //       profileId: profile.id,
-    //     });
-    //   }
-    // }
+      if (company) {
+        await this.companyEmailService.sendEmployeeInvitation({
+          company,
+          email: profile.inviteEmail,
+          profileId: profile.id,
+        });
+      }
+    }
 
     return { message: 'Invitación reenviada' };
   }

@@ -64,7 +64,10 @@ export default function RootLayout() {
       queryClient.clear();
       await Promise.all([AsyncStorage.clear(), supabase.auth.signOut()]);
     } catch (error) {
-      console.error('Failed to clear local data after unauthorized error:', error);
+      console.error(
+        'Failed to clear local data after unauthorized error:',
+        error,
+      );
     } finally {
       router.replace('/landing');
     }
@@ -84,7 +87,12 @@ export default function RootLayout() {
 
       // Don't redirect on auth routes
       const currentPath = window.location.pathname;
-      const authRoutes = ['/password-recovery', '/email-verification'];
+      const authRoutes = [
+        '/password-recovery',
+        '/email-verification',
+        '/sign-in',
+        '/auth-callback',
+      ];
       const isAuthRoute = authRoutes.some((route) =>
         currentPath.includes(route),
       );

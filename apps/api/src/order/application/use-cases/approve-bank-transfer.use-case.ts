@@ -6,10 +6,14 @@ import {
 } from '@nestjs/common';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import { OrderStatus, PaymentMethod } from '@prisma/client';
+import { OrderApprovedEmailService } from '@/order/application/services/order-approved-email.service';
 
 @Injectable()
 export class ApproveBankTransferUseCase {
-  constructor(private readonly orderRepository: OrderRepositoryInterface) {}
+  constructor(
+    private readonly orderRepository: OrderRepositoryInterface,
+    private readonly orderApprovedEmailService: OrderApprovedEmailService,
+  ) {}
 
   async execute(orderId: string, organizerId: string) {
     const order = await this.orderRepository.findByIdForOrganizer(
@@ -45,9 +49,15 @@ export class ApproveBankTransferUseCase {
       );
     }
 
-    return this.orderRepository.update(order.id, {
+    const updatedOrder = await this.orderRepository.update(order.id, {
       status: OrderStatus.approved,
       bankTransferApprovedAt: new Date(),
     });
+
+    await this.orderApprovedEmailService.sendApprovedOrderEmails(
+      updatedOrder.id,
+    );
+
+    return updatedOrder;
   }
 }

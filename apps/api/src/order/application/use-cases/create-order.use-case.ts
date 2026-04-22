@@ -29,6 +29,7 @@ import { ServiceChargeService } from '@/service-charge/application/services/serv
 import { GetLedgerBalanceUseCase } from '@/ledger/application/use-cases/get-ledger-balance.use-case';
 import { LedgerDomainService } from '@/ledger/domain/services/ledger.domain-service';
 import { creditsToPesos } from '@/infrastructure/shared/credits.util';
+import { OrderApprovedEmailService } from '@/order/application/services/order-approved-email.service';
 
 @Injectable()
 export class CreateOrderUseCase {
@@ -44,6 +45,7 @@ export class CreateOrderUseCase {
     private readonly serviceChargeService: ServiceChargeService,
     private readonly getLedgerBalanceUseCase: GetLedgerBalanceUseCase,
     private readonly ledgerDomainService: LedgerDomainService,
+    private readonly orderApprovedEmailService: OrderApprovedEmailService,
     @Inject('AccountRepositoryInterface')
     private readonly accountRepository: AccountRepositoryInterface,
   ) {}
@@ -287,6 +289,9 @@ export class CreateOrderUseCase {
       if (shouldAutoApproveOrder) {
         savedOrder.status = orderStatus;
         savedOrder.paymentUrl = null;
+        await this.orderApprovedEmailService.sendApprovedOrderEmails(
+          savedOrder.id,
+        );
       }
 
       return {

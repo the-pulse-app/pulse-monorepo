@@ -62,7 +62,7 @@ export const emailTemplatePreviewDefinitions: EmailTemplatePreviewDefinition[] =
             ledger: {
               credits: '18.000',
             },
-            signupUrl: 'https://pulse.app/registro/invitacion-demo',
+            signupUrl: 'https://app.thepulseapp.com.ar/sign-in?mode=sign-up',
             ...sharedLinks,
           },
         },

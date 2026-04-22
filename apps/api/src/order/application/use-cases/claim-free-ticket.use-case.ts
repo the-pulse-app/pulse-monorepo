@@ -8,6 +8,7 @@ import { CreateOrderResponse } from '@/order/application/types/order.types';
 import { ClaimFreeTicketStatusResponseDto } from '@/order/presentation/dtos/claim-free-ticket.dto';
 import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
 import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
+import { OrderApprovedEmailService } from '@/order/application/services/order-approved-email.service';
 
 @Injectable()
 export class ClaimFreeTicketUseCase {
@@ -17,6 +18,7 @@ export class ClaimFreeTicketUseCase {
     private readonly orderRepository: OrderRepositoryInterface,
     private readonly scheduleRepository: ScheduleRepositoryInterface,
     private readonly scheduleDomainService: ScheduleDomainService,
+    private readonly orderApprovedEmailService: OrderApprovedEmailService,
   ) {}
 
   async execute(params: {
@@ -115,6 +117,8 @@ export class ClaimFreeTicketUseCase {
       },
       items,
     });
+
+    await this.orderApprovedEmailService.sendApprovedOrderEmails(order.id);
 
     return {
       message: 'Ticket gratuito reclamado con éxito',

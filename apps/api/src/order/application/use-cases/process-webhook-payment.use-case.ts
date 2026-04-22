@@ -4,6 +4,7 @@ import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.reposi
 import { OrderStatus } from '@prisma/client';
 import { MercadoPagoConfig, Payment } from 'mercadopago';
 import type { AccountRepositoryInterface } from '@/accounts/domain/interfaces/account.repository-interface';
+import { OrderApprovedEmailService } from '@/order/application/services/order-approved-email.service';
 
 export interface MercadoPagoPaymentData {
   id: string;
@@ -49,6 +50,7 @@ export class ProcessWebhookPaymentUseCase {
   constructor(
     private readonly orderRepository: OrderRepositoryInterface,
     private readonly configService: ConfigService,
+    private readonly orderApprovedEmailService: OrderApprovedEmailService,
     @Inject('AccountRepositoryInterface')
     private readonly accountRepository: AccountRepositoryInterface,
   ) {}
@@ -106,6 +108,12 @@ export class ProcessWebhookPaymentUseCase {
       // Update order status if it has changed
       if (order.status !== orderStatus) {
         await this.orderRepository.update(order.id, { status: orderStatus });
+
+        if (orderStatus === OrderStatus.approved) {
+          await this.orderApprovedEmailService.sendApprovedOrderEmails(
+            order.id,
+          );
+        }
 
         this.logger.log(`Order ${order.id} status updated to ${orderStatus}`, {
           orderId: order.id,

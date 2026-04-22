@@ -1,6 +1,8 @@
 import { Module, DynamicModule } from '@nestjs/common';
 import { PrismaModule } from '@/prisma/prisma.module';
 import { AuthModule } from '@/auth/auth.module';
+import { CompanyModule } from '@/company/company.module';
+import { LedgerModule } from '@/ledger/ledger.module';
 import { ProfileController } from './presentation/controllers/profile.api.controller';
 import { ProfileAdminController } from './presentation/controllers/profile.admin.controller';
 import { CreateProfileUseCase } from './application/use-cases/create-profile.use-case';
@@ -21,6 +23,7 @@ import { UploadMedicalCertificateUseCase } from './application/use-cases/upload-
 import { DeleteProfileUseCase } from './application/use-cases/delete-profile.use-case';
 import { FindProfileByIdUseCase } from './application/use-cases/find-profile-by-id.use-case';
 import { UserAdminController } from './presentation/controllers/user.admin.controller';
+import { ProfileLifecycleEmailService } from './application/services/profile-lifecycle-email.service';
 
 @Module({})
 export class ProfileModule {
@@ -28,7 +31,13 @@ export class ProfileModule {
     return {
       module: ProfileModule,
       global: true,
-      imports: [PrismaModule, AuthModule, UploadsModule],
+      imports: [
+        PrismaModule,
+        AuthModule,
+        UploadsModule,
+        CompanyModule,
+        LedgerModule,
+      ],
       controllers: [
         ProfileController,
         ProfileAdminController,
@@ -57,6 +66,7 @@ export class ProfileModule {
         SearchUserByEmailUseCase,
         ClaimInviteProfileUseCase,
         UploadMedicalCertificateUseCase,
+        ProfileLifecycleEmailService,
       ],
       exports: [
         FindProfileUseCase,
@@ -64,6 +74,7 @@ export class ProfileModule {
         GetUserProfilesUseCase,
         ProfileRepositoryInterface,
         CreateProfileUseCase,
+        ProfileLifecycleEmailService,
       ],
     };
   }
