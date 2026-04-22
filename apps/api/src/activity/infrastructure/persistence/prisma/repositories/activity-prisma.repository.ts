@@ -443,7 +443,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     }
 
     const exclusionClause = excludeId
-      ? Prisma.sql`AND "id" <> ${excludeId}`
+      ? Prisma.sql`AND "id" <> ${excludeId}::uuid`
       : Prisma.empty;
 
     const result = await this.prisma.$queryRaw<
