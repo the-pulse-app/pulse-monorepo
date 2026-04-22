@@ -71,7 +71,7 @@ export class ReviewController {
   @ApiQuery({
     name: 'activityId',
     required: false,
-    description: 'Filter by activity ID',
+    description: 'Filter by activity reference (UUID or normalized title)',
   })
   @UseGuards(SupabaseAuthGuard)
   @BypassAuth(true) // público

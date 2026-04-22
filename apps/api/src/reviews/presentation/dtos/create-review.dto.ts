@@ -9,7 +9,6 @@ import {
   IsOptional,
   IsArray,
   ArrayMaxSize,
-  IsUUID,
 } from 'class-validator';
 
 export class CreateReviewRequestDto {
@@ -52,13 +51,10 @@ export class CreateReviewRequestDto {
   media?: string[];
 
   @ApiProperty({
-    description: 'Activity ID being reviewed',
+    description: 'Activity reference being reviewed (UUID or normalized title)',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
   @IsNotEmpty({ message: 'El ID de la actividad es obligatorio' })
-  @IsUUID(4, {
-    message: 'El ID de la actividad tiene que ser un UUID válido',
-  })
   activityId: string;
 }

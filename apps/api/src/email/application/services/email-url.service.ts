@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { normalizeActivityTitle } from '@/activity/domain/utils/normalize-activity-title';
 
 @Injectable()
 export class EmailUrlService {
@@ -27,6 +28,20 @@ export class EmailUrlService {
 
   buildActivitiesUrl(): string {
     return this.joinUrl(this.getAppBaseUrl(), 'activities');
+  }
+
+  buildActivityUrl(title: string, fallbackRef?: string): string {
+    const normalizedTitle = normalizeActivityTitle(title);
+    const activityReference = normalizedTitle || fallbackRef || '';
+
+    return this.joinUrl(this.getAppBaseUrl(), `activity/${activityReference}`);
+  }
+
+  buildReviewUrl(title: string, fallbackRef?: string): string {
+    const normalizedTitle = normalizeActivityTitle(title);
+    const activityReference = normalizedTitle || fallbackRef || '';
+
+    return this.joinUrl(this.getAppBaseUrl(), `review/${activityReference}`);
   }
 
   buildOrderUrl(orderId: string): string {

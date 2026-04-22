@@ -3,6 +3,7 @@ import { ActivityDomainService } from '@/activity/domain/services/activity.domai
 import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
 import { UpdateActivityRequestDto } from '@/activity/presentation/dtos/update-activity.dto';
 import { UpdateActivityResponse } from '@/activity/application/types/activity.types';
+import { normalizeActivityTitle } from '@/activity/domain/utils/normalize-activity-title';
 
 @Injectable()
 export class UpdateActivityUseCase {
@@ -30,11 +31,22 @@ export class UpdateActivityUseCase {
       normalizedUpdatePayload.endDate = new Date(updateActivityDto.endDate);
     }
 
+    const conflictingActivity =
+      typeof normalizedUpdatePayload.title === 'string'
+        ? await this.activityRepository.findDuplicateByNormalizedTitle({
+            normalizedTitle: normalizeActivityTitle(
+              normalizedUpdatePayload.title,
+            ),
+            excludeId: id,
+          })
+        : null;
+
     // Validate activity update using domain service
     const { canUpdate, reason } =
       this.activityDomainService.validateActivityUpdate(
         existingActivity,
         normalizedUpdatePayload,
+        conflictingActivity,
       );
 
     if (!canUpdate) {

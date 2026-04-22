@@ -3,12 +3,14 @@ import { ReviewDomainService } from '@/reviews/domain/services/review.domain-ser
 import { ReviewRepositoryInterface } from '@/reviews/domain/interfaces/review-repository.interface';
 import { CreateReviewRequestDto } from '@/reviews/presentation/dtos/create-review.dto';
 import { UserProfile } from '@prisma/client';
+import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
 
 @Injectable()
 export class CreateReviewUseCase {
   constructor(
     private readonly reviewDomainService: ReviewDomainService,
     private readonly reviewRepository: ReviewRepositoryInterface,
+    private readonly activityRepository: ActivityRepositoryInterface,
   ) {}
 
   async execute(
@@ -26,6 +28,11 @@ export class CreateReviewUseCase {
     const normalizedComment = comment.trim();
     const normalizedMedia = media ?? [];
     const userId = customerProfile.id;
+    const activity = await this.activityRepository.findByReference(activityId);
+
+    if (!activity) {
+      throw new BadRequestException('No encontramos la actividad');
+    }
 
     const { canCreate, reason } =
       this.reviewDomainService.validateReviewCreation(
@@ -41,7 +48,7 @@ export class CreateReviewUseCase {
     // PRD: 1 review por usuario por actividad
     const existing = await this.reviewRepository.findByUserAndActivity(
       userId,
-      activityId,
+      activity.id,
     );
 
     if (existing) {
@@ -55,7 +62,7 @@ export class CreateReviewUseCase {
       comment: normalizedComment,
       media: normalizedMedia,
       user: { connect: { id: userId } },
-      activity: { connect: { id: activityId } },
+      activity: { connect: { id: activity.id } },
     });
     console.log(
       '🚀 ~ CreateReviewUseCase ~ execute ~ savedReview:',

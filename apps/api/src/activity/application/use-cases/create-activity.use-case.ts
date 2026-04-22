@@ -4,6 +4,7 @@ import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activi
 import { CreateActivityResponse } from '@/activity/application/types/activity.types';
 import { CreateActivityRequestDto } from '@/activity/presentation/dtos/create-activity.dto';
 import { InputJsonValue } from '@prisma/client/runtime/binary';
+import { normalizeActivityTitle } from '@/activity/domain/utils/normalize-activity-title';
 
 @Injectable()
 export class CreateActivityUseCase {
@@ -39,12 +40,18 @@ export class CreateActivityUseCase {
     const normalizedDate = new Date(date);
     const normalizedStartDate = new Date(startDate);
     const normalizedEndDate = new Date(endDate);
+    const normalizedTitle = normalizeActivityTitle(title);
+    const conflictingActivity =
+      await this.activityRepository.findDuplicateByNormalizedTitle({
+        normalizedTitle,
+      });
 
     // Validate activity creation using domain service (business logic only)
     const { canCreate, reason } =
       this.activityDomainService.validateActivityCreation(
         normalizedStartDate,
         normalizedEndDate,
+        conflictingActivity,
       );
 
     if (!canCreate) {

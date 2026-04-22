@@ -14,6 +14,7 @@ export class ActivityDomainService {
   validateActivityCreation(
     startDate: Date,
     endDate: Date,
+    conflictingActivity?: Activity | null,
   ): ActivityValidationResult {
     // Validate dates relationship (business rule)
     if (startDate >= endDate) {
@@ -32,6 +33,13 @@ export class ActivityDomainService {
       };
     }
 
+    if (conflictingActivity) {
+      return {
+        canCreate: false,
+        reason: 'Ya existe otra actividad con ese nombre',
+      };
+    }
+
     return { canCreate: true };
   }
 
@@ -41,6 +49,7 @@ export class ActivityDomainService {
   validateActivityUpdate(
     existingActivity: Activity | null,
     updateData: any,
+    conflictingActivity?: Activity | null,
   ): ActivityUpdateValidationResult {
     if (!existingActivity) {
       return {
@@ -67,6 +76,13 @@ export class ActivityDomainService {
       return {
         canUpdate: false,
         reason: 'Cannot update cancelled activities',
+      };
+    }
+
+    if (conflictingActivity && conflictingActivity.id !== existingActivity.id) {
+      return {
+        canUpdate: false,
+        reason: 'Ya existe otra actividad con ese nombre',
       };
     }
 

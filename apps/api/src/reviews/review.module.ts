@@ -14,9 +14,17 @@ import { SupabaseModule } from '@/supabase/supabase.module';
 import { ReviewNotificationProcessor } from './infrastructure/processors/review-notification.processor';
 import { SendReviewNotificationsUseCase } from './application/use-cases/sendreview-notifications.usecase';
 import { ReviewsAdminController } from './presentation/controllers/review.admin.controller';
+import { ActivityModule } from '@/activity/activity.module';
+import { EmailModule } from '@/email/email.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, SupabaseModule],
+  imports: [
+    PrismaModule,
+    AuthModule,
+    SupabaseModule,
+    ActivityModule,
+    EmailModule,
+  ],
   controllers: [ReviewController, ReviewsAdminController],
   providers: [
     // Use Cases

@@ -44,6 +44,12 @@ export abstract class ActivityRepositoryInterface {
     data: Prisma.ActivityCreateInput,
   ): Promise<ActivityWithRelations>;
   abstract findById(id: string): Promise<ActivityWithRelations | null>;
+  abstract findByNormalizedTitle(
+    normalizedTitle: string,
+  ): Promise<ActivityWithRelations | null>;
+  abstract findByReference(
+    reference: string,
+  ): Promise<ActivityWithRelations | null>;
   abstract findByOrganizer(
     organizerId: string,
   ): Promise<ActivityWithRelations[]>;
@@ -73,6 +79,11 @@ export abstract class ActivityRepositoryInterface {
     organizerId?: string | null;
     status: string;
   }): Promise<number>;
+
+  abstract findDuplicateByNormalizedTitle(params: {
+    normalizedTitle: string;
+    excludeId?: string;
+  }): Promise<ActivityWithRelations | null>;
 
   abstract countByOrganizerAndStartDateRange(params: {
     organizerId?: string | null;

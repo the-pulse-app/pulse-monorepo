@@ -74,6 +74,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { copyToClipboard } from '@/utils/clipboard';
+import { buildActivityPath, buildReviewPath } from '@/utils/activityLinks';
 import { GoogleMapPreview } from '@/components/ui/google-map';
 import { ImageCropper, type FileWithPreview } from '@/components/ui/image-crop';
 import {
@@ -422,9 +423,17 @@ export function ActivityDetails() {
 
   const handleShare = () => {
     const baseUrl = import.meta.env.VITE_APP_URL || 'http://localhost:8081';
-    const activityUrl = `${baseUrl}/activity/${activityData.id}`;
+    const activityPath = buildActivityPath({
+      title: activityData.title,
+      fallbackRef: activityData.id,
+    });
 
-    copyToClipboard(activityUrl)
+    if (!activityPath) {
+      toast.error('No se pudo copiar el link');
+      return;
+    }
+
+    copyToClipboard(`${baseUrl}${activityPath}`)
       .then(() =>
         toast.success('Link copiado', {
           description: 'Envíalo a quien quieras invitar',
@@ -1247,9 +1256,17 @@ export function ActivityDetails() {
                 onClick={() => {
                   const baseUrl =
                     import.meta.env.VITE_APP_URL || 'http://localhost:8081';
-                  const reviewUrl = `${baseUrl}/review/${activityData.id}`;
+                  const reviewPath = buildReviewPath({
+                    title: activityData.title,
+                    fallbackRef: activityData.id,
+                  });
 
-                  copyToClipboard(reviewUrl)
+                  if (!reviewPath) {
+                    toast.error('No se pudo copiar el link');
+                    return;
+                  }
+
+                  copyToClipboard(`${baseUrl}${reviewPath}`)
                     .then(() =>
                       toast.success('Link copiado', {
                         description: 'Envíalo a tus clientes',

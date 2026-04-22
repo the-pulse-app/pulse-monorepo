@@ -19,6 +19,11 @@ export class FindActivityUseCase {
     return { activity };
   }
 
+  async findByReference(reference: string): Promise<FindActivityResponse> {
+    const activity = await this.activityRepository.findByReference(reference);
+    return { activity };
+  }
+
   async findAll(): Promise<FindActivitiesResponse> {
     const activities = await this.activityRepository.findAll();
     return { activities };

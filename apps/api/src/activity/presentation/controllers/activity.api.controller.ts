@@ -149,7 +149,7 @@ export class ActivityController {
   @ApiOperation({ summary: 'Get service charge rates by activity ID' })
   @ApiParam({
     name: 'id',
-    description: 'Activity ID',
+    description: 'Activity reference (UUID or normalized title)',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @ApiResponse({
@@ -169,8 +169,16 @@ export class ActivityController {
     @Param('id') id: string,
     @Query('paymentMethod') paymentMethod?: PaymentMethod,
   ): Promise<ActivityServiceChargeResponseDto> {
+    const result = await this.findActivityUseCase.findByReference(id);
+    if (!result.activity) {
+      return this.serviceChargeService.getRatesByActivityId(
+        id,
+        paymentMethod ?? PaymentMethod.MERCADOPAGO,
+      );
+    }
+
     return this.serviceChargeService.getRatesByActivityId(
-      id,
+      result.activity.id,
       paymentMethod ?? PaymentMethod.MERCADOPAGO,
     );
   }
@@ -179,7 +187,7 @@ export class ActivityController {
   @ApiOperation({ summary: 'Get activity by ID' })
   @ApiParam({
     name: 'id',
-    description: 'Activity ID',
+    description: 'Activity reference (UUID or normalized title)',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @ApiResponse({
@@ -196,13 +204,15 @@ export class ActivityController {
   async findActivityById(
     @Param('id') id: string,
   ): Promise<ActivityResponseDto | null> {
-    const result = await this.findActivityUseCase.findById(id);
+    const result = await this.findActivityUseCase.findByReference(id);
     if (!result.activity) {
       return null;
     }
 
     const activity = ActivitySerializer.toResponseDto(result.activity);
-    const rates = await this.serviceChargeService.getRatesByActivityId(id);
+    const rates = await this.serviceChargeService.getRatesByActivityId(
+      result.activity.id,
+    );
 
     return {
       ...activity,

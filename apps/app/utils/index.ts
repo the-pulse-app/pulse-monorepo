@@ -14,3 +14,4 @@ export {
   pesosToCredits,
   formatCredits,
 } from './credits';
+export { buildActivityPath, buildReviewPath } from './activityLinks';

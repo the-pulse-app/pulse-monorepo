@@ -5,8 +5,37 @@ import {
   ActivityRepositoryInterface,
   ActivityWithRelations,
 } from '@/activity/domain/interfaces/activity.repository-interface';
+import { normalizeActivityTitle } from '@/activity/domain/utils/normalize-activity-title';
 import { ActivityStatus, Prisma } from '@prisma/client';
-import { v4 as uuidv4 } from 'uuid';
+import {
+  v4 as uuidv4,
+  validate as uuidValidate,
+  version as uuidVersion,
+} from 'uuid';
+
+const NORMALIZED_ACTIVITY_TITLE_SQL = Prisma.sql`
+  trim(both '-' from regexp_replace(
+    regexp_replace(
+      lower(
+        translate(
+          "title",
+          'áàäâãåéèëêíìïîóòöôõúùüûñçýÿ',
+          'aaaaaaeeeeiiiiooooouuuuncyy'
+        )
+      ),
+      '[^a-z0-9]+',
+      '-',
+      'g'
+    ),
+    '-+',
+    '-',
+    'g'
+  ))
+`;
+
+function isUuidV4(value: string): boolean {
+  return uuidValidate(value) && uuidVersion(value) === 4;
+}
 
 @Injectable()
 export class ActivityPrismaRepository implements ActivityRepositoryInterface {
@@ -57,6 +86,28 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         },
       },
     });
+  }
+
+  async findByNormalizedTitle(
+    normalizedTitle: string,
+  ): Promise<ActivityWithRelations | null> {
+    const activityId = await this.findIdByNormalizedTitle(normalizedTitle);
+    return activityId ? this.findById(activityId) : null;
+  }
+
+  async findByReference(
+    reference: string,
+  ): Promise<ActivityWithRelations | null> {
+    const trimmedReference = reference.trim();
+
+    if (isUuidV4(trimmedReference)) {
+      const activity = await this.findById(trimmedReference);
+      if (activity) {
+        return activity;
+      }
+    }
+
+    return this.findByNormalizedTitle(trimmedReference);
   }
 
   findByOrganizer(organizerId: string): Promise<ActivityWithRelations[]> {
@@ -353,6 +404,18 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
     });
   }
 
+  async findDuplicateByNormalizedTitle(params: {
+    normalizedTitle: string;
+    excludeId?: string;
+  }): Promise<ActivityWithRelations | null> {
+    const activityId = await this.findIdByNormalizedTitle(
+      params.normalizedTitle,
+      params.excludeId,
+    );
+
+    return activityId ? this.findById(activityId) : null;
+  }
+
   countByOrganizerAndStartDateRange(params: {
     organizerId?: string | null;
     startDateGte: Date;
@@ -368,5 +431,32 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
         },
       },
     });
+  }
+
+  private async findIdByNormalizedTitle(
+    normalizedTitle: string,
+    excludeId?: string,
+  ): Promise<string | null> {
+    const normalizedReference = normalizeActivityTitle(normalizedTitle);
+    if (!normalizedReference) {
+      return null;
+    }
+
+    const exclusionClause = excludeId
+      ? Prisma.sql`AND "id" <> ${excludeId}`
+      : Prisma.empty;
+
+    const result = await this.prisma.$queryRaw<
+      Array<{ id: string }>
+    >(Prisma.sql`
+      SELECT "id"
+      FROM "activities"
+      WHERE ${NORMALIZED_ACTIVITY_TITLE_SQL} = ${normalizedReference}
+      ${exclusionClause}
+      ORDER BY "createdAt" ASC
+      LIMIT 1
+    `);
+
+    return result[0]?.id ?? null;
   }
 }

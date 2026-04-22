@@ -50,6 +50,7 @@ import { ReviewsBox } from '@/components/ui/ReviewsBox';
 import { useSnackbar } from '@/design-system/components/SnackbarProvider';
 import { configuration } from '@/lib/configuration';
 import { ClaimFreeSection } from '@/components/activity/ClaimFreeSection';
+import { buildActivityPath } from '@/utils/activityLinks';
 
 // habilitar LayoutAnimation en Android
 
@@ -279,15 +280,20 @@ export default function ActivityId() {
   });
 
   const shareUrl = React.useMemo(() => {
-    if (!activityId) return null;
+    const activityPath = buildActivityPath({
+      title: activityData?.title,
+      fallbackRef: activityData?.id || activityId || null,
+    });
+
+    if (!activityPath) return null;
 
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      return `${window.location.origin}/activity/${activityId}`;
+      return `${window.location.origin}${activityPath}`;
     }
 
     const { webUrl } = configuration();
-    return `${webUrl}/activity/${activityId}`;
-  }, [activityId]);
+    return `${webUrl}${activityPath}`;
+  }, [activityData?.id, activityData?.title, activityId]);
 
   const copyToClipboardWeb = React.useCallback(async (text: string) => {
     if (typeof navigator === 'undefined') {
@@ -863,7 +869,7 @@ export default function ActivityId() {
         </View>
 
         <ClaimFreeSection
-          activityId={activityId}
+          activityId={activityData.id}
           activityData={activityData}
           session={session}
           showAuthPrompt={showAuthPrompt}

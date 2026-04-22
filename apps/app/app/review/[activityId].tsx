@@ -216,8 +216,11 @@ export default function ReviewActivityScreen() {
 
   /* ---------- SUBMIT ---------- */
   const createReviewMutation = useMutation({
-    mutationFn: (data: { activityId: string; rating: number; comment: string }) =>
-      reviewControllerCreate(data),
+    mutationFn: (data: {
+      activityId: string;
+      rating: number;
+      comment: string;
+    }) => reviewControllerCreate(data),
     onSuccess: () => {
       // Si se creó correctamente, avanzamos al paso de confirmación
       setStep(STEP.CONFIRM);
@@ -226,9 +229,14 @@ export default function ReviewActivityScreen() {
       console.error('Error creating review', error);
 
       // Manejo de caso "User already reviewed this activity"
+      const errorMessage =
+        error?.response?.data?.message ?? error?.message ?? '';
+
       if (
-        error?.response?.data?.message === 'User already reviewed this activity' ||
-        error?.message?.includes('User already reviewed this activity')
+        errorMessage === 'Ya dejaste una reseña para esta actividad' ||
+        errorMessage.includes('Ya dejaste una reseña para esta actividad') ||
+        errorMessage === 'User already reviewed this activity' ||
+        errorMessage.includes('User already reviewed this activity')
       ) {
         setToastState({
           open: true,
@@ -312,10 +320,7 @@ export default function ReviewActivityScreen() {
           onPress={() => setRating(i + 1)}
           activeOpacity={0.8}
         >
-          <RayIcon
-            active={i < rating}
-            style={reviewStyles.ratingIcon}
-          />
+          <RayIcon active={i < rating} style={reviewStyles.ratingIcon} />
         </TouchableOpacity>
       ))}
     </View>
@@ -382,7 +387,7 @@ export default function ReviewActivityScreen() {
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-          {/* CLOSE (solo confirm) */}
+        {/* CLOSE (solo confirm) */}
         {currentStepConfig.canClose && (
           <TouchableOpacity
             style={styles.closeBtn}
