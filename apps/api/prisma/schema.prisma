@@ -129,6 +129,7 @@ model UserProfile {
   documentNumber String?                  @map("document_number")
   birthDate DateTime?         @map("birth_date") @db.Date
   gender    GenderType?       @map("gender")
+  phone     String?           @map("phone")
   emergencyContactName         String?                  @map("emergency_contact_name")
   emergencyContactRelationship String?                  @map("emergency_contact_relationship")
   emergencyContactPhone        String?                  @map("emergency_contact_phone")
