@@ -87,6 +87,11 @@ export interface ProfileSerializer {
    */
   gender?: ProfileSerializerGender;
   /**
+   * Profile contact phone number
+   * @nullable
+   */
+  phone?: string | null;
+  /**
    * Emergency contact full name
    * @nullable
    */

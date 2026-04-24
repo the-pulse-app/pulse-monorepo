@@ -137,6 +137,14 @@ export class ProfileSerializer implements Partial<UserProfile> {
 
   @ApiPropertyOptional({
     type: String,
+    description: 'Profile contact phone number',
+    example: '+5491123456789',
+    nullable: true,
+  })
+  phone?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
     description: 'Emergency contact full name',
     example: 'Jane Doe',
     nullable: true,

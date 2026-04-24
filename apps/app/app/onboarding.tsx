@@ -50,6 +50,7 @@ interface FormErrors {
   documentNumber?: string;
   birthDate?: string;
   gender?: string;
+  phone?: string;
   emergencyContactName?: string;
   emergencyContactRelationship?: string;
   emergencyContactPhone?: string;
@@ -85,6 +86,7 @@ interface OnboardingFormData {
   birthMonth: string;
   birthYear: string;
   gender: CreateProfileDtoGender | null;
+  phone: string;
   emergencyContactName: string;
   emergencyContactRelationship: string;
   emergencyContactPhone: string;
@@ -437,6 +439,7 @@ export default function Onboarding({
     birthMonth: birthDateParts.birthMonth,
     birthYear: birthDateParts.birthYear,
     gender: existingProfile?.gender || null,
+    phone: readString(existingProfile?.phone),
     emergencyContactName: readString(existingProfile?.emergencyContactName),
     emergencyContactRelationship: readString(
       existingProfile?.emergencyContactRelationship,
@@ -749,6 +752,12 @@ export default function Onboarding({
       if (!stepFormData.gender) {
         nextErrors.gender = 'Selecciona un género';
       }
+
+      if (!stepFormData.phone.trim()) {
+        nextErrors.phone = 'Ingresá tu celular de contacto';
+      } else if (stepFormData.phone.trim().length < 6) {
+        nextErrors.phone = 'Ingresá un celular de contacto válido';
+      }
     }
 
     if (step === 2) {
@@ -857,6 +866,7 @@ export default function Onboarding({
           submitFormData.birthDay,
         ),
         gender: submitFormData.gender || undefined,
+        phone: submitFormData.phone.trim(),
         emergencyContactName:
           submitFormData.emergencyContactName.trim() || undefined,
         emergencyContactRelationship:
@@ -1150,6 +1160,15 @@ export default function Onboarding({
           onChangeText={(text) => updateFormField('documentNumber', text)}
           error={errors.documentNumber}
           keyboardType="numeric"
+          editable={!isMutating}
+        />
+
+        <TextInput
+          label="Celular de contacto"
+          value={formData.phone}
+          onChangeText={(text) => updateFormField('phone', text)}
+          error={errors.phone}
+          keyboardType="phone-pad"
           editable={!isMutating}
         />
 

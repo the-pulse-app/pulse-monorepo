@@ -29,6 +29,8 @@ export interface CreateProfileDto {
   birthDate?: string;
   /** Gender for onboarding profiles */
   gender?: CreateProfileDtoGender;
+  /** Profile contact phone number */
+  phone?: string;
   /** Emergency contact full name */
   emergencyContactName?: string;
   /** Emergency contact relationship */

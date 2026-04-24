@@ -46,6 +46,16 @@ export function buildProfileUpdateData(
   options: ProfilePersistenceOptions = {},
 ) {
   const normalized = normalizeProfileData(data, existingProfile, options);
+  const effectiveProfileType = normalized.type ?? existingProfile.type;
+
+  if (ONBOARDING_PROFILE_TYPES.has(effectiveProfileType)) {
+    validateRequiredContactPhone({
+      phone:
+        normalized.phone !== undefined
+          ? normalized.phone
+          : existingProfile.phone,
+    });
+  }
 
   return {
     ...normalized,
@@ -90,6 +100,7 @@ type NormalizedProfileData = {
   documentNumber?: string | null;
   birthDate?: Date | null;
   gender?: CreateProfileDto['gender'];
+  phone?: string | null;
   status?: UpdateProfileDto['status'];
   emergencyContactName?: string | null;
   emergencyContactRelationship?: string | null;
@@ -130,6 +141,7 @@ function normalizeProfileData(
       birthDate: data.birthDate ? new Date(data.birthDate) : null,
     }),
     ...(data.gender !== undefined && { gender: data.gender }),
+    ...(data.phone !== undefined && { phone: normalizeString(data.phone) }),
     ...('status' in data &&
       data.status !== undefined && { status: data.status }),
     ...(data.emergencyContactName !== undefined && {
@@ -191,6 +203,18 @@ function validateRequiredOnboardingFields(
     throw new BadRequestException(
       'El tipo y número de documento, la fecha de nacimiento y el género son obligatorios',
     );
+  }
+
+  validateRequiredContactPhone(data);
+}
+
+function validateRequiredContactPhone(data: { phone?: string | null }) {
+  if (!data.phone) {
+    throw new BadRequestException('El celular de contacto es obligatorio');
+  }
+
+  if (data.phone.length < 6) {
+    throw new BadRequestException('Ingresá un celular de contacto válido');
   }
 }
 

@@ -94,6 +94,14 @@ export class CreateProfileDto {
   gender?: GenderType;
 
   @ApiPropertyOptional({
+    description: 'Profile contact phone number',
+    example: '+5491123456789',
+  })
+  @IsString()
+  @IsOptional()
+  phone?: string;
+
+  @ApiPropertyOptional({
     description: 'Emergency contact full name',
     example: 'Jane Doe',
   })

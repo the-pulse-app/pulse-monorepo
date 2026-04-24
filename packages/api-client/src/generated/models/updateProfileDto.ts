@@ -30,6 +30,8 @@ export interface UpdateProfileDto {
   birthDate?: string;
   /** Gender for onboarding profiles */
   gender?: UpdateProfileDtoGender;
+  /** Profile contact phone number */
+  phone?: string;
   /** Emergency contact full name */
   emergencyContactName?: string;
   /** Emergency contact relationship */

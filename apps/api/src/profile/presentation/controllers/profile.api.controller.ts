@@ -103,6 +103,7 @@ export class ProfileController {
       documentNumber: createProfileDto.documentNumber,
       birthDate: createProfileDto.birthDate,
       gender: createProfileDto.gender,
+      phone: createProfileDto.phone,
       emergencyContactName: createProfileDto.emergencyContactName,
       emergencyContactRelationship:
         createProfileDto.emergencyContactRelationship,
@@ -179,6 +180,7 @@ export class ProfileController {
       documentNumber: updateProfileDto.documentNumber,
       birthDate: updateProfileDto.birthDate,
       gender: updateProfileDto.gender,
+      phone: updateProfileDto.phone,
       emergencyContactName: updateProfileDto.emergencyContactName,
       emergencyContactRelationship:
         updateProfileDto.emergencyContactRelationship,

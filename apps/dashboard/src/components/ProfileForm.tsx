@@ -20,6 +20,7 @@ type ProfileFormValues = {
   lastName: string;
   avatar: string;
   documentNumber: string;
+  phone: string;
   status: NonNullable<UpdateProfileDto['status']>;
 };
 
@@ -47,6 +48,7 @@ function buildInitialValues(
     lastName: profile?.lastName ?? '',
     avatar: profile?.avatar ?? '',
     documentNumber: profile?.documentNumber ?? '',
+    phone: profile?.phone ?? '',
     status:
       (profile?.status as NonNullable<UpdateProfileDto['status']>) ??
       UpdateProfileDtoStatus.active,
@@ -97,6 +99,7 @@ export function ProfileForm({
                 lastName: normalizeOptionalString(values.lastName),
                 avatar: normalizeOptionalString(values.avatar),
                 documentNumber: normalizeOptionalString(values.documentNumber),
+                phone: normalizeOptionalString(values.phone),
               });
               return;
             }
@@ -109,6 +112,7 @@ export function ProfileForm({
               lastName: normalizeOptionalString(values.lastName),
               avatar: normalizeOptionalString(values.avatar),
               documentNumber: normalizeOptionalString(values.documentNumber),
+              phone: normalizeOptionalString(values.phone),
             });
           }}
         >
@@ -231,6 +235,27 @@ export function ProfileForm({
                     ...current,
                     documentNumber: event.target.value,
                   }))
+                }
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="profile-phone" className="text-sm font-medium">
+                Celular de contacto
+              </label>
+              <Input
+                id="profile-phone"
+                value={values.phone}
+                disabled={isSubmitting}
+                onChange={(event) =>
+                  setValues((current) => ({
+                    ...current,
+                    phone: event.target.value,
+                  }))
+                }
+                required={
+                  values.type === CreateProfileDtoType.customer ||
+                  values.type === CreateProfileDtoType.ambassador
                 }
               />
             </div>
