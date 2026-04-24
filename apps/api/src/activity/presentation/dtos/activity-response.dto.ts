@@ -217,6 +217,12 @@ export class ActivityResponseDto {
   highlighted: boolean;
 
   @ApiProperty({
+    description: 'Whether the activity is hidden from public discovery lists',
+    example: false,
+  })
+  isHidden: boolean;
+
+  @ApiProperty({
     description:
       'Whether the organizer has a linked Mercado Pago account for marketplace payments',
     example: true,

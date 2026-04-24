@@ -204,6 +204,15 @@ export class CreateActivityRequestDto {
   @IsBoolean()
   @IsOptional()
   highlighted?: boolean;
+
+  @ApiProperty({
+    description: 'Whether the activity is hidden from public discovery lists',
+    example: false,
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  isHidden?: boolean;
 }
 
 export class CreateActivityResponseDto {
@@ -226,6 +235,7 @@ export class CreateActivityResponseDto {
       requiresDocumentation: false,
       status: 'draft',
       badge: 'featured',
+      isHidden: false,
       createdAt: '2023-12-01T10:00:00.000Z',
       updatedAt: '2023-12-01T10:00:00.000Z',
     },
@@ -245,6 +255,7 @@ export class CreateActivityResponseDto {
     requiresDocumentation: boolean;
     status: string;
     badge: string | null;
+    isHidden: boolean;
     createdAt: Date;
     updatedAt: Date;
   };

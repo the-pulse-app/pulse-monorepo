@@ -135,7 +135,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
 
   findByCategory(categoryId: string): Promise<ActivityWithRelations[]> {
     return this.prisma.activity.findMany({
-      where: { categoryId, status: ActivityStatus.active },
+      where: {
+        categoryId,
+        status: ActivityStatus.active,
+        isHidden: false,
+      },
       include: {
         organizer: {
           include: {
@@ -160,7 +164,11 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
 
   findByActivityType(activityTypeId: string): Promise<ActivityWithRelations[]> {
     return this.prisma.activity.findMany({
-      where: { activityTypeId },
+      where: {
+        activityTypeId,
+        status: ActivityStatus.active,
+        isHidden: false,
+      },
       include: {
         organizer: {
           include: {
@@ -183,7 +191,10 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
 
   findByStatus(status: string): Promise<ActivityWithRelations[]> {
     return this.prisma.activity.findMany({
-      where: { status: status as ActivityStatus },
+      where: {
+        status: status as ActivityStatus,
+        isHidden: false,
+      },
       include: {
         organizer: {
           include: {
@@ -298,6 +309,7 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
           { schedules: { some: { endDate: { gt: now } } } },
         ],
         status: ActivityStatus.active,
+        isHidden: false,
         // ...(highlighted !== undefined ? { highlighted } : {}),
       },
       include: {
@@ -352,6 +364,10 @@ export class ActivityPrismaRepository implements ActivityRepositoryInterface {
 
     if (!filters.status) {
       where.status = ActivityStatus.active;
+    }
+
+    if (!filters.includeHidden) {
+      where.isHidden = false;
     }
 
     if (filters.upcoming === true) {

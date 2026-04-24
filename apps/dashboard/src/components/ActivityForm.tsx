@@ -79,6 +79,7 @@ interface ActivityFormData {
   includedItems: string[];
   badge?: string; // Added badge field to match schema
   highlighted?: boolean; // Added highlighted field to match schema
+  isHidden: boolean;
 }
 
 const statuses = [
@@ -221,6 +222,7 @@ const buildDefaultValues = (
   includedItems: initialData?.includedItems || [],
   badge: initialData?.badge,
   highlighted: initialData?.highlighted || false,
+  isHidden: initialData?.isHidden || false,
 });
 
 export function ActivityForm({
@@ -744,6 +746,7 @@ export function ActivityForm({
         includedItems: data.includedItems,
         badge: data.badge,
         highlighted: data.highlighted,
+        isHidden: data.isHidden,
       };
 
       let activityId: string;
@@ -1373,23 +1376,29 @@ export function ActivityForm({
               </div>
             </div>
 
-            {/* Requires Documentation */}
-            <div className="flex items-center space-x-2">
-              <Controller
-                name="requiresDocumentation"
-                control={control}
-                render={({ field }) => (
-                  <Switch
-                    id="requires-documentation"
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                    disabled={isSubmitting}
-                  />
-                )}
-              />
-              <Label htmlFor="requires-documentation">
-                Requiere documentación médica
-              </Label>
+            <div className="rounded-lg border border-border/70 bg-muted/30 p-4">
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <Label htmlFor="is-hidden">Evento privado</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Podés compartirlo con link y seguirá habilitado para
+                    compras, pero no va a aparecer en Explorar ni en próximos
+                    eventos.
+                  </p>
+                </div>
+                <Controller
+                  name="isHidden"
+                  control={control}
+                  render={({ field }) => (
+                    <Switch
+                      id="is-hidden"
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+              </div>
             </div>
 
             {/* Status */}

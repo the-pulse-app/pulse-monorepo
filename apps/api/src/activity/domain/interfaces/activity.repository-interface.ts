@@ -8,6 +8,7 @@ export interface ActivityFilters {
   activityTypeIds?: string[];
   status?: string;
   upcoming?: boolean;
+  includeHidden?: boolean;
 }
 
 export type ActivityWithRelations = Prisma.ActivityGetPayload<{

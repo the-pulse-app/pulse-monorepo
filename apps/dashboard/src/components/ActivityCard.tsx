@@ -26,6 +26,7 @@ interface ActivityData {
   title?: string;
   category?: { name?: string } | string;
   status?: string;
+  isHidden?: boolean;
   price?: string;
   location?: {
     name?: string;
@@ -158,6 +159,11 @@ export function ActivityCard({
               >
                 {getStatusLabel(activity.status)}
               </span>
+              {activity.isHidden ? (
+                <span className="rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-sm">
+                  Oculta
+                </span>
+              ) : null}
             </div>
 
             {hasMenuActions ? (

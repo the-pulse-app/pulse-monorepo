@@ -79,6 +79,7 @@ export class ActivitySerializer {
       createdAt: activity.createdAt,
       updatedAt: activity.updatedAt,
       highlighted: activity.highlighted,
+      isHidden: activity.isHidden,
       organizer: activity.organizer.organization
         ? {
             id: activity.organizer.organization.id,

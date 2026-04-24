@@ -45,4 +45,6 @@ export interface UpdateActivityRequestDto {
   badge?: string;
   /** Whether the activity is highlighted */
   highlighted?: boolean;
+  /** Whether the activity is hidden from public discovery lists */
+  isHidden?: boolean;
 }

@@ -69,6 +69,8 @@ export interface ActivityResponseDto {
   activityType?: ActivityResponseDtoActivityType;
   /** Whether the activity is highlighted */
   highlighted: boolean;
+  /** Whether the activity is hidden from public discovery lists */
+  isHidden: boolean;
   /** Whether the organizer has a linked Mercado Pago account for marketplace payments */
   hasLinkedMercadoPagoAccount: boolean;
   /** Available sellables for this activity */

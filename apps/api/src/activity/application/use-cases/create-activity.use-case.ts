@@ -35,6 +35,7 @@ export class CreateActivityUseCase {
       status,
       badge,
       highlighted,
+      isHidden,
     } = createActivityDto;
 
     const normalizedDate = new Date(date);
@@ -94,6 +95,7 @@ export class CreateActivityUseCase {
       status,
       badge,
       highlighted: highlighted || false,
+      isHidden: isHidden || false,
     });
 
     return {

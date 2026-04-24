@@ -143,7 +143,7 @@ export default function Home() {
           {getGreeting()}
         </Text>
         <Text variant="body1" color="inverse" style={styles.subtitle}>
-          Eventos destacados cerca de ti
+          Eventos destacados cerca
         </Text>
       </View>
 

@@ -41,6 +41,7 @@ type EditableActivity = {
   date?: string;
   location?: string | { name?: string; address?: string };
   status?: string;
+  isHidden?: boolean;
   badge?: string;
   summary?: {
     approvedOrdersCount?: number;
@@ -115,6 +116,7 @@ export function Activities() {
       title: activity.title,
       category: activity.category?.name || 'Sin categoría',
       status: activity.status,
+      isHidden: activity.isHidden,
       price: `$${(activity.summary?.totalRevenue || 0).toLocaleString('es-AR')}`,
       location: activity.location || 'Sin ubicación',
       date: new Date(activity.startDate).toLocaleDateString('es-ES', {

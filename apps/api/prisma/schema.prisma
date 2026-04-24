@@ -416,6 +416,7 @@ model Activity {
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
   highlighted           Boolean  @default(false) @map("highlighted")
+  isHidden              Boolean  @default(false) @map("is_hidden")
 
   // Relations
   // organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)

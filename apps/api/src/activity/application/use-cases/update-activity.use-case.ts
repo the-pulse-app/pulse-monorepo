@@ -51,7 +51,7 @@ export class UpdateActivityUseCase {
 
     if (!canUpdate) {
       throw new HttpException(
-        reason || 'Activity cannot be updated',
+        reason || 'No se pudo actualizar la actividad',
         HttpStatus.BAD_REQUEST,
       );
     }
