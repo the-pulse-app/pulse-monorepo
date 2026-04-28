@@ -26,6 +26,7 @@ import { DeleteOrderUseCase } from '@/order/application/use-cases/delete-order.u
 import { ScanOrderItemUseCase } from '@/order/application/use-cases/scan-order-item.use-case';
 import { ApproveBankTransferUseCase } from '@/order/application/use-cases/approve-bank-transfer.use-case';
 import { GetBankTransferReceiptUrlUseCase } from '@/order/application/use-cases/get-bank-transfer-receipt-url.use-case';
+import { GetMercadoPagoPaymentsUseCase } from '@/order/application/use-cases/get-mercadopago-payments.use-case';
 import {
   CreateOrderRequestDto,
   CreateOrderResponseDto,
@@ -40,6 +41,7 @@ import {
   OrdersAdminListResponseDto,
 } from '@/order/presentation/dtos/order-admin-response.dto';
 import { BankTransferSignedUrlResponseDto } from '@/order/presentation/dtos/bank-transfer.dto';
+import { MercadoPagoPaymentsAdminResponseDto } from '@/order/presentation/dtos/mercadopago-payments-response.dto';
 import { ScanOrderItemRequestDto } from '@/order/presentation/dtos/scan-order-item-request.dto';
 import {
   ScanOrderItemSuccessResponseDto,
@@ -67,6 +69,7 @@ export class OrderAdminController {
     private readonly scanOrderItemUseCase: ScanOrderItemUseCase,
     private readonly approveBankTransferUseCase: ApproveBankTransferUseCase,
     private readonly getBankTransferReceiptUrlUseCase: GetBankTransferReceiptUrlUseCase,
+    private readonly getMercadoPagoPaymentsUseCase: GetMercadoPagoPaymentsUseCase,
   ) {}
 
   @Post()
@@ -284,6 +287,39 @@ export class OrderAdminController {
     }
 
     return this.getBankTransferReceiptUrlUseCase.executeForOrganizer(
+      id,
+      organizerId,
+    );
+  }
+
+  @Get(':id/mercadopago-payments')
+  @ApiOperation({
+    summary: 'Search Mercado Pago payments for an organizer order',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Mercado Pago payments retrieved successfully',
+    type: MercadoPagoPaymentsAdminResponseDto,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Order not found',
+  })
+  async getMercadoPagoPayments(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: RequestUser,
+  ): Promise<MercadoPagoPaymentsAdminResponseDto> {
+    const organizerId = resolveEffectiveOrganizerId(currentUser);
+
+    if (currentUser.hasAdmin && !currentUser.isImpersonating) {
+      return this.getMercadoPagoPaymentsUseCase.execute(id);
+    }
+
+    if (!organizerId) {
+      throw new NotFoundException('No encontramos la orden');
+    }
+
+    return this.getMercadoPagoPaymentsUseCase.executeForOrganizer(
       id,
       organizerId,
     );

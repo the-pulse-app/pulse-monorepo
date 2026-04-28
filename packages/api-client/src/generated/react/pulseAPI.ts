@@ -74,6 +74,7 @@ import type {
   LedgerBalanceResponseDto,
   LedgerEntryResponseDto,
   ManualCompanyFundingRequestDto,
+  MercadoPagoPaymentsAdminResponseDto,
   OrderAdminControllerFindAllOrdersParams,
   OrderControllerGetMyActivitiesParams,
   OrderControllerUploadBankTransferReceiptBody,
@@ -7747,6 +7748,99 @@ export function useOrderAdminControllerGetBankTransferReceiptUrlForOrganizer<
       id,
       options,
     );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * @summary Search Mercado Pago payments for an organizer order
+ */
+export const orderAdminControllerGetMercadoPagoPayments = (
+  id: string,
+  signal?: AbortSignal,
+) => {
+  return client<MercadoPagoPaymentsAdminResponseDto>({
+    url: `/orders-admin/${id}/mercadopago-payments`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getOrderAdminControllerGetMercadoPagoPaymentsQueryKey = (
+  id?: string,
+) => {
+  return [`/orders-admin/${id}/mercadopago-payments`] as const;
+};
+
+export const getOrderAdminControllerGetMercadoPagoPaymentsQueryOptions = <
+  TData = Awaited<
+    ReturnType<typeof orderAdminControllerGetMercadoPagoPayments>
+  >,
+  TError = void,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof orderAdminControllerGetMercadoPagoPayments>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getOrderAdminControllerGetMercadoPagoPaymentsQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof orderAdminControllerGetMercadoPagoPayments>>
+  > = ({ signal }) => orderAdminControllerGetMercadoPagoPayments(id, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof orderAdminControllerGetMercadoPagoPayments>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type OrderAdminControllerGetMercadoPagoPaymentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof orderAdminControllerGetMercadoPagoPayments>>
+>;
+export type OrderAdminControllerGetMercadoPagoPaymentsQueryError = void;
+
+/**
+ * @summary Search Mercado Pago payments for an organizer order
+ */
+
+export function useOrderAdminControllerGetMercadoPagoPayments<
+  TData = Awaited<
+    ReturnType<typeof orderAdminControllerGetMercadoPagoPayments>
+  >,
+  TError = void,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof orderAdminControllerGetMercadoPagoPayments>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions =
+    getOrderAdminControllerGetMercadoPagoPaymentsQueryOptions(id, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

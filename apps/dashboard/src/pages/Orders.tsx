@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import {
+  type OrderAdminControllerFindAllOrdersParams,
+  type OrderAdminControllerFindAllOrdersStatusItem,
   useActivityAdminControllerFindActivitiesByOrganizer,
   useOrderAdminControllerFindAllOrders,
   useOrderAdminControllerFindOrder,
   useOrderAdminControllerApproveBankTransfer,
   orderAdminControllerGetBankTransferReceiptUrlForOrganizer,
+  orderAdminControllerGetMercadoPagoPayments,
   getOrderAdminControllerFindAllOrdersQueryKey,
   getOrderAdminControllerFindOrderQueryKey,
 } from '@pulse/api-client/react';
 import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/PageHeader';
@@ -43,6 +47,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Calendar, ChevronDown, Search } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { copyToClipboard } from '@/utils/clipboard';
 
 const ORDER_STATUSES = [
   'approved',
@@ -74,6 +79,33 @@ type OrderRowView = {
     locationName?: string | null;
   };
 };
+
+type MutationErrorLike = {
+  response?: {
+    data?: {
+      message?: string | string[];
+    };
+  };
+};
+
+type MercadoPagoPaymentsView = Awaited<
+  ReturnType<typeof orderAdminControllerGetMercadoPagoPayments>
+>;
+
+function getErrorMessage(error: unknown, fallback: string) {
+  const mutationError = error as MutationErrorLike;
+  const message = mutationError?.response?.data?.message;
+
+  if (Array.isArray(message)) {
+    return message.join(', ');
+  }
+
+  if (typeof message === 'string' && message.length > 0) {
+    return message;
+  }
+
+  return fallback;
+}
 
 function getOrderStatusMeta(status: string) {
   switch (status) {
@@ -159,10 +191,12 @@ export function Orders() {
     return () => clearTimeout(timer);
   }, [searchInput, search.search, setRouteSearch]);
 
-  const listParams = {
+  const listParams: OrderAdminControllerFindAllOrdersParams = {
     page,
     limit,
-    status: selectedStatuses.length ? selectedStatuses : undefined,
+    status: selectedStatuses.length
+      ? (selectedStatuses as OrderAdminControllerFindAllOrdersStatusItem[])
+      : undefined,
     search: search.search || undefined,
     activityId: search.activityId || undefined,
     startDate: search.startDate || undefined,
@@ -181,10 +215,22 @@ export function Orders() {
   const rows = (ordersData?.data ?? []) as OrderRowView[];
   const { data: selectedOrder, isPending: selectedOrderLoading } =
     useOrderAdminControllerFindOrder(selectedOrderId || '', {
-      query: { enabled: Boolean(selectedOrderId) },
+      query: {
+        queryKey: getOrderAdminControllerFindOrderQueryKey(
+          selectedOrderId || '',
+        ),
+        enabled: Boolean(selectedOrderId),
+      },
     });
   const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
   const [receiptLoading, setReceiptLoading] = useState(false);
+  const [mercadoPagoPayments, setMercadoPagoPayments] =
+    useState<MercadoPagoPaymentsView | null>(null);
+  const [mercadoPagoPaymentsLoading, setMercadoPagoPaymentsLoading] =
+    useState(false);
+  const [mercadoPagoPaymentsError, setMercadoPagoPaymentsError] = useState<
+    string | null
+  >(null);
   const approveBankTransferMutation =
     useOrderAdminControllerApproveBankTransfer({
       mutation: {
@@ -232,6 +278,51 @@ export function Orders() {
       setReceiptLoading(false);
     }
   }, [selectedOrderId]);
+
+  useEffect(() => {
+    setMercadoPagoPayments(null);
+    setMercadoPagoPaymentsError(null);
+    setMercadoPagoPaymentsLoading(false);
+  }, [selectedOrderId]);
+
+  const fetchMercadoPagoPayments = useCallback(async () => {
+    if (!selectedOrderId) return;
+
+    setMercadoPagoPaymentsLoading(true);
+    setMercadoPagoPaymentsError(null);
+
+    try {
+      const response =
+        await orderAdminControllerGetMercadoPagoPayments(selectedOrderId);
+
+      setMercadoPagoPayments(response);
+    } catch (error) {
+      const message = getErrorMessage(
+        error,
+        'No pudimos buscar los pagos de Mercado Pago.',
+      );
+      setMercadoPagoPayments(null);
+      setMercadoPagoPaymentsError(message);
+      toast.error('No se pudo consultar Mercado Pago', {
+        description: message,
+      });
+    } finally {
+      setMercadoPagoPaymentsLoading(false);
+    }
+  }, [selectedOrderId]);
+
+  const copyMercadoPagoPayments = useCallback(async () => {
+    if (!mercadoPagoPayments?.rawJson) return;
+
+    try {
+      await copyToClipboard(mercadoPagoPayments.rawJson);
+      toast.success('JSON copiado', {
+        description: 'La respuesta de Mercado Pago quedó en tu portapapeles.',
+      });
+    } catch {
+      toast.error('No se pudo copiar el JSON');
+    }
+  }, [mercadoPagoPayments?.rawJson]);
 
   useEffect(() => {
     if (
@@ -579,6 +670,282 @@ export function Orders() {
                   </div>
                 </CardContent>
               </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Items comprados</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm">
+                  {selectedOrder.items?.length ? (
+                    selectedOrder.items.map((item) => (
+                      <div
+                        key={item.id}
+                        className="rounded-md border p-3 space-y-2"
+                      >
+                        <div className="flex justify-between gap-4">
+                          <div>
+                            <p className="font-medium">
+                              {item.sellable?.name ?? 'Item sin nombre'}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {item.sellable?.type ?? 'Sin tipo'}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p>x{item.quantity}</p>
+                            <p className="text-xs text-muted-foreground">
+                              $
+                              {Number(item.totalPrice ?? 0).toLocaleString(
+                                'es-AR',
+                              )}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex justify-between gap-4 text-muted-foreground">
+                          <span>Precio unitario</span>
+                          <span>
+                            $
+                            {Number(item.unitPrice ?? 0).toLocaleString(
+                              'es-AR',
+                            )}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4 text-muted-foreground">
+                          <span>Escaneado</span>
+                          <span>
+                            {item.scannedAt
+                              ? new Date(item.scannedAt).toLocaleString('es-AR')
+                              : 'No'}
+                          </span>
+                        </div>
+                        {item.scheduleSlot ? (
+                          <div className="flex justify-between gap-4 text-muted-foreground">
+                            <span>Horario</span>
+                            <span className="text-right">
+                              {new Date(
+                                item.scheduleSlot.startDate,
+                              ).toLocaleString('es-AR')}
+                            </span>
+                          </div>
+                        ) : null}
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-muted-foreground">
+                      Esta orden no tiene items para mostrar.
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Intentos de cobro</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm">
+                  {selectedOrder.payments?.length ? (
+                    selectedOrder.payments.map((payment) => (
+                      <div
+                        key={payment.id}
+                        className="rounded-md border p-3 space-y-2"
+                      >
+                        <div className="flex justify-between gap-4">
+                          <span>Estado</span>
+                          <span className="text-right">{payment.status}</span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                          <span>Monto</span>
+                          <span className="text-right">
+                            $
+                            {Number(payment.amount ?? 0).toLocaleString(
+                              'es-AR',
+                            )}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                          <span>Plataforma</span>
+                          <span className="text-right">
+                            {payment.platform ?? '—'}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                          <span>Fecha</span>
+                          <span className="text-right">
+                            {payment.date
+                              ? new Date(payment.date).toLocaleString('es-AR')
+                              : '—'}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-muted-foreground">
+                      No hay intentos de cobro guardados para esta orden.
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {selectedOrder.paymentMethod === 'mercadopago' ? (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">Mercado Pago</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-sm">
+                    <p className="text-muted-foreground">
+                      Buscá en vivo los pagos de Mercado Pago de esta orden por
+                      `external_reference` para ver si hubo intentos y en qué
+                      estado quedaron.
+                    </p>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        onClick={() => void fetchMercadoPagoPayments()}
+                        disabled={mercadoPagoPaymentsLoading}
+                      >
+                        {mercadoPagoPaymentsLoading
+                          ? 'Consultando...'
+                          : mercadoPagoPayments
+                            ? 'Volver a buscar'
+                            : 'Buscar pagos'}
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        onClick={() => void copyMercadoPagoPayments()}
+                        disabled={!mercadoPagoPayments?.rawJson}
+                      >
+                        Copiar JSON
+                      </Button>
+                    </div>
+
+                    {mercadoPagoPayments ? (
+                      <div className="space-y-2 rounded-md border p-3">
+                        <div className="flex justify-between gap-4">
+                          <span>Referencia</span>
+                          <span className="text-right break-all">
+                            {mercadoPagoPayments.externalReference}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                          <span>Cuenta</span>
+                          <span className="text-right">
+                            {mercadoPagoPayments.paymentAccountType}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                          <span>¿Hubo pagos?</span>
+                          <span className="text-right">
+                            {mercadoPagoPayments.hasPayments ? 'Sí' : 'No'}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                          <span>Intentos</span>
+                          <span className="text-right">
+                            {mercadoPagoPayments.paymentsCount}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                          <span>Aprobados</span>
+                          <span className="text-right">
+                            {mercadoPagoPayments.approvedPaymentsCount}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                          <span>Último estado</span>
+                          <span className="text-right">
+                            {mercadoPagoPayments.latestStatus ?? '—'}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                          <span>Detalle</span>
+                          <span className="text-right">
+                            {mercadoPagoPayments.latestStatusDetail ?? '—'}
+                          </span>
+                        </div>
+                        {mercadoPagoPayments.payments.length ? (
+                          <div className="space-y-2 pt-2">
+                            {mercadoPagoPayments.payments.map((payment) => (
+                              <div
+                                key={payment.id}
+                                className="rounded-md border p-3 space-y-2"
+                              >
+                                <div className="flex justify-between gap-4">
+                                  <span>ID</span>
+                                  <span className="text-right break-all">
+                                    {payment.id}
+                                  </span>
+                                </div>
+                                <div className="flex justify-between gap-4">
+                                  <span>Estado</span>
+                                  <span className="text-right">
+                                    {payment.status ?? '—'}
+                                  </span>
+                                </div>
+                                <div className="flex justify-between gap-4">
+                                  <span>Detalle</span>
+                                  <span className="text-right">
+                                    {payment.statusDetail ?? '—'}
+                                  </span>
+                                </div>
+                                <div className="flex justify-between gap-4">
+                                  <span>Monto</span>
+                                  <span className="text-right">
+                                    {payment.transactionAmount != null
+                                      ? `$${Number(
+                                          payment.transactionAmount,
+                                        ).toLocaleString('es-AR')}`
+                                      : '—'}
+                                  </span>
+                                </div>
+                                <div className="flex justify-between gap-4">
+                                  <span>Medio</span>
+                                  <span className="text-right">
+                                    {payment.paymentMethodId ??
+                                      payment.paymentTypeId ??
+                                      '—'}
+                                  </span>
+                                </div>
+                                <div className="flex justify-between gap-4">
+                                  <span>Aprobado</span>
+                                  <span className="text-right">
+                                    {payment.dateApproved
+                                      ? new Date(
+                                          payment.dateApproved,
+                                        ).toLocaleString('es-AR')
+                                      : '—'}
+                                  </span>
+                                </div>
+                                <div className="flex justify-between gap-4">
+                                  <span>Actualizado</span>
+                                  <span className="text-right">
+                                    {payment.dateLastUpdated
+                                      ? new Date(
+                                          payment.dateLastUpdated,
+                                        ).toLocaleString('es-AR')
+                                      : payment.dateCreated
+                                        ? new Date(
+                                            payment.dateCreated,
+                                          ).toLocaleString('es-AR')
+                                        : '—'}
+                                  </span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : mercadoPagoPaymentsError ? (
+                      <p className="text-sm text-red-600">
+                        {mercadoPagoPaymentsError}
+                      </p>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        Todavía no buscaste pagos en Mercado Pago.
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              ) : null}
 
               {selectedOrder.paymentMethod === 'bank_transfer' ? (
                 <Card>

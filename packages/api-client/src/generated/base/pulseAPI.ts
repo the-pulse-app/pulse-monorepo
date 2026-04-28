@@ -62,6 +62,7 @@ import type {
   LedgerBalanceResponseDto,
   LedgerEntryResponseDto,
   ManualCompanyFundingRequestDto,
+  MercadoPagoPaymentsAdminResponseDto,
   OrderAdminControllerFindAllOrdersParams,
   OrderControllerGetMyActivitiesParams,
   OrderControllerUploadBankTransferReceiptBody,
@@ -1188,6 +1189,16 @@ export const getPulseAPI = () => {
   };
 
   /**
+   * @summary Search Mercado Pago payments for an organizer order
+   */
+  const orderAdminControllerGetMercadoPagoPayments = (id: string) => {
+    return client<MercadoPagoPaymentsAdminResponseDto>({
+      url: `/orders-admin/${id}/mercadopago-payments`,
+      method: 'GET',
+    });
+  };
+
+  /**
    * @summary Approve a pending bank transfer order
    */
   const orderAdminControllerApproveBankTransfer = (id: string) => {
@@ -1615,6 +1626,7 @@ export const getPulseAPI = () => {
     orderAdminControllerUpdateOrder,
     orderAdminControllerDeleteOrder,
     orderAdminControllerGetBankTransferReceiptUrlForOrganizer,
+    orderAdminControllerGetMercadoPagoPayments,
     orderAdminControllerApproveBankTransfer,
     orderAdminControllerScanOrderItem,
     orderControllerCreateOrder,
@@ -2251,6 +2263,15 @@ export type OrderAdminControllerGetBankTransferReceiptUrlForOrganizerResult =
       >
     >
   >;
+export type OrderAdminControllerGetMercadoPagoPaymentsResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<
+        typeof getPulseAPI
+      >['orderAdminControllerGetMercadoPagoPayments']
+    >
+  >
+>;
 export type OrderAdminControllerApproveBankTransferResult = NonNullable<
   Awaited<
     ReturnType<
