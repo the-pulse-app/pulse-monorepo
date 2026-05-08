@@ -1,16 +1,17 @@
 import React from 'react';
 import { Stack, useRouter } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Dimensions, Platform, Alert } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initApi } from '@pulse/api-client';
-import { ThemeProvider, SnackbarProvider, useSnackbar } from '../design-system';
+import { ThemeProvider, SnackbarProvider } from '../design-system';
 import { AuthProvider } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useExpoUpdates } from '../hooks/useExpoUpdates';
 import { useAppTrackingTransparency } from '../hooks/useAppTrackingTransparency';
 import { configuration } from '../lib/configuration';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { colors } from '../design-system/tokens/colors';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -33,7 +34,7 @@ function UpdatesHandler() {
           onPress: async () => {
             try {
               await reload();
-            } catch (error) {
+            } catch {
               Alert.alert(
                 'Error',
                 'No se pudo reiniciar la aplicación. Por favor, ciérrala y vuelve a abrirla.',
@@ -56,7 +57,6 @@ function TrackingHandler() {
 
 export default function RootLayout() {
   const [, setCurrentToken] = React.useState<string | null>(null);
-  const hasRedirectedRef = React.useRef(false);
   const router = useRouter();
 
   const handleUnauthorized = React.useCallback(async () => {
@@ -72,51 +72,6 @@ export default function RootLayout() {
       router.replace('/landing');
     }
   }, [router]);
-
-  React.useEffect(() => {
-    if (Platform.OS !== 'web') return;
-
-    const isLocalEnv = ['localhost', '127.0.0.1', '::1'].includes(
-      window.location.hostname,
-    );
-
-    if (isLocalEnv) return;
-
-    const redirectIfNeeded = (width: number) => {
-      if (hasRedirectedRef.current) return;
-
-      // Don't redirect on auth routes
-      const currentPath = window.location.pathname;
-      const authRoutes = [
-        '/password-recovery',
-        '/email-verification',
-        '/sign-in',
-        '/auth-callback',
-      ];
-      const isAuthRoute = authRoutes.some((route) =>
-        currentPath.includes(route),
-      );
-
-      if (isAuthRoute) return;
-
-      const desktopBreakpoint = 900; // keep tablets (e.g., iPad Pro 1024px) inside the app
-      if (width > desktopBreakpoint) {
-        hasRedirectedRef.current = true;
-        window.location.replace('https://landing.thepulseapp.com.ar');
-      }
-    };
-
-    const initialWidth = Dimensions.get('window').width;
-    redirectIfNeeded(initialWidth);
-
-    const subscription = Dimensions.addEventListener('change', ({ window }) => {
-      redirectIfNeeded(window.width);
-    });
-
-    return () => {
-      subscription?.remove();
-    };
-  }, []);
 
   React.useEffect(() => {
     const {
@@ -144,33 +99,49 @@ export default function RootLayout() {
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [handleUnauthorized]);
 
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider style={styles.safeArea}>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <ThemeProvider>
-            <SnackbarProvider>
-              <UpdatesHandler />
-              <TrackingHandler />
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                }}
-              >
-                <Stack.Screen name="index" />
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="landing" />
-                <Stack.Screen name="sign-in" />
-                <Stack.Screen name="onboarding" />
-                <Stack.Screen name="password-recovery" />
-                <Stack.Screen name="email-verification" />
-              </Stack>
-            </SnackbarProvider>
+            <View style={styles.appShell}>
+              <SnackbarProvider>
+                <UpdatesHandler />
+                <TrackingHandler />
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                  }}
+                >
+                  <Stack.Screen name="index" />
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="landing" />
+                  <Stack.Screen name="sign-in" />
+                  <Stack.Screen name="onboarding" />
+                  <Stack.Screen name="password-recovery" />
+                  <Stack.Screen name="email-verification" />
+                </Stack>
+              </SnackbarProvider>
+            </View>
           </ThemeProvider>
         </AuthProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.neutral[1000],
+  },
+  appShell: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 800,
+    alignSelf: 'center',
+    backgroundColor: colors.neutral[1000],
+  },
+});
