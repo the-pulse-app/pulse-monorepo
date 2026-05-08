@@ -41,16 +41,16 @@ export class ResendCompanyProfileInviteUseCase {
       throw new BadRequestException('La invitación ya fue reclamada');
     }
 
-    if (params.inviteType === 'employee') {
-      const company = await this.companyRepository.findById(params.companyId);
+    const company = await this.companyRepository.findById(params.companyId);
 
-      if (company) {
-        await this.companyEmailService.sendEmployeeInvitation({
-          company,
-          email: profile.inviteEmail,
-          profileId: profile.id,
-        });
-      }
+    if (company) {
+      await this.companyEmailService.sendProfileInvitation({
+        company,
+        email: profile.inviteEmail,
+        profileId: profile.id,
+        inviteType: params.inviteType,
+        contactName: profile.name,
+      });
     }
 
     return { message: 'Invitación reenviada' };

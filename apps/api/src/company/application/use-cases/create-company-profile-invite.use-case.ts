@@ -54,13 +54,13 @@ export class CreateCompanyProfileInviteUseCase {
     });
 
     if (existingPending) {
-      if (params.inviteType === 'employee') {
-        await this.companyEmailService.sendEmployeeInvitation({
-          company,
-          email,
-          profileId: existingPending.id,
-        });
-      }
+      await this.companyEmailService.sendProfileInvitation({
+        company,
+        email,
+        profileId: existingPending.id,
+        inviteType: params.inviteType,
+        contactName: existingPending.name,
+      });
 
       return existingPending;
     }
@@ -103,13 +103,13 @@ export class CreateCompanyProfileInviteUseCase {
       ...(params.inviteType === 'employee' ? { ledgerId: uuidv4() } : {}),
     });
 
-    if (params.inviteType === 'employee') {
-      await this.companyEmailService.sendEmployeeInvitation({
-        company,
-        email,
-        profileId: profile.id,
-      });
-    }
+    await this.companyEmailService.sendProfileInvitation({
+      company,
+      email,
+      profileId: profile.id,
+      inviteType: params.inviteType,
+      contactName: profile.name,
+    });
 
     return profile;
   }
