@@ -16,7 +16,6 @@ import {
   BarChart3,
   ShoppingBag,
   ShoppingCart,
-  Users,
   X,
   Mountain,
   Zap,
@@ -142,6 +141,37 @@ const painPoints = [
   },
 ];
 
+const installmentFees = [
+  {
+    installments: '2x',
+    standardCommission: '9,99%',
+    pulseCommission: '6,1%',
+  },
+  {
+    installments: '3x',
+    standardCommission: '12,99%',
+    pulseCommission: '8,3%',
+  },
+];
+
+const paymentMethodFees = [
+  {
+    method: 'Dinero en cuenta',
+    commission: '0,6%',
+    release: '10 días',
+  },
+  {
+    method: 'Tarjeta de Débito',
+    commission: '1,6%',
+    release: '10 días',
+  },
+  {
+    method: 'Tarjeta de Crédito',
+    commission: '3,8%',
+    release: '12 días',
+  },
+];
+
 export default function NewLandingPage() {
   const [showAuth, setShowAuth] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState(-1);
@@ -160,7 +190,7 @@ export default function NewLandingPage() {
     if (user) {
       navigator({ to: '/' });
     }
-  }, [user]);
+  }, [navigator, user]);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -399,7 +429,7 @@ export default function NewLandingPage() {
               </div>
 
               <div className="space-y-32">
-                {features.map((feature, index) => {
+                {features.map((feature) => {
                   const Icon = feature.icon;
                   const isLeft = feature.align === 'left';
 
@@ -478,6 +508,183 @@ export default function NewLandingPage() {
                     </div>
                   );
                 })}
+              </div>
+            </div>
+          </section>
+
+          {/* Payment Fees */}
+          <section className="px-4 py-16 sm:px-6 lg:px-12">
+            <div className="mx-auto max-w-5xl space-y-6">
+              <div className="overflow-hidden rounded-[1.25rem] border border-white/[0.06] bg-[#070707] px-4 py-6 shadow-[0_18px_60px_rgba(0,0,0,0.4)] sm:px-6 sm:py-7 lg:px-8">
+                <h2
+                  className="text-sm font-black uppercase tracking-[0.28em] text-[#CDDC2A] sm:text-lg"
+                  style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
+                >
+                  Medios de pago — Mercado Pago
+                </h2>
+
+                <div className="mt-4 overflow-x-auto">
+                  <table
+                    className="w-full min-w-[580px] border-collapse"
+                    aria-label="Comisiones y liberación de medios de pago con Mercado Pago"
+                  >
+                    <thead>
+                      <tr className="bg-[#292929]">
+                        <th
+                          scope="col"
+                          className="px-5 py-3.5 text-left text-xs font-black uppercase tracking-[0.16em] text-[#9f9f9f] sm:text-base"
+                          style={{
+                            fontFamily: "'Barlow Condensed', sans-serif",
+                          }}
+                        >
+                          Medio de pago
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-5 py-3.5 text-center text-xs font-black uppercase tracking-[0.16em] text-[#9f9f9f] sm:text-base"
+                          style={{
+                            fontFamily: "'Barlow Condensed', sans-serif",
+                          }}
+                        >
+                          Comisión
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-5 py-3.5 text-center text-xs font-black uppercase tracking-[0.16em] text-[#9f9f9f] sm:text-base"
+                          style={{
+                            fontFamily: "'Barlow Condensed', sans-serif",
+                          }}
+                        >
+                          Liberación
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paymentMethodFees.map((fee, index) => (
+                        <tr
+                          key={fee.method}
+                          className={
+                            index < paymentMethodFees.length - 1
+                              ? 'border-b border-white/[0.09]'
+                              : undefined
+                          }
+                        >
+                          <th
+                            scope="row"
+                            className="px-5 py-4 text-left text-lg font-black text-[#b7b7b7]"
+                            style={{
+                              fontFamily: "'Barlow Condensed', sans-serif",
+                            }}
+                          >
+                            {fee.method}
+                          </th>
+                          <td
+                            className="px-5 py-4 text-center text-lg font-black text-[#CDDC2A]"
+                            style={{
+                              fontFamily: "'Barlow Condensed', sans-serif",
+                            }}
+                          >
+                            {fee.commission}
+                          </td>
+                          <td
+                            className="px-5 py-4 text-center text-lg font-black text-white"
+                            style={{
+                              fontFamily: "'Barlow Condensed', sans-serif",
+                            }}
+                          >
+                            {fee.release}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="overflow-hidden rounded-[1.25rem] border border-white/[0.06] bg-[#070707] px-4 py-6 shadow-[0_18px_60px_rgba(0,0,0,0.4)] sm:px-6 sm:py-7 lg:px-8">
+                <h2
+                  className="text-sm font-black uppercase tracking-[0.28em] text-[#CDDC2A] sm:text-lg"
+                  style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
+                >
+                  Cuotas sin interés para el pagador
+                </h2>
+
+                <div className="mt-4 overflow-x-auto">
+                  <table
+                    className="w-full min-w-[580px] border-collapse"
+                    aria-label="Comisiones de cuotas sin interés para el pagador"
+                  >
+                    <thead>
+                      <tr className="bg-[#292929]">
+                        <th
+                          scope="col"
+                          className="px-5 py-3.5 text-left text-xs font-black uppercase tracking-[0.16em] text-[#9f9f9f] sm:text-base"
+                          style={{
+                            fontFamily: "'Barlow Condensed', sans-serif",
+                          }}
+                        >
+                          Cuotas sin interés
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-5 py-3.5 text-center text-xs font-black uppercase tracking-[0.16em] text-[#9f9f9f] sm:text-base"
+                          style={{
+                            fontFamily: "'Barlow Condensed', sans-serif",
+                          }}
+                        >
+                          Comisión estándar
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-5 py-3.5 text-center text-xs font-black uppercase tracking-[0.16em] text-[#CDDC2A] sm:text-base"
+                          style={{
+                            fontFamily: "'Barlow Condensed', sans-serif",
+                          }}
+                        >
+                          Comisión con Pulse
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {installmentFees.map((fee, index) => (
+                        <tr
+                          key={fee.installments}
+                          className={
+                            index < installmentFees.length - 1
+                              ? 'border-b border-white/[0.09]'
+                              : undefined
+                          }
+                        >
+                          <th
+                            scope="row"
+                            className="px-5 py-4 text-left text-lg font-black text-[#9f9f9f]"
+                            style={{
+                              fontFamily: "'Barlow Condensed', sans-serif",
+                            }}
+                          >
+                            {fee.installments}
+                          </th>
+                          <td
+                            className="px-5 py-4 text-center text-lg font-black text-white"
+                            style={{
+                              fontFamily: "'Barlow Condensed', sans-serif",
+                            }}
+                          >
+                            {fee.standardCommission}
+                          </td>
+                          <td
+                            className="px-5 py-4 text-center text-lg font-black text-[#CDDC2A]"
+                            style={{
+                              fontFamily: "'Barlow Condensed', sans-serif",
+                            }}
+                          >
+                            {fee.pulseCommission}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </section>
