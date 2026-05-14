@@ -958,7 +958,7 @@ export default function ActivityId() {
           title={isSoldOut ? 'SOLD OUT' : 'COMPRAR'}
           onPress={async () => {
             if (!session) {
-              showAuthPrompt();
+              showAuthPrompt(`/activity/${activityData.id}`);
               return;
             }
 

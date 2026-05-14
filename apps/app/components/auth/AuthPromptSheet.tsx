@@ -22,6 +22,7 @@ import Button from '../ui/Button';
 interface AuthPromptSheetProps {
   visible: boolean;
   onClose: () => void;
+  redirectTo?: string;
 }
 
 const { height: screenHeight } = Dimensions.get('window');
@@ -29,6 +30,7 @@ const { height: screenHeight } = Dimensions.get('window');
 export default function AuthPromptSheet({
   visible,
   onClose,
+  redirectTo,
 }: AuthPromptSheetProps) {
   const insets = useSafeAreaInsets();
   const slideAnim = React.useRef(new Animated.Value(screenHeight)).current;
@@ -122,14 +124,22 @@ export default function AuthPromptSheet({
     [backdropOpacity, onClose, screenHeight, slideAnim],
   );
 
+  const redirectParam = redirectTo
+    ? `?redirect=${encodeURIComponent(redirectTo)}`
+    : '';
+
   const handleSignIn = () => {
     onClose();
-    router.push('/sign-in');
+    router.push(`/sign-in${redirectParam}` as any);
   };
 
   const handleSignUp = () => {
     onClose();
-    router.push('/sign-in?mode=sign-up');
+    const separator = redirectTo ? '&' : '?';
+    const signUpRedirectParam = redirectTo
+      ? `${separator}redirect=${encodeURIComponent(redirectTo)}`
+      : '';
+    router.push(`/sign-in?mode=sign-up${signUpRedirectParam}` as any);
   };
 
   const handleBackdropPress = () => {

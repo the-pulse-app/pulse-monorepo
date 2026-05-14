@@ -83,7 +83,7 @@ interface AuthContextType {
   userProfile: ProfileSerializer | null;
   loading: boolean;
   profileLoading: boolean;
-  showAuthPrompt: () => void;
+  showAuthPrompt: (redirectTo?: string) => void;
   hideAuthPrompt: () => void;
   isAuthPromptVisible: boolean;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
@@ -109,6 +109,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAuthPromptVisible, setIsAuthPromptVisible] = useState(false);
+  const [authPromptRedirectTo, setAuthPromptRedirectTo] = useState<
+    string | undefined
+  >(undefined);
   const queryClient = useQueryClient();
 
   const { data: userProfile, isLoading: profileLoading } = useQuery({
@@ -350,12 +353,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const showAuthPrompt = () => {
+  const showAuthPrompt = (redirectTo?: string) => {
+    setAuthPromptRedirectTo(
+      redirectTo && redirectTo.startsWith('/') ? redirectTo : undefined,
+    );
     setIsAuthPromptVisible(true);
   };
 
   const hideAuthPrompt = () => {
     setIsAuthPromptVisible(false);
+    setAuthPromptRedirectTo(undefined);
   };
 
   const getGreeting = () => {
@@ -384,7 +391,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider value={value}>
       {children}
-      <AuthPromptSheet visible={isAuthPromptVisible} onClose={hideAuthPrompt} />
+      <AuthPromptSheet
+        visible={isAuthPromptVisible}
+        onClose={hideAuthPrompt}
+        redirectTo={authPromptRedirectTo}
+      />
     </AuthContext.Provider>
   );
 }
