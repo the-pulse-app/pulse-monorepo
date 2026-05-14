@@ -2,12 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../lib/supabase';
 import { profileControllerGetMyProfile } from '@pulse/api-client/react';
 import { colors, spacing, Text } from '../design-system';
 import Button from '../components/ui/Button';
 
 type AuthStatus = 'loading' | 'error';
+
+const PENDING_AUTH_REDIRECT_KEY = 'pendingAuthRedirect';
 
 const extractTokensFromUrl = (url: string) => {
   const hashIndex = url.indexOf('#');
@@ -30,6 +33,31 @@ const extractTokensFromUrl = (url: string) => {
   }
 
   return { accessToken: null, refreshToken: null };
+};
+
+const extractRedirectFromUrl = (url: string) => {
+  const hashIndex = url.indexOf('#');
+  const queryIndex = url.indexOf('?');
+
+  const queryEndIndex =
+    hashIndex !== -1 && queryIndex !== -1 ? hashIndex : undefined;
+  const queryString =
+    queryIndex !== -1 ? url.substring(queryIndex + 1, queryEndIndex) : '';
+
+  const queryRedirect = queryString
+    ? new URLSearchParams(queryString).get('redirect')
+    : null;
+
+  if (queryRedirect) {
+    return queryRedirect;
+  }
+
+  if (hashIndex === -1) {
+    return undefined;
+  }
+
+  const hashParams = new URLSearchParams(url.substring(hashIndex + 1));
+  return hashParams.get('redirect') ?? undefined;
 };
 
 const buildOnboardingRedirect = (redirect?: string) => {
@@ -112,13 +140,32 @@ export default function AuthCallback() {
           throw new Error('No se encontró una sesión activa.');
         }
 
-        const redirectParam = params.redirect as string | undefined;
+        let redirectParam = params.redirect as string | undefined;
+
+        if (!redirectParam) {
+          if (Platform.OS === 'web' && typeof window !== 'undefined') {
+            redirectParam = extractRedirectFromUrl(window.location.href);
+          } else {
+            const initialUrl = await Linking.getInitialURL();
+            redirectParam = initialUrl
+              ? extractRedirectFromUrl(initialUrl)
+              : undefined;
+          }
+        }
+
+        if (!redirectParam) {
+          redirectParam =
+            (await AsyncStorage.getItem(PENDING_AUTH_REDIRECT_KEY)) ??
+            undefined;
+        }
+
         const safeRedirect =
           redirectParam && redirectParam.startsWith('/')
             ? redirectParam
             : undefined;
 
         const destination = await getPostAuthRedirect(safeRedirect);
+        await AsyncStorage.removeItem(PENDING_AUTH_REDIRECT_KEY);
         router.replace(destination as any);
       } catch (error: any) {
         setErrorMessage(

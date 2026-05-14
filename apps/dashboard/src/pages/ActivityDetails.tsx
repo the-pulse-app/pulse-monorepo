@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
 import { useParams, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -55,9 +55,16 @@ import {
   useActivityAdminControllerGetActivityParticipants,
   useActivityAdminControllerDeleteActivity,
   useOrderAdminControllerFindAllOrders,
+  useOrderAdminControllerFindOrder,
+  useOrderAdminControllerApproveBankTransfer,
   useActivityAdminControllerUpdateActivity,
   useUploadsControllerUploadImage,
   getActivityAdminControllerGetActivityDetailsQueryKey,
+  getOrderAdminControllerFindOrderQueryKey,
+  getOrderAdminControllerFindAllOrdersQueryKey,
+  orderAdminControllerGetBankTransferReceiptUrlForOrganizer,
+  orderAdminControllerGetMercadoPagoPayments,
+  useProfileAdminControllerGetMyProfile,
 } from '@pulse/api-client/react';
 import { SellableForm } from '@/components/forms/SellableForm';
 import type { EditableSellable } from '@/components/forms/SellableForm';
@@ -81,6 +88,13 @@ import {
   getImageUploadErrorMessage,
   normalizeImageForUpload,
 } from '@/lib/image-upload';
+import { CustomerOperationalDetails } from '@/components/CustomerOperationalInfo';
+import type { CustomerOperationalUser } from '@/lib/customer-operational';
+import {
+  OrderDetailContent,
+  type MercadoPagoDiagnosticsView,
+  type OrderDetailView,
+} from '@/components/OrderDetailContent';
 
 type ActivityOrderRow = {
   id: string;
@@ -94,7 +108,7 @@ type ActivityOrderRow = {
   total: number;
   itemsCount: number;
   paymentAccountType?: string;
-  user?: {
+  user?: CustomerOperationalUser & {
     id?: string;
     name?: string | null;
     email?: string | null;
@@ -108,6 +122,43 @@ type ActivityOrderRow = {
     locationName?: string | null;
   };
 };
+
+type ActivityParticipantRow = CustomerOperationalUser & {
+  id: string;
+  name?: string | null;
+  email?: string | null;
+  avatar?: string | null;
+  orderCount: number;
+  totalSpent: number;
+  lastOrderDate?: string | Date | null;
+};
+
+type MutationErrorLike = {
+  response?: {
+    data?: {
+      message?: string | string[];
+    };
+  };
+};
+
+type MercadoPagoPaymentsView = Awaited<
+  ReturnType<typeof orderAdminControllerGetMercadoPagoPayments>
+>;
+
+function getErrorMessage(error: unknown, fallback: string) {
+  const mutationError = error as MutationErrorLike;
+  const message = mutationError?.response?.data?.message;
+
+  if (Array.isArray(message)) {
+    return message.join(', ');
+  }
+
+  if (typeof message === 'string' && message.length > 0) {
+    return message;
+  }
+
+  return fallback;
+}
 
 function getActivityStatusLabel(status?: string | null) {
   const normalizedStatus = status?.toLowerCase();
@@ -154,6 +205,18 @@ export function ActivityDetails() {
   const [selectedOrder, setSelectedOrder] = useState<ActivityOrderRow | null>(
     null,
   );
+  const [selectedParticipant, setSelectedParticipant] =
+    useState<ActivityParticipantRow | null>(null);
+  const selectedOrderId = selectedOrder?.id ?? null;
+  const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
+  const [receiptLoading, setReceiptLoading] = useState(false);
+  const [mercadoPagoPayments, setMercadoPagoPayments] =
+    useState<MercadoPagoPaymentsView | null>(null);
+  const [mercadoPagoPaymentsLoading, setMercadoPagoPaymentsLoading] =
+    useState(false);
+  const [mercadoPagoPaymentsError, setMercadoPagoPaymentsError] = useState<
+    string | null
+  >(null);
   const [ordersPage, setOrdersPage] = useState(1);
   const [isImageUpdating, setIsImageUpdating] = useState(false);
   const [selectedFile, setSelectedFile] = useState<FileWithPreview | null>(
@@ -190,6 +253,17 @@ export function ActivityDetails() {
 
   const { data: participantsData, isPending: participantsLoading } =
     useActivityAdminControllerGetActivityParticipants(params.activityId);
+  const { data: selectedOrderDetail, isPending: selectedOrderLoading } =
+    useOrderAdminControllerFindOrder(selectedOrderId || '', {
+      query: {
+        queryKey: getOrderAdminControllerFindOrderQueryKey(
+          selectedOrderId || '',
+        ),
+        enabled: Boolean(selectedOrderId),
+      },
+    });
+  const { data: profileData } = useProfileAdminControllerGetMyProfile();
+  const isAdmin = profileData?.type === 'admin';
 
   const deleteActivityMutation = useActivityAdminControllerDeleteActivity({
     mutation: {
@@ -212,6 +286,23 @@ export function ActivityDetails() {
 
   const updateActivityMutation = useActivityAdminControllerUpdateActivity();
   const uploadImageMutation = useUploadsControllerUploadImage();
+  const approveBankTransferMutation =
+    useOrderAdminControllerApproveBankTransfer({
+      mutation: {
+        onSuccess: async () => {
+          await Promise.all([
+            queryClient.invalidateQueries({
+              queryKey: getOrderAdminControllerFindAllOrdersQueryKey(),
+            }),
+            queryClient.invalidateQueries({
+              queryKey: getOrderAdminControllerFindOrderQueryKey(
+                selectedOrderId || '',
+              ),
+            }),
+          ]);
+        },
+      },
+    });
 
   // Mock form interface for schedule integration (ActivityDetails doesn't have a form)
   const mockSetValue = () => {}; // No-op since we don't have a form to update
@@ -250,6 +341,80 @@ export function ActivityDetails() {
     watch: mockWatch as any,
     persistOnSave: true,
   });
+
+  const fetchReceiptUrl = useCallback(async () => {
+    if (!selectedOrderId) return;
+    setReceiptLoading(true);
+    try {
+      const response =
+        await orderAdminControllerGetBankTransferReceiptUrlForOrganizer(
+          selectedOrderId,
+        );
+      setReceiptUrl(response.signedUrl ?? null);
+    } finally {
+      setReceiptLoading(false);
+    }
+  }, [selectedOrderId]);
+
+  useEffect(() => {
+    setMercadoPagoPayments(null);
+    setMercadoPagoPaymentsError(null);
+    setMercadoPagoPaymentsLoading(false);
+  }, [selectedOrderId]);
+
+  const fetchMercadoPagoPayments = useCallback(async () => {
+    if (!selectedOrderId) return;
+
+    setMercadoPagoPaymentsLoading(true);
+    setMercadoPagoPaymentsError(null);
+
+    try {
+      const response =
+        await orderAdminControllerGetMercadoPagoPayments(selectedOrderId);
+
+      setMercadoPagoPayments(response);
+    } catch (error) {
+      const message = getErrorMessage(
+        error,
+        'No pudimos buscar los pagos de Mercado Pago.',
+      );
+      setMercadoPagoPayments(null);
+      setMercadoPagoPaymentsError(message);
+      toast.error('No se pudo consultar Mercado Pago', {
+        description: message,
+      });
+    } finally {
+      setMercadoPagoPaymentsLoading(false);
+    }
+  }, [selectedOrderId]);
+
+  const copyMercadoPagoPayments = useCallback(async () => {
+    if (!mercadoPagoPayments?.rawJson) return;
+
+    try {
+      await copyToClipboard(mercadoPagoPayments.rawJson);
+      toast.success('JSON copiado', {
+        description: 'La respuesta de Mercado Pago quedó en tu portapapeles.',
+      });
+    } catch {
+      toast.error('No se pudo copiar el JSON');
+    }
+  }, [mercadoPagoPayments?.rawJson]);
+
+  useEffect(() => {
+    if (
+      selectedOrderDetail?.paymentMethod === 'bank_transfer' &&
+      selectedOrderDetail?.hasBankTransferReceipt
+    ) {
+      void fetchReceiptUrl();
+      return;
+    }
+    setReceiptUrl(null);
+  }, [
+    fetchReceiptUrl,
+    selectedOrderDetail?.hasBankTransferReceipt,
+    selectedOrderDetail?.paymentMethod,
+  ]);
 
   // Show loading state
   if (isPending) {
@@ -824,82 +989,88 @@ export function ActivityDetails() {
                     </div>
                   ) : ordersData?.data && ordersData.data.length > 0 ? (
                     <div className="space-y-4">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Cliente</TableHead>
-                            <TableHead>Fecha</TableHead>
-                            <TableHead>Total</TableHead>
-                            <TableHead>Estado</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {ordersData.data.map((order: any) => (
-                            <TableRow
-                              key={order.id}
-                              className="cursor-pointer"
-                              onClick={() => setSelectedOrder(order)}
-                            >
-                              <TableCell>
-                                <div className="flex items-center gap-3">
-                                  <Avatar className="h-8 w-8">
-                                    <AvatarImage
-                                      src={order.user?.avatar || ''}
-                                      alt={order.user?.name || 'Cliente'}
-                                    />
-                                    <AvatarFallback>
-                                      {getInitials(order.user?.name)}
-                                    </AvatarFallback>
-                                  </Avatar>
-                                  <div>
-                                    <div className="font-medium">
-                                      {order.user?.name || 'Cliente sin nombre'}
-                                    </div>
-                                    <div className="text-sm text-muted-foreground">
-                                      {(order.itemsCount ?? 0).toString()} items
+                      <div className="overflow-x-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Cliente</TableHead>
+                              <TableHead>Fecha</TableHead>
+                              <TableHead>Total</TableHead>
+                              <TableHead>Estado</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {ordersData.data.map((order: any) => (
+                              <TableRow
+                                key={order.id}
+                                className="cursor-pointer"
+                                onClick={() => setSelectedOrder(order)}
+                              >
+                                <TableCell>
+                                  <div className="flex items-center gap-3">
+                                    <Avatar className="h-8 w-8">
+                                      <AvatarImage
+                                        src={order.user?.avatar || ''}
+                                        alt={order.user?.name || 'Cliente'}
+                                      />
+                                      <AvatarFallback>
+                                        {getInitials(order.user?.name)}
+                                      </AvatarFallback>
+                                    </Avatar>
+                                    <div>
+                                      <div className="font-medium">
+                                        {order.user?.name ||
+                                          'Cliente sin nombre'}
+                                      </div>
+                                      <div className="text-sm text-muted-foreground">
+                                        {(order.itemsCount ?? 0).toString()}{' '}
+                                        items
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <div className="text-sm">
-                                  {new Date(order.createdAt).toLocaleDateString(
-                                    'es-AR',
-                                    {
+                                </TableCell>
+                                <TableCell>
+                                  <div className="text-sm">
+                                    {new Date(
+                                      order.createdAt,
+                                    ).toLocaleDateString('es-AR', {
                                       day: 'numeric',
                                       month: 'short',
                                       year: 'numeric',
-                                    },
-                                  )}
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <div className="font-medium">
-                                  ${Number(order.total).toLocaleString('es-AR')}
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <Badge
-                                  variant={
-                                    order.status === 'approved'
-                                      ? 'default'
-                                      : 'secondary'
-                                  }
-                                  className={
-                                    order.status === 'approved'
-                                      ? 'bg-green-100 text-green-800'
-                                      : ''
-                                  }
-                                >
-                                  {order.status === 'approved'
-                                    ? 'Aprobado'
-                                    : order.status}
-                                </Badge>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
+                                    })}
+                                  </div>
+                                </TableCell>
+                                <TableCell>
+                                  <div className="font-medium">
+                                    $
+                                    {Number(order.total).toLocaleString(
+                                      'es-AR',
+                                    )}
+                                  </div>
+                                </TableCell>
+                                <TableCell>
+                                  <Badge
+                                    variant={
+                                      order.status === 'approved'
+                                        ? 'default'
+                                        : 'secondary'
+                                    }
+                                    className={
+                                      order.status === 'approved'
+                                        ? 'bg-green-100 text-green-800'
+                                        : ''
+                                    }
+                                  >
+                                    {order.status === 'approved'
+                                      ? 'Aprobado'
+                                      : order.status}
+                                  </Badge>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
                       <div className="flex items-center justify-between">
                         <p className="text-sm text-muted-foreground">
                           Página {ordersData?.meta?.page ?? 1} de{' '}
@@ -982,71 +1153,85 @@ export function ActivityDetails() {
                     </div>
                   ) : participantsData?.participants?.length ? (
                     <div className="space-y-4">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Participante</TableHead>
-                            <TableHead>Órdenes</TableHead>
-                            <TableHead>Total</TableHead>
-                            <TableHead>Última compra</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {participantsData.participants.map((participant) => {
-                            const name = participant.name || 'Usuario';
-                            const email = participant.email || 'Sin email';
-                            return (
-                              <TableRow key={participant.id}>
-                                <TableCell>
-                                  <div className="flex items-center gap-3">
-                                    <Avatar className="h-8 w-8">
-                                      <AvatarImage
-                                        src={participant.avatar || ''}
-                                        alt={name}
-                                      />
-                                      <AvatarFallback>
-                                        {getInitials(name)}
-                                      </AvatarFallback>
-                                    </Avatar>
-                                    <div className="min-w-0">
-                                      <div className="font-medium">{name}</div>
-                                      <div className="text-sm text-muted-foreground">
-                                        {email}
+                      <div className="overflow-x-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Participante</TableHead>
+                              <TableHead>Órdenes</TableHead>
+                              <TableHead>Total</TableHead>
+                              <TableHead>Última compra</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {participantsData.participants.map(
+                              (participant) => {
+                                const name = participant.name || 'Usuario';
+                                const email = participant.email || 'Sin email';
+                                const participantRow =
+                                  participant as ActivityParticipantRow;
+                                return (
+                                  <TableRow
+                                    key={participant.id}
+                                    className="cursor-pointer"
+                                    onClick={() =>
+                                      setSelectedParticipant(participantRow)
+                                    }
+                                  >
+                                    <TableCell>
+                                      <div className="flex items-center gap-3">
+                                        <Avatar className="h-8 w-8">
+                                          <AvatarImage
+                                            src={participant.avatar || ''}
+                                            alt={name}
+                                          />
+                                          <AvatarFallback>
+                                            {getInitials(name)}
+                                          </AvatarFallback>
+                                        </Avatar>
+                                        <div className="min-w-0">
+                                          <div className="font-medium">
+                                            {name}
+                                          </div>
+                                          <div className="text-sm text-muted-foreground">
+                                            {email}
+                                          </div>
+                                        </div>
                                       </div>
-                                    </div>
-                                  </div>
-                                </TableCell>
-                                <TableCell>
-                                  <div className="font-medium">
-                                    {participant.orderCount}
-                                  </div>
-                                </TableCell>
-                                <TableCell>
-                                  <div className="font-medium">
-                                    $
-                                    {participant.totalSpent.toLocaleString(
-                                      'es-AR',
-                                    )}
-                                  </div>
-                                </TableCell>
-                                <TableCell>
-                                  <div className="text-sm text-muted-foreground">
-                                    {participant.lastOrderDate
-                                      ? new Date(
-                                          participant.lastOrderDate,
-                                        ).toLocaleDateString('es-AR', {
-                                          day: 'numeric',
-                                          month: 'short',
-                                          year: 'numeric',
-                                        })
-                                      : '—'}
-                                  </div>
-                                </TableCell>
-                              </TableRow>
-                            );
-                          })}
-                        </TableBody>
-                      </Table>
+                                    </TableCell>
+                                    <TableCell>
+                                      <div className="font-medium">
+                                        {participant.orderCount}
+                                      </div>
+                                    </TableCell>
+                                    <TableCell>
+                                      <div className="font-medium">
+                                        $
+                                        {participant.totalSpent.toLocaleString(
+                                          'es-AR',
+                                        )}
+                                      </div>
+                                    </TableCell>
+                                    <TableCell>
+                                      <div className="text-sm text-muted-foreground">
+                                        {participant.lastOrderDate
+                                          ? new Date(
+                                              participant.lastOrderDate,
+                                            ).toLocaleDateString('es-AR', {
+                                              day: 'numeric',
+                                              month: 'short',
+                                              year: 'numeric',
+                                            })
+                                          : '—'}
+                                      </div>
+                                    </TableCell>
+                                  </TableRow>
+                                );
+                              },
+                            )}
+                          </TableBody>
+                        </Table>
+                      </div>
                     </div>
                   ) : (
                     <div className="text-center py-8">
@@ -1450,6 +1635,79 @@ export function ActivityDetails() {
         />
       )}
 
+      <Dialog
+        open={Boolean(selectedParticipant)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedParticipant(null);
+        }}
+      >
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Detalle del participante</DialogTitle>
+          </DialogHeader>
+          {selectedParticipant ? (
+            <div className="space-y-5">
+              <div className="flex items-center gap-3">
+                <Avatar className="h-10 w-10">
+                  <AvatarImage
+                    src={selectedParticipant.avatar || ''}
+                    alt={selectedParticipant.name || 'Participante'}
+                  />
+                  <AvatarFallback>
+                    {getInitials(selectedParticipant.name)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="min-w-0">
+                  <p className="font-medium">
+                    {selectedParticipant.name || 'Sin nombre'}
+                  </p>
+                  <p className="break-words text-sm text-muted-foreground">
+                    {selectedParticipant.email || 'Sin email'}
+                  </p>
+                </div>
+              </div>
+
+              <CustomerOperationalDetails user={selectedParticipant} />
+
+              <div className="grid gap-3 border-t pt-4 text-sm sm:grid-cols-3">
+                <div>
+                  <p className="text-xs font-medium uppercase text-muted-foreground">
+                    Órdenes
+                  </p>
+                  <p className="font-medium">
+                    {selectedParticipant.orderCount}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-medium uppercase text-muted-foreground">
+                    Total
+                  </p>
+                  <p className="font-medium">
+                    ${selectedParticipant.totalSpent.toLocaleString('es-AR')}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-medium uppercase text-muted-foreground">
+                    Última compra
+                  </p>
+                  <p className="font-medium">
+                    {selectedParticipant.lastOrderDate
+                      ? new Date(
+                          selectedParticipant.lastOrderDate,
+                        ).toLocaleDateString('es-AR', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })
+                      : '—'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
       <Sheet
         open={Boolean(selectedOrder)}
         onOpenChange={(open) => {
@@ -1464,136 +1722,36 @@ export function ActivityDetails() {
               : 'w-[560px] max-w-[95vw] overflow-y-auto'
           }
         >
-          {selectedOrder ? (
-            <div className="space-y-6 mt-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Resumen</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span>Estado</span>
-                    <Badge
-                      variant={
-                        selectedOrder.status === 'approved'
-                          ? 'default'
-                          : 'secondary'
-                      }
-                      className={
-                        selectedOrder.status === 'approved'
-                          ? 'bg-green-100 text-green-800'
-                          : ''
-                      }
-                    >
-                      {selectedOrder.status === 'approved'
-                        ? 'Aprobado'
-                        : selectedOrder.status}
-                    </Badge>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Fecha</span>
-                    <span>
-                      {new Date(selectedOrder.date).toLocaleString('es-AR')}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Total</span>
-                    <span>
-                      ${Number(selectedOrder.total).toLocaleString('es-AR')}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Cliente</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-8 w-8">
-                      <AvatarImage
-                        src={selectedOrder.user?.avatar || ''}
-                        alt={selectedOrder.user?.name || 'Cliente'}
-                      />
-                      <AvatarFallback>
-                        {getInitials(selectedOrder.user?.name)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p>{selectedOrder.user?.name || 'Sin nombre'}</p>
-                      <p className="text-muted-foreground">
-                        {selectedOrder.user?.email || 'Sin email'}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Actividad</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-1 text-sm">
-                  <p>
-                    {selectedOrder.activity?.title ||
-                      activityData?.title ||
-                      'Sin título'}
-                  </p>
-                  <p className="text-muted-foreground">
-                    {selectedOrder.activity?.categoryName ||
-                      activityData?.category?.name ||
-                      'Sin categoría'}
-                  </p>
-                  <p className="text-muted-foreground">
-                    {String(
-                      selectedOrder.activity?.locationAddress ||
-                        selectedOrder.activity?.locationName ||
-                        activityData?.location?.address ||
-                        'Sin ubicación',
-                    )}
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Finanzas</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span>Subtotal</span>
-                    <span>
-                      ${Number(selectedOrder.subtotal).toLocaleString('es-AR')}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Servicio</span>
-                    <span>
-                      ${Number(selectedOrder.service).toLocaleString('es-AR')}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Total</span>
-                    <span>
-                      ${Number(selectedOrder.total).toLocaleString('es-AR')}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Items</CardTitle>
-                </CardHeader>
-                <CardContent className="text-sm">
-                  <p className="text-muted-foreground">
-                    Esta vista usa listado paginado. Items totales en la orden:{' '}
-                    {selectedOrder.itemsCount ?? 0}
-                  </p>
-                </CardContent>
-              </Card>
+          {selectedOrderLoading ? (
+            <div className="mt-8 text-sm text-muted-foreground">
+              Cargando detalle de la orden...
             </div>
+          ) : selectedOrderDetail || selectedOrder ? (
+            <OrderDetailContent
+              order={(selectedOrderDetail ?? selectedOrder) as OrderDetailView}
+              fallbackActivity={{
+                id: activityData.id,
+                title: activityData.title,
+                categoryName: activityData.category?.name ?? null,
+                locationAddress: activityData.location?.address ?? null,
+                locationName: activityData.locationName ?? null,
+              }}
+              isAdmin={isAdmin}
+              receiptUrl={receiptUrl}
+              receiptLoading={receiptLoading}
+              mercadoPagoPayments={
+                mercadoPagoPayments as MercadoPagoDiagnosticsView | null
+              }
+              mercadoPagoPaymentsLoading={mercadoPagoPaymentsLoading}
+              mercadoPagoPaymentsError={mercadoPagoPaymentsError}
+              approveBankTransferLoading={approveBankTransferMutation.isPending}
+              onApproveBankTransfer={() => {
+                if (!selectedOrderId) return;
+                approveBankTransferMutation.mutate({ id: selectedOrderId });
+              }}
+              onFetchMercadoPagoPayments={() => void fetchMercadoPagoPayments()}
+              onCopyMercadoPagoPayments={() => void copyMercadoPagoPayments()}
+            />
           ) : null}
         </SheetContent>
       </Sheet>

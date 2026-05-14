@@ -12,7 +12,13 @@ import {
   OrdersAdminListResponseDto,
   OrdersAdminDetailResponseDto,
   OrdersAdminRowDto,
+  OrdersAdminUserDto,
 } from '@/order/presentation/dtos/order-admin-response.dto';
+import {
+  DocumentType,
+  GenderType,
+  ProfileCompletionStatus,
+} from '@prisma/client';
 import {
   OrderWithItems,
   CreateOrderResponse,
@@ -30,9 +36,23 @@ type OrderAdminItemWithRelations = OrderItemWithRelations & {
 type OrderAdminRelations = OrderWithItems & {
   user?: {
     id: string;
-    userId: string;
+    userId: string | null;
     name: string | null;
+    firstName: string | null;
+    lastName: string | null;
     avatar: string | null;
+    phone: string | null;
+    documentType: DocumentType | null;
+    documentNumber: string | null;
+    dni: string | null;
+    birthDate: Date | null;
+    gender: GenderType | null;
+    emergencyContactName: string | null;
+    emergencyContactRelationship: string | null;
+    emergencyContactPhone: string | null;
+    emergencyContactStatus: ProfileCompletionStatus | null;
+    medicalCertificateStatus: ProfileCompletionStatus | null;
+    medicalCertificateUploadedAt: Date | null;
     user?: {
       email: string | null;
     } | null;
@@ -64,6 +84,35 @@ type OrderAdminRelations = OrderWithItems & {
     createdAt: Date;
   }>;
 };
+
+function toAdminUserDto(
+  userProfile: OrderAdminRelations['user'],
+  fallbackUserId: string,
+): OrdersAdminUserDto {
+  return {
+    id: userProfile?.id ?? fallbackUserId,
+    userId: userProfile?.userId ?? '',
+    name: userProfile?.name ?? null,
+    avatar: userProfile?.avatar ?? null,
+    email: userProfile?.user?.email ?? null,
+    firstName: userProfile?.firstName ?? null,
+    lastName: userProfile?.lastName ?? null,
+    phone: userProfile?.phone ?? null,
+    documentType: userProfile?.documentType ?? null,
+    documentNumber: userProfile?.documentNumber ?? null,
+    dni: userProfile?.dni ?? null,
+    birthDate: userProfile?.birthDate ?? null,
+    gender: userProfile?.gender ?? null,
+    emergencyContactName: userProfile?.emergencyContactName ?? null,
+    emergencyContactRelationship:
+      userProfile?.emergencyContactRelationship ?? null,
+    emergencyContactPhone: userProfile?.emergencyContactPhone ?? null,
+    emergencyContactStatus: userProfile?.emergencyContactStatus ?? null,
+    medicalCertificateStatus: userProfile?.medicalCertificateStatus ?? null,
+    medicalCertificateUploadedAt:
+      userProfile?.medicalCertificateUploadedAt ?? null,
+  };
+}
 
 export class OrderSerializer {
   static toCreateResponseDto(
@@ -213,13 +262,7 @@ export class OrderSerializer {
       bankTransferReceiptUploadedAt:
         order.bankTransferReceiptUploadedAt ?? null,
       bankTransferApprovedAt: order.bankTransferApprovedAt ?? null,
-      user: {
-        id: userProfile?.id ?? order.userId,
-        userId: userProfile?.userId ?? '',
-        name: userProfile?.name ?? null,
-        avatar: userProfile?.avatar ?? null,
-        email: userProfile?.user?.email ?? null,
-      },
+      user: toAdminUserDto(userProfile, order.userId),
       activity: {
         id: activity?.id ?? order.activityId,
         title: activity?.title ?? '',
@@ -295,13 +338,7 @@ export class OrderSerializer {
       creditsUsed: Number(order.creditsUsed ?? 0),
       externalTotal: Number(order.externalTotal ?? order.total),
       itemsCount: order.items?.length ?? 0,
-      user: {
-        id: userProfile?.id ?? order.userId,
-        userId: userProfile?.userId ?? '',
-        name: userProfile?.name ?? null,
-        avatar: userProfile?.avatar ?? null,
-        email: userProfile?.user?.email ?? null,
-      },
+      user: toAdminUserDto(userProfile, order.userId),
       activity: {
         id: activity?.id ?? order.activityId,
         title: activity?.title ?? '',

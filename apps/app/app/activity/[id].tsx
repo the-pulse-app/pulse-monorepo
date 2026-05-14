@@ -37,13 +37,10 @@ import { useAuth } from '../../contexts/AuthContext';
 import {
   activityControllerFindActivityById,
   getActivityControllerFindActivityByIdQueryKey,
-  getOrderControllerGetClaimFreeTicketStatusQueryKey,
-  orderControllerClaimFreeTicket,
-  orderControllerGetClaimFreeTicketStatus,
   reviewControllerFind,
   ReviewResponseDto,
 } from '@pulse/api-client/react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { getTimeAgo } from '@/utils/date';
 import { reviewStyles } from '../../styles/reviewStyles';
 import { ReviewsBox } from '@/components/ui/ReviewsBox';

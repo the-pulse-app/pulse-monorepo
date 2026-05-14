@@ -17,6 +17,8 @@ import { getAuthRedirectUrls } from '../lib/auth-redirects';
 
 WebBrowser.maybeCompleteAuthSession();
 
+const PENDING_AUTH_REDIRECT_KEY = 'pendingAuthRedirect';
+
 const extractOAuthParamsFromUrl = (url: string) => {
   const hashIndex = url.indexOf('#');
   const queryIndex = url.indexOf('?');
@@ -230,6 +232,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         )}`
       : redirectUrls.oauthCallback;
 
+    if (safeRedirect) {
+      await AsyncStorage.setItem(PENDING_AUTH_REDIRECT_KEY, safeRedirect);
+    } else {
+      await AsyncStorage.removeItem(PENDING_AUTH_REDIRECT_KEY);
+    }
+
     if (Platform.OS === 'web') {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -300,7 +308,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             redirectParam && redirectParam.startsWith('/')
               ? redirectParam
               : undefined;
-          const destination = await getPostAuthRedirect(safeCallbackRedirect);
+          const destination = await getPostAuthRedirect(
+            safeCallbackRedirect ?? safeRedirect,
+          );
+          await AsyncStorage.removeItem(PENDING_AUTH_REDIRECT_KEY);
           router.replace(destination as any);
         }
 
@@ -323,7 +334,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           redirectParam && redirectParam.startsWith('/')
             ? redirectParam
             : undefined;
-        const destination = await getPostAuthRedirect(safeCallbackRedirect);
+        const destination = await getPostAuthRedirect(
+          safeCallbackRedirect ?? safeRedirect,
+        );
+        await AsyncStorage.removeItem(PENDING_AUTH_REDIRECT_KEY);
         router.replace(destination as any);
       }
 

@@ -7,6 +7,7 @@ import {
   useOrderAdminControllerFindAllOrders,
   useOrderAdminControllerFindOrder,
   useOrderAdminControllerApproveBankTransfer,
+  useProfileAdminControllerGetMyProfile,
   orderAdminControllerGetBankTransferReceiptUrlForOrganizer,
   orderAdminControllerGetMercadoPagoPayments,
   getOrderAdminControllerFindAllOrdersQueryKey,
@@ -48,6 +49,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Calendar, ChevronDown, Search } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { copyToClipboard } from '@/utils/clipboard';
+import { CustomerOperationalDetails } from '@/components/CustomerOperationalInfo';
+import type { CustomerOperationalUser } from '@/lib/customer-operational';
 
 const ORDER_STATUSES = [
   'approved',
@@ -67,7 +70,7 @@ type OrderRowView = {
   total: number;
   itemsCount: number;
   paymentAccountType?: string;
-  user?: {
+  user?: CustomerOperationalUser & {
     name?: string | null;
     email?: string | null;
     avatar?: string | null;
@@ -209,6 +212,8 @@ export function Orders() {
     useOrderAdminControllerFindAllOrders(listParams);
   const { data: activitiesData } =
     useActivityAdminControllerFindActivitiesByOrganizer();
+  const { data: profileData } = useProfileAdminControllerGetMyProfile();
+  const isAdmin = profileData?.type === 'admin';
 
   const selectedOrderId = search.orderId;
 
@@ -467,55 +472,57 @@ export function Orders() {
             </div>
           ) : (
             <div className="space-y-4">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Cliente</TableHead>
-                    <TableHead>Actividad</TableHead>
-                    <TableHead>Fecha</TableHead>
-                    <TableHead>Total</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead>Items</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((order) => (
-                    <TableRow
-                      key={order.id}
-                      className="cursor-pointer"
-                      onClick={() => setRouteSearch({ orderId: order.id })}
-                    >
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <Avatar className="h-8 w-8">
-                            <AvatarImage src={order.user?.avatar ?? ''} />
-                            <AvatarFallback>
-                              {getInitials(order.user?.name)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <p className="font-medium">
-                              {order.user?.name || 'Cliente sin nombre'}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              {order.user?.email || 'Sin email'}
-                            </p>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>{order.activity?.title || '—'}</TableCell>
-                      <TableCell>
-                        {new Date(order.date).toLocaleDateString('es-AR')}
-                      </TableCell>
-                      <TableCell>
-                        ${Number(order.total).toLocaleString('es-AR')}
-                      </TableCell>
-                      <TableCell>{getStatusBadge(order.status)}</TableCell>
-                      <TableCell>{order.itemsCount ?? 0}</TableCell>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Cliente</TableHead>
+                      <TableHead>Actividad</TableHead>
+                      <TableHead>Fecha</TableHead>
+                      <TableHead>Total</TableHead>
+                      <TableHead>Estado</TableHead>
+                      <TableHead>Items</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {rows.map((order) => (
+                      <TableRow
+                        key={order.id}
+                        className="cursor-pointer"
+                        onClick={() => setRouteSearch({ orderId: order.id })}
+                      >
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage src={order.user?.avatar ?? ''} />
+                              <AvatarFallback>
+                                {getInitials(order.user?.name)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="font-medium">
+                                {order.user?.name || 'Cliente sin nombre'}
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                {order.user?.email || 'Sin email'}
+                              </p>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>{order.activity?.title || '—'}</TableCell>
+                        <TableCell>
+                          {new Date(order.date).toLocaleDateString('es-AR')}
+                        </TableCell>
+                        <TableCell>
+                          ${Number(order.total).toLocaleString('es-AR')}
+                        </TableCell>
+                        <TableCell>{getStatusBadge(order.status)}</TableCell>
+                        <TableCell>{order.itemsCount ?? 0}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
 
               <div className="flex items-center justify-between">
                 <p className="text-sm text-muted-foreground">
@@ -606,11 +613,24 @@ export function Orders() {
                 <CardHeader>
                   <CardTitle className="text-base">Cliente</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-1 text-sm">
-                  <p>{selectedOrder.user?.name || 'Sin nombre'}</p>
-                  <p className="text-muted-foreground">
-                    {String(selectedOrder.user?.email ?? 'Sin email')}
-                  </p>
+                <CardContent className="space-y-4 text-sm">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-10 w-10">
+                      <AvatarImage src={selectedOrder.user?.avatar ?? ''} />
+                      <AvatarFallback>
+                        {getInitials(selectedOrder.user?.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="font-medium">
+                        {selectedOrder.user?.name || 'Sin nombre'}
+                      </p>
+                      <p className="break-words text-muted-foreground">
+                        {String(selectedOrder.user?.email ?? 'Sin email')}
+                      </p>
+                    </div>
+                  </div>
+                  <CustomerOperationalDetails user={selectedOrder.user} />
                 </CardContent>
               </Card>
 
@@ -738,55 +758,59 @@ export function Orders() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Intentos de cobro</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm">
-                  {selectedOrder.payments?.length ? (
-                    selectedOrder.payments.map((payment) => (
-                      <div
-                        key={payment.id}
-                        className="rounded-md border p-3 space-y-2"
-                      >
-                        <div className="flex justify-between gap-4">
-                          <span>Estado</span>
-                          <span className="text-right">{payment.status}</span>
+              {isAdmin ? (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">
+                      Intentos de cobro
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-sm">
+                    {selectedOrder.payments?.length ? (
+                      selectedOrder.payments.map((payment) => (
+                        <div
+                          key={payment.id}
+                          className="rounded-md border p-3 space-y-2"
+                        >
+                          <div className="flex justify-between gap-4">
+                            <span>Estado</span>
+                            <span className="text-right">{payment.status}</span>
+                          </div>
+                          <div className="flex justify-between gap-4">
+                            <span>Monto</span>
+                            <span className="text-right">
+                              $
+                              {Number(payment.amount ?? 0).toLocaleString(
+                                'es-AR',
+                              )}
+                            </span>
+                          </div>
+                          <div className="flex justify-between gap-4">
+                            <span>Plataforma</span>
+                            <span className="text-right">
+                              {payment.platform ?? '—'}
+                            </span>
+                          </div>
+                          <div className="flex justify-between gap-4">
+                            <span>Fecha</span>
+                            <span className="text-right">
+                              {payment.date
+                                ? new Date(payment.date).toLocaleString('es-AR')
+                                : '—'}
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex justify-between gap-4">
-                          <span>Monto</span>
-                          <span className="text-right">
-                            $
-                            {Number(payment.amount ?? 0).toLocaleString(
-                              'es-AR',
-                            )}
-                          </span>
-                        </div>
-                        <div className="flex justify-between gap-4">
-                          <span>Plataforma</span>
-                          <span className="text-right">
-                            {payment.platform ?? '—'}
-                          </span>
-                        </div>
-                        <div className="flex justify-between gap-4">
-                          <span>Fecha</span>
-                          <span className="text-right">
-                            {payment.date
-                              ? new Date(payment.date).toLocaleString('es-AR')
-                              : '—'}
-                          </span>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="text-muted-foreground">
-                      No hay intentos de cobro guardados para esta orden.
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
+                      ))
+                    ) : (
+                      <p className="text-muted-foreground">
+                        No hay intentos de cobro guardados para esta orden.
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              ) : null}
 
-              {selectedOrder.paymentMethod === 'mercadopago' ? (
+              {isAdmin && selectedOrder.paymentMethod === 'mercadopago' ? (
                 <Card>
                   <CardHeader>
                     <CardTitle className="text-base">Mercado Pago</CardTitle>

@@ -1,10 +1,13 @@
 import {
   Activity,
   Category,
+  DocumentType,
+  GenderType,
   Location,
   Order,
   OrderItem,
   OrderStatus,
+  ProfileCompletionStatus,
   ScheduleSlot,
   Sellable,
   UserProfile,
@@ -111,6 +114,20 @@ export interface ActivityParticipantSummary {
   name: string | null;
   avatar: string | null;
   email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+  documentType: DocumentType | null;
+  documentNumber: string | null;
+  dni: string | null;
+  birthDate: Date | null;
+  gender: GenderType | null;
+  emergencyContactName: string | null;
+  emergencyContactRelationship: string | null;
+  emergencyContactPhone: string | null;
+  emergencyContactStatus: ProfileCompletionStatus | null;
+  medicalCertificateStatus: ProfileCompletionStatus | null;
+  medicalCertificateUploadedAt: Date | null;
   orderCount: number;
   totalSpent: number;
   lastOrderDate: Date | null;
