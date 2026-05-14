@@ -59,6 +59,11 @@ const stepLabels: Record<Step, string> = {
   payment: 'Pago',
 };
 
+const isCheckoutScheduleEligible = (item: {
+  type: SellableResponseDto['type'];
+  step?: number;
+}) => item.type === 'access' && (item.step ?? 1) <= 1;
+
 interface CheckoutData {
   activityId: string;
   activityTitle: string;
@@ -258,9 +263,6 @@ export default function Checkout() {
               (sellable) => !sellable.isClaimableFree,
             );
         const schedules = parsed.schedules || [];
-        const hasLinkedSellables = sellables.some(
-          (sellable) => sellable.linkedToSchedules,
-        );
         const hasSchedules = schedules.length > 0;
         setIsClaimMode(claimMode);
 
@@ -269,16 +271,8 @@ export default function Checkout() {
           sellables,
           schedules,
         });
-        setNeedsScheduleSelection(
-          claimMode ? hasSchedules : hasLinkedSellables,
-        );
-        setCurrentStep(
-          (claimMode ? hasSchedules : hasLinkedSellables)
-            ? 'schedule'
-            : claimMode
-              ? 'payment'
-              : 'sellables',
-        );
+        setNeedsScheduleSelection(hasSchedules);
+        setCurrentStep(claimMode && hasSchedules ? 'schedule' : 'sellables');
         setSelectedScheduleSlot(null);
         if (claimMode && sellables[0]) {
           const claimable = sellables[0];
@@ -292,7 +286,7 @@ export default function Checkout() {
               minQuantity: 1,
               maxQuantity: 1,
               step: 1,
-              linkedToSchedules: claimable.linkedToSchedules,
+              linkedToSchedules: hasSchedules,
               type: claimable.type,
             },
           ]);
@@ -311,7 +305,7 @@ export default function Checkout() {
         } else {
           setShouldLoadFromAPI(true);
         }
-      } catch (error) {
+      } catch {
         showError('Error al cargar los datos. Por favor intenta de nuevo.');
         router.back();
       }
@@ -336,17 +330,19 @@ export default function Checkout() {
     }
   }, [apiUserProfile, apiProfileError, shouldLoadFromAPI, router, showError]);
 
-  const steps = useMemo<Step[]>(
-    () =>
-      isClaimMode
-        ? needsScheduleSelection
-          ? ['schedule', 'payment']
-          : ['payment']
-        : needsScheduleSelection
-          ? ['schedule', 'sellables', 'payment']
-          : ['sellables', 'payment'],
-    [isClaimMode, needsScheduleSelection],
-  );
+  const steps = useMemo<Step[]>(() => {
+    const canChooseScheduleNow =
+      needsScheduleSelection &&
+      (isClaimMode || cartItems.some(isCheckoutScheduleEligible));
+
+    if (isClaimMode) {
+      return canChooseScheduleNow ? ['schedule', 'payment'] : ['payment'];
+    }
+
+    return canChooseScheduleNow
+      ? ['sellables', 'schedule', 'payment']
+      : ['sellables', 'payment'];
+  }, [cartItems, isClaimMode, needsScheduleSelection]);
 
   useEffect(() => {
     if (!needsScheduleSelection && currentStep === 'schedule') {
@@ -363,17 +359,17 @@ export default function Checkout() {
   useEffect(() => {
     setCartItems((prev) =>
       prev.map((item) =>
-        item.linkedToSchedules
+        isCheckoutScheduleEligible(item) && needsScheduleSelection
           ? {
               ...item,
               scheduleSlotId: selectedScheduleSlot
                 ? selectedScheduleSlot.id
                 : undefined,
             }
-          : item,
+          : { ...item, scheduleSlotId: undefined },
       ),
     );
-  }, [selectedScheduleSlot]);
+  }, [needsScheduleSelection, selectedScheduleSlot]);
 
   const accessSellables = useMemo(
     () =>
@@ -471,6 +467,16 @@ export default function Checkout() {
   const hasAccessInCart = useMemo(
     () => cartItems.some((item) => item.type === 'access' && item.quantity > 0),
     [cartItems],
+  );
+  const hasAssignedScheduleItems = useMemo(
+    () => cartItems.some((item) => Boolean(item.scheduleSlotId)),
+    [cartItems],
+  );
+  const hasDeferredScheduleItems = useMemo(
+    () =>
+      needsScheduleSelection &&
+      cartItems.some((item) => item.type === 'access' && !item.scheduleSlotId),
+    [cartItems, needsScheduleSelection],
   );
 
   const AnimatedCartItem = ({ children }: { children: React.ReactNode }) => {
@@ -572,8 +578,7 @@ export default function Checkout() {
       paymentMethodOpacity.setValue(0);
     }
   }, [currentStep, paymentMethodOpacity, paymentMethodTranslateY]);
-  const isScheduleContinueDisabled =
-    needsScheduleSelection && !selectedScheduleSlot;
+  const isScheduleContinueDisabled = false;
   const isSellablesContinueDisabled =
     cartItems.length === 0 || !hasAccessInCart;
 
@@ -589,10 +594,8 @@ export default function Checkout() {
       return;
     }
 
-    if (sellable.linkedToSchedules && !selectedScheduleSlot) {
-      showError('Selecciona un horario antes de agregar este acceso.');
-      return;
-    }
+    const canUseCheckoutSchedule =
+      needsScheduleSelection && isCheckoutScheduleEligible(sellable);
 
     setCartItems((prevItems) => {
       if (newQuantity <= 0) {
@@ -600,7 +603,7 @@ export default function Checkout() {
       }
 
       const scheduleSlotId =
-        sellable.linkedToSchedules && selectedScheduleSlot
+        canUseCheckoutSchedule && selectedScheduleSlot
           ? selectedScheduleSlot.id
           : undefined;
 
@@ -628,7 +631,7 @@ export default function Checkout() {
           minQuantity: sellable.minQuantity,
           maxQuantity: sellable.maxQuantity,
           step: sellable.step,
-          linkedToSchedules: sellable.linkedToSchedules,
+          linkedToSchedules: canUseCheckoutSchedule,
           type: sellable.type,
           scheduleSlotId,
         },
@@ -637,11 +640,7 @@ export default function Checkout() {
   };
 
   const handleProceedFromSchedule = () => {
-    if (isScheduleContinueDisabled) {
-      showError('Selecciona un horario para continuar.');
-      return;
-    }
-    setCurrentStep(isClaimMode ? 'payment' : 'sellables');
+    setCurrentStep('payment');
   };
 
   const handleProceedFromSellables = () => {
@@ -651,14 +650,14 @@ export default function Checkout() {
     }
 
     if (cartItems.length === 0) {
-      showError('Agrega al menos un item al carrito.');
+      showError('Agregá al menos un item al carrito.');
       return;
     }
     if (!hasAccessInCart) {
-      showError('Selecciona al menos un acceso.');
+      showError('Seleccioná al menos un acceso.');
       return;
     }
-    setCurrentStep('payment');
+    setCurrentStep(steps.includes('schedule') ? 'schedule' : 'payment');
   };
 
   const handlePayment = () => {
@@ -668,26 +667,9 @@ export default function Checkout() {
     }
 
     if (cartItems.length === 0) {
-      showError('Agrega al menos un item al carrito.');
+      showError('Agregá al menos un item al carrito.');
       setCurrentStep(isClaimMode ? 'payment' : 'sellables');
       return;
-    }
-
-    if (needsScheduleSelection) {
-      if (!selectedScheduleSlot) {
-        showError('Selecciona un horario antes de pagar.');
-        setCurrentStep('schedule');
-        return;
-      }
-
-      const missingSlot = cartItems.some(
-        (item) => item.linkedToSchedules && !item.scheduleSlotId,
-      );
-      if (missingSlot) {
-        showError('Selecciona un horario para tus accesos.');
-        setCurrentStep('schedule');
-        return;
-      }
     }
 
     setIsProcessingPayment(true);
@@ -720,7 +702,7 @@ export default function Checkout() {
           quantity: 1,
         };
 
-        if (item.scheduleSlotId) {
+        if (item.scheduleSlotId && isCheckoutScheduleEligible(item)) {
           payload.scheduleSlotId = item.scheduleSlotId;
         }
 
@@ -864,7 +846,7 @@ export default function Checkout() {
       {renderCartSummary()}
       <View style={styles.section}>
         <Text variant="h2" color="inverse" style={styles.sectionTitle}>
-          Selecciona tu acceso
+          Seleccioná tu acceso
         </Text>
         {accessSellables.length === 0 ? (
           <Text variant="body2" color="muted" style={styles.emptyCartText}>
@@ -889,11 +871,7 @@ export default function Checkout() {
                 quantity={quantity}
                 onQuantityChange={handleQuantityChange}
                 variant="modal"
-                disabled={
-                  sellable.linkedToSchedules &&
-                  needsScheduleSelection &&
-                  !selectedScheduleSlot
-                }
+                disabled={false}
               />
             );
           })
@@ -1334,16 +1312,37 @@ export default function Checkout() {
           {needsScheduleSelection && currentStep === 'schedule' && (
             <View style={styles.section}>
               <Text variant="h2" color="inverse" style={styles.sectionTitle}>
-                Selecciona un horario
+                Seleccioná un horario
+              </Text>
+              <Text variant="body2" color="muted" style={styles.scheduleHint}>
+                Podés elegirlo ahora para tus entradas individuales u omitirlo y
+                seleccionarlo más adelante desde Mis actividades.
               </Text>
               <ScheduleSlotSelector
                 schedules={checkoutData.schedules}
                 selectedSlot={selectedScheduleSlot}
                 onSelectSlot={(slot) => {
                   setSelectedScheduleSlot(slot);
-                  setCurrentStep(isClaimMode ? 'payment' : 'sellables');
+                  setCurrentStep('payment');
                 }}
               />
+              <TouchableOpacity
+                style={[
+                  styles.omitScheduleButton,
+                  { borderColor: theme.colors.neutral[800] },
+                ]}
+                onPress={() => {
+                  setSelectedScheduleSlot(null);
+                  setCurrentStep('payment');
+                }}
+              >
+                <Text variant="label-large" color="inverse">
+                  Omitir por ahora
+                </Text>
+                <Text variant="body2" color="muted" style={styles.omitCopy}>
+                  Vas a poder elegir un horario antes de usar tus entradas.
+                </Text>
+              </TouchableOpacity>
             </View>
           )}
 
@@ -1353,20 +1352,54 @@ export default function Checkout() {
 
           {currentStep === 'payment' && (
             <>
-              {needsScheduleSelection && selectedScheduleSlot && (
+              {needsScheduleSelection &&
+                selectedScheduleSlot &&
+                hasAssignedScheduleItems && (
+                  <View style={styles.section}>
+                    <Text
+                      variant="h2"
+                      color="inverse"
+                      style={styles.sectionTitle}
+                    >
+                      Horario seleccionado
+                    </Text>
+                    <ScheduleSlotSummary
+                      slot={selectedScheduleSlot}
+                      schedule={selectedSchedule}
+                      onEdit={() => setCurrentStep('schedule')}
+                    />
+                  </View>
+                )}
+              {hasDeferredScheduleItems && (
                 <View style={styles.section}>
-                  <Text
-                    variant="h2"
-                    color="inverse"
-                    style={styles.sectionTitle}
+                  <View
+                    style={[
+                      styles.pendingScheduleCard,
+                      { backgroundColor: theme.colors.neutral[900] },
+                    ]}
                   >
-                    Horario seleccionado
-                  </Text>
-                  <ScheduleSlotSummary
-                    slot={selectedScheduleSlot}
-                    schedule={selectedSchedule}
-                    onEdit={() => setCurrentStep('schedule')}
-                  />
+                    <Text variant="h3" color="inverse">
+                      Horario pendiente
+                    </Text>
+                    <Text
+                      variant="body2"
+                      color="muted"
+                      style={styles.pendingScheduleCopy}
+                    >
+                      Vas a poder elegirlo más adelante desde Mis actividades
+                      antes de usar tus entradas.
+                    </Text>
+                    {steps.includes('schedule') && (
+                      <TouchableOpacity
+                        onPress={() => setCurrentStep('schedule')}
+                        style={styles.pendingScheduleAction}
+                      >
+                        <Text variant="label-medium" color="brand">
+                          Elegir ahora
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
                 </View>
               )}
               {renderCartSummary()}
@@ -1515,6 +1548,31 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     marginBottom: 12,
+  },
+  scheduleHint: {
+    marginBottom: spacing[4],
+  },
+  omitScheduleButton: {
+    borderWidth: 1,
+    borderRadius: borderRadius.xl,
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[4],
+    marginTop: spacing[2],
+  },
+  omitCopy: {
+    marginTop: spacing[1],
+  },
+  pendingScheduleCard: {
+    borderRadius: borderRadius.xl,
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[4],
+  },
+  pendingScheduleCopy: {
+    marginTop: spacing[2],
+  },
+  pendingScheduleAction: {
+    alignSelf: 'flex-start',
+    marginTop: spacing[3],
   },
   creditSummaryCard: {
     borderRadius: borderRadius.xl,

@@ -33,32 +33,16 @@ export class UpdateSellableUseCase {
     data: UpdateSellableData,
   ): Promise<UpdateSellableResponse> {
     // Check if sellable exists and get sold items status
-    const {
-      sellable: existingSellable,
-      hasSoldItems,
-      hasOrderItems,
-    } = await this.sellableRepository.findWithOrderItems(id);
+    const { sellable: existingSellable, hasOrderItems } =
+      await this.sellableRepository.findWithOrderItems(id);
 
     // Validate type change if provided
     if (data.type) {
       this.sellableDomainService.validateSupportedType(data.type);
     }
 
-    // Validate linkedToSchedules flag change if provided
-    if (data.linkedToSchedules !== undefined) {
-      const flagChangeValidation =
-        this.sellableDomainService.canChangeLinkedToSchedulesFlag(
-          existingSellable,
-          hasSoldItems,
-        );
-
-      if (!flagChangeValidation.canChange) {
-        throw new BadRequestException(flagChangeValidation.reason);
-      }
-    }
-
     // Convert to repository format
-    const repositoryData: any = { ...data };
+    const repositoryData: any = { ...data, linkedToSchedules: false };
     if (data.price !== undefined) {
       const requestedPrice = new Decimal(data.price);
 
@@ -71,24 +55,17 @@ export class UpdateSellableUseCase {
       repositoryData.price = requestedPrice;
     }
 
-    // If quantity is being updated, update availableAmount accordingly
-    // But only if not linked to schedules (stock managed per slot in that case)
+    // If quantity is being updated, update availableAmount accordingly.
+    // Schedule-backed access stock is inferred from activity slots at purchase time.
     if (data.quantity !== undefined) {
-      const isLinkedToSchedules =
-        data.linkedToSchedules ?? existingSellable.linkedToSchedules;
+      const quantityDifference = data.quantity - existingSellable.quantity;
+      repositoryData.availableAmount =
+        existingSellable.availableAmount + quantityDifference;
 
-      if (!isLinkedToSchedules) {
-        // Traditional stock management
-        const quantityDifference = data.quantity - existingSellable.quantity;
-        repositoryData.availableAmount =
-          existingSellable.availableAmount + quantityDifference;
-
-        // Ensure availableAmount doesn't go below 0
-        if (repositoryData.availableAmount < 0) {
-          repositoryData.availableAmount = 0;
-        }
+      // Ensure availableAmount doesn't go below 0
+      if (repositoryData.availableAmount < 0) {
+        repositoryData.availableAmount = 0;
       }
-      // If linked to schedules, don't update availableAmount - it's managed per slot
     }
 
     const isClaimableFree =

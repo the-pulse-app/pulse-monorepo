@@ -7,7 +7,7 @@ import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.reposi
 import { CreateOrderResponse } from '@/order/application/types/order.types';
 import { ClaimFreeTicketStatusResponseDto } from '@/order/presentation/dtos/claim-free-ticket.dto';
 import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
-import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
+import { ScheduleSlot } from '@/schedule/domain/entities/schedule-slot.entity';
 import { OrderApprovedEmailService } from '@/order/application/services/order-approved-email.service';
 
 @Injectable()
@@ -17,7 +17,6 @@ export class ClaimFreeTicketUseCase {
     private readonly sellableDomainService: SellableDomainService,
     private readonly orderRepository: OrderRepositoryInterface,
     private readonly scheduleRepository: ScheduleRepositoryInterface,
-    private readonly scheduleDomainService: ScheduleDomainService,
     private readonly orderApprovedEmailService: OrderApprovedEmailService,
   ) {}
 
@@ -62,47 +61,32 @@ export class ClaimFreeTicketUseCase {
           : {}),
       },
     ];
+    const scheduleContext = await this.loadScheduleContext(sellable.activityId);
+    const usesScheduleStock = scheduleContext.futureSlots.length > 0;
 
-    if (sellable.linkedToSchedules && !params.scheduleSlotId) {
-      throw new BadRequestException(
-        'Tenés que elegir un horario para reclamar este ticket',
-      );
+    if (!usesScheduleStock && params.scheduleSlotId) {
+      throw new BadRequestException('Este ticket no requiere horario');
     }
 
-    const validation = this.sellableDomainService.validateOrderItems(items, [
-      sellable,
-    ]);
+    if (usesScheduleStock && params.scheduleSlotId) {
+      this.validateScheduleSlotSelection({
+        scheduleContext,
+        scheduleSlotId: params.scheduleSlotId,
+        quantity: 1,
+      });
+    }
+
+    const validation = this.sellableDomainService.validateOrderItems(
+      items,
+      [sellable],
+      {
+        skipStockForSellableIds: usesScheduleStock
+          ? new Set([sellable.id])
+          : undefined,
+      },
+    );
     if (!validation.isValid) {
       throw new BadRequestException(validation.reason);
-    }
-
-    if (params.scheduleSlotId) {
-      const slots = await this.scheduleRepository.findScheduleSlotsByIds([
-        params.scheduleSlotId,
-      ]);
-      const scheduleSlot = slots[0];
-      const schedule = await this.scheduleRepository.findById(
-        scheduleSlot?.scheduleId ?? '',
-      );
-      const slotOwnershipValidation =
-        this.scheduleDomainService.validateScheduleSlotOwnership({
-          scheduleSlot,
-          sellableActivityId: sellable.activityId,
-          scheduleActivityId: schedule?.activityId,
-          linkedToSchedules: sellable.linkedToSchedules,
-        });
-
-      if (!slotOwnershipValidation.isValid) {
-        throw new BadRequestException(slotOwnershipValidation.reason);
-      }
-
-      const slotValidation = this.scheduleDomainService.validateOrderItems(
-        items,
-        slots,
-      );
-      if (!slotValidation.isValid) {
-        throw new BadRequestException(slotValidation.reason);
-      }
     }
 
     const order = await this.orderRepository.saveWithItems({
@@ -148,13 +132,14 @@ export class ClaimFreeTicketUseCase {
         params.userId,
         params.activityId,
       );
+    const remainingStock = await this.getRemainingStock(claimableSellable);
 
     if (!claimableSellable.visible) {
       return {
         hasClaimableFreeTicket: true,
         sellableId: claimableSellable.id,
         alreadyClaimed,
-        remainingStock: claimableSellable.availableAmount,
+        remainingStock,
         reason: 'NOT_VISIBLE',
       };
     }
@@ -164,44 +149,10 @@ export class ClaimFreeTicketUseCase {
         hasClaimableFreeTicket: true,
         sellableId: claimableSellable.id,
         alreadyClaimed: true,
-        remainingStock: claimableSellable.availableAmount,
+        remainingStock,
         reason: 'ALREADY_CLAIMED',
       };
     }
-
-    if (!claimableSellable.linkedToSchedules) {
-      if (claimableSellable.availableAmount <= 0) {
-        return {
-          hasClaimableFreeTicket: true,
-          sellableId: claimableSellable.id,
-          alreadyClaimed: false,
-          remainingStock: 0,
-          reason: 'SOLD_OUT',
-        };
-      }
-
-      return {
-        hasClaimableFreeTicket: true,
-        sellableId: claimableSellable.id,
-        alreadyClaimed: false,
-        remainingStock: claimableSellable.availableAmount,
-      };
-    }
-
-    if (!claimableSellable.scheduleId) {
-      return {
-        hasClaimableFreeTicket: true,
-        sellableId: claimableSellable.id,
-        alreadyClaimed: false,
-      };
-    }
-
-    const slots = await this.scheduleRepository.findSlotsByScheduleId(
-      claimableSellable.scheduleId,
-    );
-    const remainingStock = slots
-      .filter((slot) => slot.isActive)
-      .reduce((sum, slot) => sum + slot.availableOccupancy, 0);
 
     if (remainingStock <= 0) {
       return {
@@ -219,5 +170,69 @@ export class ClaimFreeTicketUseCase {
       alreadyClaimed: false,
       remainingStock,
     };
+  }
+
+  private async getRemainingStock(sellable: {
+    activityId: string;
+    availableAmount: number;
+  }) {
+    const scheduleContext = await this.loadScheduleContext(sellable.activityId);
+
+    if (scheduleContext.futureSlots.length === 0) {
+      return sellable.availableAmount;
+    }
+
+    return scheduleContext.futureSlots
+      .filter((slot) => slot.isActive)
+      .reduce((sum, slot) => sum + slot.availableOccupancy, 0);
+  }
+
+  private async loadScheduleContext(activityId: string): Promise<{
+    scheduleIds: Set<string>;
+    futureSlots: ScheduleSlot[];
+  }> {
+    const schedules =
+      await this.scheduleRepository.findByActivityId(activityId);
+    const slotsBySchedule = await Promise.all(
+      schedules.map((schedule) =>
+        this.scheduleRepository.findSlotsByScheduleId(schedule.id),
+      ),
+    );
+    const now = new Date();
+    return {
+      scheduleIds: new Set(schedules.map((schedule) => schedule.id)),
+      futureSlots: slotsBySchedule
+        .flat()
+        .filter((slot) => slot.startDate > now),
+    };
+  }
+
+  private validateScheduleSlotSelection(params: {
+    scheduleContext: {
+      scheduleIds: Set<string>;
+      futureSlots: ScheduleSlot[];
+    };
+    scheduleSlotId: string;
+    quantity: number;
+  }) {
+    const slot = params.scheduleContext.futureSlots.find(
+      (candidate) => candidate.id === params.scheduleSlotId,
+    );
+
+    if (!slot || !params.scheduleContext.scheduleIds.has(slot.scheduleId)) {
+      throw new BadRequestException(
+        'Este cupo horario no pertenece a esta actividad',
+      );
+    }
+
+    if (!slot.isActive) {
+      throw new BadRequestException('Este cupo horario no está disponible');
+    }
+
+    if (slot.availableOccupancy < params.quantity) {
+      throw new BadRequestException(
+        `No hay cupo suficiente para el horario seleccionado. Hay ${slot.availableOccupancy} disponible(s) y pediste ${params.quantity}.`,
+      );
+    }
   }
 }

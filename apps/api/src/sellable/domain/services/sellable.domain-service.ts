@@ -92,11 +92,15 @@ export class SellableDomainService {
   validateSellableAvailability(
     sellable: Sellable,
     requestedQuantity: number,
+    options: {
+      skipStockValidation?: boolean;
+      skipQuantityRules?: boolean;
+    } = {},
   ): SellableValidationResult {
     // Traditional stock validation
     if (
-      sellable.availableAmount < requestedQuantity &&
-      !sellable.linkedToSchedules
+      !options.skipStockValidation &&
+      sellable.availableAmount < requestedQuantity
     ) {
       return {
         isValid: false,
@@ -111,14 +115,20 @@ export class SellableDomainService {
       };
     }
 
-    if (requestedQuantity < sellable.minQuantity) {
+    if (
+      !options.skipQuantityRules &&
+      requestedQuantity < sellable.minQuantity
+    ) {
       return {
         isValid: false,
         reason: `La cantidad mínima para "${sellable.name}" es ${sellable.minQuantity}.`,
       };
     }
 
-    if (requestedQuantity > sellable.maxQuantity) {
+    if (
+      !options.skipQuantityRules &&
+      requestedQuantity > sellable.maxQuantity
+    ) {
       return {
         isValid: false,
         reason: `La cantidad máxima para "${sellable.name}" es ${sellable.maxQuantity}.`,
@@ -133,6 +143,10 @@ export class SellableDomainService {
   validateOrderItems(
     items: OrderItemDto[],
     sellables: Sellable[],
+    options: {
+      skipStockForSellableIds?: Set<string>;
+      skipQuantityRulesForSellableIds?: Set<string>;
+    } = {},
   ): SellableValidationResult {
     for (const item of items) {
       const sellable = sellables.find((s) => s.id === item.sellableId);
@@ -147,6 +161,14 @@ export class SellableDomainService {
       const availabilityCheck = this.validateSellableAvailability(
         sellable,
         item.quantity,
+        {
+          skipStockValidation: options.skipStockForSellableIds?.has(
+            sellable.id,
+          ),
+          skipQuantityRules: options.skipQuantityRulesForSellableIds?.has(
+            sellable.id,
+          ),
+        },
       );
 
       if (!availabilityCheck.isValid) {

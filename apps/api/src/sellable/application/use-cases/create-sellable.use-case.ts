@@ -48,10 +48,7 @@ export class CreateSellableUseCase {
       step: data.isClaimableFree ? 1 : (data.step ?? 1),
       transferable: data.transferable ?? false,
       visible: data.visible ?? false,
-      linkedToSchedules:
-        data.type === SellableType.merch
-          ? false
-          : (data.linkedToSchedules ?? false),
+      linkedToSchedules: false,
       isClaimableFree: data.isClaimableFree ?? false,
     };
 

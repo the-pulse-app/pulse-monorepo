@@ -207,7 +207,6 @@ export function SellableForm({
   });
 
   const sellableType = form.watch('type');
-  const linkedToSchedules = form.watch('linkedToSchedules');
   const isClaimableFree = form.watch('isClaimableFree');
   const isMerch = sellableType === 'merch';
   const editableSellable =
@@ -234,7 +233,7 @@ export function SellableForm({
         step: editableSellable.step || 1,
         transferable: editableSellable.transferable,
         visible: editableSellable.visible,
-        linkedToSchedules: editableSellable.linkedToSchedules || false,
+        linkedToSchedules: false,
         isClaimableFree: editableSellable.isClaimableFree || false,
       });
     }
@@ -352,8 +351,7 @@ export function SellableForm({
         step: data.isClaimableFree ? 1 : data.step,
         transferable: data.transferable,
         visible: data.visible,
-        linkedToSchedules:
-          data.type === 'merch' ? false : data.linkedToSchedules,
+        linkedToSchedules: false,
         isClaimableFree: data.type === 'merch' ? false : data.isClaimableFree,
       };
 
@@ -655,7 +653,7 @@ export function SellableForm({
                           type="number"
                           min="1"
                           placeholder="1"
-                          disabled={isFormLoading || linkedToSchedules}
+                          disabled={isFormLoading}
                           {...field}
                           onChange={(e) =>
                             field.onChange(Number(e.target.value))
@@ -663,9 +661,8 @@ export function SellableForm({
                         />
                       </FormControl>
                       <FormDescription>
-                        {linkedToSchedules
-                          ? 'Stock deshabilitado, se maneja por horario específico.'
-                          : 'Número total de items disponibles.'}
+                        Número total de items disponibles para actividades sin
+                        horarios.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -823,31 +820,6 @@ export function SellableForm({
                             <FormDescription>
                               Si está activo, se limita a un reclamo por usuario
                               por evento.
-                            </FormDescription>
-                          </div>
-                          <FormControl>
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                              disabled={isFormLoading}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="linkedToSchedules"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                          <div className="space-y-0.5">
-                            <FormLabel className="text-base">
-                              Vincular a varios horarios
-                            </FormLabel>
-                            <FormDescription>
-                              El stock se manejará por horario específico en
-                              lugar de stock general.
                             </FormDescription>
                           </div>
                           <FormControl>

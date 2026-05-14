@@ -20,9 +20,10 @@ import {
   OrderStatus,
   PaymentAccountType,
   PaymentMethod as PrismaPaymentMethod,
+  Sellable,
+  SellableType,
 } from '@prisma/client';
 import { ScheduleRepositoryInterface } from '@/schedule/domain/interfaces/schedule.repository-interface';
-import { ScheduleDomainService } from '@/schedule/domain/services/schedule.domain-service';
 import { ActivityRepositoryInterface } from '@/activity/domain/interfaces/activity.repository-interface';
 import type { AccountRepositoryInterface } from '@/accounts/domain/interfaces/account.repository-interface';
 import { ServiceChargeService } from '@/service-charge/application/services/service-charge.service';
@@ -40,7 +41,6 @@ export class CreateOrderUseCase {
     private readonly sellableRepository: SellableRepositoryInterface,
     private readonly paymentProcessorsService: PaymentProcessorsService,
     private readonly scheduleRepository: ScheduleRepositoryInterface,
-    private readonly scheduleDomainService: ScheduleDomainService,
     private readonly activityRepository: ActivityRepositoryInterface,
     private readonly serviceChargeService: ServiceChargeService,
     private readonly getLedgerBalanceUseCase: GetLedgerBalanceUseCase,
@@ -82,32 +82,27 @@ export class CreateOrderUseCase {
       );
     }
 
+    const activityId = this.resolveActivityId(items, sellables);
+    const scheduleValidation = await this.validateScheduleSelections(
+      items,
+      sellables,
+      activityId,
+    );
+
     // Validate sellable items availability and constraints
     const { isValid, reason } = this.sellableDomainService.validateOrderItems(
       items,
       sellables,
+      {
+        skipStockForSellableIds:
+          scheduleValidation.scheduleBackedAccessSellableIds,
+        skipQuantityRulesForSellableIds:
+          scheduleValidation.scheduleBackedPackSellableIds,
+      },
     );
 
     if (!isValid) {
       throw new BadRequestException(reason);
-    }
-
-    const scheduleSlotIds = items
-      .map((item) => item.scheduleSlotId)
-      .filter((id) => id !== undefined);
-    const scheduleSlots =
-      await this.scheduleRepository.findScheduleSlotsByIds(scheduleSlotIds);
-
-    const { isValid: isValidScheduleSlots, reason: reasonScheduleSlots } =
-      this.scheduleDomainService.validateOrderItems(items, scheduleSlots);
-
-    if (!isValidScheduleSlots) {
-      throw new BadRequestException(reasonScheduleSlots);
-    }
-
-    const activityId = get(sellables, '0.activityId', '');
-    if (!activityId) {
-      throw new BadRequestException('No encontramos la actividad');
     }
 
     const total = this.calculateSubtotalFromItems(items, sellables);
@@ -336,6 +331,132 @@ export class CreateOrderUseCase {
 
       return sum + Number(sellable.price) * item.quantity;
     }, 0);
+  }
+
+  private resolveActivityId(items: OrderItemDto[], sellables: Sellable[]) {
+    const activityIds = new Set<string>();
+
+    for (const item of items) {
+      const sellable = sellables.find(
+        (candidate) => candidate.id === item.sellableId,
+      );
+      if (!sellable) {
+        throw new BadRequestException(
+          `No encontramos el ítem con ID ${item.sellableId}.`,
+        );
+      }
+      activityIds.add(sellable.activityId);
+    }
+
+    if (activityIds.size !== 1) {
+      throw new BadRequestException(
+        'Todos los ítems de la orden tienen que pertenecer a la misma actividad',
+      );
+    }
+
+    const activityId = get([...activityIds], '0', '');
+    if (!activityId) {
+      throw new BadRequestException('No encontramos la actividad');
+    }
+
+    return activityId;
+  }
+
+  private async validateScheduleSelections(
+    items: OrderItemDto[],
+    sellables: Sellable[],
+    activityId: string,
+  ): Promise<{
+    scheduleBackedAccessSellableIds: Set<string>;
+    scheduleBackedPackSellableIds: Set<string>;
+  }> {
+    const schedules =
+      await this.scheduleRepository.findByActivityId(activityId);
+    const slotsBySchedule = await Promise.all(
+      schedules.map((schedule) =>
+        this.scheduleRepository.findSlotsByScheduleId(schedule.id),
+      ),
+    );
+    const now = new Date();
+    const futureSlots = slotsBySchedule
+      .flat()
+      .filter((slot) => slot.startDate > now);
+    const hasScheduleSlots = futureSlots.length > 0;
+    const scheduleIds = new Set(schedules.map((schedule) => schedule.id));
+    const futureSlotById = new Map(futureSlots.map((slot) => [slot.id, slot]));
+    const quantityBySlotId = new Map<string, number>();
+    const scheduleBackedAccessSellableIds = new Set<string>();
+    const scheduleBackedPackSellableIds = new Set<string>();
+
+    for (const item of items) {
+      const sellable = sellables.find(
+        (candidate) => candidate.id === item.sellableId,
+      );
+      if (!sellable) {
+        continue;
+      }
+
+      const isScheduleBackedAccess =
+        sellable.type === SellableType.access && hasScheduleSlots;
+
+      if (!isScheduleBackedAccess) {
+        if (item.scheduleSlotId) {
+          throw new BadRequestException(
+            `El ítem "${sellable.name}" no requiere horario.`,
+          );
+        }
+        continue;
+      }
+
+      scheduleBackedAccessSellableIds.add(sellable.id);
+      if (sellable.step > 1) {
+        scheduleBackedPackSellableIds.add(sellable.id);
+      }
+
+      if (!item.scheduleSlotId) {
+        continue;
+      }
+
+      if (sellable.step > 1) {
+        throw new BadRequestException(
+          `El pack "${sellable.name}" no puede elegir horario durante el checkout.`,
+        );
+      }
+
+      const slot = futureSlotById.get(item.scheduleSlotId);
+      if (!slot || !scheduleIds.has(slot.scheduleId)) {
+        throw new BadRequestException(
+          'Este cupo horario no pertenece a esta actividad',
+        );
+      }
+
+      if (!slot.isActive) {
+        throw new BadRequestException('Este cupo horario no está disponible');
+      }
+
+      quantityBySlotId.set(
+        item.scheduleSlotId,
+        (quantityBySlotId.get(item.scheduleSlotId) ?? 0) + item.quantity,
+      );
+    }
+
+    for (const [slotId, requestedQuantity] of quantityBySlotId) {
+      const slot = futureSlotById.get(slotId);
+      if (!slot) {
+        continue;
+      }
+
+      if (slot.availableOccupancy < requestedQuantity) {
+        throw new BadRequestException(
+          `No hay cupo suficiente para el horario seleccionado. Hay ${slot.availableOccupancy} disponible(s) y pediste ${requestedQuantity}.`,
+        );
+      }
+    }
+
+    return {
+      scheduleBackedAccessSellableIds,
+      scheduleBackedPackSellableIds,
+    };
   }
 
   private async resolveCreditsToUse(params: {
