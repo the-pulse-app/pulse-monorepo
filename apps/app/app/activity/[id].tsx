@@ -59,7 +59,9 @@ if (
 }
 
 const { height, width } = Dimensions.get('window');
-const HERO_HEIGHT = height * 0.35;
+const HERO_WIDTH = Platform.OS === 'web' ? Math.min(width, 900) : width;
+const HERO_HEIGHT =
+  Platform.OS === 'web' ? Math.round((HERO_WIDTH * 9) / 16) : height * 0.35;
 
 function getFirstString(value: unknown): string | null {
   if (typeof value === 'string') {
@@ -681,7 +683,7 @@ export default function ActivityId() {
 
     if (Platform.OS === 'web') {
       webHeroScrollRef.current?.scrollTo({
-        x: nextIndex * width,
+        x: nextIndex * HERO_WIDTH,
         animated: true,
       });
     }
@@ -719,12 +721,12 @@ export default function ActivityId() {
                     styles.heroCarouselContentWeb,
                   ]}
                   decelerationRate="fast"
-                  snapToInterval={width}
+                  snapToInterval={HERO_WIDTH}
                   snapToAlignment="start"
                   scrollEventThrottle={16}
                   onScroll={(event) => {
                     const nextIndex = Math.round(
-                      event.nativeEvent.contentOffset.x / width,
+                      event.nativeEvent.contentOffset.x / HERO_WIDTH,
                     );
                     if (nextIndex !== activeSlideIndex) {
                       setActiveSlideIndex(nextIndex);
@@ -1366,6 +1368,15 @@ const styles = StyleSheet.create({
     position: 'relative',
     height: HERO_HEIGHT,
     marginBottom: spacing[4],
+    ...(Platform.OS === 'web'
+      ? {
+          width: HERO_WIDTH,
+          alignSelf: 'center',
+          borderRadius: borderRadius.lg,
+          overflow: 'hidden',
+          marginTop: spacing[6],
+        }
+      : {}),
   },
   heroCarousel: {
     height: HERO_HEIGHT,
@@ -1377,16 +1388,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   heroSlide: {
-    width,
+    width: HERO_WIDTH,
     height: HERO_HEIGHT,
     overflow: 'hidden',
   },
   heroImage: {
-    width,
+    width: HERO_WIDTH,
     height: HERO_HEIGHT,
   },
   heroImageWeb: {
-    backgroundColor: colors.neutral[900],
+    backgroundColor: colors.neutral[1000],
     objectFit: 'cover',
   },
   heroImagePlaceholder: {
