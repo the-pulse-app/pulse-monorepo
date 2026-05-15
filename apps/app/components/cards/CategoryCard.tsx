@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import { Text, colors } from '../../design-system';
+import { View, StyleSheet, Pressable } from 'react-native';
+import { Image } from 'expo-image';
+import { Text, colors, spacing } from '../../design-system';
 
 interface CategoryCardProps {
   category: {
@@ -11,70 +12,78 @@ interface CategoryCardProps {
   onPress?: () => void;
 }
 
+const CHIP_SIZE = 80;
+
 export default function CategoryCard({ category, onPress }: CategoryCardProps) {
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress}>
-      <Image
-        source={{ uri: category.image }}
-        style={styles.image}
-        resizeMode="cover"
-      />
-      <View style={styles.overlay}>
-        <Text variant="body1" color="inverse" style={styles.title}>
-          {category.title}
-        </Text>
+    <Pressable
+      style={({ pressed }) => [styles.outer, pressed && styles.outerPressed]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={category.title}
+    >
+      <View style={styles.imageWrapper}>
+        <Image
+          source={{ uri: category.image }}
+          style={styles.image}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          transition={150}
+        />
       </View>
-    </TouchableOpacity>
+      <Text variant="body2" style={styles.label} numberOfLines={1}>
+        {category.title}
+      </Text>
+    </Pressable>
   );
 }
 
 export function CategoryCardSkeleton() {
   return (
-    <View style={styles.card}>
-      {/* Image skeleton */}
-      <View style={[styles.image, styles.skeleton]} />
-
-      {/* Overlay skeleton */}
-      <View style={styles.overlay}>
-        <View style={styles.skeletonTitle} />
-      </View>
+    <View style={styles.outer}>
+      <View style={[styles.imageWrapper, styles.skeletonImage]} />
+      <View style={styles.skeletonLabel} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    width: 120,
-    height: 120,
-    marginRight: 16,
-    borderRadius: 12,
+  outer: {
+    width: 96,
+    alignItems: 'center',
+    marginRight: spacing[3],
+  },
+  outerPressed: {
+    transform: [{ scale: 0.96 }],
+  },
+  imageWrapper: {
+    width: CHIP_SIZE,
+    height: CHIP_SIZE,
+    borderRadius: 16,
     overflow: 'hidden',
-    position: 'relative',
+    borderWidth: 1,
+    borderColor: colors.neutral[800],
+    backgroundColor: colors.neutral[900],
   },
   image: {
     width: '100%',
     height: '100%',
   },
-  overlay: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: colors.overlay.darker,
-    padding: 12,
-    justifyContent: 'flex-end',
+  label: {
+    marginTop: spacing[2],
+    color: colors.neutral[200],
+    textAlign: 'center',
+    width: '100%',
   },
-  title: {
-    fontWeight: '600',
-  },
-  // Skeleton styles
-  skeleton: {
+  skeletonImage: {
     backgroundColor: colors.neutral[800],
+    borderColor: colors.neutral[800],
   },
-  skeletonTitle: {
-    width: '80%',
-    height: 16,
-    backgroundColor: colors.neutral[600],
+  skeletonLabel: {
+    width: 60,
+    height: 12,
     borderRadius: 4,
+    backgroundColor: colors.neutral[800],
+    marginTop: spacing[2],
   },
 });

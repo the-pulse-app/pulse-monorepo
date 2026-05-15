@@ -246,31 +246,7 @@ function UpcomingActivityItem({
   activity: ActivityResponseDto;
   onPress: () => void;
 }) {
-  const bannerRaw = activity.banner as unknown;
-  const banner =
-    typeof bannerRaw === 'string' && bannerRaw.length > 0
-      ? bannerRaw
-      : (activity.images?.[0] ?? '');
-  const locationName = activity.locationName as unknown;
-  return (
-    <ActivityCard
-      activity={{
-        id: activity.id,
-        title: activity.title,
-        banner,
-        date: activity.startDate as unknown as string,
-        timeLeft: '',
-        locationName:
-          typeof locationName === 'string' ? locationName : undefined,
-        location: {
-          address: activity.location?.address ?? '',
-          latitude: activity.location?.latitude ?? 0,
-          longitude: activity.location?.longitude ?? 0,
-        },
-      }}
-      onPress={onPress}
-    />
-  );
+  return <ActivityCard activity={activity} onPress={onPress} />;
 }
 
 const styles = StyleSheet.create({

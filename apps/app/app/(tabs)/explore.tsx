@@ -208,31 +208,12 @@ export default function Explore() {
             </>
           ) : (
             filteredActivities?.map((activity) => (
-              <ActivityCard
-                key={activity.id}
-                activity={{
-                  id: activity.id,
-                  title: activity.title,
-                  banner:
-                    typeof activity.banner === 'string' ? activity.banner : '',
-                  date: activity.startDate,
-                  timeLeft: '', // TODO: Calculate time left
-                  location: activity.location || {
-                    address: '',
-                    latitude: 0,
-                    longitude: 0,
-                  },
-                  locationName: activity.locationName,
-                  price: undefined, // Not available in ActivityResponseDto
-                  duration:
-                    typeof activity.duration === 'string'
-                      ? activity.duration
-                      : undefined,
-                  distance: undefined, // Not available in ActivityResponseDto
-                  offer: undefined, // Not available in ActivityResponseDto
-                }}
-                onPress={() => handleActivityPress(activity.id.toString())}
-              />
+              <View key={activity.id} style={styles.exploreCard}>
+                <ActivityCard
+                  activity={activity}
+                  onPress={() => handleActivityPress(activity.id.toString())}
+                />
+              </View>
             ))
           )}
         </View>
@@ -261,6 +242,9 @@ const styles = StyleSheet.create({
   activitiesContainer: {
     paddingHorizontal: spacing[3],
     paddingBottom: 60,
+  },
+  exploreCard: {
+    marginBottom: spacing[3],
   },
   header: {
     paddingHorizontal: 20,

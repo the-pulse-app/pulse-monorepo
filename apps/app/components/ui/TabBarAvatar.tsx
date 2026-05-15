@@ -1,28 +1,39 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Text } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import { componentBorders } from '../../design-system';
 
 interface TabBarAvatarProps {
   avatarUrl?: string | null;
+  name?: string | null;
   color: string;
   size: number;
   focused?: boolean;
 }
 
-export function TabBarAvatar({ avatarUrl, color, size, focused }: TabBarAvatarProps) {
-  const avatarSize = size;
+function getInitial(name?: string | null): string | null {
+  if (!name) return null;
+  const trimmed = name.trim();
+  if (trimmed.length === 0) return null;
+  return trimmed[0]!.toUpperCase();
+}
+
+export function TabBarAvatar({
+  avatarUrl,
+  name,
+  color,
+  size,
+  focused,
+}: TabBarAvatarProps) {
   const containerStyle = [
     styles.container,
     {
-      width: avatarSize,
-      height: avatarSize,
-      borderRadius: avatarSize / 2,
-    }
+      width: size,
+      height: size,
+      borderRadius: size / 2,
+    },
   ];
 
-  // Show avatar image if available
   if (avatarUrl) {
     return (
       <View style={containerStyle}>
@@ -31,11 +42,11 @@ export function TabBarAvatar({ avatarUrl, color, size, focused }: TabBarAvatarPr
           style={[
             styles.avatar,
             {
-              width: avatarSize,
-              height: avatarSize,
-              borderRadius: avatarSize / 2,
-              opacity: focused ? 1 : 0.6, // Dimmed when not focused
-            }
+              width: size,
+              height: size,
+              borderRadius: size / 2,
+              opacity: focused ? 1 : 0.6,
+            },
           ]}
           cachePolicy="memory-disk"
           contentFit="cover"
@@ -44,14 +55,24 @@ export function TabBarAvatar({ avatarUrl, color, size, focused }: TabBarAvatarPr
     );
   }
 
-  // Fallback to person icon
-  return (
-    <Ionicons
-      name="person"
-      size={size}
-      color={color}
-    />
-  );
+  const initial = getInitial(name);
+  if (initial) {
+    return (
+      <View
+        style={[
+          containerStyle,
+          styles.initialsContainer,
+          { borderColor: color },
+        ]}
+      >
+        <Text style={[styles.initialsText, { color, fontSize: size * 0.5 }]}>
+          {initial}
+        </Text>
+      </View>
+    );
+  }
+
+  return <Ionicons name="person" size={size} color={color} />;
 }
 
 const styles = StyleSheet.create({
@@ -61,6 +82,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatar: {
-    backgroundColor: '#f0f0f0', // Light background while loading
+    backgroundColor: '#f0f0f0',
+  },
+  initialsContainer: {
+    borderWidth: 1.5,
+  },
+  initialsText: {
+    fontWeight: '700',
   },
 });

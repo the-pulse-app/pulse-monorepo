@@ -1,14 +1,16 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
   StyleSheet,
   ScrollView,
   RefreshControl,
-  Platform,
+  Pressable,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useAuth } from '../../contexts/AuthContext';
+import { useQuery } from '@tanstack/react-query';
 import {
   categoryControllerFindAllCategories,
   getCategoryControllerFindAllCategoriesQueryKey,
@@ -17,23 +19,105 @@ import {
   profileControllerGetMyProfile,
   getProfileControllerGetMyProfileQueryKey,
 } from '@pulse/api-client/react';
-import { colors, Text } from '../../design-system';
+import type { ActivityResponseDto } from '@pulse/api-client';
+import { useAuth } from '../../contexts/AuthContext';
+import { colors, spacing, Text } from '../../design-system';
 import {
-  HeroCard,
   CategoryCard,
   ActivityCard,
-  HeroCardSkeleton,
   CategoryCardSkeleton,
   ActivityCardSkeleton,
 } from '../../components/cards';
-import { useQuery } from '@tanstack/react-query';
+import { partitionUpcoming } from '../../utils/activities';
+import { formatWeekdayShort } from '../../utils/date';
+
+const FALLBACK_CATEGORY_IMAGE =
+  'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=300&h=300&fit=crop';
+
+const PAGE_HORIZONTAL_PADDING = spacing[5]; // 20
+const GRID_GAP = spacing[3]; // 12
+const CONTENT_MAX_WIDTH = 1280; // cap on very wide web viewports
+
+/** Return number of columns for the activity grid based on viewport width. */
+function getColumnCount(width: number): number {
+  if (width >= 1024) return 3;
+  if (width >= 640) return 2;
+  return 1;
+}
+
+function SectionHeader({
+  title,
+  onSeeAll,
+}: {
+  title: string;
+  onSeeAll?: () => void;
+}) {
+  return (
+    <View style={styles.sectionHeader}>
+      <Text variant="h2" color="inverse">
+        {title}
+      </Text>
+      {onSeeAll ? (
+        <Pressable onPress={onSeeAll} hitSlop={8}>
+          <Text variant="body2" style={styles.seeAll}>
+            Ver todo
+          </Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+function ActivityGrid({
+  activities,
+  columns,
+  onPress,
+}: {
+  activities: ActivityResponseDto[];
+  columns: number;
+  onPress: (id: string) => void;
+}) {
+  if (columns === 1) {
+    return (
+      <View style={styles.verticalList}>
+        {activities.map((a) => (
+          <View key={a.id} style={styles.singleColItem}>
+            <ActivityCard activity={a} onPress={() => onPress(a.id)} />
+          </View>
+        ))}
+      </View>
+    );
+  }
+  return (
+    <View style={styles.grid}>
+      {activities.map((a) => (
+        <View
+          key={a.id}
+          style={[styles.gridItem, { width: `${100 / columns}%` }]}
+        >
+          <ActivityCard activity={a} onPress={() => onPress(a.id)} />
+        </View>
+      ))}
+    </View>
+  );
+}
 
 export default function Home() {
   const router = useRouter();
-  const { session, getGreeting } = useAuth();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const { session, getGreeting, userProfile: authProfile } = useAuth();
   const [refreshing, setRefreshing] = useState(false);
 
-  // TODO: Review why this query needs to be called separately
+  const columns = getColumnCount(width);
+  const heroCardWidth = useMemo(() => {
+    if (columns === 1)
+      return Math.min(width - PAGE_HORIZONTAL_PADDING * 2, 420);
+    if (columns === 2)
+      return Math.min((width - PAGE_HORIZONTAL_PADDING * 2) * 0.55, 460);
+    return Math.min((width - PAGE_HORIZONTAL_PADDING * 2) / 3, 460);
+  }, [width, columns]);
+
   const {
     data: categoriesData,
     isPending: categoriesLoading,
@@ -53,16 +137,6 @@ export default function Home() {
   });
 
   const {
-    data: upcomingActivitiesDataHighlighted,
-    isPending: upcomingLoadingHighlighted,
-    refetch: refetchUpcomingHighlighted,
-  } = useQuery({
-    queryKey: getActivityControllerFindUpcomingActivitiesQueryKey(),
-    queryFn: () => activityControllerFindUpcomingActivities(), //todo add { highlighted: true }
-  });
-
-  // Get and cache user profile
-  const {
     data: userProfile,
     error: profileError,
     isLoading: profileLoading,
@@ -70,7 +144,7 @@ export default function Home() {
   } = useQuery({
     queryKey: getProfileControllerGetMyProfileQueryKey(),
     queryFn: () => profileControllerGetMyProfile(),
-    retry: false, // Don't retry on 404 (no profile)
+    retry: false,
   });
 
   React.useEffect(() => {
@@ -89,43 +163,45 @@ export default function Home() {
     }
   }, [userProfile, profileError, profileLoading, session, router]);
 
-  const handleActivityPress = (activityId: string) => {
-    router.push(`/activity/${activityId}`);
-  };
+  const handleActivityPress = useCallback(
+    (activityId: string) => {
+      router.push(`/activity/${activityId}`);
+    },
+    [router],
+  );
 
-  const handleCategoryPress = (categoryId: string) => {
-    router.push(`/(tabs)/explore?categoryId=${categoryId}`);
-  };
+  const handleCategoryPress = useCallback(
+    (categoryId: string) => {
+      router.push(`/(tabs)/explore?categoryId=${categoryId}`);
+    },
+    [router],
+  );
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      // Refetch all queries
       await Promise.all([
         refetchCategories(),
         refetchUpcoming(),
-        refetchUpcomingHighlighted(),
         refetchProfile(),
       ]);
-    } catch (error) {
     } finally {
       setRefreshing(false);
     }
-  }, [
-    refetchCategories,
-    refetchUpcoming,
-    refetchUpcomingHighlighted,
-    refetchProfile,
-  ]);
+  }, [refetchCategories, refetchUpcoming, refetchProfile]);
 
-  const categories = [
-    {
-      id: 1,
-      title: 'Running',
-      image:
-        'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=300&h=300&fit=crop',
-    },
-  ];
+  const partitions = useMemo(
+    () => partitionUpcoming(upcomingActivitiesData?.activities),
+    [upcomingActivitiesData?.activities],
+  );
+
+  const profile = userProfile ?? authProfile;
+  const firstName =
+    (profile as { firstName?: string; name?: string } | null)?.firstName ??
+    (profile as { name?: string } | null)?.name ??
+    null;
+
+  const greeting = firstName ? `Buen día, ${firstName}` : getGreeting();
 
   return (
     <ScrollView
@@ -137,137 +213,133 @@ export default function Home() {
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
-      {/* Header Section */}
-      <View style={styles.header}>
-        <Text variant="h1" color="inverse" style={styles.greeting}>
-          {getGreeting()}
-        </Text>
-        <Text variant="body1" color="inverse" style={styles.subtitle}>
-          Eventos destacados cerca
-        </Text>
-      </View>
-
-      {/* Hero Carousel */}
-      <View style={styles.heroContainer}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.heroScroll}
-          contentContainerStyle={styles.heroContent}
+      <View style={styles.centerWrap}>
+        <View
+          style={[
+            styles.header,
+            { paddingTop: Math.max(insets.top, spacing[8]) + spacing[2] },
+          ]}
         >
-          {upcomingLoadingHighlighted ? (
-            <>
-              <HeroCardSkeleton />
-              <HeroCardSkeleton />
-              <HeroCardSkeleton />
-            </>
-          ) : (
-            upcomingActivitiesDataHighlighted?.activities?.map((activity) => (
-              <HeroCard
-                key={activity.id}
-                event={{
-                  id: Number(activity.id),
-                  title: activity.title,
-                  location: activity.location || {
-                    address: 'Location TBD',
-                    latitude: 0,
-                    longitude: 0,
-                  },
-
-                  timeLeft:
-                    new Date(activity.date) > new Date()
-                      ? `${Math.ceil((new Date(activity.date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} días`
-                      : 'Event started',
-                  banner:
-                    (typeof activity.banner === 'string'
-                      ? activity.banner
-                      : (activity.banner as any)?.url) ||
-                    'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=400&fit=crop',
-                }}
-                onPress={() => handleActivityPress(activity.id.toString())}
-              />
-            ))
-          )}
-        </ScrollView>
-      </View>
-
-      {/* Categories Section */}
-      <View style={styles.section}>
-        <Text variant="h2" color="inverse" style={styles.sectionTitle}>
-          Categorías
-        </Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.horizontalScroll}
-          contentContainerStyle={styles.horizontalContent}
-        >
-          {categoriesLoading ? (
-            <>
-              <CategoryCardSkeleton />
-              <CategoryCardSkeleton />
-              <CategoryCardSkeleton />
-            </>
-          ) : (
-            categoriesData?.categories?.map((category) => (
-              <CategoryCard
-                key={category.id}
-                category={{
-                  id: category.id,
-                  title: category.name,
-                  image: category.banner || categories[0].image,
-                }}
-                onPress={() => handleCategoryPress(category.id)}
-              />
-            ))
-          )}
-        </ScrollView>
-      </View>
-
-      {/* Upcoming Events Section */}
-      <View style={styles.section}>
-        <Text variant="h2" color="inverse" style={styles.sectionTitle}>
-          Eventos próximos
-        </Text>
-        <View style={styles.verticalEventsContainer}>
-          {upcomingLoading ? (
-            <>
-              <ActivityCardSkeleton />
-              <ActivityCardSkeleton />
-              <ActivityCardSkeleton />
-            </>
-          ) : (
-            upcomingActivitiesData?.activities?.map((activity) => {
-              return (
-                <ActivityCard
-                  key={activity.id}
-                  activity={{
-                    id: activity.id.toString(),
-                    title: activity.title,
-                    date: activity.startDate,
-                    location: activity.location || {
-                      address: 'Location TBD',
-                      latitude: 0,
-                      longitude: 0,
-                    },
-                    locationName: activity.locationName,
-                    timeLeft:
-                      new Date(activity.date) > new Date()
-                        ? `${Math.ceil((new Date(activity.date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} días`
-                        : 'Event started',
-                    banner: (activity.banner as unknown as string) || '',
-                    price: 'Free',
-                  }}
-                  onPress={() => handleActivityPress(activity.id.toString())}
-                />
-              );
-            })
-          )}
+          <Text variant="caption" style={styles.headerDate}>
+            {formatWeekdayShort(new Date())}
+          </Text>
+          <Text variant="h1" color="inverse">
+            {greeting}
+          </Text>
         </View>
-      </View>
 
-      {/* Bottom padding for tab bar */}
-      <View style={styles.bottomPadding} />
+        {/* Hero / Destacados */}
+        <View style={styles.heroSection}>
+          {upcomingLoading ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.heroContent}
+            >
+              {[0, 1, 2].map((i) => (
+                <View
+                  key={i}
+                  style={[styles.heroItem, { width: heroCardWidth }]}
+                >
+                  <ActivityCardSkeleton />
+                </View>
+              ))}
+            </ScrollView>
+          ) : partitions.highlighted.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.heroContent}
+              decelerationRate="fast"
+            >
+              {partitions.highlighted.map((activity) => (
+                <View
+                  key={activity.id}
+                  style={[styles.heroItem, { width: heroCardWidth }]}
+                >
+                  <ActivityCard
+                    activity={activity}
+                    variant="hero"
+                    onPress={() => handleActivityPress(activity.id)}
+                  />
+                </View>
+              ))}
+            </ScrollView>
+          ) : null}
+        </View>
+
+        {/* Categories */}
+        <View style={styles.section}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.horizontalContent}
+          >
+            {categoriesLoading ? (
+              <>
+                <CategoryCardSkeleton />
+                <CategoryCardSkeleton />
+                <CategoryCardSkeleton />
+                <CategoryCardSkeleton />
+                <CategoryCardSkeleton />
+              </>
+            ) : (
+              categoriesData?.categories?.map((category) => (
+                <CategoryCard
+                  key={category.id}
+                  category={{
+                    id: category.id,
+                    title: category.name,
+                    image: category.banner || FALLBACK_CATEGORY_IMAGE,
+                  }}
+                  onPress={() => handleCategoryPress(category.id)}
+                />
+              ))
+            )}
+          </ScrollView>
+        </View>
+
+        {/* Esta semana */}
+        {!upcomingLoading && partitions.thisWeek.length > 0 ? (
+          <View style={styles.section}>
+            <SectionHeader
+              title="Esta semana"
+              onSeeAll={() => router.push('/(tabs)/explore')}
+            />
+            <View style={styles.sectionBody}>
+              <ActivityGrid
+                activities={partitions.thisWeek}
+                columns={columns}
+                onPress={handleActivityPress}
+              />
+            </View>
+          </View>
+        ) : null}
+
+        {/* Próximamente */}
+        <View style={styles.section}>
+          <SectionHeader title="Próximamente" />
+          <View style={styles.sectionBody}>
+            {upcomingLoading ? (
+              <View style={styles.verticalList}>
+                {[0, 1, 2].map((i) => (
+                  <View key={i} style={styles.singleColItem}>
+                    <ActivityCardSkeleton />
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <ActivityGrid
+                activities={partitions.later}
+                columns={columns}
+                onPress={handleActivityPress}
+              />
+            )}
+          </View>
+        </View>
+
+        <View style={styles.bottomPadding} />
+      </View>
     </ScrollView>
   );
 }
@@ -278,46 +350,67 @@ const styles = StyleSheet.create({
     backgroundColor: colors.neutral[1000],
   },
   scrollContent: {
-    paddingBottom: 100, // Ensure enough content for pull-to-refresh
+    paddingBottom: 100,
+  },
+  centerWrap: {
+    width: '100%',
+    maxWidth: CONTENT_MAX_WIDTH,
+    alignSelf: 'center',
   },
   header: {
-    paddingHorizontal: 20,
-    paddingTop: 60, // Increased to account for status bar
-    paddingBottom: 16,
+    paddingHorizontal: PAGE_HORIZONTAL_PADDING,
+    paddingBottom: spacing[6],
   },
-  greeting: {
-    marginBottom: 4,
+  headerDate: {
+    color: colors.neutral[400],
+    marginBottom: spacing[1],
   },
-  subtitle: {
-    opacity: 0.8,
-  },
-  heroContainer: {
-    marginBottom: 24,
-  },
-  heroScroll: {
-    paddingLeft: 20,
+  heroSection: {
+    marginBottom: spacing[6],
   },
   heroContent: {
-    // paddingRight: Platform.OS === 'web' ? 20 : 20,
-    // paddingLeft: 0,
+    paddingHorizontal: PAGE_HORIZONTAL_PADDING,
+    gap: spacing[3],
+  },
+  heroItem: {
+    // width set inline per breakpoint
   },
   section: {
-    marginBottom: 32,
+    marginBottom: spacing[6],
   },
-  sectionTitle: {
-    paddingHorizontal: 20,
-    marginBottom: 16,
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: PAGE_HORIZONTAL_PADDING,
+    marginBottom: spacing[3],
   },
-  horizontalScroll: {
-    paddingLeft: 20,
+  seeAll: {
+    color: colors.primary[500],
+    fontWeight: '700',
+  },
+  sectionBody: {
+    paddingHorizontal: PAGE_HORIZONTAL_PADDING,
   },
   horizontalContent: {
-    paddingRight: 20,
+    paddingHorizontal: PAGE_HORIZONTAL_PADDING,
   },
-  verticalEventsContainer: {
-    paddingHorizontal: 20,
+  verticalList: {
+    width: '100%',
+  },
+  singleColItem: {
+    marginBottom: GRID_GAP,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -GRID_GAP / 2,
+  },
+  gridItem: {
+    paddingHorizontal: GRID_GAP / 2,
+    marginBottom: GRID_GAP,
   },
   bottomPadding: {
-    height: 60, // Space for tab bar
+    height: 60,
   },
 });
