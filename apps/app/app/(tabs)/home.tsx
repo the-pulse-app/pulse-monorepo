@@ -18,6 +18,8 @@ import {
   getActivityControllerFindUpcomingActivitiesQueryKey,
   profileControllerGetMyProfile,
   getProfileControllerGetMyProfileQueryKey,
+  activityTypeControllerFindAllActivityTypes,
+  getActivityTypeControllerFindAllActivityTypesQueryKey,
 } from '@pulse/api-client/react';
 import type { ActivityResponseDto } from '@pulse/api-client';
 import { useAuth } from '../../contexts/AuthContext';
@@ -28,7 +30,10 @@ import {
   CategoryCardSkeleton,
   ActivityCardSkeleton,
 } from '../../components/cards';
-import { partitionUpcoming } from '../../utils/activities';
+import {
+  partitionUpcoming,
+  buildActivityTypeSelectors,
+} from '../../utils/activities';
 import { formatWeekdayShort } from '../../utils/date';
 
 const FALLBACK_CATEGORY_IMAGE =
@@ -137,6 +142,15 @@ export default function Home() {
   });
 
   const {
+    data: activityTypesData,
+    isPending: activityTypesLoading,
+    refetch: refetchActivityTypes,
+  } = useQuery({
+    queryKey: getActivityTypeControllerFindAllActivityTypesQueryKey(),
+    queryFn: () => activityTypeControllerFindAllActivityTypes(),
+  });
+
+  const {
     data: userProfile,
     error: profileError,
     isLoading: profileLoading,
@@ -177,23 +191,46 @@ export default function Home() {
     [router],
   );
 
+  const handleActivityTypePress = useCallback(
+    (activityTypeId: string) => {
+      router.push(`/(tabs)/explore?activityTypeId=${activityTypeId}`);
+    },
+    [router],
+  );
+
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
       await Promise.all([
         refetchCategories(),
         refetchUpcoming(),
+        refetchActivityTypes(),
         refetchProfile(),
       ]);
     } finally {
       setRefreshing(false);
     }
-  }, [refetchCategories, refetchUpcoming, refetchProfile]);
+  }, [
+    refetchCategories,
+    refetchUpcoming,
+    refetchActivityTypes,
+    refetchProfile,
+  ]);
 
   const partitions = useMemo(
     () => partitionUpcoming(upcomingActivitiesData?.activities),
     [upcomingActivitiesData?.activities],
   );
+
+  const activityTypeSelectors = useMemo(
+    () =>
+      buildActivityTypeSelectors(
+        activityTypesData?.activityTypes,
+        upcomingActivitiesData?.activities,
+      ),
+    [activityTypesData?.activityTypes, upcomingActivitiesData?.activities],
+  );
+  const activityTypesSectionLoading = activityTypesLoading || upcomingLoading;
 
   const profile = userProfile ?? authProfile;
   const firstName =
@@ -268,8 +305,59 @@ export default function Home() {
           ) : null}
         </View>
 
+        {/* Activity Types */}
+        {activityTypesSectionLoading || activityTypeSelectors.length > 0 ? (
+          <View style={styles.section}>
+            <SectionHeader title="Explora nuevas actividades" />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontalContent}
+            >
+              {activityTypesSectionLoading ? (
+                <>
+                  <CategoryCardSkeleton />
+                  <CategoryCardSkeleton />
+                  <CategoryCardSkeleton />
+                  <CategoryCardSkeleton />
+                </>
+              ) : (
+                activityTypeSelectors.map((type) => (
+                  <CategoryCard
+                    key={type.id}
+                    category={{
+                      id: type.id,
+                      title: type.name,
+                      image: type.image,
+                    }}
+                    onPress={() => handleActivityTypePress(type.id)}
+                  />
+                ))
+              )}
+            </ScrollView>
+          </View>
+        ) : null}
+
+        {/* Esta semana */}
+        {!upcomingLoading && partitions.thisWeek.length > 0 ? (
+          <View style={styles.section}>
+            <SectionHeader
+              title="Esta semana"
+              onSeeAll={() => router.push('/(tabs)/explore')}
+            />
+            <View style={styles.sectionBody}>
+              <ActivityGrid
+                activities={partitions.thisWeek}
+                columns={columns}
+                onPress={handleActivityPress}
+              />
+            </View>
+          </View>
+        ) : null}
+
         {/* Categories */}
         <View style={styles.section}>
+          <SectionHeader title="Explora por categoría" />
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -298,23 +386,6 @@ export default function Home() {
             )}
           </ScrollView>
         </View>
-
-        {/* Esta semana */}
-        {!upcomingLoading && partitions.thisWeek.length > 0 ? (
-          <View style={styles.section}>
-            <SectionHeader
-              title="Esta semana"
-              onSeeAll={() => router.push('/(tabs)/explore')}
-            />
-            <View style={styles.sectionBody}>
-              <ActivityGrid
-                activities={partitions.thisWeek}
-                columns={columns}
-                onPress={handleActivityPress}
-              />
-            </View>
-          </View>
-        ) : null}
 
         {/* Próximamente */}
         <View style={styles.section}>

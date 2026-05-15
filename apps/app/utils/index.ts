@@ -17,6 +17,7 @@ export {
   getCategoryName,
   getActivityTypeName,
   partitionUpcoming,
+  buildActivityTypeSelectors,
 } from './activities';
 export {
   CREDIT_VALUE_IN_PESOS,

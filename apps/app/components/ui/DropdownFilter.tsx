@@ -95,6 +95,21 @@ export default function DropdownFilter({
         onPress={handleOpenDropdown}
         activeOpacity={0.7}
       >
+        {selectedCount > 0 ? (
+          <Pressable
+            onPress={() => onSelectionChange([])}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`Quitar filtro ${label}`}
+            style={styles.clearButton}
+          >
+            <Ionicons
+              name="close"
+              size={14}
+              color={theme.colors.neutral[1000]}
+            />
+          </Pressable>
+        ) : null}
         <Text
           style={[
             styles.buttonText,
@@ -216,6 +231,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
     marginRight: spacing[1],
+  },
+  clearButton: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: spacing[1.5],
+    backgroundColor: 'rgba(0,0,0,0.15)',
   },
   modalOverlay: {
     flex: 1,

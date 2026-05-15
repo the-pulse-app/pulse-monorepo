@@ -1,6 +1,24 @@
-import type { ActivityResponseDto } from '@pulse/api-client';
+import type {
+  ActivityResponseDto,
+  ActivityTypeResponseDto,
+} from '@pulse/api-client';
 
 type Sellable = NonNullable<ActivityResponseDto['sellables']>[number];
+
+function resolveActivityBanner(
+  banner: ActivityResponseDto['banner'],
+): string | null {
+  if (!banner) return null;
+  if (typeof banner === 'string') return banner;
+  const url = (banner as { url?: unknown })?.url;
+  return typeof url === 'string' ? url : null;
+}
+
+function getActivityTypeId(activity: ActivityResponseDto): string | null {
+  const raw = activity.activityTypeId as unknown;
+  if (typeof raw === 'string' && raw.length > 0) return raw;
+  return null;
+}
 
 export function getCheapestPrice(
   sellables?: Sellable[],
@@ -92,4 +110,47 @@ export function partitionUpcoming(
     thisWeek,
     later,
   };
+}
+
+export type ActivityTypeSelector = {
+  id: string;
+  name: string;
+  image: string;
+};
+
+/**
+ * Build a rail of activity-type "selectors" — one per type that has at least
+ * one upcoming activity with a usable banner. Each selector borrows its image
+ * from the most-recently-created upcoming activity of that type. Types with
+ * no upcoming activities, or no banner, are skipped.
+ */
+export function buildActivityTypeSelectors(
+  activityTypes: ActivityTypeResponseDto[] | undefined,
+  activities: ActivityResponseDto[] | undefined,
+  now: Date = new Date(),
+): ActivityTypeSelector[] {
+  if (!activityTypes || activityTypes.length === 0) return [];
+  if (!activities || activities.length === 0) return [];
+
+  const nowMs = now.getTime();
+  const upcoming = activities.filter(
+    (a) => new Date(a.startDate).getTime() >= nowMs,
+  );
+  if (upcoming.length === 0) return [];
+
+  const byCreatedAtDesc = [...upcoming].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  );
+
+  const result: ActivityTypeSelector[] = [];
+  for (const type of activityTypes) {
+    const activity = byCreatedAtDesc.find(
+      (a) => getActivityTypeId(a) === type.id,
+    );
+    if (!activity) continue;
+    const image = resolveActivityBanner(activity.banner);
+    if (!image) continue;
+    result.push({ id: type.id, name: type.name, image });
+  }
+  return result;
 }
