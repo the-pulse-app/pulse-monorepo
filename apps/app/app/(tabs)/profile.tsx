@@ -47,7 +47,7 @@ export default function Profile() {
     try {
       await signOut();
     } finally {
-      router.replace('/landing');
+      router.replace('/(tabs)/home');
     }
   };
 
@@ -78,7 +78,7 @@ export default function Profile() {
     try {
       await deleteUserMutation.mutateAsync();
       await signOut();
-      router.replace('/landing');
+      router.replace('/(tabs)/home');
     } catch (error) {
       console.error('Failed to delete user:', error);
     }
