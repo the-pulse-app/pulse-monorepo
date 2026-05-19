@@ -8,4 +8,6 @@
 /**
  * @nullable
  */
-export type OrdersAdminDetailResponseDtoPaymentAccountId = { [key: string]: unknown } | null;
+export type OrdersAdminDetailResponseDtoPaymentAccountId = {
+  [key: string]: unknown;
+} | null;

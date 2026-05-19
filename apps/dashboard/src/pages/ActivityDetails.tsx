@@ -193,6 +193,25 @@ function getActivityStatusBadgeClassName(status?: string | null) {
   return 'bg-slate-200 text-slate-800 border-slate-300 dark:bg-white/8 dark:text-slate-200 dark:border-white/10';
 }
 
+function getActivityTextItems(value: unknown): string[] {
+  if (!value) return [];
+
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => (typeof item === 'string' ? item.trim() : ''))
+      .filter(Boolean);
+  }
+
+  if (typeof value === 'string') {
+    return value
+      .split('\n')
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  return [];
+}
+
 export function ActivityDetails() {
   const params = useParams({ from: '/activities/$activityId' });
   const navigate = useNavigate();
@@ -663,6 +682,8 @@ export function ActivityDetails() {
         mapQuery,
       )}`
     : null;
+  const requiredItems = getActivityTextItems(activityData.requiredItems);
+  const includedItems = getActivityTextItems(activityData.includedItems);
   const quickStats = [
     {
       label: 'Participantes',
@@ -1522,36 +1543,48 @@ export function ActivityDetails() {
             <CardHeader>
               <CardTitle className="text-base">Requisitos</CardTitle>
             </CardHeader>
-            <CardContent>
-              <ul className="space-y-2">
-                {((activityData.requiredItems as string[]) || []).map(
-                  (requirement: string, index: number) => (
+            <CardContent className="space-y-3">
+              {requiredItems.length > 0 ? (
+                <ul className="space-y-2">
+                  {requiredItems.map((requirement, index) => (
                     <li key={index} className="flex items-start gap-2 text-sm">
-                      <Circle className="h-3 w-3 mt-1 text-muted-foreground flex-shrink-0" />
-                      <span>{requirement}</span>
+                      <Circle className="h-3 w-3 mt-1 text-red-500 flex-shrink-0" />
+                      <span className="min-w-0 break-words leading-5">
+                        {requirement}
+                      </span>
                     </li>
-                  ),
-                )}
-              </ul>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  No hay requisitos cargados.
+                </p>
+              )}
             </CardContent>
           </Card>
 
           {/* Included */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Incluido</CardTitle>
+              <CardTitle className="text-base">Incluye</CardTitle>
             </CardHeader>
-            <CardContent>
-              <ul className="space-y-2">
-                {((activityData.includedItems as string[]) || []).map(
-                  (item: string, index: number) => (
+            <CardContent className="space-y-3">
+              {includedItems.length > 0 ? (
+                <ul className="space-y-2">
+                  {includedItems.map((item, index) => (
                     <li key={index} className="flex items-start gap-2 text-sm">
                       <CheckCircle className="h-3 w-3 mt-1 text-green-600 flex-shrink-0" />
-                      <span>{item}</span>
+                      <span className="min-w-0 break-words leading-5">
+                        {item}
+                      </span>
                     </li>
-                  ),
-                )}
-              </ul>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  No hay ítems incluidos cargados.
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>

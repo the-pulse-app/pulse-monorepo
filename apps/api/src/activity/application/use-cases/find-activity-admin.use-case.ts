@@ -51,15 +51,11 @@ export class FindActivityAdminUseCase {
       aggregations.map((agg) => [agg.activityId, agg]),
     );
 
-    const accessSellableIds = activities.flatMap((activity) =>
-      activity.sellables
-        .filter((sellable) => sellable.visible && sellable.type === 'access')
-        .map((sellable) => sellable.id),
+    const sellableIds = activities.flatMap((activity) =>
+      activity.sellables.map((sellable) => sellable.id),
     );
     const soldQuantities =
-      await this.orderRepository.getSoldQuantitiesBySellableIds(
-        accessSellableIds,
-      );
+      await this.orderRepository.getSoldQuantitiesBySellableIds(sellableIds);
     const soldQuantityMap = new Map(
       soldQuantities.map((sq) => [sq.sellableId, sq.soldQuantity]),
     );
@@ -73,6 +69,10 @@ export class FindActivityAdminUseCase {
 
       return {
         ...activity,
+        sellables: activity.sellables.map((sellable) => ({
+          ...sellable,
+          soldQuantity: soldQuantityMap.get(sellable.id) || 0,
+        })),
         _aggregations: {
           participantCount: totals?.participantCount || 0,
           totalRevenue: totals?.totalRevenue || 0,

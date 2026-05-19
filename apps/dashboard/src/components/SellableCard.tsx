@@ -9,6 +9,8 @@ interface SellableCardProps {
     image?: string | null;
     price: number;
     quantity: number;
+    availableAmount?: number;
+    soldQuantity?: number;
     type: string;
     visible: boolean;
     transferable: boolean;
@@ -18,6 +20,11 @@ interface SellableCardProps {
 
 export function SellableCard({ sellable, onEdit }: SellableCardProps) {
   const visibilityLabel = sellable.visible ? 'Visible' : 'Oculto';
+  const soldQuantity =
+    sellable.soldQuantity ??
+    (typeof sellable.availableAmount === 'number'
+      ? Math.max(sellable.quantity - sellable.availableAmount, 0)
+      : 0);
 
   return (
     <div
@@ -52,7 +59,7 @@ export function SellableCard({ sellable, onEdit }: SellableCardProps) {
         <div className="flex items-center justify-between">
           <span className="font-bold text-primary">${sellable.price}</span>
           <span className="text-xs text-muted-foreground">
-            0/{sellable.quantity} vendidos
+            {soldQuantity}/{sellable.quantity} vendidos
           </span>
         </div>
 

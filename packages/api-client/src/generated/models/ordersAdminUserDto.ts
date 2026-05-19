@@ -4,6 +4,10 @@
  * Pulse API
  * OpenAPI spec version: 1.0.0
  */
+import type { OrdersAdminUserDtoDocumentType } from './ordersAdminUserDtoDocumentType';
+import type { OrdersAdminUserDtoGender } from './ordersAdminUserDtoGender';
+import type { OrdersAdminUserDtoEmergencyContactStatus } from './ordersAdminUserDtoEmergencyContactStatus';
+import type { OrdersAdminUserDtoMedicalCertificateStatus } from './ordersAdminUserDtoMedicalCertificateStatus';
 
 export interface OrdersAdminUserDto {
   id: string;
@@ -14,4 +18,32 @@ export interface OrdersAdminUserDto {
   avatar: string | null;
   /** @nullable */
   email: string | null;
+  /** @nullable */
+  firstName: string | null;
+  /** @nullable */
+  lastName: string | null;
+  /** @nullable */
+  phone: string | null;
+  /** @nullable */
+  documentType: OrdersAdminUserDtoDocumentType;
+  /** @nullable */
+  documentNumber: string | null;
+  /** @nullable */
+  dni: string | null;
+  /** @nullable */
+  birthDate: string | null;
+  /** @nullable */
+  gender: OrdersAdminUserDtoGender;
+  /** @nullable */
+  emergencyContactName: string | null;
+  /** @nullable */
+  emergencyContactRelationship: string | null;
+  /** @nullable */
+  emergencyContactPhone: string | null;
+  /** @nullable */
+  emergencyContactStatus: OrdersAdminUserDtoEmergencyContactStatus;
+  /** @nullable */
+  medicalCertificateStatus: OrdersAdminUserDtoMedicalCertificateStatus;
+  /** @nullable */
+  medicalCertificateUploadedAt: string | null;
 }

@@ -6,8 +6,8 @@
  */
 
 export type ScheduleControllerGetSchedulesByActivityIdParams = {
-/**
- * Activity ID to filter schedules
- */
-activityId: string;
+  /**
+   * Activity ID to filter schedules
+   */
+  activityId: string;
 };

@@ -11,4 +11,4 @@
 export type AuthProfileResponseDtoAppMetadata = {
   provider?: string;
   [key: string]: unknown;
- };
+};

@@ -9,4 +9,6 @@
  * Activity start date
  * @nullable
  */
-export type TicketActivitySummaryDtoStartDate = { [key: string]: unknown } | null;
+export type TicketActivitySummaryDtoStartDate = {
+  [key: string]: unknown;
+} | null;

@@ -8,8 +8,8 @@ import { UpdateSellableResponseDto } from '@/sellable/presentation/dtos/update-s
 
 export class SellableSerializer {
   static toResponseDto(
-    sellable: Sellable,
-    options?: { hasOrderItems?: boolean },
+    sellable: Sellable & { soldQuantity?: number },
+    options?: { hasOrderItems?: boolean; soldQuantity?: number },
   ): SellableResponseDto {
     return {
       id: sellable.id,
@@ -21,6 +21,7 @@ export class SellableSerializer {
       price: Number(sellable.price),
       quantity: sellable.quantity,
       availableAmount: sellable.availableAmount,
+      soldQuantity: options?.soldQuantity ?? sellable.soldQuantity,
       minQuantity: sellable.minQuantity,
       maxQuantity: sellable.maxQuantity,
       step: sellable.step,
