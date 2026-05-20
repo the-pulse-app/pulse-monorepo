@@ -12,6 +12,7 @@ import {
   Sellable,
   UserProfile,
   Organization,
+  Prisma,
 } from '@prisma/client';
 import { OrderItemDto } from '@/order/presentation/dtos/create-order.dto';
 
@@ -151,3 +152,61 @@ export interface SaveOrderWithItemsParams {
   items: OrderItemDto[];
   redemptionEntry?: OrderRedemptionEntryInput;
 }
+
+export type OrderItemScheduleAssignmentItem = Prisma.OrderItemGetPayload<{
+  include: {
+    order: {
+      select: {
+        userId: true;
+        status: true;
+      };
+    };
+    sellable: {
+      select: {
+        type: true;
+      };
+    };
+  };
+}>;
+
+export type OrderItemScheduleAssignmentSlot = Prisma.ScheduleSlotGetPayload<{
+  include: {
+    schedule: {
+      select: {
+        activityId: true;
+      };
+    };
+  };
+}>;
+
+export interface OrderItemScheduleAssignmentContext {
+  orderItem: OrderItemScheduleAssignmentItem | null;
+  scheduleSlot: OrderItemScheduleAssignmentSlot | null;
+}
+
+export type AssignOrderItemScheduleResult =
+  | {
+      status: 'ok';
+      item: Prisma.OrderItemGetPayload<{
+        include: {
+          sellable: true;
+          scheduleSlot: true;
+          activity: {
+            include: {
+              schedules: {
+                include: {
+                  scheduleSlots: true;
+                };
+              };
+            };
+          };
+          order: {
+            select: {
+              userId: true;
+            };
+          };
+        };
+      }>;
+    }
+  | { status: 'insufficient_capacity' }
+  | { status: 'update_failed' };

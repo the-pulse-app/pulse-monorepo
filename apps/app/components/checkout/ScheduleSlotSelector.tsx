@@ -94,23 +94,36 @@ const ScheduleSlotSelector = ({
         const dayKey = getDayKey(entry.slot.startDate);
         if (!acc[dayKey]) {
           acc[dayKey] = {
-          title: formatDayHeading(entry.slot.startDate),
-          items: [],
-        };
-      }
-      acc[dayKey].items.push(entry);
-      return acc;
-    },
-    {} as Record<
-      string,
-      {
-        title: string;
-        items: { slot: ScheduleSlotResponseDto }[];
-      }
-    >,
+            title: formatDayHeading(entry.slot.startDate),
+            items: [],
+          };
+        }
+        acc[dayKey].items.push(entry);
+        return acc;
+      },
+      {} as Record<
+        string,
+        {
+          title: string;
+          items: { slot: ScheduleSlotResponseDto }[];
+        }
+      >,
     );
 
   const groupedEntries = Object.entries(groupedSlots);
+  const hasSelectableSlots = groupedEntries.some(([, group]) =>
+    group.items.some(
+      ({ slot }) => slot.isActive !== false && slot.availableOccupancy > 0,
+    ),
+  );
+
+  if (!hasSelectableSlots) {
+    return (
+      <Text variant="body2" color="muted">
+        No hay horarios disponibles para este evento.
+      </Text>
+    );
+  }
 
   return (
     <View>
@@ -125,40 +138,41 @@ const ScheduleSlotSelector = ({
                 slot.isActive !== false && slot.availableOccupancy > 0,
             )
             .map(({ slot }) => {
-            const isSelected = selectedSlot?.id === slot.id;
-            const isDisabled =
-              slot.availableOccupancy <= 0 || slot.isActive === false;
-            const startDate = new Date(slot.startDate);
-            const endDate = new Date(slot.endDate);
-            const isSameDay =
-              startDate.getFullYear() === endDate.getFullYear() &&
-              startDate.getMonth() === endDate.getMonth() &&
-              startDate.getDate() === endDate.getDate();
-            const currentYear = new Date().getFullYear();
-            const startYear = startDate.getFullYear();
-            const endYear = endDate.getFullYear();
-            const showYear = startYear !== currentYear || endYear !== currentYear;
-            const primaryText = isSameDay
-              ? formatTimeRange(slot.startDate, slot.endDate)
-              : formatShortDateTime(slot.startDate, showYear);
+              const isSelected = selectedSlot?.id === slot.id;
+              const isDisabled =
+                slot.availableOccupancy <= 0 || slot.isActive === false;
+              const startDate = new Date(slot.startDate);
+              const endDate = new Date(slot.endDate);
+              const isSameDay =
+                startDate.getFullYear() === endDate.getFullYear() &&
+                startDate.getMonth() === endDate.getMonth() &&
+                startDate.getDate() === endDate.getDate();
+              const currentYear = new Date().getFullYear();
+              const startYear = startDate.getFullYear();
+              const endYear = endDate.getFullYear();
+              const showYear =
+                startYear !== currentYear || endYear !== currentYear;
+              const primaryText = isSameDay
+                ? formatTimeRange(slot.startDate, slot.endDate)
+                : formatShortDateTime(slot.startDate, showYear);
 
-            return (
-              <TouchableOpacity
-                key={slot.id}
-                onPress={() => {
-                  if (!isDisabled) {
-                    onSelectSlot(slot);
-                  }
-                }}
-                disabled={isDisabled}
-                style={[
-                  styles.slotButton,
-                  {
-                    backgroundColor: theme.colors.neutral[900],
-                    opacity: isDisabled ? 0.5 : 1,
-                  },
-                  isSelected && styles.slotSelected,
-                ]}
+              return (
+                <TouchableOpacity
+                  key={slot.id}
+                  onPress={() => {
+                    if (!isDisabled) {
+                      onSelectSlot(slot);
+                    }
+                  }}
+                  disabled={isDisabled}
+                  style={[
+                    styles.slotButton,
+                    {
+                      backgroundColor: theme.colors.neutral[900],
+                      opacity: isDisabled ? 0.5 : 1,
+                    },
+                    isSelected && styles.slotSelected,
+                  ]}
                 >
                   <View style={styles.slotInfo}>
                     <Text
@@ -168,26 +182,26 @@ const ScheduleSlotSelector = ({
                     >
                       {primaryText}
                     </Text>
-                  {!isSameDay ? (
-                    <Text
-                      variant="body2"
-                      color="muted"
-                      style={styles.slotSecondaryText}
-                    >
-                      Hasta {formatShortDateTime(slot.endDate, showYear)}
-                    </Text>
-                  ) : null}
+                    {!isSameDay ? (
+                      <Text
+                        variant="body2"
+                        color="muted"
+                        style={styles.slotSecondaryText}
+                      >
+                        Hasta {formatShortDateTime(slot.endDate, showYear)}
+                      </Text>
+                    ) : null}
                   </View>
                   <View style={styles.slotMeta}>
                     <Text variant="body2" color="muted">
                       {slot.availableOccupancy > 0
                         ? `${slot.availableOccupancy} cupos`
-                      : 'Sin cupos'}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            );
-          })}
+                        : 'Sin cupos'}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
         </View>
       ))}
     </View>

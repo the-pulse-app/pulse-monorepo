@@ -11,6 +11,7 @@ import { TransferOrderItemUseCase } from '@/order/application/use-cases/transfer
 import { FindUserOrderItemsUseCase } from '@/order/application/use-cases/find-user-order-items.use-case';
 import { FindUserActivityOrderItemsUseCase } from '@/order/application/use-cases/find-user-activity-order-items.use-case';
 import { FindOrderItemTransfersUseCase } from '@/order/application/use-cases/find-order-item-transfers.use-case';
+import { AssignOrderItemScheduleUseCase } from '@/order/application/use-cases/assign-order-item-schedule.use-case';
 import { ProcessWebhookPaymentUseCase } from '@/order/application/use-cases/process-webhook-payment.use-case';
 import { ClaimFreeTicketUseCase } from '@/order/application/use-cases/claim-free-ticket.use-case';
 import { UploadBankTransferReceiptUseCase } from '@/order/application/use-cases/upload-bank-transfer-receipt.use-case';
@@ -18,6 +19,7 @@ import { GetBankTransferReceiptUrlUseCase } from '@/order/application/use-cases/
 import { ApproveBankTransferUseCase } from '@/order/application/use-cases/approve-bank-transfer.use-case';
 import { GetMercadoPagoPaymentsUseCase } from '@/order/application/use-cases/get-mercadopago-payments.use-case';
 import { OrderApprovedEmailService } from '@/order/application/services/order-approved-email.service';
+import { AssignOrderItemScheduleValidator } from '@/order/application/services/assign-order-item-schedule.validator';
 import { OrderDomainService } from '@/order/domain/services/order.domain-service';
 import { OrderRepositoryInterface } from '@/order/domain/interfaces/order.repository-interface';
 import { OrderPrismaRepository } from '@/order/infrastructure/persistence/prisma/repositories/order-prisma.repository';
@@ -58,6 +60,7 @@ import { LedgerModule } from '@/ledger/ledger.module';
     FindUserOrderItemsUseCase,
     FindUserActivityOrderItemsUseCase,
     FindOrderItemTransfersUseCase,
+    AssignOrderItemScheduleUseCase,
     ProcessWebhookPaymentUseCase,
     ClaimFreeTicketUseCase,
     UploadBankTransferReceiptUseCase,
@@ -65,6 +68,7 @@ import { LedgerModule } from '@/ledger/ledger.module';
     ApproveBankTransferUseCase,
     GetMercadoPagoPaymentsUseCase,
     OrderApprovedEmailService,
+    AssignOrderItemScheduleValidator,
     // Domain Services
     OrderDomainService,
     SellableDomainService,
@@ -88,6 +92,7 @@ import { LedgerModule } from '@/ledger/ledger.module';
     FindUserOrderItemsUseCase,
     FindUserActivityOrderItemsUseCase,
     FindOrderItemTransfersUseCase,
+    AssignOrderItemScheduleUseCase,
     ProcessWebhookPaymentUseCase,
     ClaimFreeTicketUseCase,
     UploadBankTransferReceiptUseCase,

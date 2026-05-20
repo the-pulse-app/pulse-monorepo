@@ -5,6 +5,7 @@ import {
   OrderItemScheduleSlotResponseDto,
   OrderItemSellableSummaryDto,
 } from '@/order/presentation/dtos/order-item-response.dto';
+import { ScheduleResponseDto } from '@/schedule/presentation/dtos/schedule-response.dto';
 
 export class OrderItemActivityItemDto {
   @ApiProperty({
@@ -119,6 +120,13 @@ export class OrderItemActivityItemDto {
   scheduleSlot?: OrderItemScheduleSlotResponseDto;
 
   @ApiProperty({
+    description:
+      'Whether this ticket needs a schedule assignment before showing the QR',
+    example: true,
+  })
+  needsScheduleAssignment: boolean;
+
+  @ApiProperty({
     description: 'Activity summary',
     required: false,
     type: () => OrderItemActivitySummaryDto,
@@ -152,6 +160,13 @@ export class OrderItemActivityItemsResponseDto {
     type: () => OrderItemActivityTotalsDto,
   })
   totals: OrderItemActivityTotalsDto;
+
+  @ApiProperty({
+    description: 'Available schedules for this activity',
+    required: false,
+    type: [ScheduleResponseDto],
+  })
+  schedules?: ScheduleResponseDto[];
 }
 
 export class OrderItemActivityItemsQueryDto {

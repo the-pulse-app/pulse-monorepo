@@ -28,6 +28,8 @@ import type {
   ActivityTypeListResponseDto,
   ActivityTypeResponseDto,
   AssignCompanyEmployeeDto,
+  AssignOrderItemScheduleRequestDto,
+  AssignOrderItemScheduleResponseDto,
   AuthUserResponseDto,
   BankTransferReceiptUploadResponseDto,
   BankTransferSignedUrlResponseDto,
@@ -8962,6 +8964,92 @@ export const useOrderItemControllerTransferOrderItem = <
 > => {
   const mutationOptions =
     getOrderItemControllerTransferOrderItemMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+/**
+ * @summary Assign a schedule slot to an order item
+ */
+export const orderItemControllerAssignSchedule = (
+  orderItemId: string,
+  assignOrderItemScheduleRequestDto: AssignOrderItemScheduleRequestDto,
+  signal?: AbortSignal,
+) => {
+  return client<AssignOrderItemScheduleResponseDto>({
+    url: `/order-items/${orderItemId}/schedule`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: assignOrderItemScheduleRequestDto,
+    signal,
+  });
+};
+
+export const getOrderItemControllerAssignScheduleMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof orderItemControllerAssignSchedule>>,
+    TError,
+    { orderItemId: string; data: AssignOrderItemScheduleRequestDto },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof orderItemControllerAssignSchedule>>,
+  TError,
+  { orderItemId: string; data: AssignOrderItemScheduleRequestDto },
+  TContext
+> => {
+  const mutationKey = ['orderItemControllerAssignSchedule'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof orderItemControllerAssignSchedule>>,
+    { orderItemId: string; data: AssignOrderItemScheduleRequestDto }
+  > = (props) => {
+    const { orderItemId, data } = props ?? {};
+
+    return orderItemControllerAssignSchedule(orderItemId, data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type OrderItemControllerAssignScheduleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof orderItemControllerAssignSchedule>>
+>;
+export type OrderItemControllerAssignScheduleMutationBody =
+  AssignOrderItemScheduleRequestDto;
+export type OrderItemControllerAssignScheduleMutationError = unknown;
+
+/**
+ * @summary Assign a schedule slot to an order item
+ */
+export const useOrderItemControllerAssignSchedule = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof orderItemControllerAssignSchedule>>,
+    TError,
+    { orderItemId: string; data: AssignOrderItemScheduleRequestDto },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof orderItemControllerAssignSchedule>>,
+  TError,
+  { orderItemId: string; data: AssignOrderItemScheduleRequestDto },
+  TContext
+> => {
+  const mutationOptions =
+    getOrderItemControllerAssignScheduleMutationOptions(options);
 
   return useMutation(mutationOptions);
 };

@@ -59,6 +59,8 @@ export interface OrderItemActivityItemDto {
   sellable: OrderItemSellableSummaryDto;
   /** Schedule slot information, if applicable */
   scheduleSlot?: OrderItemScheduleSlotResponseDto;
+  /** Whether this ticket needs a schedule assignment before showing the QR */
+  needsScheduleAssignment: boolean;
   /** Activity summary */
   activity?: OrderItemActivitySummaryDto;
 }

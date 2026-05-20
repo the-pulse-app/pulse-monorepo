@@ -117,6 +117,35 @@ describe('SellableStockService', () => {
     });
     expect(tx.scheduleSlot.updateMany).not.toHaveBeenCalled();
   });
+
+  it('aggregates duplicate sellable stock updates in one write', async () => {
+    const tx = buildTransactionClient({
+      sellable: {
+        type: SellableType.merch,
+      },
+      futureScheduleSlotCount: 0,
+    });
+
+    await service.reserveStock(
+      [
+        { sellableId: 'sellable-1', quantity: 1 },
+        { sellableId: 'sellable-1', quantity: 1 },
+        { sellableId: 'sellable-1', quantity: 2 },
+      ],
+      tx,
+    );
+
+    expect(tx.sellable.updateMany).toHaveBeenCalledTimes(1);
+    expect(tx.sellable.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'sellable-1',
+        availableAmount: { gte: 4 },
+      },
+      data: {
+        availableAmount: { decrement: 4 },
+      },
+    });
+  });
 });
 
 function buildTransactionClient(params: {
@@ -140,31 +169,47 @@ function buildTransactionClient(params: {
   }>;
   futureScheduleSlotCount: number;
 }) {
+  const sellable = {
+    id: 'sellable-1',
+    price: 1000,
+    availableAmount: 10,
+    name: 'Entrada general',
+    type: SellableType.access,
+    activityId: 'activity-1',
+    step: 1,
+    ...params.sellable,
+  };
+  const scheduleSlot = {
+    id: 'slot-1',
+    startDate: new Date('2026-04-21T12:00:00.000Z'),
+    availableOccupancy: 10,
+    isActive: true,
+    schedule: {
+      activityId: 'activity-1',
+    },
+    ...params.scheduleSlot,
+  };
+
   return {
     sellable: {
-      findUnique: jest.fn().mockResolvedValue({
-        id: 'sellable-1',
-        price: 1000,
-        availableAmount: 10,
-        name: 'Entrada general',
-        type: SellableType.access,
-        activityId: 'activity-1',
-        step: 1,
-        ...params.sellable,
-      }),
+      findMany: jest.fn().mockResolvedValue([sellable]),
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
     },
     scheduleSlot: {
-      count: jest.fn().mockResolvedValue(params.futureScheduleSlotCount),
-      findUnique: jest.fn().mockResolvedValue({
-        id: 'slot-1',
-        startDate: new Date('2026-04-21T12:00:00.000Z'),
-        availableOccupancy: 10,
-        isActive: true,
-        schedule: {
-          activityId: 'activity-1',
-        },
-        ...params.scheduleSlot,
+      findMany: jest.fn().mockImplementation((args) => {
+        if (args?.where?.id?.in) {
+          return Promise.resolve([scheduleSlot]);
+        }
+
+        return Promise.resolve(
+          params.futureScheduleSlotCount > 0
+            ? Array.from({ length: params.futureScheduleSlotCount }, () => ({
+                schedule: {
+                  activityId: 'activity-1',
+                },
+              }))
+            : [],
+        );
       }),
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
     },

@@ -90,6 +90,8 @@ export * from './activitySummaryDtoTitle';
 export * from './activityTypeListResponseDto';
 export * from './activityTypeResponseDto';
 export * from './assignCompanyEmployeeDto';
+export * from './assignOrderItemScheduleRequestDto';
+export * from './assignOrderItemScheduleResponseDto';
 export * from './authControllerGetUser200';
 export * from './authProfileResponseDto';
 export * from './authProfileResponseDtoAppMetadata';

@@ -18,6 +18,7 @@ export function useMyActivityItems({ activityId }: UseMyActivityItemsParams) {
   return {
     items: data?.items ?? [],
     totals: data?.totals,
+    schedules: data?.schedules ?? [],
     isLoading,
     error,
     refetch,

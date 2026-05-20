@@ -6,10 +6,13 @@
  */
 import type { OrderItemActivityItemDto } from './orderItemActivityItemDto';
 import type { OrderItemActivityTotalsDto } from './orderItemActivityTotalsDto';
+import type { ScheduleResponseDto } from './scheduleResponseDto';
 
 export interface OrderItemActivityItemsResponseDto {
   /** Items linked to the activity for current user */
   items: OrderItemActivityItemDto[];
   /** Aggregated counters for activity items */
   totals: OrderItemActivityTotalsDto;
+  /** Available schedules for this activity */
+  schedules?: ScheduleResponseDto[];
 }

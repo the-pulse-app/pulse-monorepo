@@ -67,52 +67,51 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
   ): Promise<OrderWithItems> {
     const { order, items, redemptionEntry } = params;
 
-    return this.prisma.$transaction(async (tx) => {
-      // Reserve stock for all sellables atomically
-      // This will fail if there's insufficient stock or concurrent updates
-      const stockUpdates = await this.sellableStockService.reserveStock(
-        items,
-        tx,
-      );
+    return this.prisma.$transaction(
+      async (tx) => {
+        // Reserve stock for all sellables atomically
+        // This will fail if there's insufficient stock or concurrent updates
+        const stockUpdates = await this.sellableStockService.reserveStock(
+          items,
+          tx,
+        );
 
-      // Create the order only after successful stock updates
-      const createdOrder = await tx.order.create({
-        data: {
-          userId: order.userId!,
-          activityId: order.activityId!,
-          externalReference: order.externalReference ?? undefined,
-          subtotal: order.subtotal!,
-          status: order.status ?? OrderStatus.pending,
-          service: order.service!,
-          total: order.total!,
-          ambassadorId: order.ambassadorId,
-          creditsUsed: order.creditsUsed ?? 0,
-          externalSubtotal: order.externalSubtotal ?? order.subtotal!,
-          externalService: order.externalService ?? order.service!,
-          externalTotal: order.externalTotal ?? order.total!,
-          paymentUrl: order.paymentUrl ?? null,
-          paymentMethod: order.paymentMethod ?? 'mercadopago',
-          paymentAccountType: order.paymentAccountType ?? 'platform',
-          paymentAccountId: order.paymentAccountId ?? null,
-          bankTransferReceiptPath: order.bankTransferReceiptPath ?? null,
-          bankTransferReceiptUploadedAt:
-            order.bankTransferReceiptUploadedAt ?? null,
-          bankTransferApprovedAt: order.bankTransferApprovedAt ?? null,
-        } as any,
-        include: { activity: true },
-      });
+        // Create the order only after successful stock updates
+        const createdOrder = await tx.order.create({
+          data: {
+            userId: order.userId!,
+            activityId: order.activityId!,
+            externalReference: order.externalReference ?? undefined,
+            subtotal: order.subtotal!,
+            status: order.status ?? OrderStatus.pending,
+            service: order.service!,
+            total: order.total!,
+            ambassadorId: order.ambassadorId,
+            creditsUsed: order.creditsUsed ?? 0,
+            externalSubtotal: order.externalSubtotal ?? order.subtotal!,
+            externalService: order.externalService ?? order.service!,
+            externalTotal: order.externalTotal ?? order.total!,
+            paymentUrl: order.paymentUrl ?? null,
+            paymentMethod: order.paymentMethod ?? 'mercadopago',
+            paymentAccountType: order.paymentAccountType ?? 'platform',
+            paymentAccountId: order.paymentAccountId ?? null,
+            bankTransferReceiptPath: order.bankTransferReceiptPath ?? null,
+            bankTransferReceiptUploadedAt:
+              order.bankTransferReceiptUploadedAt ?? null,
+            bankTransferApprovedAt: order.bankTransferApprovedAt ?? null,
+          } as any,
+          include: { activity: true },
+        });
 
-      // Create order items
-      const orderItems = await Promise.all(
-        items.map(async (item, index) => {
-          const update = stockUpdates[index];
-          const totalPrice = CurrencyService.multiplyCents(
-            update.unitPrice,
-            update.quantity,
-          );
+        await tx.orderItem.createMany({
+          data: items.map((item, index) => {
+            const update = stockUpdates[index];
+            const totalPrice = CurrencyService.multiplyCents(
+              update.unitPrice,
+              update.quantity,
+            );
 
-          return tx.orderItem.create({
-            data: {
+            return {
               orderId: createdOrder.id,
               activityId: order.activityId!,
               sellableId: update.sellableId,
@@ -121,38 +120,48 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
               quantity: update.quantity,
               unitPrice: update.unitPrice,
               totalPrice,
-            },
-            include: {
-              scheduleSlot: true,
-            },
-          });
-        }),
-      );
+            };
+          }),
+        });
 
-      if (redemptionEntry && redemptionEntry.amount > 0) {
-        await tx.ledgerEntry.create({
-          data: {
-            ledgerId: redemptionEntry.ledgerId,
-            companyId: redemptionEntry.companyId ?? null,
-            profileId: redemptionEntry.profileId ?? null,
-            type: LedgerEntryType.redemption,
-            amount: redemptionEntry.amount,
-            referenceType: 'order',
-            referenceId: createdOrder.id,
-            metadata: {
-              ...(redemptionEntry.metadata ?? {}),
-              orderId: createdOrder.id,
-            } as Prisma.InputJsonValue,
+        const orderItems = await tx.orderItem.findMany({
+          where: {
+            orderId: createdOrder.id,
+          },
+          include: {
+            scheduleSlot: true,
           },
         });
-      }
 
-      // Return order with items
-      return {
-        ...(createdOrder as OrderRecord),
-        items: orderItems,
-      };
-    });
+        if (redemptionEntry && redemptionEntry.amount > 0) {
+          await tx.ledgerEntry.create({
+            data: {
+              ledgerId: redemptionEntry.ledgerId,
+              companyId: redemptionEntry.companyId ?? null,
+              profileId: redemptionEntry.profileId ?? null,
+              type: LedgerEntryType.redemption,
+              amount: redemptionEntry.amount,
+              referenceType: 'order',
+              referenceId: createdOrder.id,
+              metadata: {
+                ...(redemptionEntry.metadata ?? {}),
+                orderId: createdOrder.id,
+              } as Prisma.InputJsonValue,
+            },
+          });
+        }
+
+        // Return order with items
+        return {
+          ...(createdOrder as OrderRecord),
+          items: orderItems,
+        };
+      },
+      {
+        maxWait: 10000,
+        timeout: 15000,
+      },
+    );
   }
 
   async findById(id: string): Promise<OrderWithItems | null> {
@@ -918,7 +927,15 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       include: {
         sellable: true,
         scheduleSlot: true,
-        activity: true,
+        activity: {
+          include: {
+            schedules: {
+              include: {
+                scheduleSlots: true,
+              },
+            },
+          },
+        },
         order: {
           select: {
             userId: true,
@@ -967,7 +984,15 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       include: {
         sellable: true,
         scheduleSlot: true,
-        activity: true,
+        activity: {
+          include: {
+            schedules: {
+              include: {
+                scheduleSlots: true,
+              },
+            },
+          },
+        },
         order: {
           select: {
             userId: true,
@@ -978,6 +1003,128 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         createdAt: 'desc',
       },
     });
+  }
+
+  async assignScheduleSlotToOrderItem(params: {
+    orderItemId: string;
+    scheduleSlotId: string;
+    activityId: string;
+    quantity: number;
+  }) {
+    const { orderItemId, scheduleSlotId, activityId, quantity } = params;
+
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const now = new Date();
+
+        const slotUpdate = await tx.scheduleSlot.updateMany({
+          where: {
+            id: scheduleSlotId,
+            availableOccupancy: { gte: quantity },
+            isActive: true,
+            startDate: { gt: now },
+            schedule: {
+              activityId,
+            },
+          },
+          data: {
+            availableOccupancy: { decrement: quantity },
+          },
+        });
+
+        if (slotUpdate.count === 0) {
+          return { status: 'insufficient_capacity' as const };
+        }
+
+        const itemUpdate = await tx.orderItem.updateMany({
+          where: {
+            id: orderItemId,
+            activityId,
+            scheduleSlotId: null,
+            scannedAt: null,
+          },
+          data: {
+            scheduleSlotId,
+          },
+        });
+
+        if (itemUpdate.count === 0) {
+          throw new Error('ORDER_ITEM_SCHEDULE_ASSIGNMENT_FAILED');
+        }
+
+        const updatedItem = await tx.orderItem.findUniqueOrThrow({
+          where: { id: orderItemId },
+          include: {
+            sellable: true,
+            scheduleSlot: true,
+            activity: {
+              include: {
+                schedules: {
+                  include: {
+                    scheduleSlots: true,
+                  },
+                },
+              },
+            },
+            order: {
+              select: {
+                userId: true,
+              },
+            },
+          },
+        });
+
+        return {
+          status: 'ok' as const,
+          item: updatedItem,
+        };
+      });
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        error.message === 'ORDER_ITEM_SCHEDULE_ASSIGNMENT_FAILED'
+      ) {
+        return { status: 'update_failed' as const };
+      }
+
+      throw error;
+    }
+  }
+
+  async findOrderItemScheduleAssignmentContext(params: {
+    orderItemId: string;
+    scheduleSlotId: string;
+  }) {
+    const [orderItem, scheduleSlot] = await Promise.all([
+      this.prisma.orderItem.findUnique({
+        where: { id: params.orderItemId },
+        include: {
+          order: {
+            select: {
+              userId: true,
+              status: true,
+            },
+          },
+          sellable: {
+            select: {
+              type: true,
+            },
+          },
+        },
+      }),
+      this.prisma.scheduleSlot.findUnique({
+        where: { id: params.scheduleSlotId },
+        include: {
+          schedule: {
+            select: {
+              activityId: true,
+            },
+          },
+        },
+      }),
+    ]);
+
+    return { orderItem, scheduleSlot };
   }
 
   async markOrderItemAsScanned(

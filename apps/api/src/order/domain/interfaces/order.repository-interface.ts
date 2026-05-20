@@ -1,5 +1,7 @@
 import { Order, OrderItem, Prisma } from '@prisma/client';
 import {
+  AssignOrderItemScheduleResult,
+  OrderItemScheduleAssignmentContext,
   OrderWithItems,
   FindOrdersOptions,
   ActivityOrderAggregation,
@@ -76,7 +78,15 @@ export abstract class OrderRepositoryInterface {
       include: {
         sellable: true;
         scheduleSlot: true;
-        activity: true;
+        activity: {
+          include: {
+            schedules: {
+              include: {
+                scheduleSlots: true;
+              };
+            };
+          };
+        };
         order: {
           select: {
             userId: true;
@@ -93,7 +103,15 @@ export abstract class OrderRepositoryInterface {
       include: {
         sellable: true;
         scheduleSlot: true;
-        activity: true;
+        activity: {
+          include: {
+            schedules: {
+              include: {
+                scheduleSlots: true;
+              };
+            };
+          };
+        };
         order: {
           select: {
             userId: true;
@@ -102,6 +120,16 @@ export abstract class OrderRepositoryInterface {
       };
     }>[]
   >;
+  abstract assignScheduleSlotToOrderItem(params: {
+    orderItemId: string;
+    scheduleSlotId: string;
+    activityId: string;
+    quantity: number;
+  }): Promise<AssignOrderItemScheduleResult>;
+  abstract findOrderItemScheduleAssignmentContext(params: {
+    orderItemId: string;
+    scheduleSlotId: string;
+  }): Promise<OrderItemScheduleAssignmentContext>;
   abstract markOrderItemAsScanned(
     orderItemId: string,
     scannerId: string,

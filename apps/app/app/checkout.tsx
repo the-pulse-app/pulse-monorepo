@@ -469,13 +469,24 @@ export default function Checkout() {
     [cartItems],
   );
   const hasAssignedScheduleItems = useMemo(
-    () => cartItems.some((item) => Boolean(item.scheduleSlotId)),
+    () =>
+      cartItems.some(
+        (item) =>
+          item.quantity > 0 &&
+          isCheckoutScheduleEligible(item) &&
+          Boolean(item.scheduleSlotId),
+      ),
     [cartItems],
   );
   const hasDeferredScheduleItems = useMemo(
     () =>
       needsScheduleSelection &&
-      cartItems.some((item) => item.type === 'access' && !item.scheduleSlotId),
+      cartItems.some(
+        (item) =>
+          item.quantity > 0 &&
+          isCheckoutScheduleEligible(item) &&
+          !item.scheduleSlotId,
+      ),
     [cartItems, needsScheduleSelection],
   );
 

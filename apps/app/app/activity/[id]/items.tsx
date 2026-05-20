@@ -11,19 +11,30 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   colors,
   spacing,
   Text,
   useTheme,
   borderRadius,
+  useSnackbar,
 } from '../../../design-system';
 import Button from '../../../components/ui/Button';
 import { useMyActivityItems } from '../../../hooks/useMyActivityItems';
 import { useActivityOrders } from '../../../hooks/useActivityOrders';
 import { QRCodeDisplay } from '../../../components/QRCodeDisplay';
 import { formatTimeDayMonthLong } from '../../../utils';
-import type { OrderItemActivityItemDto } from '@pulse/api-client/react';
+import {
+  activityControllerFindActivityById,
+  orderItemControllerAssignSchedule,
+  type OrderItemActivityItemDto,
+} from '@pulse/api-client/react';
+import type {
+  ScheduleResponseDto,
+  ScheduleSlotResponseDto,
+} from '@pulse/api-client';
+import ScheduleSlotSelector from '../../../components/checkout/ScheduleSlotSelector';
 import iconImage from '@/assets/icon.png';
 
 const toDate = (value?: unknown) => {
@@ -34,16 +45,51 @@ const toDate = (value?: unknown) => {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
-const isTransferBlockedByTime = (item: OrderItemActivityItemDto) => {
+const hasFutureActiveScheduleSlot = (schedules: ScheduleResponseDto[]) => {
+  const now = Date.now();
+
+  return schedules.some((schedule) =>
+    schedule.slots.some((slot) => {
+      const start = toDate(slot.startDate);
+      return !!start && start.getTime() > now && slot.isActive;
+    }),
+  );
+};
+
+const needsScheduleAssignmentForItem = (
+  item: OrderItemActivityItemDto,
+  schedules: ScheduleResponseDto[],
+) => {
+  const hasScheduleSignal =
+    Boolean(item.needsScheduleAssignment) ||
+    hasFutureActiveScheduleSlot(schedules);
+
+  return (
+    item.isOwnedByMe &&
+    !item.scannedAt &&
+    !item.scheduleSlot &&
+    item.sellable.type === 'access' &&
+    hasScheduleSignal
+  );
+};
+
+const isTransferBlockedByTime = (
+  item: OrderItemActivityItemDto,
+  schedules: ScheduleResponseDto[],
+) => {
+  const needsScheduleAssignment = needsScheduleAssignmentForItem(
+    item,
+    schedules,
+  );
   const now = new Date();
   const start =
     toDate(item.scheduleSlot?.startDate) ??
-    toDate(item.activity?.startDate) ??
+    (needsScheduleAssignment ? null : toDate(item.activity?.startDate)) ??
     null;
   const end =
     toDate(item.scheduleSlot?.endDate) ??
-    toDate(item.activity?.endDate) ??
-    toDate(item.activity?.startDate) ??
+    (needsScheduleAssignment ? null : toDate(item.activity?.endDate)) ??
+    (needsScheduleAssignment ? null : toDate(item.activity?.startDate)) ??
     null;
 
   if (end && end.getTime() < now.getTime()) return true;
@@ -53,12 +99,15 @@ const isTransferBlockedByTime = (item: OrderItemActivityItemDto) => {
   return msUntilStart >= 0 && msUntilStart <= 72 * 60 * 60 * 1000;
 };
 
-const canTransferItem = (item: OrderItemActivityItemDto) => {
+const canTransferItem = (
+  item: OrderItemActivityItemDto,
+  schedules: ScheduleResponseDto[],
+) => {
   if (!item.isOwnedByMe) return false;
   if (item.isSentByMe) return false;
   if (item.transferable === false) return false;
   if (item.scannedAt) return false;
-  if (isTransferBlockedByTime(item)) return false;
+  if (isTransferBlockedByTime(item, schedules)) return false;
   return true;
 };
 
@@ -70,11 +119,21 @@ const getStatusMeta = (item: OrderItemActivityItemDto) => {
   return { label: 'No disponible', color: colors.neutral[400] };
 };
 
-const getStartDateValue = (item: OrderItemActivityItemDto) =>
-  item.scheduleSlot?.startDate ?? item.activity?.startDate ?? null;
+const getStartDateValue = (
+  item: OrderItemActivityItemDto,
+  schedules: ScheduleResponseDto[],
+) =>
+  item.scheduleSlot?.startDate ??
+  (needsScheduleAssignmentForItem(item, schedules)
+    ? null
+    : item.activity?.startDate) ??
+  null;
 
-const getStartDateMs = (item: OrderItemActivityItemDto) => {
-  const start = toDate(getStartDateValue(item));
+const getStartDateMs = (
+  item: OrderItemActivityItemDto,
+  schedules: ScheduleResponseDto[],
+) => {
+  const start = toDate(getStartDateValue(item, schedules));
   return start ? start.getTime() : Number.POSITIVE_INFINITY;
 };
 
@@ -84,12 +143,26 @@ export default function ActivityItemsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const theme = useTheme();
+  const { showError, showSuccess } = useSnackbar();
   const [qrModalVisible, setQrModalVisible] = React.useState(false);
   const [selectedQrItem, setSelectedQrItem] =
     React.useState<OrderItemActivityItemDto | null>(null);
+  const [scheduleModalVisible, setScheduleModalVisible] = React.useState(false);
+  const [selectedScheduleItem, setSelectedScheduleItem] =
+    React.useState<OrderItemActivityItemDto | null>(null);
 
-  const { items, totals, isLoading, error, refetch, isRefetching } =
+  const { items, totals, schedules, isLoading, error, refetch, isRefetching } =
     useMyActivityItems({ activityId: id || '' });
+  const { data: activityDetails } = useQuery({
+    queryKey: ['activity-items-schedules', id],
+    queryFn: () => activityControllerFindActivityById(id!),
+    enabled: !!id,
+  });
+  const availableSchedules = React.useMemo(
+    () =>
+      schedules.length > 0 ? schedules : (activityDetails?.schedules ?? []),
+    [activityDetails?.schedules, schedules],
+  );
   const {
     orders: activityOrders,
     isLoading: ordersLoading,
@@ -101,15 +174,56 @@ export default function ActivityItemsScreen() {
   );
 
   const sortedItems = React.useMemo(
-    () => [...items].sort((a, b) => getStartDateMs(a) - getStartDateMs(b)),
-    [items],
+    () =>
+      [...items].sort(
+        (a, b) =>
+          getStartDateMs(a, availableSchedules) -
+          getStartDateMs(b, availableSchedules),
+      ),
+    [availableSchedules, items],
   );
 
   const activityTitle = items[0]?.activity?.title || 'Entradas del evento';
+  const assignScheduleMutation = useMutation({
+    mutationFn: (params: { orderItemId: string; scheduleSlotId: string }) =>
+      orderItemControllerAssignSchedule(params.orderItemId, {
+        scheduleSlotId: params.scheduleSlotId,
+      }),
+    onSuccess: async () => {
+      showSuccess('Horario asignado con éxito');
+      setScheduleModalVisible(false);
+      setSelectedScheduleItem(null);
+      await refetch();
+    },
+    onError: (mutationError) => {
+      const typedError = mutationError as any;
+      showError(
+        typedError?.response?.data?.message ||
+          typedError?.message ||
+          'No pudimos asignar el horario. Intentá de nuevo.',
+      );
+    },
+  });
 
   const handleOpenTicket = (item: OrderItemActivityItemDto) => {
+    if (needsScheduleAssignmentForItem(item, availableSchedules)) {
+      setSelectedScheduleItem(item);
+      setScheduleModalVisible(true);
+      return;
+    }
     setSelectedQrItem(item);
     setQrModalVisible(true);
+  };
+
+  const handleSelectScheduleSlot = (slot: ScheduleSlotResponseDto) => {
+    if (!selectedScheduleItem) {
+      return;
+    }
+
+    assignScheduleMutation.mutate({
+      orderItemId: selectedScheduleItem.id,
+      scheduleSlotId: slot.id,
+    });
   };
 
   const qrData = selectedQrItem
@@ -201,8 +315,12 @@ export default function ActivityItemsScreen() {
       >
         {sortedItems.map((item) => {
           const status = getStatusMeta(item);
-          const canTransfer = canTransferItem(item);
-          const startDate = getStartDateValue(item);
+          const needsScheduleAssignment = needsScheduleAssignmentForItem(
+            item,
+            availableSchedules,
+          );
+          const canTransfer = canTransferItem(item, availableSchedules);
+          const startDate = getStartDateValue(item, availableSchedules);
 
           return (
             <View key={item.id} style={styles.card}>
@@ -255,7 +373,7 @@ export default function ActivityItemsScreen() {
                 )}
                 {item.isOwnedByMe && (
                   <Button
-                    title="Ver QR"
+                    title={needsScheduleAssignment ? 'Elegir fecha' : 'Ver QR'}
                     variant="transparent"
                     size="small"
                     fullWidth
@@ -362,6 +480,72 @@ export default function ActivityItemsScreen() {
           </View>
         </Modal>
       )}
+      <Modal
+        visible={scheduleModalVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => {
+          if (!assignScheduleMutation.isPending) {
+            setScheduleModalVisible(false);
+            setSelectedScheduleItem(null);
+          }
+        }}
+      >
+        <View style={styles.scheduleModalBackdrop}>
+          <View
+            style={[
+              styles.scheduleModalSheet,
+              { backgroundColor: theme.colors.neutral[1000] },
+            ]}
+          >
+            <View style={styles.scheduleModalHeader}>
+              <View style={styles.scheduleModalTitleBlock}>
+                <Text variant="h2" color="inverse">
+                  Elegí fecha
+                </Text>
+                <Text variant="body2" color="secondary">
+                  {selectedScheduleItem?.sellable.name ??
+                    'Entrada seleccionada'}
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => {
+                  if (!assignScheduleMutation.isPending) {
+                    setScheduleModalVisible(false);
+                    setSelectedScheduleItem(null);
+                  }
+                }}
+                style={styles.scheduleCloseButton}
+              >
+                <Ionicons name="close" size={24} color={colors.neutral[0]} />
+              </TouchableOpacity>
+            </View>
+
+            {assignScheduleMutation.isPending ? (
+              <View style={styles.scheduleLoadingState}>
+                <ActivityIndicator
+                  size="large"
+                  color={theme.colors.primary[400]}
+                />
+                <Text variant="body1" color="inverse">
+                  Asignando horario...
+                </Text>
+              </View>
+            ) : (
+              <ScrollView
+                style={styles.scheduleModalContent}
+                showsVerticalScrollIndicator={false}
+              >
+                <ScheduleSlotSelector
+                  schedules={availableSchedules}
+                  selectedSlot={null}
+                  onSelectSlot={handleSelectScheduleSlot}
+                />
+              </ScrollView>
+            )}
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -418,6 +602,47 @@ const styles = StyleSheet.create({
   },
   qrReceivedText: {
     textAlign: 'center',
+  },
+  scheduleModalBackdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: colors.overlay.black.stronger,
+  },
+  scheduleModalSheet: {
+    maxHeight: '82%',
+    borderTopLeftRadius: borderRadius['2xl'],
+    borderTopRightRadius: borderRadius['2xl'],
+    paddingTop: spacing[5],
+    paddingHorizontal: spacing[5],
+    paddingBottom: spacing[8],
+  },
+  scheduleModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing[3],
+    marginBottom: spacing[4],
+  },
+  scheduleModalTitleBlock: {
+    flex: 1,
+    gap: spacing[1],
+  },
+  scheduleCloseButton: {
+    width: 40,
+    height: 40,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.overlay.black.strong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scheduleModalContent: {
+    flexGrow: 0,
+  },
+  scheduleLoadingState: {
+    minHeight: 180,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing[3],
   },
   headerContent: {
     paddingTop: spacing[24],

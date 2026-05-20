@@ -17,6 +17,8 @@ import type {
   ActivityTypeListResponseDto,
   ActivityTypeResponseDto,
   AssignCompanyEmployeeDto,
+  AssignOrderItemScheduleRequestDto,
+  AssignOrderItemScheduleResponseDto,
   AuthUserResponseDto,
   BankTransferReceiptUploadResponseDto,
   BankTransferSignedUrlResponseDto,
@@ -1357,6 +1359,21 @@ export const getPulseAPI = () => {
   };
 
   /**
+   * @summary Assign a schedule slot to an order item
+   */
+  const orderItemControllerAssignSchedule = (
+    orderItemId: string,
+    assignOrderItemScheduleRequestDto: AssignOrderItemScheduleRequestDto,
+  ) => {
+    return client<AssignOrderItemScheduleResponseDto>({
+      url: `/order-items/${orderItemId}/schedule`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: assignOrderItemScheduleRequestDto,
+    });
+  };
+
+  /**
    * @summary Get order item transfer history
    */
   const orderItemControllerGetOrderItemTransfers = (orderItemId: string) => {
@@ -1640,6 +1657,7 @@ export const getPulseAPI = () => {
     orderItemControllerGetMyItems,
     orderItemControllerGetMyActivityItems,
     orderItemControllerTransferOrderItem,
+    orderItemControllerAssignSchedule,
     orderItemControllerGetOrderItemTransfers,
     categoryAdminControllerCreateCategory,
     categoryAdminControllerFindAllCategories,
@@ -2350,6 +2368,13 @@ export type OrderItemControllerTransferOrderItemResult = NonNullable<
   Awaited<
     ReturnType<
       ReturnType<typeof getPulseAPI>['orderItemControllerTransferOrderItem']
+    >
+  >
+>;
+export type OrderItemControllerAssignScheduleResult = NonNullable<
+  Awaited<
+    ReturnType<
+      ReturnType<typeof getPulseAPI>['orderItemControllerAssignSchedule']
     >
   >
 >;
