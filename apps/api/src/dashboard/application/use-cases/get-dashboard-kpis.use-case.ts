@@ -12,6 +12,15 @@ type GetDashboardKpisResult = {
   reviewsCount: number;
 };
 
+const EMPTY_DASHBOARD_KPIS: GetDashboardKpisResult = {
+  totalRevenue: 0,
+  activeExperiences: 0,
+  totalParticipants: 0,
+  upcomingThisMonth: 0,
+  averageRating: 0,
+  reviewsCount: 0,
+};
+
 @Injectable()
 export class GetDashboardKpisUseCase {
   constructor(
@@ -22,8 +31,14 @@ export class GetDashboardKpisUseCase {
 
   async execute(params: {
     organizerProfileId?: string | null;
+    includeGlobal?: boolean;
   }): Promise<GetDashboardKpisResult> {
     const organizerProfileId = params.organizerProfileId ?? null;
+    const includeGlobal = params.includeGlobal ?? false;
+
+    if (!organizerProfileId && !includeGlobal) {
+      return EMPTY_DASHBOARD_KPIS;
+    }
 
     const now = new Date();
     const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);

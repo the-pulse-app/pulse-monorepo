@@ -7,7 +7,18 @@ export {
   formatDayMonthTime,
   formatTimeDayMonthLong,
   formatISODateGmt3,
+  formatDayMonth,
+  formatWeekdayShort,
+  isWithinNextDays,
 } from './date';
+export {
+  getCheapestPrice,
+  getStatusChip,
+  getCategoryName,
+  getActivityTypeName,
+  partitionUpcoming,
+  buildActivityTypeSelectors,
+} from './activities';
 export {
   CREDIT_VALUE_IN_PESOS,
   creditsToPesos,

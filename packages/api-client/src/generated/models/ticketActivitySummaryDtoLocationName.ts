@@ -9,4 +9,6 @@
  * Activity location name
  * @nullable
  */
-export type TicketActivitySummaryDtoLocationName = { [key: string]: unknown } | null;
+export type TicketActivitySummaryDtoLocationName = {
+  [key: string]: unknown;
+} | null;

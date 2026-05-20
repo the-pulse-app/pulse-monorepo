@@ -8,8 +8,8 @@
 /**
  * Order status
  */
-export type ActivityOrderAdminDtoStatus = typeof ActivityOrderAdminDtoStatus[keyof typeof ActivityOrderAdminDtoStatus];
-
+export type ActivityOrderAdminDtoStatus =
+  (typeof ActivityOrderAdminDtoStatus)[keyof typeof ActivityOrderAdminDtoStatus];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const ActivityOrderAdminDtoStatus = {

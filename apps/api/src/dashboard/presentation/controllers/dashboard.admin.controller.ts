@@ -39,7 +39,8 @@ export class DashboardAdminController {
     @CurrentUser() user: RequestUser,
   ): Promise<DashboardKpisResponseDto> {
     const organizerProfileId = resolveEffectiveOrganizerId(user);
-    return this.getDashboardKpis.execute({ organizerProfileId });
+    const includeGlobal = user.hasAdmin && !user.isImpersonating;
+    return this.getDashboardKpis.execute({ organizerProfileId, includeGlobal });
   }
 
   @Get('email-templates')

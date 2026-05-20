@@ -5,6 +5,7 @@ import {
   ScrollView,
   RefreshControl,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,16 +28,30 @@ interface FilterState {
   selectedActivityTypes: string[];
 }
 
+const GRID_GAP = spacing[3];
+const CONTENT_MAX_WIDTH = 1280;
+
+function getColumnCount(width: number): number {
+  if (width >= 1024) return 3;
+  if (width >= 640) return 2;
+  return 1;
+}
+
 export default function Explore() {
   const router = useRouter();
-  const { categoryId } = useLocalSearchParams<{ categoryId?: string }>();
+  const { categoryId, activityTypeId } = useLocalSearchParams<{
+    categoryId?: string;
+    activityTypeId?: string;
+  }>();
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
+  const columns = getColumnCount(windowWidth);
 
   // Consolidated filter state
   const [filters, setFilters] = useState<FilterState>({
     searchTerm: '',
-    selectedCategories: categoryId ? [categoryId] : [],
-    selectedActivityTypes: [],
+    selectedCategories: categoryId ? categoryId.split(',') : [],
+    selectedActivityTypes: activityTypeId ? activityTypeId.split(',') : [],
   });
 
   // Build query parameters
@@ -116,10 +131,19 @@ export default function Explore() {
     if (categoryId) {
       setFilters((prev) => ({
         ...prev,
-        selectedCategories: [categoryId],
+        selectedCategories: categoryId.split(','),
       }));
     }
   }, [categoryId]);
+
+  useEffect(() => {
+    if (activityTypeId) {
+      setFilters((prev) => ({
+        ...prev,
+        selectedActivityTypes: activityTypeId.split(','),
+      }));
+    }
+  }, [activityTypeId]);
 
   // Client-side filtering for search term and activity types
   const filteredActivities = useMemo(() => {
@@ -197,44 +221,63 @@ export default function Explore() {
           />
         }
       >
-        <View style={styles.activitiesContainer}>
-          {activitiesLoading ? (
-            <>
-              <ActivityCardSkeleton />
-              <ActivityCardSkeleton />
-              <ActivityCardSkeleton />
-              <ActivityCardSkeleton />
-              <ActivityCardSkeleton />
-            </>
-          ) : (
-            filteredActivities?.map((activity) => (
-              <ActivityCard
-                key={activity.id}
-                activity={{
-                  id: activity.id,
-                  title: activity.title,
-                  banner:
-                    typeof activity.banner === 'string' ? activity.banner : '',
-                  date: activity.startDate,
-                  timeLeft: '', // TODO: Calculate time left
-                  location: activity.location || {
-                    address: '',
-                    latitude: 0,
-                    longitude: 0,
-                  },
-                  locationName: activity.locationName,
-                  price: undefined, // Not available in ActivityResponseDto
-                  duration:
-                    typeof activity.duration === 'string'
-                      ? activity.duration
-                      : undefined,
-                  distance: undefined, // Not available in ActivityResponseDto
-                  offer: undefined, // Not available in ActivityResponseDto
-                }}
-                onPress={() => handleActivityPress(activity.id.toString())}
-              />
-            ))
-          )}
+        <View style={styles.centerWrap}>
+          <View style={styles.activitiesContainer}>
+            {activitiesLoading ? (
+              columns === 1 ? (
+                <>
+                  <View style={styles.singleColItem}>
+                    <ActivityCardSkeleton />
+                  </View>
+                  <View style={styles.singleColItem}>
+                    <ActivityCardSkeleton />
+                  </View>
+                  <View style={styles.singleColItem}>
+                    <ActivityCardSkeleton />
+                  </View>
+                  <View style={styles.singleColItem}>
+                    <ActivityCardSkeleton />
+                  </View>
+                </>
+              ) : (
+                <View style={styles.grid}>
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <View
+                      key={i}
+                      style={[styles.gridItem, { width: `${100 / columns}%` }]}
+                    >
+                      <ActivityCardSkeleton />
+                    </View>
+                  ))}
+                </View>
+              )
+            ) : columns === 1 ? (
+              filteredActivities?.map((activity) => (
+                <View key={activity.id} style={styles.singleColItem}>
+                  <ActivityCard
+                    activity={activity}
+                    onPress={() => handleActivityPress(activity.id.toString())}
+                  />
+                </View>
+              ))
+            ) : (
+              <View style={styles.grid}>
+                {filteredActivities?.map((activity) => (
+                  <View
+                    key={activity.id}
+                    style={[styles.gridItem, { width: `${100 / columns}%` }]}
+                  >
+                    <ActivityCard
+                      activity={activity}
+                      onPress={() =>
+                        handleActivityPress(activity.id.toString())
+                      }
+                    />
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -258,9 +301,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing[2],
   },
+  centerWrap: {
+    width: '100%',
+    maxWidth: CONTENT_MAX_WIDTH,
+    alignSelf: 'center',
+  },
   activitiesContainer: {
     paddingHorizontal: spacing[3],
     paddingBottom: 60,
+  },
+  singleColItem: {
+    marginBottom: GRID_GAP,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -GRID_GAP / 2,
+  },
+  gridItem: {
+    paddingHorizontal: GRID_GAP / 2,
+    marginBottom: GRID_GAP,
   },
   header: {
     paddingHorizontal: 20,

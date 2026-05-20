@@ -8,4 +8,6 @@
 /**
  * @nullable
  */
-export type OrdersAdminActivityDtoLocationAddress = { [key: string]: unknown } | null;
+export type OrdersAdminActivityDtoLocationAddress = {
+  [key: string]: unknown;
+} | null;

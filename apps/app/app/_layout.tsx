@@ -69,7 +69,7 @@ export default function RootLayout() {
         error,
       );
     } finally {
-      router.replace('/landing');
+      router.replace('/(tabs)/home');
     }
   }, [router]);
 

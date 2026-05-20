@@ -8,7 +8,11 @@ import { useAuth } from '../contexts/AuthContext';
 
 export default function EmailVerification() {
   const router = useRouter();
-  const { email: paramEmail, action, redirect } = useLocalSearchParams<{
+  const {
+    email: paramEmail,
+    action,
+    redirect,
+  } = useLocalSearchParams<{
     email?: string;
     action?: string;
     redirect?: string;
@@ -19,23 +23,23 @@ export default function EmailVerification() {
     'checking' | 'verified' | 'error' | 'pending'
   >(action === 'signup' ? 'pending' : 'checking');
   const [userEmail, setUserEmail] = useState<string>(paramEmail || '');
-  
+
   // Extract redirect from hash fragment if present (Supabase callback URLs)
   const getRedirectFromHash = useCallback(() => {
     if (typeof window === 'undefined') return undefined;
-    
+
     const hash = window.location.hash.substring(1);
     if (!hash) return undefined;
-    
+
     // Parse hash fragment - redirect might be embedded in type parameter like: type=signup?redirect=...
     const hashParams = new URLSearchParams(hash);
-    
+
     // Check for redirect parameter directly in hash
     const directRedirect = hashParams.get('redirect');
     if (directRedirect) {
       return decodeURIComponent(directRedirect);
     }
-    
+
     // Check if redirect is embedded in type parameter (e.g., type=signup?redirect=...)
     const typeParam = hashParams.get('type');
     if (typeParam && typeParam.includes('?')) {
@@ -46,16 +50,15 @@ export default function EmailVerification() {
         return decodeURIComponent(embeddedRedirect);
       }
     }
-    
+
     return undefined;
   }, []);
-  
+
   const hashRedirect = getRedirectFromHash();
   const redirectTo =
     typeof redirect === 'string' ? decodeURIComponent(redirect) : hashRedirect;
   const safeRedirect =
     redirectTo && redirectTo.startsWith('/') ? redirectTo : undefined;
-
 
   const handleEmailVerification = useCallback(async () => {
     try {
@@ -215,13 +218,15 @@ export default function EmailVerification() {
               Revisa tu email 📧
             </Text>
             <Text variant="body2" color="muted" style={styles.subtitle}>
-              Te enviamos un enlace de verificación a {userEmail}. Haz clic en el
-              enlace de tu email para activar tu cuenta.
+              Te enviamos un enlace de verificación a {userEmail}. Haz clic en
+              el enlace de tu email para activar tu cuenta.
             </Text>
 
             <View style={styles.form}>
               <Button
-                title={loading ? 'Enviando...' : 'Reenviar email de verificación'}
+                title={
+                  loading ? 'Enviando...' : 'Reenviar email de verificación'
+                }
                 disabled={loading}
                 onPress={handleResendVerification}
                 fullWidth
@@ -231,7 +236,7 @@ export default function EmailVerification() {
               <Button
                 title="Volver al inicio"
                 variant="inverted"
-                onPress={() => router.replace('/landing')}
+                onPress={() => router.replace('/(tabs)/home')}
                 fullWidth
               />
             </View>
@@ -313,7 +318,9 @@ export default function EmailVerification() {
           <View style={styles.form}>
             {userEmail && (
               <Button
-                title={loading ? 'Enviando...' : 'Reenviar email de verificación'}
+                title={
+                  loading ? 'Enviando...' : 'Reenviar email de verificación'
+                }
                 disabled={loading}
                 onPress={handleResendVerification}
                 fullWidth

@@ -1,9 +1,12 @@
 ﻿import { Injectable } from '@nestjs/common';
 import {
+  DocumentType,
+  GenderType,
   LedgerEntryType,
   Order,
   OrderItem,
   OrderStatus,
+  ProfileCompletionStatus,
   Prisma,
 } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -1033,6 +1036,20 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         name: string | null;
         avatar: string | null;
         email: string | null;
+        firstName: string | null;
+        lastName: string | null;
+        phone: string | null;
+        documentType: DocumentType | null;
+        documentNumber: string | null;
+        dni: string | null;
+        birthDate: Date | null;
+        gender: GenderType | null;
+        emergencyContactName: string | null;
+        emergencyContactRelationship: string | null;
+        emergencyContactPhone: string | null;
+        emergencyContactStatus: ProfileCompletionStatus | null;
+        medicalCertificateStatus: ProfileCompletionStatus | null;
+        medicalCertificateUploadedAt: Date | null;
         orderCount: bigint;
         totalSpent: bigint | null;
         lastOrderDate: Date | null;
@@ -1043,6 +1060,20 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
         up.name AS "name",
         up.avatar AS "avatar",
         au.email AS "email",
+        up.first_name AS "firstName",
+        up.last_name AS "lastName",
+        up.phone AS "phone",
+        up.document_type AS "documentType",
+        up.document_number AS "documentNumber",
+        up.dni AS "dni",
+        up.birth_date AS "birthDate",
+        up.gender AS "gender",
+        up.emergency_contact_name AS "emergencyContactName",
+        up.emergency_contact_relationship AS "emergencyContactRelationship",
+        up.emergency_contact_phone AS "emergencyContactPhone",
+        up.emergency_contact_status AS "emergencyContactStatus",
+        up.medical_certificate_status AS "medicalCertificateStatus",
+        up.medical_certificate_uploaded_at AS "medicalCertificateUploadedAt",
         COUNT(DISTINCT oi.id) AS "orderCount",
         COALESCE(SUM(s.price), 0) AS "totalSpent",
         MAX(o."createdAt") AS "lastOrderDate"
@@ -1053,7 +1084,25 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       LEFT JOIN auth_users_view au ON au.id = up.user_id
       WHERE oi.activity_id = ${activityId}::uuid
         AND o.status = 'approved'
-      GROUP BY oi.user_id, up.name, up.avatar, au.email
+      GROUP BY
+        oi.user_id,
+        up.name,
+        up.avatar,
+        au.email,
+        up.first_name,
+        up.last_name,
+        up.phone,
+        up.document_type,
+        up.document_number,
+        up.dni,
+        up.birth_date,
+        up.gender,
+        up.emergency_contact_name,
+        up.emergency_contact_relationship,
+        up.emergency_contact_phone,
+        up.emergency_contact_status,
+        up.medical_certificate_status,
+        up.medical_certificate_uploaded_at
       ORDER BY "totalSpent" DESC
     `);
 
@@ -1064,6 +1113,20 @@ export class OrderPrismaRepository extends OrderRepositoryInterface {
       name: row.name,
       avatar: row.avatar,
       email: row.email,
+      firstName: row.firstName,
+      lastName: row.lastName,
+      phone: row.phone,
+      documentType: row.documentType,
+      documentNumber: row.documentNumber,
+      dni: row.dni,
+      birthDate: row.birthDate,
+      gender: row.gender,
+      emergencyContactName: row.emergencyContactName,
+      emergencyContactRelationship: row.emergencyContactRelationship,
+      emergencyContactPhone: row.emergencyContactPhone,
+      emergencyContactStatus: row.emergencyContactStatus,
+      medicalCertificateStatus: row.medicalCertificateStatus,
+      medicalCertificateUploadedAt: row.medicalCertificateUploadedAt,
       orderCount: Number(row.orderCount || 0),
       totalSpent: Number(row.totalSpent || 0),
       lastOrderDate: row.lastOrderDate,

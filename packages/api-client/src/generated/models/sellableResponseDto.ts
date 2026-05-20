@@ -33,6 +33,8 @@ export interface SellableResponseDto {
   quantity: number;
   /** Available quantity */
   availableAmount: number;
+  /** Approved sold quantity */
+  soldQuantity?: number;
   /** Minimum quantity per purchase */
   minQuantity: number;
   /** Maximum quantity per purchase */

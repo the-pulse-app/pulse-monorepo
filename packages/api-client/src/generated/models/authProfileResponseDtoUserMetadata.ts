@@ -12,4 +12,4 @@ export type AuthProfileResponseDtoUserMetadata = {
   name?: string;
   avatar_url?: string;
   [key: string]: unknown;
- };
+};

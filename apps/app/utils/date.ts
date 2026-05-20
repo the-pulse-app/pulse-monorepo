@@ -114,6 +114,28 @@ export function formatISODateGmt3(input: DateInput): string {
   return date.toISOString();
 }
 
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+export function isWithinNextDays(input: DateInput, days: number): boolean {
+  const target = ensureDate(input).getTime();
+  const now = Date.now();
+  if (target < now) return false;
+  return target - now <= days * MS_PER_DAY;
+}
+
+export function formatDayMonth(input: DateInput): string {
+  return formatWithOptions(input, { day: 'numeric', month: 'short' });
+}
+
+export function formatWeekdayShort(input: DateInput): string {
+  const raw = formatWithOptions(input, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
 export const dateUtil = {
   parseToGmt3,
   formatDayNumber,
@@ -121,6 +143,9 @@ export const dateUtil = {
   formatDayMonthTime,
   formatTimeDayMonthLong,
   formatISODateGmt3,
+  formatDayMonth,
+  formatWeekdayShort,
+  isWithinNextDays,
   getTimeAgo,
 };
 

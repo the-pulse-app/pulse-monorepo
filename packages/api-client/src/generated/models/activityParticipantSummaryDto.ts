@@ -7,6 +7,18 @@
 import type { ActivityParticipantSummaryDtoName } from './activityParticipantSummaryDtoName';
 import type { ActivityParticipantSummaryDtoAvatar } from './activityParticipantSummaryDtoAvatar';
 import type { ActivityParticipantSummaryDtoEmail } from './activityParticipantSummaryDtoEmail';
+import type { ActivityParticipantSummaryDtoFirstName } from './activityParticipantSummaryDtoFirstName';
+import type { ActivityParticipantSummaryDtoLastName } from './activityParticipantSummaryDtoLastName';
+import type { ActivityParticipantSummaryDtoPhone } from './activityParticipantSummaryDtoPhone';
+import type { ActivityParticipantSummaryDtoDocumentType } from './activityParticipantSummaryDtoDocumentType';
+import type { ActivityParticipantSummaryDtoDocumentNumber } from './activityParticipantSummaryDtoDocumentNumber';
+import type { ActivityParticipantSummaryDtoDni } from './activityParticipantSummaryDtoDni';
+import type { ActivityParticipantSummaryDtoGender } from './activityParticipantSummaryDtoGender';
+import type { ActivityParticipantSummaryDtoEmergencyContactName } from './activityParticipantSummaryDtoEmergencyContactName';
+import type { ActivityParticipantSummaryDtoEmergencyContactRelationship } from './activityParticipantSummaryDtoEmergencyContactRelationship';
+import type { ActivityParticipantSummaryDtoEmergencyContactPhone } from './activityParticipantSummaryDtoEmergencyContactPhone';
+import type { ActivityParticipantSummaryDtoEmergencyContactStatus } from './activityParticipantSummaryDtoEmergencyContactStatus';
+import type { ActivityParticipantSummaryDtoMedicalCertificateStatus } from './activityParticipantSummaryDtoMedicalCertificateStatus';
 import type { ActivityParticipantSummaryDtoLastOrderDate } from './activityParticipantSummaryDtoLastOrderDate';
 
 export interface ActivityParticipantSummaryDto {
@@ -27,6 +39,58 @@ export interface ActivityParticipantSummaryDto {
    * @nullable
    */
   email: ActivityParticipantSummaryDtoEmail;
+  /**
+   * First name
+   * @nullable
+   */
+  firstName: ActivityParticipantSummaryDtoFirstName;
+  /**
+   * Last name
+   * @nullable
+   */
+  lastName: ActivityParticipantSummaryDtoLastName;
+  /**
+   * Phone number
+   * @nullable
+   */
+  phone: ActivityParticipantSummaryDtoPhone;
+  /** @nullable */
+  documentType: ActivityParticipantSummaryDtoDocumentType;
+  /**
+   * Document number
+   * @nullable
+   */
+  documentNumber: ActivityParticipantSummaryDtoDocumentNumber;
+  /**
+   * Legacy DNI value
+   * @nullable
+   */
+  dni: ActivityParticipantSummaryDtoDni;
+  /** @nullable */
+  birthDate: string | null;
+  /** @nullable */
+  gender: ActivityParticipantSummaryDtoGender;
+  /**
+   * Emergency contact name
+   * @nullable
+   */
+  emergencyContactName: ActivityParticipantSummaryDtoEmergencyContactName;
+  /**
+   * Emergency contact relationship
+   * @nullable
+   */
+  emergencyContactRelationship: ActivityParticipantSummaryDtoEmergencyContactRelationship;
+  /**
+   * Emergency contact phone
+   * @nullable
+   */
+  emergencyContactPhone: ActivityParticipantSummaryDtoEmergencyContactPhone;
+  /** @nullable */
+  emergencyContactStatus: ActivityParticipantSummaryDtoEmergencyContactStatus;
+  /** @nullable */
+  medicalCertificateStatus: ActivityParticipantSummaryDtoMedicalCertificateStatus;
+  /** @nullable */
+  medicalCertificateUploadedAt: string | null;
   /** Number of approved orders for the activity */
   orderCount: number;
   /** Total spent in approved orders (cents) */

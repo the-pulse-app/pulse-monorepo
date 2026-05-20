@@ -30,7 +30,14 @@ export type ActivityWithRelations = Prisma.ActivityGetPayload<{
   };
 }>;
 
-export interface ActivityWithAggregations extends ActivityWithRelations {
+export type ActivitySellableWithAggregations =
+  ActivityWithRelations['sellables'][number] & {
+    soldQuantity?: number;
+  };
+
+export interface ActivityWithAggregations
+  extends Omit<ActivityWithRelations, 'sellables'> {
+  sellables: ActivitySellableWithAggregations[];
   _aggregations: {
     participantCount: number;
     totalRevenue: number;

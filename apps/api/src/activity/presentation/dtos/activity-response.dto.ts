@@ -251,6 +251,8 @@ export class ActivityResponseDto {
         description: { type: 'string', nullable: true },
         price: { type: 'number' },
         quantity: { type: 'number' },
+        availableAmount: { type: 'number' },
+        soldQuantity: { type: 'number' },
         transferable: { type: 'boolean' },
         visible: { type: 'boolean' },
         isClaimableFree: { type: 'boolean' },
@@ -265,6 +267,7 @@ export class ActivityResponseDto {
     price: number;
     quantity: number;
     availableAmount: number;
+    soldQuantity?: number;
     transferable: boolean;
     visible: boolean;
     minQuantity: number;

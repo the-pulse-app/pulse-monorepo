@@ -25,7 +25,7 @@ interface ClaimFreeSectionProps {
     schedules?: any[];
   };
   session: unknown;
-  showAuthPrompt: () => void;
+  showAuthPrompt: (redirectTo?: string) => void;
 }
 
 export function ClaimFreeSection({
@@ -54,7 +54,7 @@ export function ClaimFreeSection({
 
   const handleClaimPress = async () => {
     if (!session) {
-      showAuthPrompt();
+      showAuthPrompt(activityId ? `/activity/${activityId}` : undefined);
       return;
     }
 

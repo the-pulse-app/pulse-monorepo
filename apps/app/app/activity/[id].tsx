@@ -37,13 +37,10 @@ import { useAuth } from '../../contexts/AuthContext';
 import {
   activityControllerFindActivityById,
   getActivityControllerFindActivityByIdQueryKey,
-  getOrderControllerGetClaimFreeTicketStatusQueryKey,
-  orderControllerClaimFreeTicket,
-  orderControllerGetClaimFreeTicketStatus,
   reviewControllerFind,
   ReviewResponseDto,
 } from '@pulse/api-client/react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { getTimeAgo } from '@/utils/date';
 import { reviewStyles } from '../../styles/reviewStyles';
 import { ReviewsBox } from '@/components/ui/ReviewsBox';
@@ -62,7 +59,9 @@ if (
 }
 
 const { height, width } = Dimensions.get('window');
-const HERO_HEIGHT = height * 0.35;
+const HERO_WIDTH = Platform.OS === 'web' ? Math.min(width, 900) : width;
+const HERO_HEIGHT =
+  Platform.OS === 'web' ? Math.round((HERO_WIDTH * 9) / 16) : height * 0.35;
 
 function getFirstString(value: unknown): string | null {
   if (typeof value === 'string') {
@@ -110,6 +109,13 @@ function getStringList(value: unknown): string[] {
     return value
       .map((item) => getFirstString(item))
       .filter((item): item is string => Boolean(item));
+  }
+
+  if (typeof value === 'string') {
+    return value
+      .split('\n')
+      .map((item) => item.trim())
+      .filter(Boolean);
   }
 
   const singleValue = getFirstString(value);
@@ -230,6 +236,50 @@ function ReviewCard({
       <Text variant="label-medium" color="inverse" style={reviewStyles.comment}>
         {comment}
       </Text>
+    </View>
+  );
+}
+
+function ActivityItemsList({
+  title,
+  items,
+  iconName,
+  iconColor,
+}: {
+  title: string;
+  items: string[];
+  iconName: React.ComponentProps<typeof Ionicons>['name'];
+  iconColor: string;
+}) {
+  if (items.length === 0) {
+    return null;
+  }
+
+  return (
+    <View style={styles.activityItemsGroup}>
+      <Text variant="label-large" color="inverse" style={styles.itemsTitle}>
+        {title}
+      </Text>
+
+      <View style={styles.activityItemsList}>
+        {items.map((item, index) => (
+          <View key={`${title}-${index}-${item}`} style={styles.activityItem}>
+            <Ionicons
+              name={iconName}
+              size={18}
+              color={iconColor}
+              style={styles.activityItemIcon}
+            />
+            <Text
+              variant="label-large"
+              color="inverse"
+              style={styles.activityItemText}
+            >
+              {item}
+            </Text>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -520,10 +570,17 @@ export default function ActivityId() {
     [activityData?.description],
   );
 
-  const includedItemsText = React.useMemo(
-    () => getDisplayText(activityData?.includedItems, '\n'),
+  const requiredItems = React.useMemo(
+    () => getStringList(activityData?.requiredItems),
+    [activityData?.requiredItems],
+  );
+
+  const includedItems = React.useMemo(
+    () => getStringList(activityData?.includedItems),
     [activityData?.includedItems],
   );
+
+  const hasActivityItems = requiredItems.length > 0 || includedItems.length > 0;
 
   const handleOpenInMaps = React.useCallback(() => {
     if (
@@ -684,7 +741,7 @@ export default function ActivityId() {
 
     if (Platform.OS === 'web') {
       webHeroScrollRef.current?.scrollTo({
-        x: nextIndex * width,
+        x: nextIndex * HERO_WIDTH,
         animated: true,
       });
     }
@@ -722,12 +779,12 @@ export default function ActivityId() {
                     styles.heroCarouselContentWeb,
                   ]}
                   decelerationRate="fast"
-                  snapToInterval={width}
+                  snapToInterval={HERO_WIDTH}
                   snapToAlignment="start"
                   scrollEventThrottle={16}
                   onScroll={(event) => {
                     const nextIndex = Math.round(
-                      event.nativeEvent.contentOffset.x / width,
+                      event.nativeEvent.contentOffset.x / HERO_WIDTH,
                     );
                     if (nextIndex !== activeSlideIndex) {
                       setActiveSlideIndex(nextIndex);
@@ -928,10 +985,21 @@ export default function ActivityId() {
               {descriptionText}
             </Text>
           ) : null}
-          {includedItemsText ? (
-            <Text variant="label-large" color="inverse" style={styles.includes}>
-              {includedItemsText}
-            </Text>
+          {hasActivityItems ? (
+            <View style={styles.activityItemsSection}>
+              <ActivityItemsList
+                title="Tenés que traer"
+                items={requiredItems}
+                iconName="alert-circle-outline"
+                iconColor={colors.error[400]}
+              />
+              <ActivityItemsList
+                title="Incluye"
+                items={includedItems}
+                iconName="checkmark-circle-outline"
+                iconColor={colors.success[400]}
+              />
+            </View>
           ) : null}
         </View>
 
@@ -958,7 +1026,7 @@ export default function ActivityId() {
           title={isSoldOut ? 'SOLD OUT' : 'COMPRAR'}
           onPress={async () => {
             if (!session) {
-              showAuthPrompt();
+              showAuthPrompt(`/activity/${activityData.id}`);
               return;
             }
 
@@ -1369,6 +1437,15 @@ const styles = StyleSheet.create({
     position: 'relative',
     height: HERO_HEIGHT,
     marginBottom: spacing[4],
+    ...(Platform.OS === 'web'
+      ? {
+          width: HERO_WIDTH,
+          alignSelf: 'center',
+          borderRadius: borderRadius.lg,
+          overflow: 'hidden',
+          marginTop: spacing[6],
+        }
+      : {}),
   },
   heroCarousel: {
     height: HERO_HEIGHT,
@@ -1380,16 +1457,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   heroSlide: {
-    width,
+    width: HERO_WIDTH,
     height: HERO_HEIGHT,
     overflow: 'hidden',
   },
   heroImage: {
-    width,
+    width: HERO_WIDTH,
     height: HERO_HEIGHT,
   },
   heroImageWeb: {
-    backgroundColor: colors.neutral[900],
+    backgroundColor: colors.neutral[1000],
     objectFit: 'cover',
   },
   heroImagePlaceholder: {
@@ -1483,7 +1560,32 @@ const styles = StyleSheet.create({
     lineHeight: spacing[6],
     marginBottom: spacing[2],
   },
-  includes: {},
+  activityItemsSection: {
+    marginTop: spacing[4],
+    gap: spacing[5],
+  },
+  activityItemsGroup: {
+    gap: spacing[3],
+  },
+  itemsTitle: {
+    color: colors.neutral[100],
+  },
+  activityItemsList: {
+    gap: spacing[3],
+  },
+  activityItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing[3],
+  },
+  activityItemIcon: {
+    marginTop: 2,
+  },
+  activityItemText: {
+    flex: 1,
+    lineHeight: 22,
+    color: colors.neutral[200],
+  },
   bottomSpacing: {
     height: spacing[24],
   },

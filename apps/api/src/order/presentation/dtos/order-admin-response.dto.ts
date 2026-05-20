@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { OrderStatus, PaymentAccountType, PaymentMethod } from '@prisma/client';
+import {
+  DocumentType,
+  GenderType,
+  OrderStatus,
+  PaymentAccountType,
+  PaymentMethod,
+  ProfileCompletionStatus,
+} from '@prisma/client';
 
 export class OrdersAdminUserDto {
   @ApiProperty()
@@ -16,6 +23,48 @@ export class OrdersAdminUserDto {
 
   @ApiProperty({ type: String, nullable: true })
   email: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  firstName: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  lastName: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  phone: string | null;
+
+  @ApiProperty({ enum: DocumentType, nullable: true })
+  documentType: DocumentType | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  documentNumber: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  dni: string | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  birthDate: Date | null;
+
+  @ApiProperty({ enum: GenderType, nullable: true })
+  gender: GenderType | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  emergencyContactName: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  emergencyContactRelationship: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  emergencyContactPhone: string | null;
+
+  @ApiProperty({ enum: ProfileCompletionStatus, nullable: true })
+  emergencyContactStatus: ProfileCompletionStatus | null;
+
+  @ApiProperty({ enum: ProfileCompletionStatus, nullable: true })
+  medicalCertificateStatus: ProfileCompletionStatus | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  medicalCertificateUploadedAt: Date | null;
 }
 
 export class OrdersAdminActivityDto {
