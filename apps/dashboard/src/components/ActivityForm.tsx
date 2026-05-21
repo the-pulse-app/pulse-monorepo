@@ -225,6 +225,40 @@ const buildDefaultValues = (
   isHidden: initialData?.isHidden || false,
 });
 
+const normalizeLocationLabel = (value?: string | null): string =>
+  (value || '').trim().toLocaleLowerCase();
+
+const getLocationLabel = (location?: LocationData | null): string => {
+  if (!location) return '';
+  if (typeof location.name === 'string' && location.name.trim()) {
+    return location.name.trim();
+  }
+  return location.address?.split(',')[0]?.trim() || '';
+};
+
+const shouldSyncLocationName = ({
+  currentLocationName,
+  previousLocation,
+  initialLocationName,
+}: {
+  currentLocationName?: string | null;
+  previousLocation?: LocationData | null;
+  initialLocationName?: string | null;
+}): boolean => {
+  const current = normalizeLocationLabel(currentLocationName);
+  if (!current) return true;
+
+  const previousCandidates = [
+    getLocationLabel(previousLocation),
+    previousLocation?.address,
+    initialLocationName,
+  ]
+    .map(normalizeLocationLabel)
+    .filter(Boolean);
+
+  return previousCandidates.includes(current);
+};
+
 export function ActivityForm({
   onSubmit,
   onCancel,
@@ -616,16 +650,36 @@ export function ActivityForm({
         resolvedUrl: string;
       };
 
-      setValue('location', {
-        name: resolved.name || '',
-        address: resolved.address,
-        latitude: resolved.latitude,
-        longitude: resolved.longitude,
-      });
+      const previousLocation = getValues('location');
+      setValue(
+        'location',
+        {
+          name: resolved.name || '',
+          address: resolved.address,
+          latitude: resolved.latitude,
+          longitude: resolved.longitude,
+        },
+        {
+          shouldDirty: true,
+          shouldValidate: true,
+        },
+      );
 
       const currentLocationName = getValues('locationName');
-      if (!currentLocationName?.trim() && resolved.name) {
-        setValue('locationName', resolved.name);
+      const nextLocationName =
+        resolved.name || resolved.address.split(',')[0]?.trim() || '';
+      if (
+        nextLocationName &&
+        shouldSyncLocationName({
+          currentLocationName,
+          previousLocation,
+          initialLocationName: initialData?.locationName,
+        })
+      ) {
+        setValue('locationName', nextLocationName, {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
       }
 
       clearErrors('location');
@@ -1157,12 +1211,30 @@ export function ActivityForm({
                     }}
                     onLocationChange={(location) => {
                       if (location) {
-                        field.onChange({
+                        const previousLocation = getValues('location');
+                        const nextLocation = {
                           name: location?.display_name?.split(',')?.[0] || '', // Use first part as name
                           address: location.display_name,
                           latitude: parseFloat(location.lat),
                           longitude: parseFloat(location.lon),
-                        });
+                        };
+                        field.onChange(nextLocation);
+
+                        const nextLocationName = getLocationLabel(nextLocation);
+                        if (
+                          nextLocationName &&
+                          shouldSyncLocationName({
+                            currentLocationName: getValues('locationName'),
+                            previousLocation,
+                            initialLocationName: initialData?.locationName,
+                          })
+                        ) {
+                          setValue('locationName', nextLocationName, {
+                            shouldDirty: true,
+                            shouldValidate: true,
+                          });
+                        }
+                        clearErrors('location');
                       } else {
                         field.onChange(undefined);
                       }

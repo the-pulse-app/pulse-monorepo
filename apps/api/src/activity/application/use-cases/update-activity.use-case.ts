@@ -57,7 +57,7 @@ export class UpdateActivityUseCase {
     }
 
     // Prepare update data
-    const updateData: any = { ...normalizedUpdatePayload };
+    const updateData: Record<string, unknown> = { ...normalizedUpdatePayload };
 
     // Handle category connection if provided
     if (normalizedUpdatePayload.categoryId) {
@@ -93,7 +93,6 @@ export class UpdateActivityUseCase {
           },
         },
       };
-      delete updateData.location;
     }
 
     const nextStartDate =
@@ -111,7 +110,7 @@ export class UpdateActivityUseCase {
     // Update activity
     const updatedActivity = await this.activityRepository.update(
       id,
-      updateData,
+      updateData as Parameters<ActivityRepositoryInterface['update']>[1],
     );
 
     return {

@@ -39,6 +39,7 @@ export function GoogleMapPreview({
     >
       <APIProvider apiKey={apiKey}>
         <Map
+          key={`${center.lat}:${center.lng}:${zoom}`}
           defaultCenter={center}
           defaultZoom={zoom}
           gestureHandling="greedy"
